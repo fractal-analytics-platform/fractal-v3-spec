@@ -39,8 +39,8 @@ These repositories are sources to read, not text to copy. Do not cite their ids.
 4. Write the item:
    - a decision goes in `docs/<chapter>.md`. Write the rule and its reason in the
      Mechanism section, where the rule applies.
-   - a story goes in `docs/stories.md`, with its id, its text, the chapters that serve
-     it, and the departures from its words. Do not describe the mechanism there.
+   - a story goes in `docs/stories.md`, with its id, its text and the chapters that
+     serve it. Do not describe the mechanism or a departure from the story there.
 5. Add each new technical word to `docs/glossary.md`.
 6. Change the models in `src/fractal_spec/models/<chapter>/` if the item needs it.
    Run `uv run python -m fractal_spec.generate`.
