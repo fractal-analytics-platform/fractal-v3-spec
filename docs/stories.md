@@ -23,3 +23,17 @@ it. The [overview](overview.md) names every chapter.
 
 **Served by** [task](task.md) for the input, and [changeset](changeset.md) for the new
 node.
+
+### T2 - Nodes as task output(s)
+
+> The dev decides where the output is attached - relatively to the inputs: inside a
+> collection input declared writable, or under any collection below it.
+> The output records the provenance information (including the inputs it was computed
+> from).
+> Examples of this story are a segmentation (image in, label attached to secondary input
+> out), an illumination correction (raw image in, corrected image beside it under the
+> well), and a measurement (image and label in, optional roi table, table attached to
+> secondary input out).
+
+**Served by** [changeset](changeset.md) for what the task returns, and [apply](apply.md)
+for what the framework does with it.

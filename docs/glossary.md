@@ -54,6 +54,14 @@ file before a text uses it.
 - **Contract**: what a task must do so that Fractal can keep the dataset correct.
 - **Job**: one run of a task on the nodes that the job gives it.
 - **Converter**: a task that makes nodes from data outside the dataset.
+- **Changeset**: what a task returns for one new node: what the node is, where the task
+  wrote it, and which node the new node goes inside.
+- **Provenance**: where a node comes from: the task that made it, with the values of the
+  parameters and the inputs of the job.
+- **Fractal block**: the key `fractal` in the document of a 0.x node. The Fractal block
+  holds the Fractal trait and the provenance.
+- **Job result**: the document that the harness gives for one job: the job and its
+  changesets.
 - **0.x**: an OME-Zarr version before 1.0. Today the specification covers 0.5.
 - **1.x**: OME-Zarr with collections, as the revision of RFC-8 defines them. The models
   name the version `1.0`.

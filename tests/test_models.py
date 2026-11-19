@@ -3,9 +3,13 @@
 import pytest
 from pydantic import ValidationError
 
+from fractal_spec.models.changeset.common import Provenance
+from fractal_spec.models.changeset.v0x import FractalBlock0x
+from fractal_spec.models.changeset.v1x import Changeset1x, CreatedNode1x
+from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.v0x import Entry0x
 from fractal_spec.models.node.v1x import Entry1x, Node1x
-from fractal_spec.models.task.common import Accepts, NodeArgument, TaskDefinition
+from fractal_spec.models.task.common import Accepts, NodeArgument, TaskDefinition, TaskRef
 
 PATH = {"type": "zarr", "format": "relative", "href": "plate.zarr"}
 
@@ -28,6 +32,21 @@ def test_a_task_needs_a_node_argument_that_is_not_optional():
                 nodes=nodes,
                 parameters={},
             )
+
+
+def test_a_1x_changeset_always_names_the_collection():
+    node = CreatedNode1x(type="multiscale", id="a", path="x.zarr")
+    with pytest.raises(ValidationError):
+        Changeset1x(type="add_node", node=node)
+
+
+def test_the_0x_roles_are_a_closed_list():
+    task = TaskRef(package="p", name="t", version="1")
+    provenance = Provenance(task=task, parameters={}, nodes={"image": NodeRef(path="a")})
+    FractalBlock0x(role="label", provenance=provenance)
+    for role in ["organoid", "image_container"]:
+        with pytest.raises(ValidationError):
+            FractalBlock0x(role=role, provenance=provenance)
 
 
 def test_a_1x_node_document_allows_other_fields_and_is_not_a_collection():

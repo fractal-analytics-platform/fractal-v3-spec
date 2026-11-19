@@ -8,6 +8,8 @@ import json
 import sys
 from pathlib import Path
 
+from fractal_spec.models.changeset.v0x import FractalBlock0x, JobResult0x, TaskOutput0x
+from fractal_spec.models.changeset.v1x import JobResult1x, ProvenanceTrait1x, TaskOutput1x
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
 from fractal_spec.models.node.v0x import DatasetDocument0x
 from fractal_spec.models.node.v1x import CollectionDocument1x, FractalTrait1x, NodeDocument1x
@@ -23,6 +25,12 @@ SCHEMAS = {
     "task-definition": TaskDefinition,
     "job": Job,
     "task-input": TaskInput,
+    "task-output-0x": TaskOutput0x,
+    "task-output-1x": TaskOutput1x,
+    "job-result-0x": JobResult0x,
+    "job-result-1x": JobResult1x,
+    "fractal-block-0x": FractalBlock0x,
+    "provenance-trait-1x": ProvenanceTrait1x,
 }
 """Each schema file, by name, and the model it comes from."""
 

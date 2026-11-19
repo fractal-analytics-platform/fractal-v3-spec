@@ -34,7 +34,7 @@ The order of the work. A chapter is ticked when its models and its document exis
 
 - [x] `node`: the internal model and the dataset documents
 - [x] `task`: what a task declares and what the framework runs, for the input of a task
-- [ ] `changeset`: what a task returns, in 0.x and in 1.x, and the provenance
+- [x] `changeset`: what a task returns, in 0.x and in 1.x, and the provenance
 - [ ] `apply`: the rules of each version, the lists, the node records
 - [ ] `workflow` and `selection`: steps, filters on the trait, the resolver
 - [ ] commands and the index on disk
