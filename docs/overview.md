@@ -51,7 +51,7 @@ is an abstraction, and it is also an interface between components.
 
 | concept | what it is | document |
 | --- | --- | --- |
-| **Dataset** | The nodes on disk, as valid OME-Zarr, plus additional side car files (auxilary node, logs, others, etc..). The user owns it. | [node](node.md) |
+| **Dataset** | The nodes on disk, as valid OME-Zarr, plus additional side car files (auxiliary nodes, logs and others). The user owns it. | [node](node.md) |
 | **Database** | The records that the server keeps: one for the dataset and one for each node. | [node](node.md) |
 | **Task definition** | What a task package declares about one task, for one OME-Zarr version. | [task](task.md) |
 | **Job** | One run of a task on the nodes that the job names. | [task](task.md) |
@@ -75,26 +75,18 @@ model.
 
 ## The principles
 
-A principle is what the design wants to stay true to. A principle can change.
+A principle is what the design wants to stay true to. A principle can change. The first
+four are quoted word for word.
 
-### The principles
-
-The team wrote these four. The text is word for word.
-
-1. > One-to-one relationship between workflow and dataset.
-
-2. > Adopting "provenance" from the beginning helps us to avoid some antipatterns in how
-   > things can/cannot run.
-
-3. > On-disk provenance cannot refer to a non-existing step in the workflow (see W7).
-
-4. > Interfaces between Fractal components (application, runner, task harness, task
-   > execution) are never in Python, and always based on data (typically JSON documents
-   > with a corresponding JSON Schema). This does not make any assumption about the
-   > transport channel (files, SSH, HTTP, ..).
-
-### The principles of the design
-
+1. **One-to-one relationship between workflow and dataset.**
+2. **Adopting "provenance" from the beginning helps us to avoid some antipatterns in how
+   things can/cannot run.**
+3. **On-disk provenance cannot refer to a non-existing step in the workflow (see W7).**
+   This principle is not settled. The chapters on the workflow and on the run decide it.
+4. **Interfaces between Fractal components (application, runner, task harness, task
+   execution) are never in Python, and always based on data (typically JSON documents
+   with a corresponding JSON Schema).** This does not make any assumption about the
+   transport channel (files, SSH, HTTP, ..).
 5. **The disk is authoritative.** The records can be built again from the disk, and the
    disk is never built from the records. The data must be valid OME-Zarr without Fractal.
 6. **The server and the engine open no file of the dataset.** Only a process where the

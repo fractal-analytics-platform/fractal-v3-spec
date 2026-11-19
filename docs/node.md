@@ -36,7 +36,7 @@ A dataset is a tree of nodes.
   plate, a well and an image also hold other nodes.
 - The dataset is a collection, in every version. So the dataset lists a plate as a plate
   lists a well, and nothing else is a root. The dataset has no parent. Every other node
-  has a parent.
+  has exactly one parent.
 - A node reference names a node: the folder of its document and, for an inlined node, its
   id in that document. The folder is relative to the dataset, and the dataset is `.`. So
   the node records stay true when the user moves the dataset.
