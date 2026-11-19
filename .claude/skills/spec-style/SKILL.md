@@ -1,0 +1,54 @@
+---
+name: spec-style
+description: The controlled language of this specification, after ASD-STE100. Follow it when you write or edit a file in docs/, a model docstring, README.md, CLAUDE.md or a skill. Invoke it with a file path, /spec-style <file>, to review that file and report what breaks the rules.
+---
+
+# The language of the specification
+
+The implementation reads this repository as its reference. One word has one meaning and
+one sentence has one topic. The rules follow ASD-STE100, Simplified Technical English.
+The dictionary of ASD-STE100 is not used: `docs/glossary.md` is the technical vocabulary.
+
+The text of a story in `docs/stories.md` belongs to the team. Do not rewrite it. The
+lines under a story follow the rules.
+
+## Words
+
+1. Use the word of the glossary and no synonym. A node is a `node`, not an item or an
+   object.
+2. Add a new technical word to `docs/glossary.md` first, with one definition. Then use it.
+3. Use the short general word: `use` not utilize, `before` not prior to, `but` not
+   however, `if` not whether, `must` not has to, `for example` not e.g.
+4. Do not use an idiom or a metaphor. A glossary word that is a metaphor is permitted.
+
+## Sentences
+
+5. Write `must` for a requirement and `can` for an ability. Write "does not" for a
+   prohibition. Do not use `should`, `may`, `shall`, `might`, `would` or `could`.
+6. A sentence has at most 25 words. A sentence that tells the reader what to do has at
+   most 20.
+7. A sentence has one topic. Do not join two clauses with a semicolon.
+8. Write in the active voice and name who does the thing: "the apply lists the node",
+   not "the node is listed".
+9. Write a description in the present tense and an instruction in the imperative.
+10. Do not use an -ing form as a verb: "the task writes", not "the task is writing".
+11. Write the article: "the dataset", "a job".
+12. A string of nouns has at most three words.
+13. Repeat the noun. Use "it" or "this" only when the noun is in the same sentence.
+
+## Paragraphs
+
+14. A paragraph has at most six sentences. The first sentence states the topic.
+15. More than three parallel items make a vertical list.
+16. A model docstring has at most two sentences. It says what the thing is. The
+    chapter document says how the thing works.
+
+## Review a file
+
+When the skill gets a file path, review that file and edit nothing.
+
+1. Read `docs/glossary.md`, then the file. For a Python module, review the docstrings.
+2. Report one finding per line: the line number, the quoted words, the rule number and
+   the rewrite.
+3. Report each technical word that the glossary does not define.
+4. End with the number of findings.
