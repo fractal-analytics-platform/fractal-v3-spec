@@ -18,7 +18,7 @@ from pydantic import ValidationError
 from fractal_spec.models.changeset.common import Provenance
 from fractal_spec.models.changeset.v0x import FractalBlock0x, JobResult0x, TaskOutput0x
 from fractal_spec.models.node.common import ResolvedNodeRef
-from fractal_spec.models.task.common import Job, TaskInput
+from fractal_spec.models.task.common import Job, ResolvedPrimaryNode, TaskInput
 
 
 class TaskFailed(Exception):
@@ -33,21 +33,31 @@ def run_job(job: Job, work: str) -> JobResult0x:
     """Run the task of ``job``. The files of the job go in ``<work>/jobs/<job>``
     and the job result goes in ``<work>/results``."""
 
-    # 1. Write the task input: a resolved node reference for each node
-    #    argument, and the values of the parameters. A resolved node reference
+    # 1. Write the task input: a resolved node reference for the primary node
+    #    argument and for each secondary one, and the values of the parameters. A resolved node reference
     #    is the node reference, the folder of the dataset, and the two joined.
-    nodes = {}
-    for name, node in job.nodes.items():
+    node = job.primary.node
+    primary = ResolvedPrimaryNode(
+        name=job.primary.name,
+        node=ResolvedNodeRef(
+            path=node.path,
+            id=node.id,
+            dataset=job.dataset,
+            absolute_path=str(PurePosixPath(job.dataset) / node.path),
+        ),
+    )
+    secondary = {}
+    for name, node in job.secondary.items():
         if node is None:
-            nodes[name] = None
+            secondary[name] = None
         else:
-            nodes[name] = ResolvedNodeRef(
+            secondary[name] = ResolvedNodeRef(
                 path=node.path,
                 id=node.id,
                 dataset=job.dataset,
                 absolute_path=str(PurePosixPath(job.dataset) / node.path),
             )
-    task_input = TaskInput(nodes=nodes, parameters=job.parameters)
+    task_input = TaskInput(primary=primary, secondary=secondary, parameters=job.parameters)
 
     folder = Path(work) / "jobs" / job.job
     folder.mkdir(parents=True, exist_ok=True)
@@ -77,7 +87,12 @@ def run_job(job: Job, work: str) -> JobResult0x:
     # 4. Write the Fractal block on each new node, under the key ``fractal``
     #    beside ``ome``. The role comes from the type of the changeset. The
     #    provenance is the job, so it is the same for every new node.
-    provenance = Provenance(task=job.task, parameters=job.parameters, nodes=job.nodes)
+    provenance = Provenance(
+        task=job.task,
+        parameters=job.parameters,
+        primary=job.primary,
+        secondary=job.secondary,
+    )
     for change in task_output.changesets:
         file = Path(job.dataset) / change.path / "zarr.json"
         if not file.exists():

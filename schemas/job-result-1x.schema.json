@@ -137,7 +137,11 @@
           "title": "Command",
           "type": "string"
         },
-        "nodes": {
+        "primary": {
+          "$ref": "#/$defs/PrimaryNode",
+          "description": "The node of the primary node argument."
+        },
+        "secondary": {
           "additionalProperties": {
             "anyOf": [
               {
@@ -148,8 +152,8 @@
               }
             ]
           },
-          "description": "The node of each node argument, by name. An optional node argument without a node is empty.",
-          "title": "Nodes",
+          "description": "The node of each secondary node argument, by name. An optional node argument without a node is empty.",
+          "title": "Secondary",
           "type": "object"
         },
         "parameters": {
@@ -167,7 +171,7 @@
         "dataset",
         "task",
         "command",
-        "nodes",
+        "primary",
         "parameters"
       ],
       "title": "Job",
@@ -201,6 +205,27 @@
         "path"
       ],
       "title": "NodeRef",
+      "type": "object"
+    },
+    "PrimaryNode": {
+      "additionalProperties": false,
+      "description": "The node of the primary node argument, in a job and in a provenance.",
+      "properties": {
+        "name": {
+          "description": "The name of the primary node argument.",
+          "title": "Name",
+          "type": "string"
+        },
+        "node": {
+          "$ref": "#/$defs/NodeRef",
+          "description": "The node."
+        }
+      },
+      "required": [
+        "name",
+        "node"
+      ],
+      "title": "PrimaryNode",
       "type": "object"
     },
     "TaskRef": {

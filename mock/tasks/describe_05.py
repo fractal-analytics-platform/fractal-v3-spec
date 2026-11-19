@@ -1,6 +1,6 @@
 """An example task for OME-Zarr 0.5: read an image and print one line of text.
 
-The task has one required node argument, one optional node argument and one
+The task has the primary node argument, one optional secondary node argument and one
 parameter. It makes no node, so it returns no changeset.
 
     python -m mock.tasks.describe_05 <task input> <task output>
@@ -13,7 +13,12 @@ from pydantic import validate_call
 
 from fractal_spec.models.base import Model
 from fractal_spec.models.node.common import ResolvedNodeRef
-from fractal_spec.models.task.common import Accepts, NodeArgument, TaskDefinition
+from fractal_spec.models.task.common import (
+    Accepts,
+    PrimaryArgument,
+    SecondaryArgument,
+    TaskDefinition,
+)
 from mock.tasks.cli import run_task
 
 
@@ -29,10 +34,8 @@ DEFINITION = TaskDefinition(
     name="describe",
     command="python -m mock.tasks.describe_05",
     ome_zarr_version="0.5",
-    nodes={
-        "image": NodeArgument(accepts=Accepts(type="image")),
-        "well": NodeArgument(accepts=Accepts(type="well"), optional=True),
-    },
+    primary=PrimaryArgument(name="image", accepts=Accepts(type="image")),
+    secondary={"well": SecondaryArgument(accepts=Accepts(type="well"), optional=True)},
     parameters=DescribeParameters.model_json_schema(),
 )
 

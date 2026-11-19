@@ -41,12 +41,37 @@
       ],
       "title": "ResolvedNodeRef",
       "type": "object"
+    },
+    "ResolvedPrimaryNode": {
+      "additionalProperties": false,
+      "description": "The node of the primary node argument, in a task input.",
+      "properties": {
+        "name": {
+          "description": "The name of the primary node argument.",
+          "title": "Name",
+          "type": "string"
+        },
+        "node": {
+          "$ref": "#/$defs/ResolvedNodeRef",
+          "description": "The node."
+        }
+      },
+      "required": [
+        "name",
+        "node"
+      ],
+      "title": "ResolvedPrimaryNode",
+      "type": "object"
     }
   },
   "additionalProperties": false,
   "description": "A task input: the document that the harness writes for the task of one job. The task reads it.",
   "properties": {
-    "nodes": {
+    "primary": {
+      "$ref": "#/$defs/ResolvedPrimaryNode",
+      "description": "The node of the primary node argument."
+    },
+    "secondary": {
       "additionalProperties": {
         "anyOf": [
           {
@@ -57,8 +82,8 @@
           }
         ]
       },
-      "description": "The node of each node argument, by name. An optional node argument without a node is empty.",
-      "title": "Nodes",
+      "description": "The node of each secondary node argument, by name. An optional node argument without a node is empty.",
+      "title": "Secondary",
       "type": "object"
     },
     "parameters": {
@@ -71,7 +96,7 @@
     }
   },
   "required": [
-    "nodes",
+    "primary",
     "parameters"
   ],
   "title": "TaskInput",

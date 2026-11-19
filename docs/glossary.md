@@ -53,7 +53,12 @@ file before a text uses it.
 - **Task package**: a package that holds tasks and their task definitions.
 - **Task definition**: what a task package declares about one task, for one OME-Zarr
   version.
-- **Node argument**: one named input of a task that takes a node.
+- **Node argument**: one named input of a task that takes a node. A node argument is
+  primary or secondary.
+- **Primary node argument**: the one node argument that is the unit of work of a task. A
+  step runs one job for each of its nodes. It is never optional.
+- **Secondary node argument**: a node argument that is not the primary node argument. It
+  can be optional.
 - **Harness**: the process that runs the task of one job, with the command of the task.
 - **Task input**: the JSON document that the harness writes for the task of one job.
 - **Task output**: the JSON document that a task writes for the harness. It holds the

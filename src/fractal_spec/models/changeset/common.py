@@ -1,10 +1,10 @@
 """The changeset shapes that every version shares."""
 
-from pydantic import JsonValue
+from pydantic import Field, JsonValue
 
 from fractal_spec.models.base import Model
 from fractal_spec.models.node.common import NodeRef
-from fractal_spec.models.task.common import TaskRef
+from fractal_spec.models.task.common import PrimaryNode, TaskRef
 
 
 class Provenance(Model):
@@ -17,5 +17,8 @@ class Provenance(Model):
     parameters: dict[str, JsonValue]
     """The values of the parameters of the job."""
 
-    nodes: dict[str, NodeRef | None]
-    """The inputs of the job: the node of each node argument, by name."""
+    primary: PrimaryNode
+    """The node of the primary node argument of the job."""
+
+    secondary: dict[str, NodeRef | None] = Field(default_factory=dict)
+    """The node of each secondary node argument of the job, by name."""

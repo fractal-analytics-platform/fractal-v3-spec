@@ -15,7 +15,7 @@ from pydantic import validate_call
 from fractal_spec.models.base import Model
 from fractal_spec.models.changeset.v0x import Changeset0x
 from fractal_spec.models.node.common import NodeRef, ResolvedNodeRef
-from fractal_spec.models.task.common import Accepts, NodeArgument, TaskDefinition
+from fractal_spec.models.task.common import Accepts, PrimaryArgument, TaskDefinition
 from mock.tasks.cli import run_task
 
 
@@ -31,7 +31,7 @@ DEFINITION = TaskDefinition(
     name="segment",
     command="python -m mock.tasks.segment_05",
     ome_zarr_version="0.5",
-    nodes={"image": NodeArgument(accepts=Accepts(type="image"))},
+    primary=PrimaryArgument(name="image", accepts=Accepts(type="image")),
     parameters=SegmentParameters.model_json_schema(),
 )
 

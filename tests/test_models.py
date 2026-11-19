@@ -9,7 +9,14 @@ from fractal_spec.models.changeset.v1x import Changeset1x, CreatedNode1x
 from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.v0x import Entry0x
 from fractal_spec.models.node.v1x import Entry1x, Node1x
-from fractal_spec.models.task.common import Accepts, NodeArgument, TaskDefinition, TaskRef
+from fractal_spec.models.task.common import (
+    Accepts,
+    PrimaryArgument,
+    PrimaryNode,
+    SecondaryArgument,
+    TaskDefinition,
+    TaskRef,
+)
 
 PATH = {"type": "zarr", "format": "relative", "href": "plate.zarr"}
 
@@ -21,17 +28,17 @@ def test_a_1x_entry_needs_an_id_and_a_0x_entry_has_none():
         Entry0x.model_validate({"type": "plate", "id": "a", "name": "plate", "path": PATH})
 
 
-def test_a_task_needs_a_node_argument_that_is_not_optional():
-    optional = NodeArgument(accepts=Accepts(type="multiscale"), optional=True)
-    for nodes in [{}, {"image": optional}]:
-        with pytest.raises(ValidationError, match="not optional"):
-            TaskDefinition(
-                name="t",
-                command="t",
-                ome_zarr_version="0.5",
-                nodes=nodes,
-                parameters={},
-            )
+def test_a_task_has_a_primary_node_argument_and_a_name_is_one_node_argument():
+    accepts = Accepts(type="multiscale")
+    task = {"name": "t", "command": "t", "ome_zarr_version": "1.0", "parameters": {}}
+    with pytest.raises(ValidationError, match="primary"):
+        TaskDefinition(**task, secondary={"image": SecondaryArgument(accepts=accepts)})
+    with pytest.raises(ValidationError, match="primary and a secondary"):
+        TaskDefinition(
+            **task,
+            primary=PrimaryArgument(name="image", accepts=accepts),
+            secondary={"image": SecondaryArgument(accepts=accepts)},
+        )
 
 
 def test_a_1x_changeset_always_names_the_collection():
@@ -42,7 +49,8 @@ def test_a_1x_changeset_always_names_the_collection():
 
 def test_the_0x_roles_are_a_closed_list():
     task = TaskRef(package="p", name="t", version="1")
-    provenance = Provenance(task=task, parameters={}, nodes={"image": NodeRef(path="a")})
+    primary = PrimaryNode(name="image", node=NodeRef(path="a"))
+    provenance = Provenance(task=task, parameters={}, primary=primary)
     FractalBlock0x(role="label", provenance=provenance)
     for role in ["organoid", "image_container"]:
         with pytest.raises(ValidationError):

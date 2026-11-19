@@ -16,7 +16,7 @@ from fractal_spec.models.node.v1x import (
     FractalTrait1x,
     NodeDocument1x,
 )
-from fractal_spec.models.task.common import Job, TaskInput
+from fractal_spec.models.task.common import Job, PrimaryNode, TaskInput
 from mock.witnesses import (
     apply_05,
     apply_1x,
@@ -89,13 +89,13 @@ def test_task_the_harness_runs_the_command_with_a_task_input(tmp_path, version):
     done, _ = TASK[version].run(str(tmp_path))
     (job, with_well, printed), (_, without_well, printed_2) = done
     assert Job.model_validate_json(job.model_dump_json()) == job
-    assert job.nodes["image"] == NodeRef(path=IMAGE[version])
+    assert job.primary == PrimaryNode(name="image", node=NodeRef(path=IMAGE[version]))
 
-    image = TaskInput.model_validate(with_well).nodes["image"]
+    image = TaskInput.model_validate(with_well).primary.node
     assert image.absolute_path == f"{tmp_path}/dataset/{IMAGE[version]}"
     assert printed == f"image 0 is OME-Zarr {version}, in a well"
 
-    assert without_well["nodes"]["well"] is None
+    assert without_well["secondary"]["well"] is None
     assert without_well["parameters"] == {"word": "picture"}
     assert printed_2 == f"picture 0 is OME-Zarr {version}, no well given"
 
@@ -120,7 +120,8 @@ def test_changeset_the_task_returns_one_changeset_and_lists_nothing(tmp_path, ve
     (change,) = result.changesets
     assert change.inside == NodeRef(path=INSIDE[version])
     assert (change.path if version == "0.5" else change.node.path) == LABEL[version]
-    assert set(result.job.nodes) == ({"image"} if version == "0.5" else {"image", "container"})
+    assert result.job.primary.name == "image"
+    assert set(result.job.secondary) == (set() if version == "0.5" else {"container"})
 
     work = tmp_path / "work"
     output = TaskOutput0x if version == "0.5" else TaskOutput1x
@@ -157,7 +158,8 @@ def test_changeset_the_harness_writes_the_provenance_on_the_new_node(tmp_path, v
         provenance = ProvenanceTrait1x.model_validate(traits[2])
     assert role == "label"
     assert provenance.task == result.job.task
-    assert provenance.nodes == result.job.nodes
+    assert provenance.primary == result.job.primary
+    assert provenance.secondary == result.job.secondary
 
 
 # --- apply ---------------------------------------------------------------------

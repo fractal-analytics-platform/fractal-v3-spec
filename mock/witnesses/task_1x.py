@@ -1,7 +1,7 @@
 """The witness of the task chapter, for OME-Zarr 1.x.
 
 The ``describe`` task runs on the dataset of the node witness. One job gives
-the optional node argument a node. One job does not, and sets a parameter. The
+the optional secondary node argument a node. One job does not, and sets a parameter. The
 harness runs the task as a command. Three more jobs are refused, because the
 task definition does not allow them. See ``docs/task.md``.
 
@@ -33,7 +33,8 @@ def run(root: str) -> tuple[list[tuple[Job, dict, str]], list[str]]:
     well = next(record for record in records if record.fractal.role == "well")
     task = TaskRef(package="example-tasks", name="describe", version="1.0.0")
 
-    # 2. Two jobs. The first gives a node to the optional node argument. The
+    # 2. Two jobs. The first gives a node to the optional secondary node
+    #    argument. The
     #    second does not, and sets a parameter.
     jobs = [
         make_job(DEFINITION, task, "j1", dataset, {"image": image, "well": well}),
@@ -52,8 +53,8 @@ def run(root: str) -> tuple[list[tuple[Job, dict, str]], list[str]]:
         print(f"  the task printed: {printed}")
         done.append((job, task_input, printed))
 
-    # 4. Three jobs that the task definition does not allow: no node for a
-    #    required node argument, a node of the wrong type, and a name that is
+    # 4. Three jobs that the task definition does not allow: no node for the
+    #    primary node argument, a node of the wrong type, and a name that is
     #    not a node argument.
     reasons = []
     for nodes in [{"well": well}, {"image": well}, {"image": image, "plate": well}]:

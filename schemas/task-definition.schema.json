@@ -17,9 +17,30 @@
       "type": "object"
     },
     "JsonValue": {},
-    "NodeArgument": {
+    "PrimaryArgument": {
       "additionalProperties": false,
-      "description": "One node argument of a task.",
+      "description": "The primary node argument of a task. A step runs one job for each node that it selects for the primary node argument, so it is never optional.",
+      "properties": {
+        "name": {
+          "description": "The name of the node argument.",
+          "title": "Name",
+          "type": "string"
+        },
+        "accepts": {
+          "$ref": "#/$defs/Accepts",
+          "description": "What the node argument accepts."
+        }
+      },
+      "required": [
+        "name",
+        "accepts"
+      ],
+      "title": "PrimaryArgument",
+      "type": "object"
+    },
+    "SecondaryArgument": {
+      "additionalProperties": false,
+      "description": "One secondary node argument of a task.",
       "properties": {
         "accepts": {
           "$ref": "#/$defs/Accepts",
@@ -35,7 +56,7 @@
       "required": [
         "accepts"
       ],
-      "title": "NodeArgument",
+      "title": "SecondaryArgument",
       "type": "object"
     }
   },
@@ -61,12 +82,16 @@
       "title": "Ome Zarr Version",
       "type": "string"
     },
-    "nodes": {
+    "primary": {
+      "$ref": "#/$defs/PrimaryArgument",
+      "description": "The primary node argument of the task."
+    },
+    "secondary": {
       "additionalProperties": {
-        "$ref": "#/$defs/NodeArgument"
+        "$ref": "#/$defs/SecondaryArgument"
       },
-      "description": "The node arguments of the task, by name. One or more are not optional.",
-      "title": "Nodes",
+      "description": "The secondary node arguments of the task, by name.",
+      "title": "Secondary",
       "type": "object"
     },
     "parameters": {
@@ -82,7 +107,7 @@
     "name",
     "command",
     "ome_zarr_version",
-    "nodes",
+    "primary",
     "parameters"
   ],
   "title": "TaskDefinition",

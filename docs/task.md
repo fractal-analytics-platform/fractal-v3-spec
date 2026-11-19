@@ -2,9 +2,9 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/task/common.py) | every version and the server | `TaskDefinition`, `NodeArgument`, `Accepts` | [`task-definition`](../schemas/task-definition.schema.json) |
-| | | `Job`, `TaskRef` | [`job`](../schemas/job.schema.json) |
-| | | `TaskInput` | [`task-input`](../schemas/task-input.schema.json) |
+| [`common.py`](../src/fractal_spec/models/task/common.py) | every version and the server | `TaskDefinition`, `PrimaryArgument`, `SecondaryArgument`, `Accepts` | [`task-definition`](../schemas/task-definition.schema.json) |
+| | | `Job`, `PrimaryNode`, `TaskRef` | [`job`](../schemas/job.schema.json) |
+| | | `TaskInput`, `ResolvedPrimaryNode` | [`task-input`](../schemas/task-input.schema.json) |
 
 The resolved node reference, `ResolvedNodeRef`, is a shape of the [node](node.md)
 chapter.
@@ -32,15 +32,19 @@ A task is a command-line program (CLI). The command is the line that starts it. 
 other value that the task takes is a parameter. The parameters of a task are one JSON
 object.
 
-The task definition declares five things:
+The task definition declares six things:
 
 - the name of the task,
 - the command that runs the task,
 - the OME-Zarr version that the task definition is for,
-- each node argument: the node type that it accepts, and if it is optional,
+- the primary node argument: its name and the node type that it accepts,
+- each secondary node argument: the node type that it accepts, and if it is optional,
 - the parameters, as one JSON Schema.
 
-One or more node arguments are not optional, so a task always has an input.
+A task has exactly one primary node argument. It is the unit of work of the task: a step
+runs one job for each node of the primary node argument. The primary node argument is
+never optional, so a task always has an input. Every other node argument is a secondary
+node argument.
 
 A task definition is for one OME-Zarr version, because the types of the nodes and the
 node arguments of a task can differ between versions. A task that writes two versions
@@ -52,9 +56,9 @@ TaskDefinition(
     name="describe",
     command="describe",
     ome_zarr_version="1.0",
-    nodes={
-        "image": NodeArgument(accepts=Accepts(type="multiscale")),
-        "well": NodeArgument(accepts=Accepts(type="collection"), optional=True),
+    primary=PrimaryArgument(name="image", accepts=Accepts(type="multiscale")),
+    secondary={
+        "well": SecondaryArgument(accepts=Accepts(type="collection"), optional=True),
     },
     parameters={"type": "object", "properties": {"word": {"type": "string"}}},
 )
@@ -87,8 +91,9 @@ The engine refuses the job in four cases:
 - a node argument that is not optional has no record,
 - the type of a record is not the type that the node argument accepts.
 
-The job holds a node reference for each node, not the record. An optional node argument
-without a node is empty in the job.
+The job holds a node reference for each node, not the record. The job keeps the node of
+the primary node argument apart from the nodes of the secondary node arguments, as the
+task definition does. An optional node argument without a node is empty in the job.
 
 ### The task input
 
@@ -106,21 +111,23 @@ describe  <file of the task input>  <file of the task output>
 ```
 
 The task input holds a resolved node reference for each node argument, and the values of
-the parameters. A node reference is relative to the dataset, so one place must bring the
+the parameters. The primary node argument and the secondary node arguments are apart, as
+in the job. A node reference is relative to the dataset, so one place must bring the
 two together, and the harness runs every task. A resolved node reference is a node
 reference with two more things: the folder of the dataset, and the two joined.
 
 ```json
 {
-  "nodes": {
-    "image": {
+  "primary": {
+    "name": "image",
+    "node": {
       "path": "plate.zarr/A/1/0",
       "id": null,
       "dataset": "/data/screen",
       "absolute_path": "/data/screen/plate.zarr/A/1/0"
-    },
-    "well": null
+    }
   },
+  "secondary": {"well": null},
   "parameters": {"word": "picture"}
 }
 ```
@@ -177,9 +184,9 @@ TaskDefinition(
     name="describe",
     command="describe",
     ome_zarr_version="0.5",
-    nodes={
-        "image": NodeArgument(accepts=Accepts(type="image")),
-        "well": NodeArgument(accepts=Accepts(type="well"), optional=True),
+    primary=PrimaryArgument(name="image", accepts=Accepts(type="image")),
+    secondary={
+        "well": SecondaryArgument(accepts=Accepts(type="well"), optional=True),
     },
     parameters={"type": "object", "properties": {"word": {"type": "string"}}},
 )

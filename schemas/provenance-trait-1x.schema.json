@@ -30,6 +30,27 @@
       "title": "NodeRef",
       "type": "object"
     },
+    "PrimaryNode": {
+      "additionalProperties": false,
+      "description": "The node of the primary node argument, in a job and in a provenance.",
+      "properties": {
+        "name": {
+          "description": "The name of the primary node argument.",
+          "title": "Name",
+          "type": "string"
+        },
+        "node": {
+          "$ref": "#/$defs/NodeRef",
+          "description": "The node."
+        }
+      },
+      "required": [
+        "name",
+        "node"
+      ],
+      "title": "PrimaryNode",
+      "type": "object"
+    },
     "TaskRef": {
       "additionalProperties": false,
       "description": "A task at one version of its task package.",
@@ -74,7 +95,11 @@
       "title": "Parameters",
       "type": "object"
     },
-    "nodes": {
+    "primary": {
+      "$ref": "#/$defs/PrimaryNode",
+      "description": "The node of the primary node argument of the job."
+    },
+    "secondary": {
       "additionalProperties": {
         "anyOf": [
           {
@@ -85,8 +110,8 @@
           }
         ]
       },
-      "description": "The inputs of the job: the node of each node argument, by name.",
-      "title": "Nodes",
+      "description": "The node of each secondary node argument of the job, by name.",
+      "title": "Secondary",
       "type": "object"
     },
     "type": {
@@ -99,7 +124,7 @@
   "required": [
     "task",
     "parameters",
-    "nodes",
+    "primary",
     "type"
   ],
   "title": "ProvenanceTrait1x",

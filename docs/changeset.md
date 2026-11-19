@@ -65,7 +65,8 @@ node. The provenance holds three things from the job:
 
 - the task and the version of its task package,
 - the values of the parameters,
-- the inputs: the node of each node argument, by name.
+- the inputs: the node of the primary node argument, and the node of each secondary
+  node argument, by name.
 
 Every new node of a job has the same provenance, because the provenance is the job. The
 task states nothing about it.
@@ -102,9 +103,8 @@ and the provenance. The harness takes the role from the type of the changeset.
   "provenance": {
     "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
     "parameters": {},
-    "nodes": {
-      "image": {"path": "plate.zarr/A/1/0", "id": null}
-    }
+    "primary": {"name": "image", "node": {"path": "plate.zarr/A/1/0", "id": null}},
+    "secondary": {}
   }
 }
 ```

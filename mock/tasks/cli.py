@@ -19,6 +19,10 @@ def run_task(function: Callable) -> None:
     command are the file of the task input and the file of the task output."""
     input_file, output_file = sys.argv[-2:]
     task_input = TaskInput.model_validate_json(Path(input_file).read_text())
-    changesets = function(**task_input.nodes, parameters=task_input.parameters)
+    changesets = function(
+        **{task_input.primary.name: task_input.primary.node},
+        **task_input.secondary,
+        parameters=task_input.parameters,
+    )
     output = {"changesets": [change.model_dump() for change in changesets]}
     Path(output_file).write_text(json.dumps(output, indent=2) + "\n")

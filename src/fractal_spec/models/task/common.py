@@ -1,6 +1,6 @@
 """The task shapes that every version and the server share."""
 
-from pydantic import JsonValue, model_validator
+from pydantic import Field, JsonValue, model_validator
 
 from fractal_spec.models.base import Model
 from fractal_spec.models.node.common import NodeRef, NodeType, OmeZarrVersion, ResolvedNodeRef
@@ -15,8 +15,19 @@ class Accepts(Model):
     """The type of the node."""
 
 
-class NodeArgument(Model):
-    """One node argument of a task."""
+class PrimaryArgument(Model):
+    """The primary node argument of a task. A step runs one job for each node
+    that it selects for the primary node argument, so it is never optional."""
+
+    name: str
+    """The name of the node argument."""
+
+    accepts: Accepts
+    """What the node argument accepts."""
+
+
+class SecondaryArgument(Model):
+    """One secondary node argument of a task."""
 
     accepts: Accepts
     """What the node argument accepts."""
@@ -40,16 +51,19 @@ class TaskDefinition(Model):
     ome_zarr_version: OmeZarrVersion
     """The OME-Zarr version that the task definition is for."""
 
-    nodes: dict[str, NodeArgument]
-    """The node arguments of the task, by name. One or more are not optional."""
+    primary: PrimaryArgument
+    """The primary node argument of the task."""
+
+    secondary: dict[str, SecondaryArgument] = Field(default_factory=dict)
+    """The secondary node arguments of the task, by name."""
 
     parameters: dict[str, JsonValue]
     """The JSON Schema of the parameters of the task."""
 
     @model_validator(mode="after")
-    def _has_a_node_that_is_not_optional(self):
-        if all(argument.optional for argument in self.nodes.values()):
-            raise ValueError("a task needs a node argument that is not optional")
+    def _a_name_is_one_node_argument(self):
+        if self.primary.name in self.secondary:
+            raise ValueError(f"{self.primary.name} is the primary and a secondary node argument")
         return self
 
 
@@ -67,6 +81,16 @@ class TaskRef(Model):
 
     version: str
     """The version of the task package."""
+
+
+class PrimaryNode(Model):
+    """The node of the primary node argument, in a job and in a provenance."""
+
+    name: str
+    """The name of the primary node argument."""
+
+    node: NodeRef
+    """The node."""
 
 
 class Job(Model):
@@ -87,9 +111,12 @@ class Job(Model):
     command: str
     """The command that runs the task, from the task definition."""
 
-    nodes: dict[str, NodeRef | None]
-    """The node of each node argument, by name. An optional node argument
-    without a node is empty."""
+    primary: PrimaryNode
+    """The node of the primary node argument."""
+
+    secondary: dict[str, NodeRef | None] = Field(default_factory=dict)
+    """The node of each secondary node argument, by name. An optional node
+    argument without a node is empty."""
 
     parameters: dict[str, JsonValue]
     """The values of the parameters of the task."""
@@ -98,13 +125,26 @@ class Job(Model):
 # --- what a task receives ----------------------------------------------------
 
 
+class ResolvedPrimaryNode(Model):
+    """The node of the primary node argument, in a task input."""
+
+    name: str
+    """The name of the primary node argument."""
+
+    node: ResolvedNodeRef
+    """The node."""
+
+
 class TaskInput(Model):
     """A task input: the document that the harness writes for the task of one
     job. The task reads it."""
 
-    nodes: dict[str, ResolvedNodeRef | None]
-    """The node of each node argument, by name. An optional node argument
-    without a node is empty."""
+    primary: ResolvedPrimaryNode
+    """The node of the primary node argument."""
+
+    secondary: dict[str, ResolvedNodeRef | None] = Field(default_factory=dict)
+    """The node of each secondary node argument, by name. An optional node
+    argument without a node is empty."""
 
     parameters: dict[str, JsonValue]
     """The values of the parameters of the task."""
