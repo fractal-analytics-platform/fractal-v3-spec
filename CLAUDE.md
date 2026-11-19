@@ -24,11 +24,8 @@
 The user must be able to read every change. Keep the text small.
 
 - A chapter has at most about 1,500 words. The overview has at most about 1,800 words.
-- A chapter has at most six Open items. An Open item blocks a next step, or the user
-  raised it. Do not write an Open item for a detail of 1.x: the 1.x shapes are
-  provisional.
-- The Rejected section holds only an alternative that the user and Claude discussed. It
-  is a flat list, and a chapter can have none.
+- A chapter has no Rejected section and no Open section. Do not write a list of rejected
+  alternatives or a list of open questions in a document.
 - A change adds text only for what the user decided. A short answer of the user does not
   become a new section.
 - Show the user the diff or the changed text of a change, not only a summary.

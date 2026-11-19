@@ -38,8 +38,7 @@ These repositories are sources to read, not text to copy. Do not cite their ids.
 3. Wait for the user to agree.
 4. Write the item:
    - a decision goes in `docs/<chapter>.md`. Write the rule and its reason in the
-     Mechanism section, where the rule applies. Write what was rejected in the Rejected
-     section.
+     Mechanism section, where the rule applies.
    - a story goes in `docs/stories.md`, with its id, its text, the chapters that serve
      it, and the departures from its words. Do not describe the mechanism there.
 5. Add each new technical word to `docs/glossary.md`.
@@ -58,8 +57,8 @@ These repositories are sources to read, not text to copy. Do not cite their ids.
 A chapter is two things that bind, and one that does not:
 
 - the models, in `src/fractal_spec/models/<chapter>/`, registered in `generate.py`,
-- one document, `docs/<chapter>.md`, with the sections Purpose, Mechanism, Rejected,
-  Open and Witness,
+- one document, `docs/<chapter>.md`, with the sections Purpose, Mechanism and
+  Witness,
 - a witness: example documents, or a small script in `mock/witnesses/`. The witness shows
   the chapter. It does not bind, and it does not need to show every rule.
 
@@ -75,9 +74,8 @@ Do not write one shape with optional fields to cover two versions. Write one sha
 each version.
 
 The Mechanism section states each rule with its reason. Do not order the rules by the
-date of the decision. The Rejected section is a flat list of the alternatives that the
-user and Claude discussed, one or two lines each. Follow the size rules of `CLAUDE.md`:
-at most about 1,500 words for a chapter and six Open items.
+date of the decision. Do not write a Rejected section or an Open section. Follow the size
+rules of `CLAUDE.md`: at most about 1,500 words for a chapter.
 
 The mock does not shape the document. Do not describe a helper, a class or a folder of
 the mock as if it were a part of Fractal. A short Python snippet is welcome when it shows
