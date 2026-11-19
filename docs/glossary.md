@@ -62,6 +62,13 @@ file before a text uses it.
   holds the Fractal trait and the provenance.
 - **Job result**: the document that the harness gives for one job: the job and its
   changesets.
+- **System task**: a job of Fractal itself that runs where the dataset is. The apply is a
+  system task.
+- **Apply**: short for apply changesets, the system task that applies the changesets of a
+  step. It lists the new nodes and makes their node records, from the job results.
+- **Apply result**: what the apply gives to the server for one step: the new node records
+  and the refusals.
+- **Refusal**: one changeset that the apply did not accept, with the reason.
 - **0.x**: an OME-Zarr version before 1.0. Today the specification covers 0.5.
 - **1.x**: OME-Zarr with collections, as the revision of RFC-8 defines them. The models
   name the version `1.0`.

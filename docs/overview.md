@@ -28,9 +28,19 @@ local machine and a runner for Slurm.
 | **Server** | The service. Keeps the database and holds no logic of a run. | the server | [node](node.md) |
 | **Engine** | The logic of a run. Makes the jobs from the task definitions and the records. | in the server, or in another place | [task](task.md) |
 | **Harness** | Runs the task of one job as a CLI, then writes what Fractal states on each new node. | one process for each job, where the dataset is | [task](task.md), [changeset](changeset.md) |
+| **System task** | A job of Fractal itself that runs where the dataset is. | one process, where the dataset is | [apply](apply.md) |
 
 The server and the engine open no file of the dataset. The specification describes the
 server and the engine only this far.
+
+### The system tasks
+
+The specification describes one system task so far: apply changesets. The documents name
+it the apply, for short.
+
+| system task | what it does | when it runs |
+| --- | --- | --- |
+| **Apply changesets** | Lists each new node of a step in the node that holds it, and makes its node record. See [apply](apply.md). | once for each step, after its jobs |
 
 ## The external components
 
@@ -63,4 +73,5 @@ is an abstraction, and it is also an interface between components.
 | [node](node.md) | The internal model, the records and the dataset documents. |
 | [task](task.md) | What a task declares, the job, and what a task receives. |
 | [changeset](changeset.md) | What a task returns, the provenance and the job result. |
+| [apply](apply.md) | How a new node becomes part of the dataset. |
 | [stories](stories.md) | The stories of the team that the specification serves. |
