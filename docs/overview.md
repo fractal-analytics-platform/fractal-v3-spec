@@ -82,6 +82,7 @@ four are quoted word for word.
 2. **Adopting "provenance" from the beginning helps us to avoid some antipatterns in how
    things can/cannot run.**
 3. **On-disk provenance cannot refer to a non-existing step in the workflow (see W7).**
+   This principle is not settled. The chapters on the workflow and on the run decide it.
 4. **Interfaces between Fractal components (application, runner, task harness, task
    execution) are never in Python, and always based on data (typically JSON documents
    with a corresponding JSON Schema).** This does not make any assumption about the
