@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+from fractal_spec.models.changeset.v0x import FractalBlock0x, JobResult0x, TaskOutput0x
+from fractal_spec.models.changeset.v1x import JobResult1x, ProvenanceTrait1x, TaskOutput1x
 from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.v0x import DatasetDocument0x
 from fractal_spec.models.node.v1x import (
@@ -16,6 +18,8 @@ from fractal_spec.models.node.v1x import (
 )
 from fractal_spec.models.task.common import Job, TaskInput
 from mock.witnesses import (
+    changeset_05,
+    changeset_1x,
     node_05,
     node_1x,
     task_05,
@@ -25,8 +29,11 @@ from mock.witnesses import (
 VERSIONS = ["0.5", "1.0"]
 NODE = {"0.5": node_05, "1.0": node_1x}
 TASK = {"0.5": task_05, "1.0": task_1x}
+CHANGESET = {"0.5": changeset_05, "1.0": changeset_1x}
 
 IMAGE = {"0.5": "plate.zarr/A/1/0", "1.0": "plate/A1/0.zarr"}
+INSIDE = {"0.5": "plate.zarr/A/1/0", "1.0": "plate/A1"}  # what holds the new label
+LABEL = {"0.5": "plate.zarr/A/1/0/labels/nuclei", "1.0": "plate/A1/0_nuclei.zarr"}
 
 
 def read(file: Path) -> dict:
@@ -99,3 +106,52 @@ def test_task_a_job_that_the_definition_does_not_allow_is_refused(tmp_path, vers
         f"image accepts a {accepted}, not a {given}",
         "describe has no node argument plate",
     ]
+
+
+# --- changeset -----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_changeset_the_task_returns_one_changeset_and_lists_nothing(tmp_path, version):
+    result = CHANGESET[version].run(str(tmp_path))
+    (change,) = result.changesets
+    assert change.inside == NodeRef(path=INSIDE[version])
+    assert (change.path if version == "0.5" else change.node.path) == LABEL[version]
+    assert set(result.job.nodes) == ({"image"} if version == "0.5" else {"image", "container"})
+
+    work = tmp_path / "work"
+    output = TaskOutput0x if version == "0.5" else TaskOutput1x
+    assert output.model_validate(read(work / "jobs/j1/output.json")).changesets == (change,)
+    job_result = JobResult0x if version == "0.5" else JobResult1x
+    assert job_result.model_validate(read(work / "results/j1.json")) == result
+
+    dataset = tmp_path / "dataset"
+    assert (dataset / LABEL[version] / "zarr.json").exists()
+    if version == "0.5":
+        assert not (dataset / IMAGE[version] / "labels" / "zarr.json").exists()
+    else:
+        well = read(dataset / INSIDE[version] / "collection.json")
+        assert [entry["name"] for entry in well["ome"]["nodes"]] == ["0"]
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_changeset_the_harness_writes_the_provenance_on_the_new_node(tmp_path, version):
+    result = CHANGESET[version].run(str(tmp_path))
+    attributes = read(tmp_path / "dataset" / LABEL[version] / "zarr.json")["attributes"]
+    if version == "0.5":
+        block = FractalBlock0x.model_validate(attributes["fractal"])
+        role, provenance = block.role, block.provenance
+    else:
+        label = NodeDocument1x.model_validate(attributes)
+        assert label.ome.extensionManifest == (FRACTAL_EXTENSION_1X,)
+        traits = attributes["ome"]["traits"]
+        assert [trait["type"] for trait in traits] == [
+            "labels",
+            "https://fractal.design/v3/trait",
+            "https://fractal.design/v3/provenance",
+        ]
+        role = FractalTrait1x.model_validate(traits[1]).role
+        provenance = ProvenanceTrait1x.model_validate(traits[2])
+    assert role == "label"
+    assert provenance.task == result.job.task
+    assert provenance.nodes == result.job.nodes
