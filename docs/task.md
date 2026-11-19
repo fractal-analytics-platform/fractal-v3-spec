@@ -1,0 +1,202 @@
+# Task
+
+| module | where the shape exists | shapes | schema |
+| --- | --- | --- | --- |
+| [`common.py`](../src/fractal_spec/models/task/common.py) | every version and the server | `TaskDefinition`, `NodeArgument`, `Accepts` | [`task-definition`](../schemas/task-definition.schema.json) |
+| | | `Job`, `TaskRef` | [`job`](../schemas/job.schema.json) |
+| | | `TaskInput` | [`task-input`](../schemas/task-input.schema.json) |
+
+The resolved node reference, `ResolvedNodeRef`, is a shape of the [node](node.md)
+chapter.
+
+The shapes are the same for every OME-Zarr version. A task definition is for one
+version.
+
+## Purpose
+
+A task developer writes a task that takes nodes and parameters as input (T1). The
+developer needs a small interface: what to declare about the task, and what the task
+receives when it runs.
+
+This chapter defines the task definition and the job. The task definition is what a
+task package declares about one task, for one OME-Zarr version. The job is what the engine makes for one run of a task.
+
+This chapter covers the input of a task only. The [changeset](changeset.md) chapter
+defines what a task returns.
+
+## Mechanism
+
+### The task definition
+
+A task is a command-line program (CLI). The command is the line that starts it. Each node that the task takes is a node argument with a name. Each
+other value that the task takes is a parameter. The parameters of a task are one JSON
+object.
+
+The task definition declares five things:
+
+- the name of the task,
+- the command that runs the task,
+- the OME-Zarr version that the task definition is for,
+- each node argument: the node type that it accepts, and if it is optional,
+- the parameters, as one JSON Schema.
+
+One or more node arguments are not optional, so a task always has an input.
+
+A task definition is for one OME-Zarr version, because the types of the nodes and the
+node arguments of a task can differ between versions. A task that writes two versions
+has two task definitions with the same name. This is the definition of `describe` for
+1.x:
+
+```python
+TaskDefinition(
+    name="describe",
+    command="describe",
+    ome_zarr_version="1.0",
+    nodes={
+        "image": NodeArgument(accepts=Accepts(type="multiscale")),
+        "well": NodeArgument(accepts=Accepts(type="collection"), optional=True),
+    },
+    parameters={"type": "object", "properties": {"word": {"type": "string"}}},
+)
+```
+
+### The job
+
+A job is one run of a task. The job names the task and its command, the OME-Zarr version,
+the folder of the dataset, one node for each node argument, and the values of the
+parameters. The version in the job is for the framework. The task does not
+receive it.
+
+The engine makes a job from three things: the task definition for the OME-Zarr version
+of the dataset, the dataset record, and one node record for each node argument. The job
+takes the folder and the OME-Zarr version from the dataset record. The engine reads the
+type of each node from its node record and not from the disk, so the engine opens no
+file.
+
+The engine is the logic of a run. The server is the service that keeps the database. The
+two are separate parts, so that a workflow can run from the Fractal server and also from
+another place. The engine needs only the task definitions and the records.
+
+The job also has an id, the package and the version of the task, and the values of the
+parameters. This chapter does not say where they come from.
+
+The engine refuses the job in four cases:
+
+- the task definition is not for the OME-Zarr version of the dataset,
+- a record is given for a name that is not a node argument,
+- a node argument that is not optional has no record,
+- the type of a record is not the type that the node argument accepts.
+
+The job holds a node reference for each node, not the record. An optional node argument
+without a node is empty in the job.
+
+### The task input
+
+The harness and the task are two processes. They exchange JSON documents and nothing
+else, so a task can be in any language.
+
+For one job, the harness does two things:
+
+1. It writes the task input, a JSON document, in a file.
+2. It runs the command of the task with two more arguments: the file of the task input,
+   and the file where the task must write its task output.
+
+```
+describe  <file of the task input>  <file of the task output>
+```
+
+The task input holds a resolved node reference for each node argument, and the values of
+the parameters. A node reference is relative to the dataset, so one place must bring the
+two together, and the harness runs every task. A resolved node reference is a node
+reference with two more things: the folder of the dataset, and the two joined.
+
+```json
+{
+  "nodes": {
+    "image": {
+      "path": "plate.zarr/A/1/0",
+      "id": null,
+      "dataset": "/data/screen",
+      "absolute_path": "/data/screen/plate.zarr/A/1/0"
+    },
+    "well": null
+  },
+  "parameters": {"word": "picture"}
+}
+```
+
+The task opens `absolute_path`, and joins nothing. The task can also read `path`, which
+is still relative to the dataset. An optional node argument without a node is `null`.
+
+The task input is the same in 0.x and in 1.x. It does not give the OME-Zarr version. A
+task always opens an input, and the document of the input states its version. So the task
+reads the version there, and writes each new node in that version. The input of a
+converter is the dataset, and the document of the dataset has the version also when the
+dataset is empty.
+
+A task that ends with an error fails its job.
+
+The contract of a task is the command and the two documents. A developer can run a task
+with no framework: write a task input by hand and run the command.
+
+### The contract of a task
+
+A task is the code of a task developer, and Fractal runs the code as it is. Fractal
+cannot stop a task that changes or deletes a file. So Fractal states a contract, checks
+what is cheap to check, and promises nothing for a task that breaks the contract.
+
+A task must do five things:
+
+- create nodes only, and not change or delete a node that exists,
+- write each new node in the OME-Zarr version of its input, in the folder that the rule
+  of the version gives,
+- write one changeset for each new node, and no changeset for another node,
+- write each path of a changeset relative to the dataset, and inside the dataset,
+- write nothing else in the dataset.
+
+The harness and the apply check a task in five ways. The [changeset](changeset.md) and
+[apply](apply.md) chapters describe each check.
+
+- The task output follows its schema.
+- Each new node is on disk.
+- The collection of each new node has a node record.
+- Each new node has no node record yet.
+- Each new node is in the OME-Zarr version of the dataset, in the folder that the version
+  gives.
+
+These checks find mistakes. They do not find every broken contract. When a task breaks
+the contract, the dataset can be wrong, and Fractal can fail to see it.
+
+### OME-Zarr 0.5
+
+The type of a 0.x node is its role, so a node argument accepts a `plate`, a `well`, an
+`image`, a `label` or a `table`. No 0.5 node argument accepts a general collection.
+
+```python
+TaskDefinition(
+    name="describe",
+    command="describe",
+    ome_zarr_version="0.5",
+    nodes={
+        "image": NodeArgument(accepts=Accepts(type="image")),
+        "well": NodeArgument(accepts=Accepts(type="well"), optional=True),
+    },
+    parameters={"type": "object", "properties": {"word": {"type": "string"}}},
+)
+```
+
+### OME-Zarr 1.x
+
+A node argument accepts a `collection`, a `multiscale` or a custom type. A 1.x node
+reference can name an inlined node, with the id of the node.
+
+## Witness
+
+[`mock/witnesses/task_05.py`](../mock/witnesses/task_05.py) and
+[`mock/witnesses/task_1x.py`](../mock/witnesses/task_1x.py), one script for each
+OME-Zarr version.
+
+```
+uv run python -m mock.witnesses.task_05
+uv run python -m mock.witnesses.task_1x
+```

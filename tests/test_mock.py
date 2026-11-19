@@ -1,0 +1,210 @@
+"""The mock runs from start to end, for OME-Zarr 0.5 and 1.x, and every
+document that it writes follows its model."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from fractal_spec.models.changeset.v0x import FractalBlock0x, JobResult0x, TaskOutput0x
+from fractal_spec.models.changeset.v1x import JobResult1x, ProvenanceTrait1x, TaskOutput1x
+from fractal_spec.models.node.common import NodeRef
+from fractal_spec.models.node.v0x import DatasetDocument0x
+from fractal_spec.models.node.v1x import (
+    FRACTAL_EXTENSION_1X,
+    CollectionDocument1x,
+    FractalTrait1x,
+    NodeDocument1x,
+)
+from fractal_spec.models.task.common import Job, TaskInput
+from mock.witnesses import (
+    apply_05,
+    apply_1x,
+    changeset_05,
+    changeset_1x,
+    node_05,
+    node_1x,
+    task_05,
+    task_1x,
+)
+
+VERSIONS = ["0.5", "1.0"]
+NODE = {"0.5": node_05, "1.0": node_1x}
+TASK = {"0.5": task_05, "1.0": task_1x}
+CHANGESET = {"0.5": changeset_05, "1.0": changeset_1x}
+APPLY = {"0.5": apply_05, "1.0": apply_1x}
+
+IMAGE = {"0.5": "plate.zarr/A/1/0", "1.0": "plate/A1/0.zarr"}
+INSIDE = {"0.5": "plate.zarr/A/1/0", "1.0": "plate/A1"}  # what holds the new label
+LABEL = {"0.5": "plate.zarr/A/1/0/labels/nuclei", "1.0": "plate/A1/0_nuclei.zarr"}
+
+
+def read(file: Path) -> dict:
+    return json.loads(file.read_text())
+
+
+# --- node ----------------------------------------------------------------------
+
+
+def test_node_05_the_dataset_document_and_one_node_for_each_folder(tmp_path):
+    _, records = node_05.build(str(tmp_path / "dataset"))
+    document = read(tmp_path / "dataset" / "fractal_dataset.json")
+    listed = DatasetDocument0x.model_validate(document).fractal.nodes
+    assert [entry.name for entry in listed] == ["plate"]
+    assert len({record.path for record in records}) == len(records) == 4
+    assert [record.type for record in records] == ["collection", "plate", "well", "image"]
+    assert all(record.type == record.fractal.role for record in records[1:])
+
+
+def test_node_1x_every_collection_follows_the_model(tmp_path):
+    node_1x.build(str(tmp_path / "dataset"))
+    dataset = tmp_path / "dataset"
+    for folder, listed in [("", ["plate"]), ("plate", ["A1"]), ("plate/A1", ["0"])]:
+        document = CollectionDocument1x.model_validate(read(dataset / folder / "collection.json"))
+        assert [entry.name for entry in document.ome.nodes] == listed
+    well = read(dataset / "plate/A1/collection.json")["ome"]
+    assert [trait["type"] for trait in well["traits"]] == [
+        "well",
+        "https://fractal.design/v3/trait",
+    ]
+    image = NodeDocument1x.model_validate(read(dataset / "plate/A1/0.zarr/zarr.json")["attributes"])
+    assert image.ome.extensionManifest == (FRACTAL_EXTENSION_1X,)
+    assert FractalTrait1x.model_validate(image.ome.traits[0].model_dump()).role == "image"
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_node_only_the_dataset_record_has_an_absolute_folder(tmp_path, version):
+    here, first = NODE[version].build(str(tmp_path / "here"))
+    there, second = NODE[version].build(str(tmp_path / "there"))
+    assert first == second
+    assert first[0].path == "."
+    assert (here.folder, there.folder) == (str(tmp_path / "here"), str(tmp_path / "there"))
+
+
+# --- task ----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_task_the_harness_runs_the_command_with_a_task_input(tmp_path, version):
+    done, _ = TASK[version].run(str(tmp_path))
+    (job, with_well, printed), (_, without_well, printed_2) = done
+    assert Job.model_validate_json(job.model_dump_json()) == job
+    assert job.nodes["image"] == NodeRef(path=IMAGE[version])
+
+    image = TaskInput.model_validate(with_well).nodes["image"]
+    assert image.absolute_path == f"{tmp_path}/dataset/{IMAGE[version]}"
+    assert printed == f"image 0 is OME-Zarr {version}, in a well"
+
+    assert without_well["nodes"]["well"] is None
+    assert without_well["parameters"] == {"word": "picture"}
+    assert printed_2 == f"picture 0 is OME-Zarr {version}, no well given"
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_task_a_job_that_the_definition_does_not_allow_is_refused(tmp_path, version):
+    _, reasons = TASK[version].run(str(tmp_path))
+    accepted, given = ("image", "well") if version == "0.5" else ("multiscale", "collection")
+    assert reasons == [
+        "describe needs a node for image",
+        f"image accepts a {accepted}, not a {given}",
+        "describe has no node argument plate",
+    ]
+
+
+# --- changeset -----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_changeset_the_task_returns_one_changeset_and_lists_nothing(tmp_path, version):
+    result = CHANGESET[version].run(str(tmp_path))
+    (change,) = result.changesets
+    assert change.inside == NodeRef(path=INSIDE[version])
+    assert (change.path if version == "0.5" else change.node.path) == LABEL[version]
+    assert set(result.job.nodes) == ({"image"} if version == "0.5" else {"image", "container"})
+
+    work = tmp_path / "work"
+    output = TaskOutput0x if version == "0.5" else TaskOutput1x
+    assert output.model_validate(read(work / "jobs/j1/output.json")).changesets == (change,)
+    job_result = JobResult0x if version == "0.5" else JobResult1x
+    assert job_result.model_validate(read(work / "results/j1.json")) == result
+
+    dataset = tmp_path / "dataset"
+    assert (dataset / LABEL[version] / "zarr.json").exists()
+    if version == "0.5":
+        assert not (dataset / IMAGE[version] / "labels" / "zarr.json").exists()
+    else:
+        well = read(dataset / INSIDE[version] / "collection.json")
+        assert [entry["name"] for entry in well["ome"]["nodes"]] == ["0"]
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_changeset_the_harness_writes_the_provenance_on_the_new_node(tmp_path, version):
+    result = CHANGESET[version].run(str(tmp_path))
+    attributes = read(tmp_path / "dataset" / LABEL[version] / "zarr.json")["attributes"]
+    if version == "0.5":
+        block = FractalBlock0x.model_validate(attributes["fractal"])
+        role, provenance = block.role, block.provenance
+    else:
+        label = NodeDocument1x.model_validate(attributes)
+        assert label.ome.extensionManifest == (FRACTAL_EXTENSION_1X,)
+        traits = attributes["ome"]["traits"]
+        assert [trait["type"] for trait in traits] == [
+            "labels",
+            "https://fractal.design/v3/trait",
+            "https://fractal.design/v3/provenance",
+        ]
+        role = FractalTrait1x.model_validate(traits[1]).role
+        provenance = ProvenanceTrait1x.model_validate(traits[2])
+    assert role == "label"
+    assert provenance.task == result.job.task
+    assert provenance.nodes == result.job.nodes
+
+
+# --- apply ---------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_apply_the_new_node_is_listed_and_has_a_node_record(tmp_path, version):
+    dataset, _, result = APPLY[version].run(str(tmp_path))
+    if version == "0.5":
+        labels = read(Path(dataset.folder) / IMAGE[version] / "labels" / "zarr.json")
+        assert labels["attributes"]["ome"]["labels"] == ["nuclei"]
+    else:
+        well = CollectionDocument1x.model_validate(
+            read(Path(dataset.folder) / INSIDE[version] / "collection.json")
+        )
+        assert [entry.name for entry in well.ome.nodes] == ["0", "nuclei"]
+
+    (record,) = result.records
+    assert (record.path, record.type, record.fractal.role) == (
+        LABEL[version],
+        "label" if version == "0.5" else "multiscale",
+        "label",
+    )
+    assert record.parent == NodeRef(path=INSIDE[version])
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_apply_a_refused_changeset_and_a_failed_job_list_nothing(tmp_path, version):
+    _, _, result = APPLY[version].run(str(tmp_path))
+    (refusal,) = result.refused
+    holder = "an image" if version == "0.5" else "a collection"
+    assert (refusal.job, refusal.reason) == ("j2", f"nowhere is not {holder} of the dataset")
+    assert refusal.path == LABEL[version].replace("nuclei", "cells")
+
+    results = tmp_path / "work" / "results"
+    assert sorted(file.name for file in results.iterdir()) == ["j1.json", "j2.json"]
+    assert "the task failed" in (tmp_path / "work/jobs/j3/log.txt").read_text()
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_apply_a_second_apply_with_the_same_records_changes_nothing(tmp_path, version):
+    dataset, records, first = APPLY[version].run(str(tmp_path))
+    apply_step = {"0.5": apply_05.apply_step, "1.0": apply_1x.apply_step}[version]
+    holder = Path(dataset.folder) / INSIDE[version]
+    list_file = holder / "labels/zarr.json" if version == "0.5" else holder / "collection.json"
+    before = list_file.read_text()
+
+    second = apply_step(dataset, records, f"{tmp_path}/work/results")
+    assert second == first
+    assert list_file.read_text() == before

@@ -1,0 +1,86 @@
+# Glossary
+
+The technical words of the specification. A word has one meaning. A word enters this
+file before a text uses it.
+
+- **Node**: one thing in a dataset that has a type and a name, for example an image or a
+  plate.
+- **Collection**: a node that holds other nodes. In 1.x no other type of node holds a
+  node. In 0.5 a plate, a well and an image also hold nodes.
+- **Dataset**: the collection at the root. The dataset exists before any job and has no
+  parent.
+- **Parent**: the node that holds a node.
+- **Document**: the file that keeps the metadata of a node.
+- **List**: a node lists another node when the document of the first names the second.
+- **Entry**: one listed node in the document of a collection or of a 0.x dataset.
+- **Inlined node**: a 1.x node that has no document of its own. The document of another
+  node holds the inlined node.
+- **Node reference**: the folder of a document, relative to the dataset, and, for an
+  inlined node, the id of the node in that document.
+- **Resolved node reference**: a node reference with the folder of the dataset and the
+  two joined. The harness writes one in the task input for each node argument.
+- **Path**: where a document is, in an entry: a type, a format and a location.
+- **Trait**: a typed statement of what a node is for, for example `plate` or `well`. A
+  1.x node has a list of traits. A 0.x node has none.
+- **Fractal trait**: the trait that Fractal owns. The Fractal trait holds a role and free
+  values.
+- **Extension**: a set of custom types that a URI names. A 1.x document names each
+  extension that it uses.
+- **Role**: what a node is to Fractal, for example `plate` or `label`.
+- **Component**: a modular part of the Fractal framework that the team of Fractal writes,
+  for example the engine or the harness. A component exchanges only JSON documents with
+  the other components.
+- **External component**: a part that a task developer writes and Fractal runs: a task or
+  a task package.
+- **Chapter**: one unit of the specification: its models, its document and its witness.
+  The chapters are node, task, changeset and apply.
+- **Concept**: an object that the components handle. A concept has a schema.
+- **Server**: the service of Fractal. The server keeps the database and holds no logic of a run. The
+  specification does not describe the rest of the server yet.
+- **Engine**: the part of Fractal that holds the logic of a run. The engine makes the
+  jobs. It is separate from the server.
+- **Framework**: every part of Fractal that is not a task: the server, the engine, the harness and the
+  system tasks.
+- **Database**: where the server keeps the records.
+- **Record**: what the server keeps in the database. A record is a node record or a
+  dataset record.
+- **Node record**: the record of one node.
+- **Dataset record**: the record of one dataset: its name, its absolute folder and its
+  OME-Zarr version.
+- **Task**: a command-line program (CLI) that takes nodes and creates nodes.
+- **Command**: the line that starts the program of a task, for example `segment`. The
+  task definition holds it.
+- **Task package**: a package that holds tasks and their task definitions.
+- **Task definition**: what a task package declares about one task, for one OME-Zarr
+  version.
+- **Node argument**: one named input of a task that takes a node.
+- **Harness**: the process that runs the task of one job, with the command of the task.
+- **Task input**: the JSON document that the harness writes for the task of one job.
+- **Task output**: the JSON document that a task writes for the harness. It holds the
+  changesets.
+- **Parameter**: one named input of a task that is not a node.
+- **Contract**: what a task must do so that Fractal can keep the dataset correct.
+- **Job**: one run of a task on the nodes that the job gives it.
+- **Converter**: a task that makes nodes from data outside the dataset.
+- **Changeset**: what a task returns for one new node: what the node is, where the task
+  wrote it, and which node the new node goes inside.
+- **Provenance**: where a node comes from: the task that made it, with the values of the
+  parameters and the inputs of the job.
+- **Fractal block**: the key `fractal` in the document of a 0.x node. The Fractal block
+  holds the Fractal trait and the provenance.
+- **Job result**: the document that the harness gives for one job: the job and its
+  changesets.
+- **Workflow**: an ordered list of steps.
+- **Step**: one task in a workflow, and the jobs that run it.
+- **System task**: a job of Fractal itself that runs where the dataset is. The apply is a
+  system task.
+- **Apply**: short for apply changesets, the system task that applies the changesets of a
+  step. It lists the new nodes and makes their node records, from the job results.
+- **Apply result**: what the apply gives to the server for one step: the new node records
+  and the refusals.
+- **Refusal**: one changeset that the apply did not accept, with the reason.
+- **Witness**: a script in `mock/witnesses/` that shows a chapter at work, for one OME-Zarr
+  version.
+- **0.x**: an OME-Zarr version before 1.0. Today the specification covers 0.5.
+- **1.x**: OME-Zarr with collections, as the revision of RFC-8 defines them. The models
+  name the version `1.0`.

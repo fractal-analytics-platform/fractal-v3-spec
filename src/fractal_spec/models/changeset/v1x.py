@@ -1,0 +1,75 @@
+"""The changeset shapes of a 1.x dataset only.
+
+A 1.x changeset has one type for every node, because 1.x lists every node in
+the same way. The provenance trait is what the harness writes on a new 1.x
+node, beside the Fractal trait.
+"""
+
+from typing import Literal
+
+from fractal_spec.models.base import Model
+from fractal_spec.models.changeset.common import Provenance
+from fractal_spec.models.node.common import FractalTrait, NodeRef, NodeType
+from fractal_spec.models.node.v1x import FRACTAL_EXTENSION
+from fractal_spec.models.task.common import Job
+
+FRACTAL_PROVENANCE = FRACTAL_EXTENSION + "provenance"
+"""The type of the provenance trait on a 1.x node."""
+
+
+class CreatedNode1x(Model):
+    """A node that a task wrote on a 1.x disk. The node has a document of its
+    own."""
+
+    type: NodeType
+    """The type of the node."""
+
+    id: str
+    """The id of the node. The task creates the id."""
+
+    name: str | None = None
+    """The name of the node."""
+
+    path: str
+    """The folder where the task wrote the node, relative to the dataset."""
+
+    fractal: FractalTrait = FractalTrait()
+    """The Fractal trait that the task gives to the node."""
+
+
+class Changeset1x(Model):
+    """A 1.x changeset: the task made one node of any type."""
+
+    type: Literal["add_node"]
+    """The one type of 1.x changeset."""
+
+    node: CreatedNode1x
+    """The new node."""
+
+    inside: NodeRef
+    """The collection that the new node goes inside."""
+
+
+class TaskOutput1x(Model):
+    """The task output of a task on a 1.x dataset: the document that the task
+    writes for the harness."""
+
+    changesets: tuple[Changeset1x, ...]
+    """One changeset for each new node."""
+
+
+class JobResult1x(Model):
+    """The job result of a job on a 1.x dataset."""
+
+    job: Job
+    """The job."""
+
+    changesets: tuple[Changeset1x, ...]
+    """One changeset for each new node."""
+
+
+class ProvenanceTrait1x(Provenance):
+    """The provenance, as one trait of a 1.x node."""
+
+    type: Literal["https://fractal.design/v3/provenance"]
+    """The type of the trait."""

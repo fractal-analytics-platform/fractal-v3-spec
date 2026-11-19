@@ -1,0 +1,148 @@
+# Changeset
+
+| module | where the shape exists | shapes | schema |
+| --- | --- | --- | --- |
+| [`common.py`](../src/fractal_spec/models/changeset/common.py) | every version | `Provenance` | |
+| [`v0x.py`](../src/fractal_spec/models/changeset/v0x.py) | a 0.x dataset only | `Changeset0x`, `TaskOutput0x` | [`task-output-0x`](../schemas/task-output-0x.schema.json) |
+| | | `JobResult0x` | [`job-result-0x`](../schemas/job-result-0x.schema.json) |
+| | | `FractalBlock0x` | [`fractal-block-0x`](../schemas/fractal-block-0x.schema.json) |
+| [`v1x.py`](../src/fractal_spec/models/changeset/v1x.py) | a 1.x dataset only | `Changeset1x`, `CreatedNode1x`, `TaskOutput1x` | [`task-output-1x`](../schemas/task-output-1x.schema.json) |
+| | | `JobResult1x` | [`job-result-1x`](../schemas/job-result-1x.schema.json) |
+| | | `ProvenanceTrait1x` | [`provenance-trait-1x`](../schemas/provenance-trait-1x.schema.json) |
+
+## Purpose
+
+A task makes new nodes, and the developer decides what each new node belongs to (T2).
+Each new node records where it comes from (T2).
+
+This chapter defines the changeset, the task output, the job result and the provenance.
+The changeset is what a task returns for one new node. The task output is the document
+that holds the changesets of a task. The job result is the document that the harness
+gives for one job. The provenance is what the harness writes on each new node.
+
+This chapter does not list a new node and does not make a node record.
+The [apply](apply.md) does both.
+
+## Mechanism
+
+### Who writes what
+
+Three parts write on disk, and each part writes in its own place.
+
+- The task writes each new node, in its folder. The task writes on no other node, so the
+  jobs of one step can run at the same time.
+- The harness writes what Fractal states on each new node: the Fractal trait and the
+  provenance. The harness has the job and the changesets, and needs nothing else.
+- The [apply](apply.md) writes on the node that lists the new node.
+
+### The task
+
+A task writes its task output, a JSON document, in the file that the harness names. The
+task output holds a list of changesets, one for each new node. A changeset says what the
+new node is, where the task wrote it, and which node the new node goes inside. Each
+path in a changeset is relative to the dataset.
+
+A task that makes a node receives, as an input, the node that the new node goes inside.
+In 1.x that node is a collection. In 0.5 it is the image of a label. So the changeset
+always names that node, and the apply finds nothing itself.
+
+One command can serve 0.x and 1.x, with one task definition for each version. The task
+reads the OME-Zarr version from an input. Then the
+task writes each new node, and its changeset, in that version.
+
+The task chooses the folder of each new node, by the rule of the version. In 0.x the role
+of the node fixes the folder. In 1.x the folder is free.
+
+### The harness
+
+The harness runs the command of the task and then reads the task output. The harness
+refuses a task output that does not hold the changesets of the OME-Zarr version of the
+job. The harness also refuses a changeset for a node that the task did not write. A
+refused job has no job result.
+
+For each changeset, the harness writes the Fractal trait and the provenance on the new
+node. The provenance holds three things from the job:
+
+- the task and the version of its task package,
+- the values of the parameters,
+- the inputs: the node of each node argument, by name.
+
+Every new node of a job has the same provenance, because the provenance is the job. The
+task states nothing about it.
+
+Then the harness gives the job result: the job and its changesets, in one JSON document.
+
+### OME-Zarr 0.5
+
+A 0.x changeset has one type for each role, because 0.x lists each role in its own way.
+The types are `add_image`, `add_label` and `add_table`. The role fixes the folder of the
+new node and the node that it goes inside. A label goes inside its image, and its folder
+is `<image>/labels/<name>`.
+
+So in 0.5 the task receives the image only, and `inside` is that image. No other node is
+correct.
+
+```json
+{
+  "type": "add_label",
+  "name": "nuclei",
+  "path": "plate.zarr/A/1/0/labels/nuclei",
+  "inside": {"path": "plate.zarr/A/1/0"}
+}
+```
+
+0.x has no traits. The harness writes the Fractal block in the document of the new node,
+under the key `fractal` beside `ome`. The Fractal block holds the role, the free values
+and the provenance. The harness takes the role from the type of the changeset.
+
+```json
+"fractal": {
+  "role": "label",
+  "values": {},
+  "provenance": {
+    "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
+    "parameters": {},
+    "nodes": {
+      "image": {"path": "plate.zarr/A/1/0", "id": null}
+    }
+  }
+}
+```
+
+### OME-Zarr 1.x
+
+A 1.x changeset has one type, `add_node`, because 1.x lists every node in the same way.
+The new node can have any type and any role, and can go inside any collection. For
+example, a label can go inside the well of its image.
+
+```json
+{
+  "type": "add_node",
+  "node": {
+    "type": "multiscale",
+    "id": "9d64ac2c-9a8c-4208-8b61-ca8921561ba2",
+    "name": "nuclei",
+    "path": "plate/A1/0_nuclei.zarr",
+    "fractal": {"role": "label"}
+  },
+  "inside": {"path": "plate/A1"}
+}
+```
+
+The folder of a 1.x node is free. The task creates the id of the new node,
+because the task writes the document of the node and the document holds the id.
+
+The harness writes two traits in the document of the new node: the Fractal trait and the
+provenance trait, with the type `https://fractal.design/v3/provenance`. The harness also
+names the Fractal extension in the `extensionManifest` of the document.
+
+## Witness
+
+[`mock/witnesses/changeset_05.py`](../mock/witnesses/changeset_05.py) and
+[`mock/witnesses/changeset_1x.py`](../mock/witnesses/changeset_1x.py), one script for each
+OME-Zarr version.
+
+```
+uv run python -m mock.witnesses.changeset_05
+uv run python -m mock.witnesses.changeset_1x
+```

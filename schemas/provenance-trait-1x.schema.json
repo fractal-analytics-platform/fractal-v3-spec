@@ -1,0 +1,107 @@
+{
+  "$defs": {
+    "JsonValue": {},
+    "NodeRef": {
+      "additionalProperties": false,
+      "description": "A node reference: where a node is.",
+      "properties": {
+        "path": {
+          "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
+          "title": "Path",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
+          "title": "Id"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "NodeRef",
+      "type": "object"
+    },
+    "TaskRef": {
+      "additionalProperties": false,
+      "description": "A task at one version of its task package.",
+      "properties": {
+        "package": {
+          "description": "The name of the task package.",
+          "title": "Package",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the task.",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the task package.",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "package",
+        "name",
+        "version"
+      ],
+      "title": "TaskRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The provenance, as one trait of a 1.x node.",
+  "properties": {
+    "task": {
+      "$ref": "#/$defs/TaskRef",
+      "description": "The task that made the node."
+    },
+    "parameters": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "description": "The values of the parameters of the job.",
+      "title": "Parameters",
+      "type": "object"
+    },
+    "nodes": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/NodeRef"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "description": "The inputs of the job: the node of each node argument, by name.",
+      "title": "Nodes",
+      "type": "object"
+    },
+    "type": {
+      "const": "https://fractal.design/v3/provenance",
+      "description": "The type of the trait.",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "task",
+    "parameters",
+    "nodes",
+    "type"
+  ],
+  "title": "ProvenanceTrait1x",
+  "type": "object"
+}

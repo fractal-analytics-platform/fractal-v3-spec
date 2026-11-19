@@ -1,0 +1,80 @@
+"""The witness of the apply chapter, for OME-Zarr 1.x.
+
+Three jobs of one step run on the dataset of the node witness:
+
+- ``j1`` makes a label. The apply lists the label and makes its node record.
+- ``j2`` makes a label, and its job result says that the label goes inside a
+  collection that the dataset does not have. The apply refuses its changeset.
+- ``j3`` fails. It leaves no job result, so the apply does not see it.
+
+See ``docs/apply.md``.
+
+    uv run python -m mock.witnesses.apply_1x
+"""
+
+import json
+import shutil
+from pathlib import Path
+
+from fractal_spec.models.apply.common import ApplyResult
+from fractal_spec.models.node.db import DatasetRecord, NodeRecord
+from fractal_spec.models.task.common import TaskRef
+from mock.framework.apply_1x import apply_step
+from mock.framework.harness_1x import TaskFailed, run_job
+from mock.framework.job import make_job
+from mock.tasks.segment_1x import DEFINITION
+from mock.witnesses.node_1x import build
+
+OUT = Path(__file__).parent / "out" / "apply_1x"
+
+
+def run(root: str) -> tuple[DatasetRecord, list[NodeRecord], ApplyResult]:
+    """Write the dataset in ``<root>/dataset``, run the three jobs of the step,
+    then apply the step. Return the dataset record, the node records before
+    the step, and the apply result."""
+    dataset, records = build(f"{root}/dataset")
+    image = next(record for record in records if record.fractal.role == "image")
+    well = next(record for record in records if record.fractal.role == "well")
+    nodes = {"image": image, "container": well}
+    task = TaskRef(package="example-tasks", name="segment", version="1.0.0")
+    work = f"{root}/work"
+
+    # 1. j1 makes the label ``nuclei``.
+    run_job(make_job(DEFINITION, task, "j1", dataset, nodes), work)
+
+    # 2. j2 makes the label ``cells``. Then the script changes its job result
+    #    by hand, as if the task had named a collection that is not in the
+    #    dataset.
+    run_job(make_job(DEFINITION, task, "j2", dataset, nodes, {"label_name": "cells"}), work)
+    file = Path(work) / "results" / "j2.json"
+    job_result = json.loads(file.read_text())
+    job_result["changesets"][0]["inside"]["path"] = "nowhere"
+    file.write_text(json.dumps(job_result, indent=2) + "\n")
+
+    # 3. j3 fails: its command ends with an error. A job that fails leaves no
+    #    job result.
+    fails = DEFINITION.model_copy(
+        update={"command": "python -c \"raise SystemExit('the task failed')\""}
+    )
+    try:
+        run_job(make_job(fails, task, "j3", dataset, nodes), work)
+    except TaskFailed as error:
+        print(f"j3 failed: {error}")
+
+    # 4. The apply runs once, after the jobs of the step.
+    result = apply_step(dataset, records, f"{work}/results")
+
+    # 5. What the apply did: the list on disk, the new record, the refusal.
+    collection = json.loads(Path(f"{dataset.folder}/{well.path}/collection.json").read_text())
+    print(f"the well lists {[entry['name'] for entry in collection['ome']['nodes']]}")
+    for record in result.records:
+        print(f"new node record: {record.type} {record.path}, parent {record.parent.path}")
+    for refusal in result.refused:
+        print(f"refused, {refusal.job}: {refusal.reason}")
+
+    return dataset, records, result
+
+
+if __name__ == "__main__":
+    shutil.rmtree(OUT, ignore_errors=True)
+    run(str(OUT))

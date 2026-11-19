@@ -1,0 +1,178 @@
+{
+  "$defs": {
+    "FractalTrait": {
+      "additionalProperties": false,
+      "description": "The Fractal trait: what Fractal states about a node.",
+      "properties": {
+        "role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What the node is to Fractal. In 0.x the role is one of a closed list. In 1.x the role is free.",
+          "title": "Role"
+        },
+        "values": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "Free values of the node, for example the row of a well.",
+          "title": "Values",
+          "type": "object"
+        }
+      },
+      "title": "FractalTrait",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "NodeRecord": {
+      "additionalProperties": false,
+      "description": "A node record: what the server knows about one node.",
+      "properties": {
+        "path": {
+          "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
+          "title": "Path",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
+          "title": "Id"
+        },
+        "type": {
+          "description": "The type of the node.",
+          "title": "Type",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the node.",
+          "title": "Name",
+          "type": "string"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NodeRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The node that holds the node. It is empty for the dataset."
+        },
+        "fractal": {
+          "$ref": "#/$defs/FractalTrait",
+          "default": {
+            "role": null,
+            "values": {}
+          },
+          "description": "The Fractal trait of the node."
+        }
+      },
+      "required": [
+        "path",
+        "type",
+        "name"
+      ],
+      "title": "NodeRecord",
+      "type": "object"
+    },
+    "NodeRef": {
+      "additionalProperties": false,
+      "description": "A node reference: where a node is.",
+      "properties": {
+        "path": {
+          "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
+          "title": "Path",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
+          "title": "Id"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "NodeRef",
+      "type": "object"
+    },
+    "Refusal": {
+      "additionalProperties": false,
+      "description": "A refusal: one changeset that the apply did not accept.",
+      "properties": {
+        "job": {
+          "description": "The id of the job that returned the changeset.",
+          "title": "Job",
+          "type": "string"
+        },
+        "path": {
+          "description": "The folder of the new node that the changeset names, relative to the dataset.",
+          "title": "Path",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why the apply refused the changeset.",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job",
+        "path",
+        "reason"
+      ],
+      "title": "Refusal",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "An apply result: what the apply gives to the server for one step.",
+  "properties": {
+    "records": {
+      "description": "One node record for each new node that the apply listed.",
+      "items": {
+        "$ref": "#/$defs/NodeRecord"
+      },
+      "title": "Records",
+      "type": "array"
+    },
+    "refused": {
+      "description": "The changesets that the apply refused. The apply listed none of them.",
+      "items": {
+        "$ref": "#/$defs/Refusal"
+      },
+      "title": "Refused",
+      "type": "array"
+    }
+  },
+  "required": [
+    "records",
+    "refused"
+  ],
+  "title": "ApplyResult",
+  "type": "object"
+}

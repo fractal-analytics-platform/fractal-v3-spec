@@ -1,0 +1,97 @@
+"""The apply for OME-Zarr 0.5: list the new nodes of a step and make their
+node records.
+
+The apply runs once for a step, after every job of the step has ended, as one
+process. 0.x lists each role in its own way, so the apply has one function for
+each type of changeset. Each function does three things, in this order: check,
+list, record. See ``docs/apply.md``. The specification has one 0.x rule so far,
+for ``add_label``.
+"""
+
+import json
+from pathlib import Path
+
+from fractal_spec.models.apply.common import ApplyResult, Refusal
+from fractal_spec.models.changeset.v0x import Changeset0x, JobResult0x
+from fractal_spec.models.node.common import FractalTrait
+from fractal_spec.models.node.db import DatasetRecord, NodeRecord
+
+
+class Refused(Exception):
+    """The apply does not accept this changeset. The message is the reason."""
+
+
+def apply_step(dataset: DatasetRecord, records: list[NodeRecord], results: str) -> ApplyResult:
+    """Apply the job results in the folder ``results`` to ``dataset``.
+    ``records`` are the node records of the dataset before the step."""
+    new_records = []
+    refused = []
+
+    # Read the job results in the order of the jobs: j9 before j10.
+    files = sorted(Path(results).glob("*.json"), key=lambda file: (len(file.stem), file.stem))
+    for file in files:
+        job_result = JobResult0x.model_validate_json(file.read_text())
+        for change in job_result.changesets:
+            known = [*records, *new_records]
+            try:
+                # One function for each type of changeset. The list is closed.
+                if change.type == "add_label":
+                    record = apply_label(dataset, known, change)
+                else:
+                    raise Refused(f"the apply has no rule for {change.type}")
+            except Refused as reason:
+                # A refused changeset lists nothing. The apply continues.
+                refused.append(
+                    Refusal(job=job_result.job.job, path=change.path, reason=str(reason))
+                )
+            else:
+                new_records.append(record)
+
+    return ApplyResult(records=new_records, refused=refused)
+
+
+def apply_label(dataset: DatasetRecord, known: list[NodeRecord], change: Changeset0x) -> NodeRecord:
+    """Check, list and record one new label. ``known`` are the node records of
+    the dataset so far."""
+
+    # 1. Check. A label goes inside its image, in <image>/labels/<name>. The
+    #    label must be on disk, as a 0.5 label, and must have no record yet.
+    if not any(r.path == change.inside.path and r.type == "image" for r in known):
+        raise Refused(f"{change.inside.path} is not an image of the dataset")
+    if change.path != f"{change.inside.path}/labels/{change.name}":
+        raise Refused(f"{change.path} is not <image>/labels/<name>")
+    if any(r.path == change.path for r in known):
+        raise Refused(f"{change.path} is a node of the dataset already")
+    label = Path(dataset.folder) / change.path / "zarr.json"
+    if not label.exists():
+        raise Refused(f"{change.path} is not a node on disk")
+    ome = json.loads(label.read_text())["attributes"]["ome"]
+    if ome["version"] != "0.5" or "image-label" not in ome:
+        raise Refused(f"{change.path} is not a 0.5 label")
+
+    # 2. List. The list of the labels of an image is the group <image>/labels.
+    #    The apply makes the group for the first label, and adds the name of
+    #    the label to it. The apply adds nothing when the list has the name
+    #    already, so the apply can run again.
+    labels = Path(dataset.folder) / change.inside.path / "labels" / "zarr.json"
+    if labels.exists():
+        group = json.loads(labels.read_text())
+    else:
+        group = {
+            "zarr_format": 3,
+            "node_type": "group",
+            "attributes": {"ome": {"version": "0.5", "labels": []}},
+        }
+    if change.name not in group["attributes"]["ome"]["labels"]:
+        group["attributes"]["ome"]["labels"].append(change.name)
+    labels.write_text(json.dumps(group, indent=2) + "\n")
+
+    # 3. Record. A 0.x changeset has no type and no Fractal trait: the role
+    #    gives both. The parent is the image.
+    return NodeRecord(
+        path=change.path,
+        type="label",
+        name=change.name,
+        parent=change.inside,
+        fractal=FractalTrait(role="label"),
+    )

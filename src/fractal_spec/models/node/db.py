@@ -1,0 +1,37 @@
+"""The node shapes that the server keeps. No disk holds them.
+
+The records have the same shape for every OME-Zarr version.
+"""
+
+from fractal_spec.models.base import Model
+from fractal_spec.models.node.common import FractalTrait, NodeRef, NodeType, OmeZarrVersion
+
+
+class DatasetRecord(Model):
+    """A dataset record: what the server knows about one dataset."""
+
+    name: str
+    """The name of the dataset."""
+
+    folder: str
+    """The absolute folder of the dataset. No other record holds an absolute
+    folder."""
+
+    ome_zarr_version: OmeZarrVersion
+    """The OME-Zarr version of every node in the dataset."""
+
+
+class NodeRecord(NodeRef):
+    """A node record: what the server knows about one node."""
+
+    type: NodeType
+    """The type of the node."""
+
+    name: str
+    """The name of the node."""
+
+    parent: NodeRef | None = None
+    """The node that holds the node. It is empty for the dataset."""
+
+    fractal: FractalTrait = FractalTrait()
+    """The Fractal trait of the node."""

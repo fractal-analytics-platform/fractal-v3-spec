@@ -1,0 +1,116 @@
+{
+  "$defs": {
+    "Dataset0x": {
+      "additionalProperties": false,
+      "description": "A 0.x dataset, as a collection.",
+      "properties": {
+        "type": {
+          "const": "collection",
+          "description": "A dataset is a collection.",
+          "title": "Type",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the dataset.",
+          "title": "Name",
+          "type": "string"
+        },
+        "ome_zarr_version": {
+          "const": "0.5",
+          "description": "The OME-Zarr version of every node in the dataset.",
+          "title": "Ome Zarr Version",
+          "type": "string"
+        },
+        "nodes": {
+          "description": "The nodes at the root of the dataset.",
+          "items": {
+            "$ref": "#/$defs/Entry0x"
+          },
+          "title": "Nodes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "name",
+        "ome_zarr_version",
+        "nodes"
+      ],
+      "title": "Dataset0x",
+      "type": "object"
+    },
+    "Entry0x": {
+      "additionalProperties": false,
+      "description": "One node that a 0.x dataset lists. A 0.x node has no id.",
+      "properties": {
+        "type": {
+          "description": "The type of the listed node.",
+          "title": "Type",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the listed node.",
+          "title": "Name",
+          "type": "string"
+        },
+        "path": {
+          "$ref": "#/$defs/Path",
+          "description": "Where the document of the listed node is."
+        }
+      },
+      "required": [
+        "type",
+        "name",
+        "path"
+      ],
+      "title": "Entry0x",
+      "type": "object"
+    },
+    "Path": {
+      "additionalProperties": false,
+      "description": "A path: where the document of a listed node is.",
+      "properties": {
+        "type": {
+          "description": "``zarr`` for a Zarr group, ``json`` for a JSON file.",
+          "enum": [
+            "zarr",
+            "json"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "format": {
+          "const": "relative",
+          "description": "How to read ``href``. Only ``relative`` exists.",
+          "title": "Format",
+          "type": "string"
+        },
+        "href": {
+          "description": "The location of the document, relative to the document that holds the path.",
+          "title": "Href",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "format",
+        "href"
+      ],
+      "title": "Path",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The document of a 0.x dataset, ``fractal_dataset.json``. It is not OME-Zarr.",
+  "properties": {
+    "fractal": {
+      "$ref": "#/$defs/Dataset0x",
+      "description": "The dataset."
+    }
+  },
+  "required": [
+    "fractal"
+  ],
+  "title": "DatasetDocument0x",
+  "type": "object"
+}
