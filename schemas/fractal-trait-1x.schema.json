@@ -1,0 +1,41 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "additionalProperties": false,
+  "description": "The Fractal trait, as one trait of a 1.x node.",
+  "properties": {
+    "role": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "What the node is to Fractal. In 0.x the role is one of a closed list. In 1.x the role is free.",
+      "title": "Role"
+    },
+    "values": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "description": "Free values of the node, for example the row of a well.",
+      "title": "Values",
+      "type": "object"
+    },
+    "type": {
+      "const": "https://fractal.design/v3/trait",
+      "description": "The type of the trait.",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "type"
+  ],
+  "title": "FractalTrait1x",
+  "type": "object"
+}

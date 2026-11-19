@@ -1,0 +1,164 @@
+{
+  "$defs": {
+    "Extension1x": {
+      "additionalProperties": false,
+      "description": "An extension that a document uses.",
+      "properties": {
+        "id": {
+          "description": "The id of the extension, a URI.",
+          "title": "Id",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the extension.",
+          "title": "Version",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of the extension, for a person to read.",
+          "title": "Name"
+        },
+        "schemas": {
+          "description": "The schemas of the custom types of the extension.",
+          "items": {
+            "$ref": "#/$defs/ExtensionSchema1x"
+          },
+          "minItems": 1,
+          "title": "Schemas",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "schemas"
+      ],
+      "title": "Extension1x",
+      "type": "object"
+    },
+    "ExtensionSchema1x": {
+      "additionalProperties": false,
+      "description": "A schema of the custom types of an extension.",
+      "properties": {
+        "type": {
+          "description": "The language of the schema.",
+          "enum": [
+            "jsonschema",
+            "linkml"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "url": {
+          "description": "Where the schema is.",
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "url"
+      ],
+      "title": "ExtensionSchema1x",
+      "type": "object"
+    },
+    "Node1x": {
+      "additionalProperties": true,
+      "description": "A 1.x node that is not a collection, for example a multiscale. The metadata of its type, for example the pyramid of a multiscale, is not described here, so the shape allows other fields.",
+      "properties": {
+        "version": {
+          "const": "1.0",
+          "description": "The OME-Zarr version of the node.",
+          "title": "Version",
+          "type": "string"
+        },
+        "type": {
+          "description": "The type of the node. It is not ``collection``.",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "description": "The id of the node.",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of the node, for a person to read.",
+          "title": "Name"
+        },
+        "extensionManifest": {
+          "default": [],
+          "description": "The extensions that the document uses.",
+          "items": {
+            "$ref": "#/$defs/Extension1x"
+          },
+          "title": "Extensionmanifest",
+          "type": "array"
+        },
+        "traits": {
+          "default": [],
+          "description": "The traits of the node.",
+          "items": {
+            "$ref": "#/$defs/Trait1x"
+          },
+          "title": "Traits",
+          "type": "array"
+        }
+      },
+      "required": [
+        "version",
+        "type",
+        "id"
+      ],
+      "title": "Node1x",
+      "type": "object"
+    },
+    "Trait1x": {
+      "additionalProperties": true,
+      "description": "A trait: one statement of what a node is for. The type of the trait defines the other fields of the trait.",
+      "properties": {
+        "type": {
+          "description": "The type of the trait, for example ``plate`` or ``well``.",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "Trait1x",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The document of a 1.x node that is not a collection: the attributes of the Zarr group of the node. It holds the node under the key ``ome``.",
+  "properties": {
+    "ome": {
+      "$ref": "#/$defs/Node1x",
+      "description": "The node."
+    }
+  },
+  "required": [
+    "ome"
+  ],
+  "title": "NodeDocument1x",
+  "type": "object"
+}

@@ -1,0 +1,256 @@
+{
+  "$defs": {
+    "Collection1x": {
+      "additionalProperties": false,
+      "description": "A 1.x collection.",
+      "properties": {
+        "version": {
+          "const": "1.0",
+          "description": "The OME-Zarr version of the document.",
+          "title": "Version",
+          "type": "string"
+        },
+        "type": {
+          "const": "collection",
+          "description": "The type of the node.",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "description": "The id of the collection.",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of the collection, for a person to read.",
+          "title": "Name"
+        },
+        "extensionManifest": {
+          "default": [],
+          "description": "The extensions that the document uses.",
+          "items": {
+            "$ref": "#/$defs/Extension1x"
+          },
+          "title": "Extensionmanifest",
+          "type": "array"
+        },
+        "traits": {
+          "default": [],
+          "description": "The traits of the collection.",
+          "items": {
+            "$ref": "#/$defs/Trait1x"
+          },
+          "title": "Traits",
+          "type": "array"
+        },
+        "nodes": {
+          "description": "The nodes that the collection lists.",
+          "items": {
+            "$ref": "#/$defs/Entry1x"
+          },
+          "title": "Nodes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "version",
+        "type",
+        "id",
+        "nodes"
+      ],
+      "title": "Collection1x",
+      "type": "object"
+    },
+    "Entry1x": {
+      "additionalProperties": false,
+      "description": "One node that a 1.x collection lists.",
+      "properties": {
+        "type": {
+          "description": "The type of the listed node.",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "description": "The id of the listed node.",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of the listed node, for a person to read.",
+          "title": "Name"
+        },
+        "path": {
+          "$ref": "#/$defs/Path",
+          "description": "Where the document of the listed node is."
+        },
+        "traits": {
+          "default": [],
+          "description": "The traits of the listed node in this collection.",
+          "items": {
+            "$ref": "#/$defs/Trait1x"
+          },
+          "title": "Traits",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "path"
+      ],
+      "title": "Entry1x",
+      "type": "object"
+    },
+    "Extension1x": {
+      "additionalProperties": false,
+      "description": "An extension that a document uses.",
+      "properties": {
+        "id": {
+          "description": "The id of the extension, a URI.",
+          "title": "Id",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the extension.",
+          "title": "Version",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of the extension, for a person to read.",
+          "title": "Name"
+        },
+        "schemas": {
+          "description": "The schemas of the custom types of the extension.",
+          "items": {
+            "$ref": "#/$defs/ExtensionSchema1x"
+          },
+          "minItems": 1,
+          "title": "Schemas",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "schemas"
+      ],
+      "title": "Extension1x",
+      "type": "object"
+    },
+    "ExtensionSchema1x": {
+      "additionalProperties": false,
+      "description": "A schema of the custom types of an extension.",
+      "properties": {
+        "type": {
+          "description": "The language of the schema.",
+          "enum": [
+            "jsonschema",
+            "linkml"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "url": {
+          "description": "Where the schema is.",
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "url"
+      ],
+      "title": "ExtensionSchema1x",
+      "type": "object"
+    },
+    "Path": {
+      "additionalProperties": false,
+      "description": "A path: where the document of a listed node is.",
+      "properties": {
+        "type": {
+          "description": "``zarr`` for a Zarr group, ``json`` for a JSON file.",
+          "enum": [
+            "zarr",
+            "json"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "format": {
+          "const": "relative",
+          "description": "How to read ``href``. Only ``relative`` exists.",
+          "title": "Format",
+          "type": "string"
+        },
+        "href": {
+          "description": "The location of the document, relative to the document that holds the path.",
+          "title": "Href",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "format",
+        "href"
+      ],
+      "title": "Path",
+      "type": "object"
+    },
+    "Trait1x": {
+      "additionalProperties": true,
+      "description": "A trait: one statement of what a node is for. The type of the trait defines the other fields of the trait.",
+      "properties": {
+        "type": {
+          "description": "The type of the trait, for example ``plate`` or ``well``.",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "Trait1x",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A document that holds a 1.x collection under the key ``ome``. A 1.x dataset is one.",
+  "properties": {
+    "ome": {
+      "$ref": "#/$defs/Collection1x",
+      "description": "The collection."
+    }
+  },
+  "required": [
+    "ome"
+  ],
+  "title": "CollectionDocument1x",
+  "type": "object"
+}
