@@ -1,0 +1,90 @@
+{
+  "$defs": {
+    "Accepts": {
+      "additionalProperties": false,
+      "description": "What a node argument accepts.",
+      "properties": {
+        "type": {
+          "description": "The type of the node.",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "Accepts",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "NodeArgument": {
+      "additionalProperties": false,
+      "description": "One node argument of a task.",
+      "properties": {
+        "accepts": {
+          "$ref": "#/$defs/Accepts",
+          "description": "What the node argument accepts."
+        },
+        "optional": {
+          "default": false,
+          "description": "A job can leave an optional node argument without a node.",
+          "title": "Optional",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "accepts"
+      ],
+      "title": "NodeArgument",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A task definition: what a task package declares about one task, for one OME-Zarr version. A task that writes two versions has two task definitions with the same name.",
+  "properties": {
+    "name": {
+      "description": "The name of the task in its task package.",
+      "title": "Name",
+      "type": "string"
+    },
+    "command": {
+      "description": "The command that runs the task. The harness adds two arguments: the file of the task input and the file of the task output.",
+      "title": "Command",
+      "type": "string"
+    },
+    "ome_zarr_version": {
+      "description": "The OME-Zarr version that the task definition is for.",
+      "enum": [
+        "0.5",
+        "1.0"
+      ],
+      "title": "Ome Zarr Version",
+      "type": "string"
+    },
+    "nodes": {
+      "additionalProperties": {
+        "$ref": "#/$defs/NodeArgument"
+      },
+      "description": "The node arguments of the task, by name. One or more are not optional.",
+      "title": "Nodes",
+      "type": "object"
+    },
+    "parameters": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "description": "The JSON Schema of the parameters of the task.",
+      "title": "Parameters",
+      "type": "object"
+    }
+  },
+  "required": [
+    "name",
+    "command",
+    "ome_zarr_version",
+    "nodes",
+    "parameters"
+  ],
+  "title": "TaskDefinition",
+  "type": "object"
+}

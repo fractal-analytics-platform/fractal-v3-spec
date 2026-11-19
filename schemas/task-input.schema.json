@@ -1,0 +1,79 @@
+{
+  "$defs": {
+    "JsonValue": {},
+    "ResolvedNodeRef": {
+      "additionalProperties": false,
+      "description": "A resolved node reference: a node reference with the folder of the dataset. A task receives one for each node argument.",
+      "properties": {
+        "path": {
+          "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
+          "title": "Path",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
+          "title": "Id"
+        },
+        "dataset": {
+          "description": "The absolute folder of the dataset.",
+          "title": "Dataset",
+          "type": "string"
+        },
+        "absolute_path": {
+          "description": "The absolute folder of the document that holds the node: the folder of the dataset and the path, joined.",
+          "title": "Absolute Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "dataset",
+        "absolute_path"
+      ],
+      "title": "ResolvedNodeRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A task input: the document that the harness writes for the task of one job. The task reads it.",
+  "properties": {
+    "nodes": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ResolvedNodeRef"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "description": "The node of each node argument, by name. An optional node argument without a node is empty.",
+      "title": "Nodes",
+      "type": "object"
+    },
+    "parameters": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "description": "The values of the parameters of the task.",
+      "title": "Parameters",
+      "type": "object"
+    }
+  },
+  "required": [
+    "nodes",
+    "parameters"
+  ],
+  "title": "TaskInput",
+  "type": "object"
+}

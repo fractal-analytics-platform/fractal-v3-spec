@@ -26,6 +26,20 @@ local machine and a runner for Slurm.
 | component | what it does | where it runs | document |
 | --- | --- | --- | --- |
 | **Server** | The service. Keeps the database and holds no logic of a run. | the server | [node](node.md) |
+| **Engine** | The logic of a run. Makes the jobs from the task definitions and the records. | in the server, or in another place | [task](task.md) |
+| **Harness** | Runs the task of one job as a CLI, then writes what Fractal states on each new node. | one process for each job, where the dataset is | [task](task.md) |
+
+The server and the engine open no file of the dataset. The specification describes the
+server and the engine only this far.
+
+## The external components
+
+A task developer writes an external component, and not the team of Fractal. Fractal runs
+it as it is. See the contract of a task in [task](task.md).
+
+| external component | what it does | document |
+| --- | --- | --- |
+| **Task** | A command-line program (CLI), in any language. Writes new nodes and returns one changeset for each. | [task](task.md) |
 
 ## The concepts
 
@@ -36,6 +50,8 @@ is an abstraction, and it is also an interface between components.
 | --- | --- | --- |
 | **Dataset** | The nodes on disk, as valid OME-Zarr, plus additional side car files (auxilary node, logs, others, etc..). The user owns it. | [node](node.md) |
 | **Database** | The records that the server keeps: one for the dataset and one for each node. | [node](node.md) |
+| **Task definition** | What a task package declares about one task, for one OME-Zarr version. | [task](task.md) |
+| **Job** | One run of a task on the nodes that the job names. | [task](task.md) |
 
 ## The documents
 
@@ -43,3 +59,5 @@ is an abstraction, and it is also an interface between components.
 | --- | --- |
 | [glossary](glossary.md) | The technical words. A word has one meaning. |
 | [node](node.md) | The internal model, the records and the dataset documents. |
+| [task](task.md) | What a task declares, the job, and what a task receives. |
+| [stories](stories.md) | The stories of the team that the specification serves. |

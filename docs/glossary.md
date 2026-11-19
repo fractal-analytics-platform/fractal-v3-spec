@@ -29,12 +29,31 @@ file before a text uses it.
 - **Role**: what a node is to Fractal, for example `plate` or `label`.
 - **Server**: the service of Fractal. The server keeps the database and holds no logic of a run. The
   specification does not describe the rest of the server yet.
+- **Engine**: the part of Fractal that holds the logic of a run. The engine makes the
+  jobs. It is separate from the server.
+- **Framework**: every part of Fractal that is not a task: the server, the engine, the harness and the
+  system tasks.
 - **Database**: where the server keeps the records.
 - **Record**: what the server keeps in the database. A record is a node record or a
   dataset record.
 - **Node record**: the record of one node.
 - **Dataset record**: the record of one dataset: its name, its absolute folder and its
   OME-Zarr version.
+- **Task**: a command-line program (CLI) that takes nodes and creates nodes.
+- **Command**: the line that starts the program of a task, for example `segment`. The
+  task definition holds it.
+- **Task package**: a package that holds tasks and their task definitions.
+- **Task definition**: what a task package declares about one task, for one OME-Zarr
+  version.
+- **Node argument**: one named input of a task that takes a node.
+- **Harness**: the process that runs the task of one job, with the command of the task.
+- **Task input**: the JSON document that the harness writes for the task of one job.
+- **Task output**: the JSON document that a task writes for the harness. It holds the
+  changesets.
+- **Parameter**: one named input of a task that is not a node.
+- **Contract**: what a task must do so that Fractal can keep the dataset correct.
+- **Job**: one run of a task on the nodes that the job gives it.
+- **Converter**: a task that makes nodes from data outside the dataset.
 - **0.x**: an OME-Zarr version before 1.0. Today the specification covers 0.5.
 - **1.x**: OME-Zarr with collections, as the revision of RFC-8 defines them. The models
   name the version `1.0`.

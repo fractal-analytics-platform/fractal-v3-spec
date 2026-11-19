@@ -11,6 +11,7 @@ from pathlib import Path
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
 from fractal_spec.models.node.v0x import DatasetDocument0x
 from fractal_spec.models.node.v1x import CollectionDocument1x, FractalTrait1x, NodeDocument1x
+from fractal_spec.models.task.common import Job, TaskDefinition, TaskInput
 
 SCHEMAS = {
     "node-record": NodeRecord,
@@ -19,6 +20,9 @@ SCHEMAS = {
     "collection-1x": CollectionDocument1x,
     "node-1x": NodeDocument1x,
     "fractal-trait-1x": FractalTrait1x,
+    "task-definition": TaskDefinition,
+    "job": Job,
+    "task-input": TaskInput,
 }
 """Each schema file, by name, and the model it comes from."""
 
