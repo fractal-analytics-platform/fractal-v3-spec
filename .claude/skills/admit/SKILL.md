@@ -1,6 +1,6 @@
 ---
 name: admit
-description: Bring one item into this specification - a new chapter, a design decision, or a story of the team - from the earlier repositories (fv3s, fractal-v3-prototyping, fractal-v3-multiversion-mocks) or from the user. Use when the user asks to admit, migrate or add a chapter, a decision or a story. One item per use.
+description: Bring one item into this specification - a new chapter, a design decision, or a story of the team - from the user or from the stories of the team (fv3s). Use when the user asks to admit, migrate or add a chapter, a decision or a story. One item per use.
 ---
 
 # Admit one item
@@ -18,14 +18,9 @@ exist because another chapter needs it.
 
 ## Where the items come from
 
-- Decisions of the mocks: `../fractal-v3-multiversion-mocks/README.md`,
-  `SCOPE_SHIFT_EDIT.md`, `STATIC_DAG_AND_EXPORT.md`.
-- Decisions of the first prototype: `../fractal-v3-prototyping/design/spec/` and
-  `notes/history/`.
-- Stories of the team: `../fv3s/stories/workflow.md`, `task.md`, `ui.md`. Copy the text
-  of the story word for word. Do not write a new story.
-
-These repositories are sources to read, not text to copy. Do not cite their ids.
+- A chapter or a decision comes from the user.
+- A story of the team comes from `../fv3s/stories/workflow.md`, `task.md`, `ui.md`. Copy
+  the text of the story word for word. Do not write a new story.
 
 ## Steps
 
