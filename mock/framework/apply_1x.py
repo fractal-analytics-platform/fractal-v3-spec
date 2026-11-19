@@ -1,0 +1,96 @@
+"""The apply for OME-Zarr 1.x: list the new nodes of a step and make their
+node records.
+
+The apply runs once for a step, after every job of the step has ended, as one
+process. 1.x lists every node in the same way, so the apply has one function
+for every changeset. The function does three things, in this order: check,
+list, record. See ``docs/apply.md``.
+"""
+
+import json
+import posixpath
+from pathlib import Path
+
+from fractal_spec.models.apply.common import ApplyResult, Refusal
+from fractal_spec.models.changeset.v1x import Changeset1x, JobResult1x
+from fractal_spec.models.node.db import DatasetRecord, NodeRecord
+
+
+class Refused(Exception):
+    """The apply does not accept this changeset. The message is the reason."""
+
+
+def apply_step(dataset: DatasetRecord, records: list[NodeRecord], results: str) -> ApplyResult:
+    """Apply the job results in the folder ``results`` to ``dataset``.
+    ``records`` are the node records of the dataset before the step."""
+    new_records = []
+    refused = []
+
+    # Read the job results in the order of the jobs: j9 before j10.
+    files = sorted(Path(results).glob("*.json"), key=lambda file: (len(file.stem), file.stem))
+    for file in files:
+        job_result = JobResult1x.model_validate_json(file.read_text())
+        for change in job_result.changesets:
+            known = [*records, *new_records]
+            try:
+                # One function for every changeset.
+                record = apply_node(dataset, known, change)
+            except Refused as reason:
+                # A refused changeset lists nothing. The apply continues.
+                refused.append(
+                    Refusal(job=job_result.job.job, path=change.node.path, reason=str(reason))
+                )
+            else:
+                new_records.append(record)
+
+    return ApplyResult(records=new_records, refused=refused)
+
+
+def apply_node(dataset: DatasetRecord, known: list[NodeRecord], change: Changeset1x) -> NodeRecord:
+    """Check, list and record one new node. ``known`` are the node records of
+    the dataset so far."""
+    node = change.node
+
+    # 1. Check. The new node can go inside any collection of the dataset. It
+    #    must be on disk, with the id and the type that the changeset states,
+    #    and must have no record yet. Here a new node is a Zarr group.
+    if not any(r.path == change.inside.path and r.type == "collection" for r in known):
+        raise Refused(f"{change.inside.path} is not a collection of the dataset")
+    if any(r.path == node.path for r in known):
+        raise Refused(f"{node.path} is a node of the dataset already")
+    document = Path(dataset.folder) / node.path / "zarr.json"
+    if not document.exists():
+        raise Refused(f"{node.path} is not a node on disk")
+    ome = json.loads(document.read_text())["attributes"]["ome"]
+    if (ome["version"], ome["id"], ome["type"]) != ("1.0", node.id, node.type):
+        raise Refused(f"{node.path} is not the 1.x {node.type} with the id {node.id}")
+
+    # 2. List. The apply adds one entry to the ``nodes`` of the collection.
+    #    The path of the entry is relative to the folder of the collection.
+    #    The apply adds nothing when the collection has an entry with this id
+    #    already, so the apply can run again.
+    collection = Path(dataset.folder) / change.inside.path / "collection.json"
+    entry = {
+        "type": node.type,
+        "id": node.id,
+        "name": node.name,
+        "path": {
+            "type": "zarr",
+            "format": "relative",
+            "href": posixpath.relpath(node.path, change.inside.path),
+        },
+    }
+    listing = json.loads(collection.read_text())
+    if not any(listed["id"] == node.id for listed in listing["ome"]["nodes"]):
+        listing["ome"]["nodes"].append(entry)
+    collection.write_text(json.dumps(listing, indent=2) + "\n")
+
+    # 3. Record. The changeset states the type and the Fractal trait. The
+    #    parent is the collection.
+    return NodeRecord(
+        path=node.path,
+        type=node.type,
+        name=node.name or node.id,
+        parent=change.inside,
+        fractal=node.fractal,
+    )
