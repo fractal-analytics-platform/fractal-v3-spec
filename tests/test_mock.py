@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.v0x import DatasetDocument0x
 from fractal_spec.models.node.v1x import (
     FRACTAL_EXTENSION_1X,
@@ -13,13 +14,19 @@ from fractal_spec.models.node.v1x import (
     FractalTrait1x,
     NodeDocument1x,
 )
+from fractal_spec.models.task.common import Job, TaskInput
 from mock.witnesses import (
     node_05,
     node_1x,
+    task_05,
+    task_1x,
 )
 
 VERSIONS = ["0.5", "1.0"]
 NODE = {"0.5": node_05, "1.0": node_1x}
+TASK = {"0.5": task_05, "1.0": task_1x}
+
+IMAGE = {"0.5": "plate.zarr/A/1/0", "1.0": "plate/A1/0.zarr"}
 
 
 def read(file: Path) -> dict:
@@ -62,3 +69,33 @@ def test_node_only_the_dataset_record_has_an_absolute_folder(tmp_path, version):
     assert first == second
     assert first[0].path == "."
     assert (here.folder, there.folder) == (str(tmp_path / "here"), str(tmp_path / "there"))
+
+
+# --- task ----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_task_the_harness_runs_the_command_with_a_task_input(tmp_path, version):
+    done, _ = TASK[version].run(str(tmp_path))
+    (job, with_well, printed), (_, without_well, printed_2) = done
+    assert Job.model_validate_json(job.model_dump_json()) == job
+    assert job.nodes["image"] == NodeRef(path=IMAGE[version])
+
+    image = TaskInput.model_validate(with_well).nodes["image"]
+    assert image.absolute_path == f"{tmp_path}/dataset/{IMAGE[version]}"
+    assert printed == f"image 0 is OME-Zarr {version}, in a well"
+
+    assert without_well["nodes"]["well"] is None
+    assert without_well["parameters"] == {"word": "picture"}
+    assert printed_2 == f"picture 0 is OME-Zarr {version}, no well given"
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_task_a_job_that_the_definition_does_not_allow_is_refused(tmp_path, version):
+    _, reasons = TASK[version].run(str(tmp_path))
+    accepted, given = ("image", "well") if version == "0.5" else ("multiscale", "collection")
+    assert reasons == [
+        "describe needs a node for image",
+        f"image accepts a {accepted}, not a {given}",
+        "describe has no node argument plate",
+    ]

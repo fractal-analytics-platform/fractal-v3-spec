@@ -1,0 +1,125 @@
+"""The harness for OME-Zarr 1.x: what runs the task of one job.
+
+The harness and the task are two processes. They exchange two JSON documents:
+the task input, which the harness writes, and the task output, which the task
+writes. The body of ``run_job`` is in the order of ``docs/task.md`` and
+``docs/changeset.md``.
+"""
+
+import json
+import os
+import shlex
+import subprocess
+import sys
+from pathlib import Path, PurePosixPath
+
+from pydantic import ValidationError
+
+from fractal_spec.models.changeset.common import Provenance
+from fractal_spec.models.changeset.v1x import (
+    FRACTAL_PROVENANCE,
+    JobResult1x,
+    ProvenanceTrait1x,
+    TaskOutput1x,
+)
+from fractal_spec.models.node.common import ResolvedNodeRef
+from fractal_spec.models.node.v1x import FRACTAL_EXTENSION, FRACTAL_TRAIT, FractalTrait1x
+from fractal_spec.models.task.common import Job, TaskInput
+
+
+class TaskFailed(Exception):
+    """The command of the task ended with an error."""
+
+
+class InvalidResult(Exception):
+    """The task output is not the changesets of the job."""
+
+
+def run_job(job: Job, work: str) -> JobResult1x:
+    """Run the task of ``job``. The files of the job go in ``<work>/jobs/<job>``
+    and the job result goes in ``<work>/results``."""
+
+    # 1. Write the task input: a resolved node reference for each node
+    #    argument, and the values of the parameters. A resolved node reference
+    #    is the node reference, the folder of the dataset, and the two joined.
+    nodes = {}
+    for name, node in job.nodes.items():
+        if node is None:
+            nodes[name] = None
+        else:
+            nodes[name] = ResolvedNodeRef(
+                path=node.path,
+                id=node.id,
+                dataset=job.dataset,
+                absolute_path=str(PurePosixPath(job.dataset) / node.path),
+            )
+    task_input = TaskInput(nodes=nodes, parameters=job.parameters)
+
+    folder = Path(work) / "jobs" / job.job
+    folder.mkdir(parents=True, exist_ok=True)
+    input_file = folder / "input.json"
+    output_file = folder / "output.json"
+    log_file = folder / "log.txt"
+    input_file.write_text(task_input.model_dump_json(indent=2) + "\n")
+
+    # 2. Run the command of the task with two more arguments: the file of the
+    #    task input and the file of the task output. Here the command runs in
+    #    the environment of the harness. What the task prints goes in the log.
+    command = [*shlex.split(job.command), str(input_file), str(output_file)]
+    environment = {**os.environ, "PATH": f"{Path(sys.executable).parent}:{os.environ['PATH']}"}
+    with open(log_file, "w") as log:
+        done = subprocess.run(
+            command, stdout=log, stderr=subprocess.STDOUT, env=environment, check=False
+        )
+    if done.returncode != 0:
+        raise TaskFailed(f"{job.task.name} ended with the code {done.returncode}: see {log_file}")
+
+    # 3. Read the task output. It must hold 1.x changesets.
+    try:
+        task_output = TaskOutput1x.model_validate_json(output_file.read_text())
+    except (FileNotFoundError, ValidationError):
+        raise InvalidResult(f"{job.task.name} gave no valid 1.x task output") from None
+
+    # 4. Write two traits on each new node: the Fractal trait, which the task
+    #    stated in the changeset, and the provenance trait. The provenance is
+    #    the job, so it is the same for every new node. The two types are
+    #    custom types, so the document names the Fractal extension.
+    #    Here a new node is a Zarr group. A new collection would keep its
+    #    document in ``collection.json``.
+    provenance = Provenance(task=job.task, parameters=job.parameters, nodes=job.nodes)
+    for change in task_output.changesets:
+        file = Path(job.dataset) / change.node.path / "zarr.json"
+        if not file.exists():
+            raise InvalidResult(f"{job.task.name} did not write the node {change.node.path}")
+        fractal_trait = FractalTrait1x(type=FRACTAL_TRAIT, **change.node.fractal.model_dump())
+        provenance_trait = ProvenanceTrait1x(type=FRACTAL_PROVENANCE, **provenance.model_dump())
+        document = json.loads(file.read_text())
+        ome = document["attributes"]["ome"]
+        ome.setdefault("traits", [])
+        ome["traits"].append(fractal_trait.model_dump())
+        ome["traits"].append(provenance_trait.model_dump())
+        ome["extensionManifest"] = [
+            {
+                "id": FRACTAL_EXTENSION,
+                "version": "1.0",
+                "name": "Fractal",
+                "schemas": [
+                    {
+                        "type": "jsonschema",
+                        "url": f"{FRACTAL_EXTENSION}fractal-trait-1x.schema.json",
+                    },
+                    {
+                        "type": "jsonschema",
+                        "url": f"{FRACTAL_EXTENSION}provenance-trait-1x.schema.json",
+                    },
+                ],
+            }
+        ]
+        file.write_text(json.dumps(document, indent=2) + "\n")
+
+    # 5. Give the job result: the job and its changesets, in one document.
+    job_result = JobResult1x(job=job, changesets=task_output.changesets)
+    results = Path(work) / "results"
+    results.mkdir(parents=True, exist_ok=True)
+    (results / f"{job.job}.json").write_text(job_result.model_dump_json(indent=2) + "\n")
+    return job_result
