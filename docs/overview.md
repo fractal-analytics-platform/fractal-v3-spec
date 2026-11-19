@@ -9,13 +9,6 @@ This specification describes Fractal v3. In v3 a dataset has one OME-Zarr versio
 
 This document names each component, each concept and each document. Read it first.
 
-## Reading guide
-
-A name in brackets, for example [runner], is a component or a concept of the first
-prototype that this specification does not describe yet. The name is a placeholder, and it
-decides nothing. Each one enters alone, after a new look at it, and it can then change,
-get another name or not enter at all.
-
 ## The components
 
 A component is a modular part of the Fractal framework. The team of Fractal writes it.
@@ -65,6 +58,50 @@ is an abstraction, and it is also an interface between components.
 | **Changeset** | What a task returns for one new node. | [changeset](changeset.md) |
 | **Provenance** | Where a node comes from. The harness writes it on each new node. | [changeset](changeset.md) |
 
+## The documents of a run
+
+Seven documents move between the components and the task. Each one is JSON and has a
+model.
+
+| document | from | to | model |
+| --- | --- | --- | --- |
+| task definition | task package | engine | `TaskDefinition` |
+| records | server | engine, apply | `DatasetRecord`, `NodeRecord` |
+| job | engine | harness | `Job` |
+| task input | harness | task | `TaskInput` |
+| task output | task | harness | `TaskOutput0x`, `TaskOutput1x` |
+| job result | harness | apply | `JobResult0x`, `JobResult1x` |
+| apply result | apply | server | `ApplyResult` |
+
+## The principles
+
+A principle is what the design wants to stay true to. A principle can change.
+
+### The principles
+
+The team wrote these four. The text is word for word.
+
+1. > One-to-one relationship between workflow and dataset.
+
+2. > Adopting "provenance" from the beginning helps us to avoid some antipatterns in how
+   > things can/cannot run.
+
+3. > On-disk provenance cannot refer to a non-existing step in the workflow (see W7).
+
+4. > Interfaces between Fractal components (application, runner, task harness, task
+   > execution) are never in Python, and always based on data (typically JSON documents
+   > with a corresponding JSON Schema). This does not make any assumption about the
+   > transport channel (files, SSH, HTTP, ..).
+
+### The principles of the design
+
+5. **The disk is authoritative.** The records can be built again from the disk, and the
+   disk is never built from the records. The data must be valid OME-Zarr without Fractal.
+6. **The server and the engine open no file of the dataset.** Only a process where the
+   dataset is opens a file: the task, the harness or a system task.
+7. **A task only creates nodes.** A task must not change and must not delete a node that
+   exists. This is a contract for the task developer. See [task](task.md).
+
 ## The documents
 
 | document | content |
@@ -75,3 +112,12 @@ is an abstraction, and it is also an interface between components.
 | [changeset](changeset.md) | What a task returns, the provenance and the job result. |
 | [apply](apply.md) | How a new node becomes part of the dataset. |
 | [stories](stories.md) | The stories of the team that the specification serves. |
+
+Read the glossary, then the chapters in this order: node, task, changeset, apply. Each one
+uses the one before.
+
+The specification is three things: the documents, the models and the schemas. The models
+are the source of every shape. The mock in `mock/` only shows that the shapes fit
+together. Nothing in the mock binds an implementation, and a rule of a document holds also
+when the mock does not show it. Each chapter names its witness, a script of the mock that
+shows the chapter at work.

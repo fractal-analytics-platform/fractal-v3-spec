@@ -49,7 +49,7 @@ These repositories are sources to read, not text to copy. Do not cite their ids.
    run, and follow the rules for the mock in `CLAUDE.md`.
 8. Run `uv run pytest` and `uv run ruff check`. Review the changed text with
    `/spec-style`.
-9. Update `docs/overview.md` if a part, a document or the status of a principle changed.
+9. Update `docs/overview.md` if a part, a document or a principle changed.
    Update the checklists in `README.md`. Commit only when the user approves.
 
 ## A new chapter

@@ -27,6 +27,14 @@ file before a text uses it.
 - **Extension**: a set of custom types that a URI names. A 1.x document names each
   extension that it uses.
 - **Role**: what a node is to Fractal, for example `plate` or `label`.
+- **Component**: a modular part of the Fractal framework that the team of Fractal writes,
+  for example the engine or the harness. A component exchanges only JSON documents with
+  the other components.
+- **External component**: a part that a task developer writes and Fractal runs: a task or
+  a task package.
+- **Chapter**: one unit of the specification: its models, its document and its witness.
+  The chapters are node, task, changeset and apply.
+- **Concept**: an object that the components handle. A concept has a schema.
 - **Server**: the service of Fractal. The server keeps the database and holds no logic of a run. The
   specification does not describe the rest of the server yet.
 - **Engine**: the part of Fractal that holds the logic of a run. The engine makes the
@@ -62,6 +70,8 @@ file before a text uses it.
   holds the Fractal trait and the provenance.
 - **Job result**: the document that the harness gives for one job: the job and its
   changesets.
+- **Workflow**: an ordered list of steps.
+- **Step**: one task in a workflow, and the jobs that run it.
 - **System task**: a job of Fractal itself that runs where the dataset is. The apply is a
   system task.
 - **Apply**: short for apply changesets, the system task that applies the changesets of a
@@ -69,6 +79,8 @@ file before a text uses it.
 - **Apply result**: what the apply gives to the server for one step: the new node records
   and the refusals.
 - **Refusal**: one changeset that the apply did not accept, with the reason.
+- **Witness**: a script in `mock/witnesses/` that shows a chapter at work, for one OME-Zarr
+  version.
 - **0.x**: an OME-Zarr version before 1.0. Today the specification covers 0.5.
 - **1.x**: OME-Zarr with collections, as the revision of RFC-8 defines them. The models
   name the version `1.0`.
