@@ -69,8 +69,8 @@ file before a text uses it.
 - **Converter**: a task that makes nodes from data outside the dataset.
 - **Changeset**: what a task returns for one new node: what the node is, where the task
   wrote it, and which node the new node goes inside.
-- **Provenance**: where a node comes from: the task that made it, with the values of the
-  parameters and the inputs of the job.
+- **Provenance**: where a node comes from: the step and the task that made it, with the
+  values of the parameters and the inputs of the job.
 - **Fractal block**: the key `fractal` in the document of a 0.x node. The Fractal block
   holds the Fractal trait and the provenance.
 - **Job result**: the document that the harness gives for one job: the job and its

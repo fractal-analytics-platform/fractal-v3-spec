@@ -37,8 +37,10 @@ def run(root: str) -> tuple[list[tuple[Job, dict, str]], list[str]]:
     #    argument. The
     #    second does not, and sets a parameter.
     jobs = [
-        make_job(DEFINITION, task, "j1", dataset, {"image": image, "well": well}),
-        make_job(DEFINITION, task, "j2", dataset, {"image": image}, {"word": "picture"}),
+        make_job(DEFINITION, task, "k3f9x2ab", "j1", dataset, {"image": image, "well": well}),
+        make_job(
+            DEFINITION, task, "k3f9x2ab", "j2", dataset, {"image": image}, {"word": "picture"}
+        ),
     ]
 
     # 3. The harness runs each job. It leaves the task input and the log in the
@@ -59,7 +61,7 @@ def run(root: str) -> tuple[list[tuple[Job, dict, str]], list[str]]:
     reasons = []
     for nodes in [{"well": well}, {"image": well}, {"image": image, "plate": well}]:
         try:
-            make_job(DEFINITION, task, "j3", dataset, nodes)
+            make_job(DEFINITION, task, "k3f9x2ab", "j3", dataset, nodes)
         except InvalidJob as error:
             print(f"refused: {error}")
             reasons.append(str(error))

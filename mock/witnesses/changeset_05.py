@@ -30,7 +30,7 @@ def run(root: str) -> JobResult0x:
     dataset, records = build(f"{root}/dataset")
     image = next(record for record in records if record.fractal.role == "image")
     task = TaskRef(package="example-tasks", name="segment", version="1.0.0")
-    job = make_job(DEFINITION, task, "j1", dataset, {"image": image})
+    job = make_job(DEFINITION, task, "k3f9x2ab", "j1", dataset, {"image": image})
 
     # 2. The harness runs the job. The task writes the label and returns one
     #    changeset. The harness writes the Fractal block on the label.

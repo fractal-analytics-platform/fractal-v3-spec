@@ -114,6 +114,11 @@
           "title": "Job",
           "type": "string"
         },
+        "step": {
+          "description": "The id of the step that the job is for.",
+          "title": "Step",
+          "type": "string"
+        },
         "ome_zarr_version": {
           "description": "The OME-Zarr version of the dataset. The task does not receive it.",
           "enum": [
@@ -167,6 +172,7 @@
       },
       "required": [
         "job",
+        "step",
         "ome_zarr_version",
         "dataset",
         "task",

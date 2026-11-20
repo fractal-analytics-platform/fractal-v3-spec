@@ -61,8 +61,9 @@ job. The harness also refuses a changeset for a node that the task did not write
 refused job has no job result.
 
 For each changeset, the harness writes the Fractal trait and the provenance on the new
-node. The provenance holds three things from the job:
+node. The provenance holds four things from the job:
 
+- the id of the step,
 - the task and the version of its task package,
 - the values of the parameters,
 - the inputs: the node of the primary node argument, and the node of each secondary
@@ -101,6 +102,7 @@ and the provenance. The harness takes the role from the type of the changeset.
   "role": "label",
   "values": {},
   "provenance": {
+    "step": "k3f9x2ab",
     "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
     "parameters": {},
     "primary": {"name": "image", "node": {"path": "plate.zarr/A/1/0", "id": null}},

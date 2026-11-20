@@ -57,7 +57,7 @@ def test_a_1x_changeset_always_names_the_collection():
 def test_the_0x_roles_are_a_closed_list():
     task = TaskRef(package="p", name="t", version="1")
     primary = PrimaryNode(name="image", node=NodeRef(path="a"))
-    provenance = Provenance(task=task, parameters={}, primary=primary)
+    provenance = Provenance(step="k3f9x2ab", task=task, parameters={}, primary=primary)
     FractalBlock0x(role="label", provenance=provenance)
     for role in ["organoid", "image_container"]:
         with pytest.raises(ValidationError):

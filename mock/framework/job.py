@@ -14,12 +14,13 @@ class InvalidJob(Exception):
 def make_job(
     definition: TaskDefinition,
     task: TaskRef,
+    step: str,
     job: str,
     dataset: DatasetRecord,
     records: dict[str, NodeRecord],
     parameters: dict[str, JsonValue] | None = None,
 ) -> Job:
-    """A job that runs the task on ``records`` of ``dataset``, one node record
+    """A job of the step ``step`` that runs the task on ``records`` of ``dataset``, one node record
     for each node argument, with ``parameters``. Raise ``InvalidJob`` when the task definition does
     not allow it."""
     version = dataset.ome_zarr_version
@@ -49,6 +50,7 @@ def make_job(
             secondary[name] = NodeRef(path=record.path, id=record.id)
     return Job(
         job=job,
+        step=step,
         ome_zarr_version=version,
         dataset=dataset.folder,
         task=task,

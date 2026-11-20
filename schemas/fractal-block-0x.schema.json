@@ -53,8 +53,13 @@
     },
     "Provenance": {
       "additionalProperties": false,
-      "description": "The provenance of a node: the task that made the node, with its parameters and its inputs. Every new node of a job has the same provenance.",
+      "description": "The provenance of a node: the step and the task that made the node, with its parameters and its inputs. Every new node of a job has the same provenance.",
       "properties": {
+        "step": {
+          "description": "The id of the step that made the node.",
+          "title": "Step",
+          "type": "string"
+        },
         "task": {
           "$ref": "#/$defs/TaskRef",
           "description": "The task that made the node."
@@ -88,6 +93,7 @@
         }
       },
       "required": [
+        "step",
         "task",
         "parameters",
         "primary"

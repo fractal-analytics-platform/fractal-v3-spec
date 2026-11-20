@@ -99,6 +99,9 @@ class Job(Model):
     job: str
     """The id of the job."""
 
+    step: str
+    """The id of the step that the job is for."""
+
     ome_zarr_version: OmeZarrVersion
     """The OME-Zarr version of the dataset. The task does not receive it."""
 

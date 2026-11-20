@@ -4,7 +4,9 @@
 | --- | --- | --- | --- |
 | [`common.py`](../src/fractal_spec/models/workflow/common.py) | every version and the server | `Workflow`, `Step` | [`workflow`](../schemas/workflow.schema.json) |
 
-The shapes are the same for every OME-Zarr version.
+The shapes are the same for every OME-Zarr version. The job, `Job`, is a shape of the
+[task](task.md) chapter. The provenance, `Provenance`, is a shape of the
+[changeset](changeset.md) chapter.
 
 ## Purpose
 
@@ -42,7 +44,6 @@ each step has an id.
   for example `k3f9x2ab`.
 - The id never changes. The user can change the name, the parameters and the place of the
   step in the list, and the id stays.
-- No other step gets the id, also after the user removes the step.
 
 ```json
 {
@@ -63,11 +64,26 @@ each step has an id.
 }
 ```
 
+### The step of a node
+
+Each new node names the step that made it.
+
+1. **The job.** The engine writes the id of the step in each job of the step.
+2. **The provenance.** The harness copies the id from the job in the provenance of each
+   new node. So the disk names the step.
+
+The provenance also holds the task, the values of the parameters and the inputs. So a
+reader understands a node without the workflow. The id of the step says only which nodes
+one step made.
+
 ## Witness
 
-The example of this chapter is the witness. A test checks it against the `Workflow`
-model. The chapter has no script in the mock.
+The example of this chapter is a witness. A test checks it against the `Workflow` model.
+The witnesses of the [changeset](changeset.md) chapter show the step of a node: the
+provenance on the new label names the step of the job.
 
 ```
 uv run pytest tests/test_documents.py
+uv run python -m mock.witnesses.changeset_05
+uv run python -m mock.witnesses.changeset_1x
 ```
