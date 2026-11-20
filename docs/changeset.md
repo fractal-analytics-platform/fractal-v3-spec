@@ -133,7 +133,7 @@ The folder of a 1.x node is free. The task creates the id of the new node,
 because the task writes the document of the node and the document holds the id.
 
 The harness writes two traits in the document of the new node: the Fractal trait and the
-provenance trait, with the type `https://fractal.design/v3/provenance`. The harness also
+provenance trait, with the type `https://fractal.example.org/v3/provenance`. The harness also
 names the Fractal extension in the `extensionManifest` of the document.
 
 ## Witness

@@ -45,7 +45,7 @@ def run(root: str) -> JobResult1x:
     document = json.loads(Path(f"{root}/dataset/{changeset.node.path}/zarr.json").read_text())
     print(f"on the new node, {changeset.node.path}:")
     for trait in document["attributes"]["ome"]["traits"]:
-        if trait["type"].startswith("https://fractal.design/v3/"):
+        if trait["type"].startswith("https://fractal.example.org/v3/"):
             print(json.dumps(trait, indent=2))
     print(f"the job result is in work/results/{job.job}.json")
 

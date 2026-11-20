@@ -71,5 +71,5 @@ class JobResult1x(Model):
 class ProvenanceTrait1x(Provenance):
     """The provenance, as one trait of a 1.x node."""
 
-    type: Literal["https://fractal.design/v3/provenance"]
+    type: Literal["https://fractal.example.org/v3/provenance"]
     """The type of the trait."""

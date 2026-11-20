@@ -90,7 +90,7 @@
       "type": "object"
     },
     "type": {
-      "const": "https://fractal.design/v3/provenance",
+      "const": "https://fractal.example.org/v3/provenance",
       "description": "The type of the trait.",
       "title": "Type",
       "type": "string"

@@ -26,17 +26,17 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
     # A document that has a Fractal trait names the Fractal extension, because
     # the type of the trait is a custom type.
     extension = {
-        "id": "https://fractal.design/v3/",
+        "id": "https://fractal.example.org/v3/",
         "version": "1.0",
         "name": "Fractal",
         "schemas": [
             {
                 "type": "jsonschema",
-                "url": "https://fractal.design/v3/fractal-trait-1x.schema.json",
+                "url": "https://fractal.example.org/v3/fractal-trait-1x.schema.json",
             },
             {
                 "type": "jsonschema",
-                "url": "https://fractal.design/v3/provenance-trait-1x.schema.json",
+                "url": "https://fractal.example.org/v3/provenance-trait-1x.schema.json",
             },
         ],
     }
@@ -77,7 +77,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             "extensionManifest": [extension],
             "traits": [
                 {"type": "plate", "rows": [{"name": "A"}], "columns": [{"name": "1"}]},
-                {"type": "https://fractal.design/v3/trait", "role": "plate", "values": {}},
+                {"type": "https://fractal.example.org/v3/trait", "role": "plate", "values": {}},
             ],
             "nodes": [
                 {
@@ -104,7 +104,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             "traits": [
                 {"type": "well", "row_index": 0, "column_index": 0},
                 {
-                    "type": "https://fractal.design/v3/trait",
+                    "type": "https://fractal.example.org/v3/trait",
                     "role": "well",
                     "values": {"row": "A", "column": "1"},
                 },
@@ -134,7 +134,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                 "name": "0",
                 "extensionManifest": [extension],
                 "traits": [
-                    {"type": "https://fractal.design/v3/trait", "role": "image", "values": {}}
+                    {"type": "https://fractal.example.org/v3/trait", "role": "image", "values": {}}
                 ],
             }
         },
