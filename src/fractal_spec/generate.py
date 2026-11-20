@@ -15,6 +15,7 @@ from fractal_spec.models.node.db import DatasetRecord, NodeRecord
 from fractal_spec.models.node.v0x import DatasetDocument0x
 from fractal_spec.models.node.v1x import CollectionDocument1x, FractalTrait1x, NodeDocument1x
 from fractal_spec.models.task.common import Job, TaskDefinition, TaskInput
+from fractal_spec.models.workflow.common import Workflow
 
 SCHEMAS = {
     "node-record": NodeRecord,
@@ -33,6 +34,7 @@ SCHEMAS = {
     "fractal-block-0x": FractalBlock0x,
     "apply-result": ApplyResult,
     "provenance-trait-1x": ProvenanceTrait1x,
+    "workflow": Workflow,
 }
 """Each schema file, by name, and the model it comes from."""
 

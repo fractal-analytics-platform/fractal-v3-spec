@@ -17,6 +17,7 @@ from fractal_spec.models.task.common import (
     TaskDefinition,
     TaskRef,
 )
+from fractal_spec.models.workflow.common import Step, Workflow
 
 PATH = {"type": "zarr", "format": "relative", "href": "plate.zarr"}
 
@@ -39,6 +40,12 @@ def test_a_task_has_a_primary_node_argument_and_a_name_is_one_node_argument():
             primary=PrimaryArgument(name="image", accepts=accepts),
             secondary={"image": SecondaryArgument(accepts=accepts)},
         )
+
+
+def test_two_steps_of_a_workflow_do_not_have_the_same_id():
+    step = {"id": "k3f9x2ab", "name": "s", "task": TaskRef(package="p", name="t", version="1")}
+    with pytest.raises(ValidationError, match="same id"):
+        Workflow(steps=[Step(**step, parameters={}), Step(**step, parameters={"a": 1})])
 
 
 def test_a_1x_changeset_always_names_the_collection():

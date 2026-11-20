@@ -1,0 +1,86 @@
+{
+  "$defs": {
+    "JsonValue": {},
+    "Step": {
+      "additionalProperties": false,
+      "description": "A step of a workflow.",
+      "properties": {
+        "id": {
+          "description": "The id of the step. The framework creates it, and it never changes.",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the step. The user can change it.",
+          "title": "Name",
+          "type": "string"
+        },
+        "task": {
+          "$ref": "#/$defs/TaskRef",
+          "description": "The task of the step."
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The values of the parameters of the task.",
+          "title": "Parameters",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "task",
+        "parameters"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "TaskRef": {
+      "additionalProperties": false,
+      "description": "A task at one version of its task package.",
+      "properties": {
+        "package": {
+          "description": "The name of the task package.",
+          "title": "Package",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the task.",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the task package.",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "package",
+        "name",
+        "version"
+      ],
+      "title": "TaskRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A workflow: an ordered list of steps.",
+  "properties": {
+    "steps": {
+      "description": "The steps. A step comes after every step that it depends on.",
+      "items": {
+        "$ref": "#/$defs/Step"
+      },
+      "title": "Steps",
+      "type": "array"
+    }
+  },
+  "required": [
+    "steps"
+  ],
+  "title": "Workflow",
+  "type": "object"
+}

@@ -36,7 +36,8 @@ The order of the work. A chapter is ticked when its models and its document exis
 - [x] `task`: what a task declares and what the framework runs, for the input of a task
 - [x] `changeset`: what a task returns, in 0.x and in 1.x, and the provenance
 - [x] `apply`: the rules of each version, the lists, the node records
-- [ ] `workflow`: the steps and the selection of nodes
+- [ ] `workflow`: the steps, and the step that made a node
+- [ ] `selection`: how a step selects its nodes
 - [ ] `run`
 - [ ] removal of nodes
 - [ ] the tools of the task author
