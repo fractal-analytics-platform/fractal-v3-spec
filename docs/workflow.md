@@ -21,8 +21,7 @@ A workflow is a list of steps. A step can depend on another step: it takes nodes
 other step made. A step comes after every step that it depends on. The order of the list
 means nothing else.
 
-The workflow is a JSON document. The engine receives it with the records. This
-specification does not say where the workflow is kept.
+The workflow is a JSON document. The engine receives it with the records.
 
 The workflow has no OME-Zarr version. The engine takes the version from the dataset
 record.
