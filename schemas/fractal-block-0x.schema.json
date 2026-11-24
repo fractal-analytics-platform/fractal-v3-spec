@@ -1,6 +1,22 @@
 {
   "$defs": {
     "JsonValue": {},
+    "Kept": {
+      "additionalProperties": false,
+      "description": "The kept mark of a node. A person writes it, and a run does not delete the node. A node without provenance is a kept node with no kept mark.",
+      "properties": {
+        "reason": {
+          "description": "Why the person keeps the node, in free text.",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "title": "Kept",
+      "type": "object"
+    },
     "NodeRef": {
       "additionalProperties": false,
       "description": "A node reference: where a node is.",
@@ -125,7 +141,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "The Fractal block: what the key ``fractal`` holds in the document of a 0.x node. It is the Fractal trait and the provenance.",
+  "description": "The Fractal block: what the key ``fractal`` holds in the document of a 0.x node. It is the Fractal trait, the provenance and the kept mark.",
   "properties": {
     "role": {
       "description": "What the node is to Fractal. The list of 0.x roles is closed.",
@@ -148,13 +164,32 @@
       "type": "object"
     },
     "provenance": {
-      "$ref": "#/$defs/Provenance",
-      "description": "The provenance of the node."
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Provenance"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The provenance of the node. It is empty for a node that no job made."
+    },
+    "kept": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Kept"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The kept mark of the node."
     }
   },
   "required": [
-    "role",
-    "provenance"
+    "role"
   ],
   "title": "FractalBlock0x",
   "type": "object"

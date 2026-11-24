@@ -94,7 +94,7 @@ correct.
 
 0.x has no traits. The harness writes the Fractal block in the document of the new node,
 under the key `fractal` beside `ome`. The Fractal block holds the role, the free values
-and the provenance. The harness takes the role from the type of the changeset.
+and the provenance. It can also hold a kept mark, see [node](node.md). The harness takes the role from the type of the changeset.
 
 ```json
 "fractal": {

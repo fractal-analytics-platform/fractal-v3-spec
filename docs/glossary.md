@@ -72,13 +72,14 @@ file before a text uses it.
 - **Provenance**: where a node comes from: the task that made it, with the values of the
   parameters and the inputs of the job.
 - **Fractal block**: the key `fractal` in the document of a 0.x node. The Fractal block
-  holds the Fractal trait and the provenance.
+  holds the Fractal trait, the provenance and the kept mark.
 - **Job result**: the document that the harness gives for one job: the job and its
   changesets.
 - **Workflow**: an ordered list of steps.
 - **Step**: one task in a workflow, and the jobs that run it.
 - **Run**: one submission of the workflow for a dataset.
 - **Kept node**: a node that a person marks, with a reason in free text.
+- **Kept mark**: what a person writes on a node to keep it. The kept mark holds the reason.
 - **System task**: a job of Fractal itself that runs where the dataset is. The apply is a
   system task.
 - **Apply**: short for apply changesets, the system task that applies the changesets of a

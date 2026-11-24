@@ -30,6 +30,22 @@
       "type": "object"
     },
     "JsonValue": {},
+    "Kept": {
+      "additionalProperties": false,
+      "description": "The kept mark of a node. A person writes it, and a run does not delete the node. A node without provenance is a kept node with no kept mark.",
+      "properties": {
+        "reason": {
+          "description": "Why the person keeps the node, in free text.",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "title": "Kept",
+      "type": "object"
+    },
     "NodeRecord": {
       "additionalProperties": false,
       "description": "A node record: what the server knows about one node.",
@@ -93,6 +109,18 @@
           ],
           "default": null,
           "description": "The provenance of the node. It is empty for a node that no job made."
+        },
+        "kept": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Kept"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The kept mark of the node."
         }
       },
       "required": [

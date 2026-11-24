@@ -127,6 +127,10 @@ def run_job(job: Job, work: str) -> JobResult1x:
                         "type": "jsonschema",
                         "url": f"{FRACTAL_EXTENSION}provenance-trait-1x.schema.json",
                     },
+                    {
+                        "type": "jsonschema",
+                        "url": f"{FRACTAL_EXTENSION}kept-trait-1x.schema.json",
+                    },
                 ],
             }
         ]

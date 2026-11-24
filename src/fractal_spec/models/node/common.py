@@ -48,6 +48,14 @@ class FractalTrait(Model):
     """Free values of the node, for example the row of a well."""
 
 
+class Kept(Model):
+    """The kept mark of a node. A person writes it, and a run does not delete the
+    node. A node without provenance is a kept node with no kept mark."""
+
+    reason: str
+    """Why the person keeps the node, in free text."""
+
+
 class Path(Model):
     """A path: where the document of a listed node is."""
 

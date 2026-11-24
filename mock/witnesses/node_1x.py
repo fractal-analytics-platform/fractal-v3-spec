@@ -38,6 +38,10 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                 "type": "jsonschema",
                 "url": "https://fractal.design/v3/provenance-trait-1x.schema.json",
             },
+            {
+                "type": "jsonschema",
+                "url": "https://fractal.design/v3/kept-trait-1x.schema.json",
+            },
         ],
     }
 

@@ -13,7 +13,12 @@ from fractal_spec.models.changeset.v0x import FractalBlock0x, JobResult0x, TaskO
 from fractal_spec.models.changeset.v1x import JobResult1x, ProvenanceTrait1x, TaskOutput1x
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
 from fractal_spec.models.node.v0x import DatasetDocument0x
-from fractal_spec.models.node.v1x import CollectionDocument1x, FractalTrait1x, NodeDocument1x
+from fractal_spec.models.node.v1x import (
+    CollectionDocument1x,
+    FractalTrait1x,
+    KeptTrait1x,
+    NodeDocument1x,
+)
 from fractal_spec.models.task.common import Job, TaskDefinition, TaskInput
 from fractal_spec.models.workflow.common import Workflow
 
@@ -24,6 +29,7 @@ SCHEMAS = {
     "collection-1x": CollectionDocument1x,
     "node-1x": NodeDocument1x,
     "fractal-trait-1x": FractalTrait1x,
+    "kept-trait-1x": KeptTrait1x,
     "task-definition": TaskDefinition,
     "job": Job,
     "task-input": TaskInput,

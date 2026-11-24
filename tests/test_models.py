@@ -64,6 +64,11 @@ def test_the_0x_roles_are_a_closed_list():
             FractalBlock0x(role=role, provenance=provenance)
 
 
+def test_a_0x_node_that_no_job_made_has_a_fractal_block_without_provenance():
+    block = FractalBlock0x(role="label", kept={"reason": "by hand"})
+    assert block.provenance is None
+
+
 def test_a_1x_node_document_allows_other_fields_and_is_not_a_collection():
     Node1x.model_validate({"version": "1.0", "type": "multiscale", "id": "a", "multiscale": {}})
     with pytest.raises(ValidationError):

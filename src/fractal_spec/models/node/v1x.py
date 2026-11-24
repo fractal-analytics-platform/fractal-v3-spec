@@ -9,7 +9,7 @@ from typing import Literal
 from pydantic import ConfigDict, Field, field_validator
 
 from fractal_spec.models.base import Model
-from fractal_spec.models.node.common import FractalTrait, NodeType, Path
+from fractal_spec.models.node.common import FractalTrait, Kept, NodeType, Path
 
 FRACTAL_EXTENSION = "https://fractal.design/v3/"
 """The id of the Fractal extension. The id starts the name of each custom type
@@ -33,6 +33,13 @@ class FractalTrait1x(FractalTrait):
     """The Fractal trait, as one trait of a 1.x node."""
 
     type: Literal["https://fractal.design/v3/trait"]
+    """The type of the trait."""
+
+
+class KeptTrait1x(Kept):
+    """The kept mark, as one trait of a 1.x node."""
+
+    type: Literal["https://fractal.design/v3/kept"]
     """The type of the trait."""
 
 
@@ -73,10 +80,11 @@ FRACTAL_EXTENSION_1X = Extension1x(
         ExtensionSchema1x(
             type="jsonschema", url=FRACTAL_EXTENSION + "provenance-trait-1x.schema.json"
         ),
+        ExtensionSchema1x(type="jsonschema", url=FRACTAL_EXTENSION + "kept-trait-1x.schema.json"),
     ),
 )
 """The Fractal extension, as a 1.x document names it. The version is the version
-of the two schemas, and not the version of Fractal."""
+of the three schemas, and not the version of Fractal."""
 
 
 class Entry1x(Model):
