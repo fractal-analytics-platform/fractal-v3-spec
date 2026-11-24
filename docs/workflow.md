@@ -64,7 +64,11 @@ each step has an id.
       "name": "Segment the nuclei",
       "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
       "parameters": {"label_name": "nuclei"},
-      "primary": {"type": "from", "steps": ["convert"]}
+      "primary": {
+        "type": "from",
+        "steps": ["convert"],
+        "where": [{"type": "equals", "attribute": "role", "value": "image"}]
+      }
     }
   ]
 }

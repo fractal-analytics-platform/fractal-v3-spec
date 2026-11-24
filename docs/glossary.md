@@ -78,6 +78,7 @@ file before a text uses it.
 - **Workflow**: an ordered list of steps.
 - **Step**: one task in a workflow, and the jobs that run it.
 - **Selection**: how a step finds the node of one node argument.
+- **Predicate**: one condition of a selection on an attribute of the node record.
 - **Run**: one submission of the workflow for a dataset.
 - **Kept node**: a node that a person marks, with a reason in free text.
 - **Kept mark**: what a person writes on a node to keep it. The kept mark holds the reason.

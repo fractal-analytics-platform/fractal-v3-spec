@@ -10,6 +10,7 @@ from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.db import NodeRecord
 from fractal_spec.models.node.v0x import Entry0x
 from fractal_spec.models.node.v1x import Entry1x, Node1x
+from fractal_spec.models.selection.common import Equals
 from fractal_spec.models.task.common import (
     Accepts,
     PrimaryArgument,
@@ -96,3 +97,10 @@ def test_a_1x_node_document_allows_other_fields_and_is_not_a_collection():
         Node1x.model_validate({"version": "1.0", "type": "collection", "id": "a"})
     with pytest.raises(ValidationError):
         Node1x.model_validate({"version": "1.0", "type": "multiscale"})
+
+
+def test_a_predicate_reads_an_attribute_of_the_node_record():
+    Equals(type="equals", attribute="values.row", value="B")
+    for attribute in ["acquisition", "values.", "ome.plate"]:
+        with pytest.raises(ValidationError, match="type, name, role or values"):
+            Equals(type="equals", attribute=attribute, value="B")

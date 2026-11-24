@@ -17,9 +17,60 @@
       "title": "DatasetSelection",
       "type": "object"
     },
+    "Equals": {
+      "additionalProperties": false,
+      "description": "The attribute has this value.",
+      "properties": {
+        "attribute": {
+          "description": "``type``, ``name``, ``role``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
+          "title": "Attribute",
+          "type": "string"
+        },
+        "type": {
+          "const": "equals",
+          "description": "The form of the predicate.",
+          "title": "Type",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/JsonValue",
+          "description": "The value that the attribute must have."
+        }
+      },
+      "required": [
+        "attribute",
+        "type",
+        "value"
+      ],
+      "title": "Equals",
+      "type": "object"
+    },
+    "Exists": {
+      "additionalProperties": false,
+      "description": "The attribute is present.",
+      "properties": {
+        "attribute": {
+          "description": "``type``, ``name``, ``role``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
+          "title": "Attribute",
+          "type": "string"
+        },
+        "type": {
+          "const": "exists",
+          "description": "The form of the predicate.",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "attribute",
+        "type"
+      ],
+      "title": "Exists",
+      "type": "object"
+    },
     "FromSelection": {
       "additionalProperties": false,
-      "description": "The nodes that one or more steps made: the nodes whose provenance names one of the steps.",
+      "description": "The nodes that one or more steps made: the nodes whose provenance names one of the steps, and for which every predicate holds.",
       "properties": {
         "type": {
           "const": "from",
@@ -35,6 +86,37 @@
           "minItems": 1,
           "title": "Steps",
           "type": "array"
+        },
+        "where": {
+          "default": [],
+          "description": "The predicates. Every predicate must hold for a node.",
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "equals": "#/$defs/Equals",
+                "exists": "#/$defs/Exists",
+                "not_equals": "#/$defs/NotEquals",
+                "not_exists": "#/$defs/NotExists"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Exists"
+              },
+              {
+                "$ref": "#/$defs/NotExists"
+              },
+              {
+                "$ref": "#/$defs/Equals"
+              },
+              {
+                "$ref": "#/$defs/NotEquals"
+              }
+            ]
+          },
+          "title": "Where",
+          "type": "array"
         }
       },
       "required": [
@@ -45,6 +127,57 @@
       "type": "object"
     },
     "JsonValue": {},
+    "NotEquals": {
+      "additionalProperties": false,
+      "description": "The attribute has another value, or is absent.",
+      "properties": {
+        "attribute": {
+          "description": "``type``, ``name``, ``role``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
+          "title": "Attribute",
+          "type": "string"
+        },
+        "type": {
+          "const": "not_equals",
+          "description": "The form of the predicate.",
+          "title": "Type",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/JsonValue",
+          "description": "The value that the attribute must not have."
+        }
+      },
+      "required": [
+        "attribute",
+        "type",
+        "value"
+      ],
+      "title": "NotEquals",
+      "type": "object"
+    },
+    "NotExists": {
+      "additionalProperties": false,
+      "description": "The attribute is absent.",
+      "properties": {
+        "attribute": {
+          "description": "``type``, ``name``, ``role``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
+          "title": "Attribute",
+          "type": "string"
+        },
+        "type": {
+          "const": "not_exists",
+          "description": "The form of the predicate.",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "attribute",
+        "type"
+      ],
+      "title": "NotExists",
+      "type": "object"
+    },
     "Step": {
       "additionalProperties": false,
       "description": "A step of a workflow.",
