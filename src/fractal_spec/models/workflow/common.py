@@ -10,7 +10,8 @@ class Step(Model):
     """A step of a workflow."""
 
     id: str
-    """The id of the step. The framework creates it, and it never changes."""
+    """The id of the step. The framework creates it from the name of the task,
+    for example ``segment`` or ``segment-2``, and it never changes."""
 
     name: str
     """The name of the step. The user can change it."""

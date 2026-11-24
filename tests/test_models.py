@@ -43,7 +43,7 @@ def test_a_task_has_a_primary_node_argument_and_a_name_is_one_node_argument():
 
 
 def test_two_steps_of_a_workflow_do_not_have_the_same_id():
-    step = {"id": "k3f9x2ab", "name": "s", "task": TaskRef(package="p", name="t", version="1")}
+    step = {"id": "segment", "name": "s", "task": TaskRef(package="p", name="t", version="1")}
     with pytest.raises(ValidationError, match="same id"):
         Workflow(steps=[Step(**step, parameters={}), Step(**step, parameters={"a": 1})])
 
@@ -57,7 +57,7 @@ def test_a_1x_changeset_always_names_the_collection():
 def test_the_0x_roles_are_a_closed_list():
     task = TaskRef(package="p", name="t", version="1")
     primary = PrimaryNode(name="image", node=NodeRef(path="a"))
-    provenance = Provenance(task=task, parameters={}, primary=primary)
+    provenance = Provenance(step="segment", task=task, parameters={}, primary=primary)
     FractalBlock0x(role="label", provenance=provenance)
     for role in ["organoid", "image_container"]:
         with pytest.raises(ValidationError):

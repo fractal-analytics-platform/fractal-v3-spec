@@ -97,6 +97,7 @@ def run_job(job: Job, work: str) -> JobResult1x:
     #    Here a new node is a Zarr group. A new collection would keep its
     #    document in ``collection.json``.
     provenance = Provenance(
+        step=job.step,
         task=job.task,
         parameters=job.parameters,
         primary=job.primary,

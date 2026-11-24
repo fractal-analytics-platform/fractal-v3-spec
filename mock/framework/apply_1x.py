@@ -34,6 +34,7 @@ def apply_step(dataset: DatasetRecord, records: list[NodeRecord], results: str) 
         # The provenance is the job, so it is the same for every new node.
         job = job_result.job
         provenance = Provenance(
+            step=job.step,
             task=job.task,
             parameters=job.parameters,
             primary=job.primary,

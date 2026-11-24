@@ -40,13 +40,13 @@ def run(root: str) -> tuple[DatasetRecord, list[NodeRecord], ApplyResult]:
     work = f"{root}/work"
 
     # 1. j1 makes the label ``nuclei``.
-    run_job(make_job(DEFINITION, task, "k3f9x2ab", "j1", dataset, nodes), work)
+    run_job(make_job(DEFINITION, task, "segment", "j1", dataset, nodes), work)
 
     # 2. j2 makes the label ``cells``. Then the script changes its job result
     #    by hand, as if the task had named a collection that is not in the
     #    dataset.
     run_job(
-        make_job(DEFINITION, task, "k3f9x2ab", "j2", dataset, nodes, {"label_name": "cells"}), work
+        make_job(DEFINITION, task, "segment", "j2", dataset, nodes, {"label_name": "cells"}), work
     )
     file = Path(work) / "results" / "j2.json"
     job_result = json.loads(file.read_text())
@@ -59,7 +59,7 @@ def run(root: str) -> tuple[DatasetRecord, list[NodeRecord], ApplyResult]:
         update={"command": "python -c \"raise SystemExit('the task failed')\""}
     )
     try:
-        run_job(make_job(fails, task, "k3f9x2ab", "j3", dataset, nodes), work)
+        run_job(make_job(fails, task, "segment", "j3", dataset, nodes), work)
     except TaskFailed as error:
         print(f"j3 failed: {error}")
 

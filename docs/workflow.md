@@ -39,22 +39,25 @@ things for a step:
 One task can be in two steps, for example a segmentation with two sets of parameters. So
 each step has an id.
 
-- The framework creates the id when it creates the step. The id is a short random string,
-  for example `k3f9x2ab`.
+- The framework creates the id when it creates the step. The id is the name of the task,
+  for example `segment`. When another step of the workflow has that id, the framework
+  adds a number: `segment-2`.
 - The id never changes. The user can change the name, the parameters and the place of the
   step in the list, and the id stays.
+- A step that the user removes and adds again gets the same id, when no other step took
+  the id.
 
 ```json
 {
   "steps": [
     {
-      "id": "p7c2m4qd",
+      "id": "convert",
       "name": "Convert the plate",
       "task": {"package": "example-tasks", "name": "convert", "version": "1.0.0"},
       "parameters": {"source": "/raw/screen"}
     },
     {
-      "id": "k3f9x2ab",
+      "id": "segment",
       "name": "Segment the nuclei",
       "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
       "parameters": {"label_name": "nuclei"}
@@ -65,18 +68,18 @@ each step has an id.
 
 ### The step and the provenance
 
-The engine writes the id of the step in each job of the step.
+The engine writes the id of the step in each job of the step. The harness copies the id
+from the job in the provenance of each new node. So a selection can name the nodes of one
+step.
 
-The provenance of a node does not name the step. The provenance holds the task, the
-values of the parameters and the inputs, and nothing of the workflow. So a reader
-understands a node without the workflow, and an edit of the workflow does not make the
-provenance wrong.
+The provenance also holds the task, the values of the parameters and the inputs. So a
+reader understands a node without the workflow.
 
 ## Witness
 
 The example of this chapter is a witness. A test checks it against the `Workflow` model.
-The witnesses of the [changeset](changeset.md) chapter show the step: the job names its
-step, and the provenance on the new label does not.
+The witnesses of the [changeset](changeset.md) chapter show the step: the
+provenance on the new label names the step of the job.
 
 ```
 uv run pytest tests/test_documents.py

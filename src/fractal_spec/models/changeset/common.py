@@ -8,9 +8,11 @@ from fractal_spec.models.task.common import PrimaryNode, TaskRef
 
 
 class Provenance(Model):
-    """The provenance of a node: the task that made the node, with its parameters
-    and its inputs. Every new node of a job has the same provenance. The provenance
-    holds nothing of the workflow."""
+    """The provenance of a node: the step and the task that made the node, with
+    its parameters and its inputs. Every new node of a job has the same provenance."""
+
+    step: str
+    """The id of the step that made the node."""
 
     task: TaskRef
     """The task that made the node."""

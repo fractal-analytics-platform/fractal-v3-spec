@@ -6,7 +6,7 @@
       "description": "A step of a workflow.",
       "properties": {
         "id": {
-          "description": "The id of the step. The framework creates it, and it never changes.",
+          "description": "The id of the step. The framework creates it from the name of the task, for example ``segment`` or ``segment-2``, and it never changes.",
           "title": "Id",
           "type": "string"
         },
