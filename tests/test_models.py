@@ -112,7 +112,7 @@ def test_a_walk_starts_at_a_node_of_the_step_and_ends_at_named_steps():
     dataset = {"type": "dataset"}
 
     def related(anchor=None):
-        path = [{"type": "ancestor_of"}, {"type": "derived_from", "steps": ["a"]}]
+        path = [{"type": "ancestor_of", "steps": ["a"]}, {"type": "derived_from", "steps": ["a"]}]
         return {"type": "related", "anchor": anchor, "path": path}
 
     Step(**step, primary=dataset, secondary={"x": related(), "y": related("x")})
@@ -122,7 +122,7 @@ def test_a_walk_starts_at_a_node_of_the_step_and_ends_at_named_steps():
         Step(**step, primary=dataset, secondary={"x": related("image")})
     with pytest.raises(ValidationError, match="cycle"):
         Step(**step, primary=dataset, secondary={"x": related("y"), "y": related("x")})
-    with pytest.raises(ValidationError, match="must name its steps"):
+    with pytest.raises(ValidationError):
         RelatedSelection(type="related", path=[{"type": "derived_from"}])
     with pytest.raises(ValidationError, match="not an earlier step"):
         Workflow(steps=[Step(**step, primary=dataset, secondary={"x": related()})])

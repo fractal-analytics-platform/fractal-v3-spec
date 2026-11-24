@@ -66,8 +66,9 @@ class Filter(Model):
     """What every step of a path has: a filter of the set that the step gives. A
     node stays when one of the named steps made it and every predicate holds."""
 
-    steps: tuple[str, ...] = ()
-    """The ids of the steps that made the nodes. Empty: the nodes of every step."""
+    steps: tuple[str, ...] = Field(min_length=1)
+    """The ids of the steps that made the nodes. Each one is an earlier step of
+    the workflow."""
 
     where: tuple[AnyPredicate, ...] = ()
     """The predicates. Every predicate must hold for a node."""
@@ -151,12 +152,6 @@ class RelatedSelection(Model):
     """The steps of the walk, in order. Each one maps a set of nodes to a set of
     nodes and filters it. The selection gives the nodes that stay after the last
     step."""
-
-    @model_validator(mode="after")
-    def _the_last_step_names_its_steps(self):
-        if not self.path[-1].steps:
-            raise ValueError("the last step of a path must name its steps")
-        return self
 
 
 PrimarySelection = Annotated[DatasetSelection | FromSelection, Field(discriminator="type")]

@@ -71,7 +71,8 @@ The step `convert` made the plate, the well and the image. A `from` selection ha
 of predicates, `where`, that says which of these nodes it gives. Every predicate must
 hold for a node. The second example above gives only the images.
 
-A predicate reads one attribute of the node record. It has one of four forms:
+A selection can have any number of predicates, also several on one attribute. A predicate
+reads one attribute of the node record. It has one of four forms:
 
 | form | holds when |
 | --- | --- |
@@ -125,10 +126,11 @@ A `related` selection has an anchor and a path.
 | `ancestor_of` | every node above the node, at every level |
 | `derived_from` | the nodes whose provenance has the node as an input, primary or secondary |
 
-Each step can have `steps` and `where`. They filter the set that the step gives: a node
-stays when one of the named steps made it and every predicate holds. The next step starts
-from the nodes that stay. The selection gives the nodes that stay after the last step.
-The last step must name its steps.
+Each step has `steps` and can have `where`. They filter the set that the step gives: a
+node stays when one of the named steps made it and every predicate holds. The next step
+starts from the nodes that stay. The selection gives the nodes that stay after the last
+step. Every step of a path names its steps, so a step of the workflow depends only on
+steps that its selections name.
 
 This selection gives the label `nuclei` that the step `segment` made from the image of
 the job. It is the same in 0.5 and in 1.x, because `derived_from` does not read the
@@ -157,6 +159,7 @@ well of the job:
   "path": [
     {
       "type": "sibling_of",
+      "steps": ["convert"],
       "where": [
         {"type": "equals", "attribute": "role", "value": "image"},
         {"type": "equals", "attribute": "values.acquisition", "value": 0}

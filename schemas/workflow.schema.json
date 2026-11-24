@@ -5,11 +5,11 @@
       "description": "One step of a path: every node above the node, at every level.",
       "properties": {
         "steps": {
-          "default": [],
-          "description": "The ids of the steps that made the nodes. Empty: the nodes of every step.",
+          "description": "The ids of the steps that made the nodes. Each one is an earlier step of the workflow.",
           "items": {
             "type": "string"
           },
+          "minItems": 1,
           "title": "Steps",
           "type": "array"
         },
@@ -52,6 +52,7 @@
         }
       },
       "required": [
+        "steps",
         "type"
       ],
       "title": "AncestorOf",
@@ -79,11 +80,11 @@
       "description": "One step of a path: the nodes whose provenance has the node as an input, primary or secondary.",
       "properties": {
         "steps": {
-          "default": [],
-          "description": "The ids of the steps that made the nodes. Empty: the nodes of every step.",
+          "description": "The ids of the steps that made the nodes. Each one is an earlier step of the workflow.",
           "items": {
             "type": "string"
           },
+          "minItems": 1,
           "title": "Steps",
           "type": "array"
         },
@@ -126,6 +127,7 @@
         }
       },
       "required": [
+        "steps",
         "type"
       ],
       "title": "DerivedFrom",
@@ -136,11 +138,11 @@
       "description": "One step of a path: every node under the node, at every level.",
       "properties": {
         "steps": {
-          "default": [],
-          "description": "The ids of the steps that made the nodes. Empty: the nodes of every step.",
+          "description": "The ids of the steps that made the nodes. Each one is an earlier step of the workflow.",
           "items": {
             "type": "string"
           },
+          "minItems": 1,
           "title": "Steps",
           "type": "array"
         },
@@ -183,6 +185,7 @@
         }
       },
       "required": [
+        "steps",
         "type"
       ],
       "title": "DescendantOf",
@@ -416,11 +419,11 @@
       "description": "One step of a path: the other nodes with the same parent.",
       "properties": {
         "steps": {
-          "default": [],
-          "description": "The ids of the steps that made the nodes. Empty: the nodes of every step.",
+          "description": "The ids of the steps that made the nodes. Each one is an earlier step of the workflow.",
           "items": {
             "type": "string"
           },
+          "minItems": 1,
           "title": "Steps",
           "type": "array"
         },
@@ -463,6 +466,7 @@
         }
       },
       "required": [
+        "steps",
         "type"
       ],
       "title": "SiblingOf",

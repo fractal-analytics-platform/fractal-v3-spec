@@ -105,6 +105,7 @@ STEP = {
             "path": [
                 {
                     "type": "descendant_of",
+                    "steps": ["convert"],
                     "where": [{"type": "equals", "attribute": "role", "value": "image"}],
                 },
                 {"type": "derived_from", "steps": ["segment"]},

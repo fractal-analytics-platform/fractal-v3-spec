@@ -56,8 +56,7 @@ def resolve_step(
 
     def made(node, steps, where):
         # One of the named steps made the node, and every predicate holds.
-        # With no step named, the nodes of every step pass.
-        if steps and (node.provenance is None or node.provenance.step not in steps):
+        if node.provenance is None or node.provenance.step not in steps:
             return False
         return all(holds(predicate, node) for predicate in where)
 

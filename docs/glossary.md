@@ -78,6 +78,8 @@ file before a text uses it.
 - **Workflow**: an ordered list of steps.
 - **Step**: one task in a workflow, and the jobs that run it.
 - **Selection**: how a step finds the node of one node argument.
+- **Attribute**: a field of the node record that a predicate reads: the type, the name,
+  the role or a free value.
 - **Predicate**: one condition of a selection on an attribute of the node record.
 - **Anchor**: the node where the walk of a `related` selection starts.
 - **Run**: one submission of the workflow for a dataset.
