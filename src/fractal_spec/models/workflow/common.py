@@ -3,7 +3,12 @@
 from pydantic import Field, JsonValue, model_validator
 
 from fractal_spec.models.base import Model
-from fractal_spec.models.selection.common import FromSelection, Selection
+from fractal_spec.models.selection.common import (
+    FromSelection,
+    PrimarySelection,
+    RelatedSelection,
+    Selection,
+)
 from fractal_spec.models.task.common import TaskRef
 
 
@@ -23,7 +28,7 @@ class Step(Model):
     parameters: dict[str, JsonValue]
     """The values of the parameters of the task."""
 
-    primary: Selection
+    primary: PrimarySelection
     """The selection of the primary node argument. The step runs one job for
     each node that it gives."""
 
@@ -31,13 +36,11 @@ class Step(Model):
     """The selection of each secondary node argument, by name."""
 
     @model_validator(mode="after")
-    def _a_relation_starts_at_a_node_of_the_step(self):
-        if getattr(self.primary, "relation", None) is not None:
-            raise ValueError("the primary selection has no relation")
+    def _a_walk_starts_at_a_node_of_the_step(self):
         anchors = {
-            name: selection.relation.anchor
+            name: selection.anchor
             for name, selection in self.secondary.items()
-            if getattr(selection, "relation", None) is not None
+            if isinstance(selection, RelatedSelection)
         }
         for name in anchors:
             seen = [name]
@@ -68,9 +71,13 @@ class Workflow(Model):
         earlier = set()
         for step in self.steps:
             for selection in [step.primary, *step.secondary.values()]:
+                named = []
                 if isinstance(selection, FromSelection):
-                    for named in selection.steps:
-                        if named not in earlier:
-                            raise ValueError(f"{step.id} selects from {named}: not an earlier step")
+                    named = [*selection.steps]
+                if isinstance(selection, RelatedSelection):
+                    named = [one for path_step in selection.path for one in path_step.steps]
+                for one in named:
+                    if one not in earlier:
+                        raise ValueError(f"{step.id} selects from {one}: not an earlier step")
             earlier.add(step.id)
         return self

@@ -4,6 +4,46 @@
       "additionalProperties": false,
       "description": "One step of a path: every node above the node, at every level.",
       "properties": {
+        "steps": {
+          "default": [],
+          "description": "The ids of the steps that made the nodes. Empty: the nodes of every step.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "where": {
+          "default": [],
+          "description": "The predicates. Every predicate must hold for a node.",
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "equals": "#/$defs/Equals",
+                "exists": "#/$defs/Exists",
+                "not_equals": "#/$defs/NotEquals",
+                "not_exists": "#/$defs/NotExists"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Exists"
+              },
+              {
+                "$ref": "#/$defs/NotExists"
+              },
+              {
+                "$ref": "#/$defs/Equals"
+              },
+              {
+                "$ref": "#/$defs/NotEquals"
+              }
+            ]
+          },
+          "title": "Where",
+          "type": "array"
+        },
         "type": {
           "const": "ancestor_of",
           "description": "The form of the step.",
@@ -38,6 +78,46 @@
       "additionalProperties": false,
       "description": "One step of a path: the nodes whose provenance has the node as an input, primary or secondary.",
       "properties": {
+        "steps": {
+          "default": [],
+          "description": "The ids of the steps that made the nodes. Empty: the nodes of every step.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "where": {
+          "default": [],
+          "description": "The predicates. Every predicate must hold for a node.",
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "equals": "#/$defs/Equals",
+                "exists": "#/$defs/Exists",
+                "not_equals": "#/$defs/NotEquals",
+                "not_exists": "#/$defs/NotExists"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Exists"
+              },
+              {
+                "$ref": "#/$defs/NotExists"
+              },
+              {
+                "$ref": "#/$defs/Equals"
+              },
+              {
+                "$ref": "#/$defs/NotEquals"
+              }
+            ]
+          },
+          "title": "Where",
+          "type": "array"
+        },
         "type": {
           "const": "derived_from",
           "description": "The form of the step.",
@@ -55,6 +135,46 @@
       "additionalProperties": false,
       "description": "One step of a path: every node under the node, at every level.",
       "properties": {
+        "steps": {
+          "default": [],
+          "description": "The ids of the steps that made the nodes. Empty: the nodes of every step.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "where": {
+          "default": [],
+          "description": "The predicates. Every predicate must hold for a node.",
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "equals": "#/$defs/Equals",
+                "exists": "#/$defs/Exists",
+                "not_equals": "#/$defs/NotEquals",
+                "not_exists": "#/$defs/NotExists"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Exists"
+              },
+              {
+                "$ref": "#/$defs/NotExists"
+              },
+              {
+                "$ref": "#/$defs/Equals"
+              },
+              {
+                "$ref": "#/$defs/NotEquals"
+              }
+            ]
+          },
+          "title": "Where",
+          "type": "array"
+        },
         "type": {
           "const": "descendant_of",
           "description": "The form of the step.",
@@ -121,7 +241,7 @@
     },
     "FromSelection": {
       "additionalProperties": false,
-      "description": "The nodes that one or more steps made: the nodes whose provenance names one of the steps, for which every predicate holds, and that the relation reaches.",
+      "description": "The nodes that one or more steps made: the nodes whose provenance names one of the steps, and for which every predicate holds.",
       "properties": {
         "type": {
           "const": "from",
@@ -168,18 +288,6 @@
           },
           "title": "Where",
           "type": "array"
-        },
-        "relation": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Relation"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "The relation. Only the selection of a secondary node argument has one."
         }
       },
       "required": [
@@ -241,10 +349,16 @@
       "title": "NotExists",
       "type": "object"
     },
-    "Relation": {
+    "RelatedSelection": {
       "additionalProperties": false,
-      "description": "A relation: where the node of a secondary node argument is, as a walk from another node of the same job.",
+      "description": "The nodes that a walk reaches from a node of the job. Only a secondary node argument has this selection.",
       "properties": {
+        "type": {
+          "const": "related",
+          "description": "The form of the selection.",
+          "title": "Type",
+          "type": "string"
+        },
         "anchor": {
           "anyOf": [
             {
@@ -259,7 +373,7 @@
           "title": "Anchor"
         },
         "path": {
-          "description": "The steps of the walk, in order. Each one maps a set of nodes to a set of nodes.",
+          "description": "The steps of the walk, in order. Each one maps a set of nodes to a set of nodes and filters it. The selection gives the nodes that stay after the last step.",
           "items": {
             "discriminator": {
               "mapping": {
@@ -291,15 +405,56 @@
         }
       },
       "required": [
+        "type",
         "path"
       ],
-      "title": "Relation",
+      "title": "RelatedSelection",
       "type": "object"
     },
     "SiblingOf": {
       "additionalProperties": false,
       "description": "One step of a path: the other nodes with the same parent.",
       "properties": {
+        "steps": {
+          "default": [],
+          "description": "The ids of the steps that made the nodes. Empty: the nodes of every step.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "where": {
+          "default": [],
+          "description": "The predicates. Every predicate must hold for a node.",
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "equals": "#/$defs/Equals",
+                "exists": "#/$defs/Exists",
+                "not_equals": "#/$defs/NotEquals",
+                "not_exists": "#/$defs/NotExists"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Exists"
+              },
+              {
+                "$ref": "#/$defs/NotExists"
+              },
+              {
+                "$ref": "#/$defs/Equals"
+              },
+              {
+                "$ref": "#/$defs/NotEquals"
+              }
+            ]
+          },
+          "title": "Where",
+          "type": "array"
+        },
         "type": {
           "const": "sibling_of",
           "description": "The form of the step.",
@@ -363,7 +518,8 @@
             "discriminator": {
               "mapping": {
                 "dataset": "#/$defs/DatasetSelection",
-                "from": "#/$defs/FromSelection"
+                "from": "#/$defs/FromSelection",
+                "related": "#/$defs/RelatedSelection"
               },
               "propertyName": "type"
             },
@@ -373,6 +529,9 @@
               },
               {
                 "$ref": "#/$defs/FromSelection"
+              },
+              {
+                "$ref": "#/$defs/RelatedSelection"
               }
             ]
           },

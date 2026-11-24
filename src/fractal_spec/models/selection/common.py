@@ -62,28 +62,39 @@ AnyPredicate = Annotated[Exists | NotExists | Equals | NotEquals, Field(discrimi
 """One predicate of a selection."""
 
 
-class SiblingOf(Model):
+class Filter(Model):
+    """What every step of a path has: a filter of the set that the step gives. A
+    node stays when one of the named steps made it and every predicate holds."""
+
+    steps: tuple[str, ...] = ()
+    """The ids of the steps that made the nodes. Empty: the nodes of every step."""
+
+    where: tuple[AnyPredicate, ...] = ()
+    """The predicates. Every predicate must hold for a node."""
+
+
+class SiblingOf(Filter):
     """One step of a path: the other nodes with the same parent."""
 
     type: Literal["sibling_of"]
     """The form of the step."""
 
 
-class DescendantOf(Model):
+class DescendantOf(Filter):
     """One step of a path: every node under the node, at every level."""
 
     type: Literal["descendant_of"]
     """The form of the step."""
 
 
-class AncestorOf(Model):
+class AncestorOf(Filter):
     """One step of a path: every node above the node, at every level."""
 
     type: Literal["ancestor_of"]
     """The form of the step."""
 
 
-class DerivedFrom(Model):
+class DerivedFrom(Filter):
     """One step of a path: the nodes whose provenance has the node as an input,
     primary or secondary."""
 
@@ -91,23 +102,10 @@ class DerivedFrom(Model):
     """The form of the step."""
 
 
-RelationStep = Annotated[
+PathStep = Annotated[
     SiblingOf | DescendantOf | AncestorOf | DerivedFrom, Field(discriminator="type")
 ]
-"""One step of the path of a relation."""
-
-
-class Relation(Model):
-    """A relation: where the node of a secondary node argument is, as a walk from
-    another node of the same job."""
-
-    anchor: str | None = None
-    """Where the walk starts. Empty: the primary node of the job. A name: the
-    node of that secondary node argument of the same step."""
-
-    path: tuple[RelationStep, ...] = Field(min_length=1)
-    """The steps of the walk, in order. Each one maps a set of nodes to a set of
-    nodes."""
+"""One step of the path of a related selection."""
 
 
 class DatasetSelection(Model):
@@ -120,8 +118,7 @@ class DatasetSelection(Model):
 
 class FromSelection(Model):
     """The nodes that one or more steps made: the nodes whose provenance names
-    one of the steps, for which every predicate holds, and that the relation
-    reaches."""
+    one of the steps, and for which every predicate holds."""
 
     type: Literal["from"]
     """The form of the selection."""
@@ -132,9 +129,6 @@ class FromSelection(Model):
     where: tuple[AnyPredicate, ...] = ()
     """The predicates. Every predicate must hold for a node."""
 
-    relation: Relation | None = None
-    """The relation. Only the selection of a secondary node argument has one."""
-
     @model_validator(mode="after")
     def _a_step_is_named_once(self):
         if len(set(self.steps)) != len(self.steps):
@@ -142,5 +136,33 @@ class FromSelection(Model):
         return self
 
 
-Selection = Annotated[DatasetSelection | FromSelection, Field(discriminator="type")]
+class RelatedSelection(Model):
+    """The nodes that a walk reaches from a node of the job. Only a secondary
+    node argument has this selection."""
+
+    type: Literal["related"]
+    """The form of the selection."""
+
+    anchor: str | None = None
+    """Where the walk starts. Empty: the primary node of the job. A name: the
+    node of that secondary node argument of the same step."""
+
+    path: tuple[PathStep, ...] = Field(min_length=1)
+    """The steps of the walk, in order. Each one maps a set of nodes to a set of
+    nodes and filters it. The selection gives the nodes that stay after the last
+    step."""
+
+    @model_validator(mode="after")
+    def _the_last_step_names_its_steps(self):
+        if not self.path[-1].steps:
+            raise ValueError("the last step of a path must name its steps")
+        return self
+
+
+PrimarySelection = Annotated[DatasetSelection | FromSelection, Field(discriminator="type")]
+"""The selection of a primary node argument."""
+
+Selection = Annotated[
+    DatasetSelection | FromSelection | RelatedSelection, Field(discriminator="type")
+]
 """A selection: how a step finds the node of one node argument."""

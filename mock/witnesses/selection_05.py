@@ -34,6 +34,7 @@ DEFINITION = TaskDefinition(
         "label": SecondaryArgument(accepts=Accepts(type="label")),
         "well": SecondaryArgument(accepts=Accepts(type="well")),
         "labels": SecondaryArgument(accepts=Accepts(type="label"), many=True),
+        "label_again": SecondaryArgument(accepts=Accepts(type="label")),
         "reference": SecondaryArgument(accepts=Accepts(type="image"), optional=True),
     },
     parameters={"type": "object"},
@@ -57,32 +58,57 @@ STEP = {
     "secondary": {
         # The label that was made from the image of the job.
         "label": {
-            "type": "from",
-            "steps": ["segment"],
-            "where": [{"type": "equals", "attribute": "name", "value": "nuclei"}],
-            "relation": {"path": [{"type": "derived_from"}]},
+            "type": "related",
+            "path": [
+                {
+                    "type": "derived_from",
+                    "steps": ["segment"],
+                    "where": [{"type": "equals", "attribute": "name", "value": "nuclei"}],
+                }
+            ],
         },
         # The well above the image of the job.
         "well": {
-            "type": "from",
-            "steps": ["convert"],
-            "where": [{"type": "equals", "attribute": "role", "value": "well"}],
-            "relation": {"path": [{"type": "ancestor_of"}]},
+            "type": "related",
+            "path": [
+                {
+                    "type": "ancestor_of",
+                    "steps": ["convert"],
+                    "where": [{"type": "equals", "attribute": "role", "value": "well"}],
+                }
+            ],
         },
         # Every label under the well of the job. This node argument takes many
         # nodes, and its walk starts at the node of ``well``.
         "labels": {
-            "type": "from",
-            "steps": ["segment"],
-            "relation": {"anchor": "well", "path": [{"type": "descendant_of"}]},
+            "type": "related",
+            "anchor": "well",
+            "path": [{"type": "descendant_of", "steps": ["segment"]}],
         },
         # Another image in the same well. The well has one image, so this
         # optional node argument gets no node.
         "reference": {
-            "type": "from",
-            "steps": ["convert"],
-            "where": [{"type": "equals", "attribute": "role", "value": "image"}],
-            "relation": {"path": [{"type": "sibling_of"}]},
+            "type": "related",
+            "path": [
+                {
+                    "type": "sibling_of",
+                    "steps": ["convert"],
+                    "where": [{"type": "equals", "attribute": "role", "value": "image"}],
+                }
+            ],
+        },
+        # The label that was made from the well above the image, through the
+        # image: a walk of two steps with a filter in the middle.
+        "label_again": {
+            "type": "related",
+            "anchor": "well",
+            "path": [
+                {
+                    "type": "descendant_of",
+                    "where": [{"type": "equals", "attribute": "role", "value": "image"}],
+                },
+                {"type": "derived_from", "steps": ["segment"]},
+            ],
         },
     },
 }

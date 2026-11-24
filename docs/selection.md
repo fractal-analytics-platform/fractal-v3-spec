@@ -2,7 +2,7 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/selection/common.py) | every version and the server | `Selection`, `DatasetSelection`, `FromSelection`, `Exists`, `NotExists`, `Equals`, `NotEquals`, `Relation`, `SiblingOf`, `DescendantOf`, `AncestorOf`, `DerivedFrom` | [`workflow`](../schemas/workflow.schema.json) |
+| [`common.py`](../src/fractal_spec/models/selection/common.py) | every version and the server | `Selection`, `DatasetSelection`, `FromSelection`, `RelatedSelection`, `Exists`, `NotExists`, `Equals`, `NotEquals`, `SiblingOf`, `DescendantOf`, `AncestorOf`, `DerivedFrom` | [`workflow`](../schemas/workflow.schema.json) |
 
 The shapes are the same for every OME-Zarr version. A selection is a part of a step, so
 the schema of the workflow holds it. The step, `Step`, is a shape of the
@@ -27,15 +27,17 @@ argument, by name.
 
 The engine resolves a selection from the node records. It opens no file.
 
-### The two forms
+### The three forms
 
-A selection has one of two forms. The field `type` names the form.
+A selection has one of three forms. The field `type` names the form.
 
 - **`dataset`**: the dataset itself. The dataset is one node, so a step with this
   primary selection has one job. A converter has this primary selection.
 - **`from`**: the nodes that one or more steps made. The selection holds the ids of the
   steps. A node belongs to a step when its provenance names the step. With several
   steps, the selection gives the nodes of all of them.
+- **`related`**: the nodes that a walk reaches from a node of the job. Only a secondary
+  selection has this form.
 
 These are the two steps of the example of the [workflow](workflow.md) chapter:
 
@@ -99,16 +101,16 @@ of row B:
 ```
 
 A predicate reads nothing along the provenance. A label does not get a value of the image
-that it was made from.
+that it was made from. A step of the path of a `related` selection has predicates too.
 
-### The relation
+### The related selection
 
-A primary selection gives many nodes, one for each job. A secondary selection must give
-the one node that belongs to the primary node of the job. A predicate cannot say this,
-because it does not know the primary node. So a secondary `from` selection can have a
-relation: a walk from a node of the job.
+A primary selection gives many nodes, one for each job. A secondary selection often must
+give the one node that belongs to the primary node of the job. A `from` selection cannot
+say this, because it does not know the primary node. A `related` selection says it: it is
+a walk from a node of the job.
 
-A relation has an anchor and a path.
+A `related` selection has an anchor and a path.
 
 - The anchor is where the walk starts. With no anchor, the walk starts at the primary
   node of the job. An anchor can also be the name of another secondary node argument of
@@ -123,10 +125,10 @@ A relation has an anchor and a path.
 | `ancestor_of` | every node above the node, at every level |
 | `derived_from` | the nodes whose provenance has the node as an input, primary or secondary |
 
-The selection gives the nodes that the last step reaches, that the named steps made, and
-for which every predicate holds. The predicates hold for these nodes only, and not inside
-the walk. A step has no number of levels: the predicates say which node is wanted, for
-example the ancestor with the role `well`.
+Each step can have `steps` and `where`. They filter the set that the step gives: a node
+stays when one of the named steps made it and every predicate holds. The next step starts
+from the nodes that stay. The selection gives the nodes that stay after the last step.
+The last step must name its steps.
 
 This selection gives the label `nuclei` that the step `segment` made from the image of
 the job. It is the same in 0.5 and in 1.x, because `derived_from` does not read the
@@ -134,49 +136,39 @@ tree:
 
 ```json
 {
-  "type": "from",
-  "steps": ["segment"],
-  "where": [{"type": "equals", "attribute": "name", "value": "nuclei"}],
-  "relation": {"path": [{"type": "derived_from"}]}
+  "type": "related",
+  "path": [
+    {
+      "type": "derived_from",
+      "steps": ["segment"],
+      "where": [{"type": "equals", "attribute": "name", "value": "nuclei"}]
+    }
+  ]
 }
 ```
 
-An anchor filters in the middle of a walk. In this step, `reference` is the image with
-acquisition 0 in the well of the primary node, and `reference_table` is the table that
-the step `measure` made from that image:
+A filter in the middle of a path says which node the walk goes through. This selection
+gives the table that the step `measure` made from the image with acquisition 0 in the
+well of the job:
 
 ```json
 {
-  "id": "register",
-  "name": "Register to the first acquisition",
-  "task": {"package": "example-tasks", "name": "register", "version": "1.0.0"},
-  "parameters": {},
-  "primary": {
-    "type": "from",
-    "steps": ["convert"],
-    "where": [{"type": "equals", "attribute": "role", "value": "image"}]
-  },
-  "secondary": {
-    "reference": {
-      "type": "from",
-      "steps": ["convert"],
+  "type": "related",
+  "path": [
+    {
+      "type": "sibling_of",
       "where": [
         {"type": "equals", "attribute": "role", "value": "image"},
         {"type": "equals", "attribute": "values.acquisition", "value": 0}
-      ],
-      "relation": {"path": [{"type": "sibling_of"}]}
+      ]
     },
-    "reference_table": {
-      "type": "from",
-      "steps": ["measure"],
-      "relation": {"anchor": "reference", "path": [{"type": "derived_from"}]}
-    }
-  }
+    {"type": "derived_from", "steps": ["measure"]}
+  ]
 }
 ```
 
-The step model refuses a relation on the primary selection, an anchor that is not a
-secondary of the step, and a cycle between anchors.
+The step model refuses an anchor that is not a secondary of the step, and a cycle between
+anchors.
 
 ### What a selection must give
 
@@ -185,10 +177,9 @@ secondary of the step, and a cycle between anchors.
   accepts an image. The engine does not drop the node.
 - A primary selection can give no node. Then the step has no job, and this is not an
   error.
-- A secondary selection for one node must give exactly one node for a job, with or
-  without a relation. When it gives no node, an optional node argument gets none, and
-  for a required one the engine refuses the run. When it gives two or more nodes, the
-  engine refuses the run.
+- A secondary selection for one node must give exactly one node for a job. When it gives
+  no node, an optional node argument gets none, and for a required one the engine
+  refuses the run. When it gives two or more nodes, the engine refuses the run.
 - A secondary selection for many nodes gives every node that it finds. When it gives no
   node, an optional node argument gets an empty list, and for a required one the engine
   refuses the run.
@@ -197,8 +188,8 @@ secondary of the step, and a cycle between anchors.
 
 ### The order of the steps
 
-A `from` selection names only earlier steps of the workflow. The workflow model refuses
-three things:
+A selection names only earlier steps of the workflow, in a `from` selection and in the
+path of a `related` selection. The workflow model refuses three things:
 
 - an id that no step has,
 - the id of the step itself,
@@ -211,13 +202,13 @@ So a step depends on another step when one of its selections names that step.
 [`mock/witnesses/selection_05.py`](../mock/witnesses/selection_05.py) and
 [`mock/witnesses/selection_1x.py`](../mock/witnesses/selection_1x.py), one script for
 each OME-Zarr version. One step, with the same selections in both versions, finds its
-nodes from the node records: the images of row A, the label that was made from each
-image, the well above it, and the list of the labels under that well. An optional node argument
+nodes from the node records, with a `from` selection and five `related` selections: the
+images of row A, the label that was made from each image, the well above it, and the list of the labels under that well. An optional node argument
 gets no node. A selection that
 gives a plate for an image is refused.
 
 The examples of this chapter are witnesses too. A test checks them against the `Step`
-model and the `FromSelection` model.
+model, the `FromSelection` model and the `RelatedSelection` model.
 
 ```
 uv run python -m mock.witnesses.selection_05

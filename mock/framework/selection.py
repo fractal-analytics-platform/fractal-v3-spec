@@ -5,7 +5,7 @@ both. See ``docs/selection.md``.
 """
 
 from fractal_spec.models.node.db import NodeRecord
-from fractal_spec.models.selection.common import DatasetSelection
+from fractal_spec.models.selection.common import DatasetSelection, RelatedSelection
 from fractal_spec.models.task.common import TaskDefinition
 from fractal_spec.models.workflow.common import Step
 
@@ -54,26 +54,28 @@ def resolve_step(
             return found == predicate.value
         return found != predicate.value
 
+    def made(node, steps, where):
+        # One of the named steps made the node, and every predicate holds.
+        # With no step named, the nodes of every step pass.
+        if steps and (node.provenance is None or node.provenance.step not in steps):
+            return False
+        return all(holds(predicate, node) for predicate in where)
+
     def gives(selection):
         # The dataset, or the nodes that the named steps made and for which
         # every predicate holds.
         if isinstance(selection, DatasetSelection):
             return [by_place[(".", None)]]
-        return [
-            node
-            for node in records
-            if node.provenance is not None
-            and node.provenance.step in selection.steps
-            and all(holds(predicate, node) for predicate in selection.where)
-        ]
+        return [node for node in records if made(node, selection.steps, selection.where)]
 
     def walk(start, path):
-        # Each step of the path maps a set of nodes to a set of nodes. An anchor
-        # with many nodes starts the walk at every one of them.
+        # Each step of the path maps a set of nodes to a set of nodes, and then
+        # filters it. An anchor with many nodes starts the walk at every one of
+        # them.
         reached = start if isinstance(start, list) else [start]
-        for relation_step in path:
+        for path_step in path:
             places = {(node.path, node.id) for node in reached}
-            if relation_step.type == "sibling_of":
+            if path_step.type == "sibling_of":
                 parents = {(node.parent.path, node.parent.id) for node in reached if node.parent}
                 reached = [
                     node
@@ -82,13 +84,13 @@ def resolve_step(
                     and (node.parent.path, node.parent.id) in parents
                     and (node.path, node.id) not in places
                 ]
-            elif relation_step.type == "descendant_of":
+            elif path_step.type == "descendant_of":
                 reached = [
                     node
                     for node in records
                     if any((above.path, above.id) in places for above in ancestors(node))
                 ]
-            elif relation_step.type == "ancestor_of":
+            elif path_step.type == "ancestor_of":
                 reached = [above for node in reached for above in ancestors(node)]
             else:
                 # derived_from: the provenance has the node as an input,
@@ -102,7 +104,8 @@ def resolve_step(
                         inputs += list(used) if isinstance(used, tuple) else [used]
                     if any(used and (used.path, used.id) in places for used in inputs):
                         reached.append(node)
-        return {(node.path, node.id) for node in reached}
+            reached = [node for node in reached if made(node, path_step.steps, path_step.where)]
+        return reached
 
     # 1. The primary selection gives one node for each job. Every node must be
     #    one that the primary node argument accepts.
@@ -122,16 +125,15 @@ def resolve_step(
         while waiting:
             name = waiting.pop(0)
             selection = step.secondary[name]
-            relation = getattr(selection, "relation", None)
-            anchor = relation.anchor if relation is not None else None
-            if anchor is not None and anchor not in nodes:
-                waiting.append(name)
-                continue
-            found = gives(selection)
-            if relation is not None:
+            if isinstance(selection, RelatedSelection):
+                anchor = selection.anchor
+                if anchor is not None and anchor not in nodes:
+                    waiting.append(name)
+                    continue
                 start = primary if anchor is None else nodes[anchor]
-                reached = walk(start, relation.path) if start else set()
-                found = [node for node in found if (node.path, node.id) in reached]
+                found = walk(start, selection.path) if start else []
+            else:
+                found = gives(selection)
 
             argument = definition.secondary[name]
             if len(found) > 1 and not argument.many:

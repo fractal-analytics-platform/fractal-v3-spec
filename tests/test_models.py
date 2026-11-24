@@ -10,7 +10,7 @@ from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.db import NodeRecord
 from fractal_spec.models.node.v0x import Entry0x
 from fractal_spec.models.node.v1x import Entry1x, Node1x
-from fractal_spec.models.selection.common import Equals, Relation
+from fractal_spec.models.selection.common import Equals, RelatedSelection
 from fractal_spec.models.task.common import (
     Accepts,
     PrimaryArgument,
@@ -106,21 +106,23 @@ def test_a_predicate_reads_an_attribute_of_the_node_record():
             Equals(type="equals", attribute=attribute, value="B")
 
 
-def test_a_relation_starts_at_a_node_of_the_step():
+def test_a_walk_starts_at_a_node_of_the_step_and_ends_at_named_steps():
     task = TaskRef(package="p", name="t", version="1")
     step = {"id": "s", "name": "s", "task": task, "parameters": {}}
-    walk = [{"type": "derived_from"}]
+    dataset = {"type": "dataset"}
 
-    def select(anchor=None):
-        return {"type": "from", "steps": ["a"], "relation": {"anchor": anchor, "path": walk}}
+    def related(anchor=None):
+        path = [{"type": "ancestor_of"}, {"type": "derived_from", "steps": ["a"]}]
+        return {"type": "related", "anchor": anchor, "path": path}
 
-    Step(**step, primary={"type": "dataset"}, secondary={"x": select(), "y": select("x")})
-    with pytest.raises(ValidationError, match="primary selection has no relation"):
-        Step(**step, primary=select())
-    with pytest.raises(ValidationError, match="not a secondary"):
-        Step(**step, primary={"type": "dataset"}, secondary={"x": select("image")})
-    with pytest.raises(ValidationError, match="cycle"):
-        Step(**step, primary={"type": "dataset"}, secondary={"x": select("y"), "y": select("x")})
-    Relation(path=[{"type": "ancestor_of"}, {"type": "derived_from"}])
+    Step(**step, primary=dataset, secondary={"x": related(), "y": related("x")})
     with pytest.raises(ValidationError):
-        Relation(path=[])
+        Step(**step, primary=related())
+    with pytest.raises(ValidationError, match="not a secondary"):
+        Step(**step, primary=dataset, secondary={"x": related("image")})
+    with pytest.raises(ValidationError, match="cycle"):
+        Step(**step, primary=dataset, secondary={"x": related("y"), "y": related("x")})
+    with pytest.raises(ValidationError, match="must name its steps"):
+        RelatedSelection(type="related", path=[{"type": "derived_from"}])
+    with pytest.raises(ValidationError, match="not an earlier step"):
+        Workflow(steps=[Step(**step, primary=dataset, secondary={"x": related()})])

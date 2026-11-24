@@ -79,9 +79,7 @@ file before a text uses it.
 - **Step**: one task in a workflow, and the jobs that run it.
 - **Selection**: how a step finds the node of one node argument.
 - **Predicate**: one condition of a selection on an attribute of the node record.
-- **Relation**: where the node of a secondary node argument is, as a walk from another
-  node of the same job.
-- **Anchor**: the node where the walk of a relation starts.
+- **Anchor**: the node where the walk of a `related` selection starts.
 - **Run**: one submission of the workflow for a dataset.
 - **Kept node**: a node that a person marks, with a reason in free text.
 - **Kept mark**: what a person writes on a node to keep it. The kept mark holds the reason.

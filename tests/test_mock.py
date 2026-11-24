@@ -285,4 +285,5 @@ def test_selection_the_same_step_finds_its_nodes_in_both_versions(tmp_path, vers
     assert nodes["well"].path == WELL[version]
     assert [label.path for label in nodes["labels"]] == [LABEL[version]]
     assert nodes["reference"] is None
+    assert nodes["label_again"].path == LABEL[version]
     assert "the selection gives the" in refused
