@@ -1,0 +1,149 @@
+"""Resolve the selections of a step from the node records. No file is opened.
+
+The records have the same shape for every OME-Zarr version, so one file serves
+both. See ``docs/selection.md``.
+"""
+
+from fractal_spec.models.node.db import NodeRecord
+from fractal_spec.models.selection.common import DatasetSelection
+from fractal_spec.models.task.common import TaskDefinition
+from fractal_spec.models.workflow.common import Step
+
+
+class Refused(Exception):
+    """The engine refuses the run. The message is the reason."""
+
+
+def resolve_step(
+    step: Step, definition: TaskDefinition, records: list[NodeRecord]
+) -> list[dict[str, NodeRecord | list[NodeRecord] | None]]:
+    """The nodes of each job of ``step``: one dictionary for each node that the
+    primary selection gives, with one node for each node argument, by name, and
+    a list for a node argument that takes many nodes."""
+    by_place = {(record.path, record.id): record for record in records}
+
+    def ancestors(node):
+        found = []
+        while node.parent is not None:
+            node = by_place[(node.parent.path, node.parent.id)]
+            found.append(node)
+        return found
+
+    def read(node, attribute):
+        # ``type``, ``name`` and ``role`` are read on the node itself. A free
+        # value is read on the node, or on the nearest ancestor that has the key.
+        if attribute == "type":
+            return node.type
+        if attribute == "name":
+            return node.name
+        if attribute == "role":
+            return node.fractal.role
+        key = attribute.removeprefix("values.")
+        for holder in [node, *ancestors(node)]:
+            if key in holder.fractal.values:
+                return holder.fractal.values[key]
+        return None
+
+    def holds(predicate, node):
+        found = read(node, predicate.attribute)
+        if predicate.type == "exists":
+            return found is not None
+        if predicate.type == "not_exists":
+            return found is None
+        if predicate.type == "equals":
+            return found == predicate.value
+        return found != predicate.value
+
+    def gives(selection):
+        # The dataset, or the nodes that the named steps made and for which
+        # every predicate holds.
+        if isinstance(selection, DatasetSelection):
+            return [by_place[(".", None)]]
+        return [
+            node
+            for node in records
+            if node.provenance is not None
+            and node.provenance.step in selection.steps
+            and all(holds(predicate, node) for predicate in selection.where)
+        ]
+
+    def walk(start, path):
+        # Each step of the path maps a set of nodes to a set of nodes. An anchor
+        # with many nodes starts the walk at every one of them.
+        reached = start if isinstance(start, list) else [start]
+        for relation_step in path:
+            places = {(node.path, node.id) for node in reached}
+            if relation_step.type == "sibling_of":
+                parents = {(node.parent.path, node.parent.id) for node in reached if node.parent}
+                reached = [
+                    node
+                    for node in records
+                    if node.parent is not None
+                    and (node.parent.path, node.parent.id) in parents
+                    and (node.path, node.id) not in places
+                ]
+            elif relation_step.type == "descendant_of":
+                reached = [
+                    node
+                    for node in records
+                    if any((above.path, above.id) in places for above in ancestors(node))
+                ]
+            elif relation_step.type == "ancestor_of":
+                reached = [above for node in reached for above in ancestors(node)]
+            else:
+                # derived_from: the provenance has the node as an input,
+                # primary or secondary, alone or in a list.
+                reached = []
+                for node in records:
+                    if node.provenance is None:
+                        continue
+                    inputs = [node.provenance.primary.node]
+                    for used in node.provenance.secondary.values():
+                        inputs += list(used) if isinstance(used, tuple) else [used]
+                    if any(used and (used.path, used.id) in places for used in inputs):
+                        reached.append(node)
+        return {(node.path, node.id) for node in reached}
+
+    # 1. The primary selection gives one node for each job. Every node must be
+    #    one that the primary node argument accepts.
+    jobs = []
+    for primary in gives(step.primary):
+        if primary.type != definition.primary.accepts.type:
+            raise Refused(
+                f"{definition.primary.name} accepts a {definition.primary.accepts.type}, "
+                f"and the selection gives the {primary.type} {primary.path}"
+            )
+        nodes = {definition.primary.name: primary}
+
+        # 2. Each secondary selection gives exactly one node for the job, or a
+        #    list for a node argument that takes many nodes. A selection with
+        #    an anchor waits for the node of its anchor.
+        waiting = list(step.secondary)
+        while waiting:
+            name = waiting.pop(0)
+            selection = step.secondary[name]
+            relation = getattr(selection, "relation", None)
+            anchor = relation.anchor if relation is not None else None
+            if anchor is not None and anchor not in nodes:
+                waiting.append(name)
+                continue
+            found = gives(selection)
+            if relation is not None:
+                start = primary if anchor is None else nodes[anchor]
+                reached = walk(start, relation.path) if start else set()
+                found = [node for node in found if (node.path, node.id) in reached]
+
+            argument = definition.secondary[name]
+            if len(found) > 1 and not argument.many:
+                raise Refused(f"{name} gets {len(found)} nodes for {primary.path}")
+            if not found and not argument.optional:
+                raise Refused(f"{name} gets no node for {primary.path}")
+            for node in found:
+                if node.type != argument.accepts.type:
+                    raise Refused(f"{name} accepts a {argument.accepts.type}, not a {node.type}")
+            if argument.many:
+                nodes[name] = sorted(found, key=lambda node: (node.path, node.id or ""))
+            else:
+                nodes[name] = found[0] if found else None
+        jobs.append(nodes)
+    return jobs

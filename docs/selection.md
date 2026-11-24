@@ -185,10 +185,15 @@ secondary of the step, and a cycle between anchors.
   accepts an image. The engine does not drop the node.
 - A primary selection can give no node. Then the step has no job, and this is not an
   error.
-- A secondary selection must give exactly one node for a job, with or without a
-  relation. When it gives no node, an optional node argument gets none, and for a
-  required one the engine refuses the run. When it gives two or more nodes, the engine
-  refuses the run. An anchor that got no node gives no node.
+- A secondary selection for one node must give exactly one node for a job, with or
+  without a relation. When it gives no node, an optional node argument gets none, and
+  for a required one the engine refuses the run. When it gives two or more nodes, the
+  engine refuses the run.
+- A secondary selection for many nodes gives every node that it finds. When it gives no
+  node, an optional node argument gets an empty list, and for a required one the engine
+  refuses the run.
+- An anchor that got no node gives no node. An anchor with many nodes starts the walk at
+  every one of them.
 
 ### The order of the steps
 
@@ -203,9 +208,19 @@ So a step depends on another step when one of its selections names that step.
 
 ## Witness
 
-The examples of this chapter are witnesses. A test checks them against the `Step` model
-and the `FromSelection` model.
+[`mock/witnesses/selection_05.py`](../mock/witnesses/selection_05.py) and
+[`mock/witnesses/selection_1x.py`](../mock/witnesses/selection_1x.py), one script for
+each OME-Zarr version. One step, with the same selections in both versions, finds its
+nodes from the node records: the images of row A, the label that was made from each
+image, the well above it, and the list of the labels under that well. An optional node argument
+gets no node. A selection that
+gives a plate for an image is refused.
+
+The examples of this chapter are witnesses too. A test checks them against the `Step`
+model and the `FromSelection` model.
 
 ```
+uv run python -m mock.witnesses.selection_05
+uv run python -m mock.witnesses.selection_1x
 uv run pytest tests/test_documents.py
 ```

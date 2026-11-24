@@ -51,6 +51,12 @@
           "description": "A job can leave an optional node argument without a node.",
           "title": "Optional",
           "type": "boolean"
+        },
+        "many": {
+          "default": false,
+          "description": "The node argument takes a list of nodes. A job always gives a list, and the list is empty only when the node argument is optional.",
+          "title": "Many",
+          "type": "boolean"
         }
       },
       "required": [

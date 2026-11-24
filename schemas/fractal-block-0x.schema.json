@@ -99,11 +99,17 @@
                 "$ref": "#/$defs/NodeRef"
               },
               {
+                "items": {
+                  "$ref": "#/$defs/NodeRef"
+                },
+                "type": "array"
+              },
+              {
                 "type": "null"
               }
             ]
           },
-          "description": "The node of each secondary node argument of the job, by name.",
+          "description": "The node, or the list of nodes, of each secondary node argument of the job, by name.",
           "title": "Secondary",
           "type": "object"
         }

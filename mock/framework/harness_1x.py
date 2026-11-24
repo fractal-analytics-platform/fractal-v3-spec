@@ -56,6 +56,17 @@ def run_job(job: Job, work: str) -> JobResult1x:
     for name, node in job.secondary.items():
         if node is None:
             secondary[name] = None
+        elif isinstance(node, tuple):
+            # A node argument that takes many nodes has a list.
+            secondary[name] = [
+                ResolvedNodeRef(
+                    path=one.path,
+                    id=one.id,
+                    dataset=job.dataset,
+                    absolute_path=str(PurePosixPath(job.dataset) / one.path),
+                )
+                for one in node
+            ]
         else:
             secondary[name] = ResolvedNodeRef(
                 path=node.path,

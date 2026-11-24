@@ -23,5 +23,6 @@ class Provenance(Model):
     primary: PrimaryNode
     """The node of the primary node argument of the job."""
 
-    secondary: dict[str, NodeRef | None] = Field(default_factory=dict)
-    """The node of each secondary node argument of the job, by name."""
+    secondary: dict[str, NodeRef | tuple[NodeRef, ...] | None] = Field(default_factory=dict)
+    """The node, or the list of nodes, of each secondary node argument of the
+    job, by name."""

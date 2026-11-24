@@ -66,8 +66,8 @@ node. The provenance holds four things from the job:
 - the id of the step,
 - the task and the version of its task package,
 - the values of the parameters,
-- the inputs: the node of the primary node argument, and the node of each secondary
-  node argument, by name.
+- the inputs: the node of the primary node argument, and the node or the list of nodes
+  of each secondary node argument, by name.
 
 Every new node of a job has the same provenance, because the provenance is the job. The
 task states nothing about it.

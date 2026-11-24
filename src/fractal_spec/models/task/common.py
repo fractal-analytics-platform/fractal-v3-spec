@@ -35,6 +35,10 @@ class SecondaryArgument(Model):
     optional: bool = False
     """A job can leave an optional node argument without a node."""
 
+    many: bool = False
+    """The node argument takes a list of nodes. A job always gives a list, and
+    the list is empty only when the node argument is optional."""
+
 
 class TaskDefinition(Model):
     """A task definition: what a task package declares about one task, for one
@@ -117,9 +121,10 @@ class Job(Model):
     primary: PrimaryNode
     """The node of the primary node argument."""
 
-    secondary: dict[str, NodeRef | None] = Field(default_factory=dict)
+    secondary: dict[str, NodeRef | tuple[NodeRef, ...] | None] = Field(default_factory=dict)
     """The node of each secondary node argument, by name. An optional node
-    argument without a node is empty."""
+    argument without a node is empty. A node argument that takes many nodes has
+    a list, in the order of the paths and then of the ids."""
 
     parameters: dict[str, JsonValue]
     """The values of the parameters of the task."""
@@ -145,9 +150,12 @@ class TaskInput(Model):
     primary: ResolvedPrimaryNode
     """The node of the primary node argument."""
 
-    secondary: dict[str, ResolvedNodeRef | None] = Field(default_factory=dict)
+    secondary: dict[str, ResolvedNodeRef | tuple[ResolvedNodeRef, ...] | None] = Field(
+        default_factory=dict
+    )
     """The node of each secondary node argument, by name. An optional node
-    argument without a node is empty."""
+    argument without a node is empty. A node argument that takes many nodes has
+    a list."""
 
     parameters: dict[str, JsonValue]
     """The values of the parameters of the task."""

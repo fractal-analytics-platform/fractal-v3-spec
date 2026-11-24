@@ -17,11 +17,11 @@ def make_job(
     step: str,
     job: str,
     dataset: DatasetRecord,
-    records: dict[str, NodeRecord],
+    records: dict[str, NodeRecord | list[NodeRecord]],
     parameters: dict[str, JsonValue] | None = None,
 ) -> Job:
     """A job of the step ``step`` that runs the task on ``records`` of ``dataset``, one node record
-    for each node argument, with ``parameters``. Raise ``InvalidJob`` when the task definition does
+    for each node argument and a list of them for one that takes many nodes, with ``parameters``. Raise ``InvalidJob`` when the task definition does
     not allow it."""
     version = dataset.ome_zarr_version
     if version != definition.ome_zarr_version:
@@ -37,10 +37,21 @@ def make_job(
         raise InvalidJob(f"{name} accepts a {accepts.type}, not a {record.type}")
     primary = PrimaryNode(name=name, node=NodeRef(path=record.path, id=record.id))
 
-    secondary: dict[str, NodeRef | None] = {}
+    secondary: dict[str, NodeRef | tuple[NodeRef, ...] | None] = {}
     for name, argument in definition.secondary.items():
         record = records.get(name)
-        if record is None:
+        if argument.many:
+            # A list of nodes, in the order of the paths and then of the ids.
+            given = sorted(record or [], key=lambda one: (one.path, one.id or ""))
+            if not given and not argument.optional:
+                raise InvalidJob(f"{definition.name} needs a node for {name}")
+            for one in given:
+                if one.type != argument.accepts.type:
+                    raise InvalidJob(f"{name} accepts a {argument.accepts.type}, not a {one.type}")
+            secondary[name] = tuple(NodeRef(path=one.path, id=one.id) for one in given)
+        elif isinstance(record, list):
+            raise InvalidJob(f"{name} takes one node, not {len(record)}")
+        elif record is None:
             if not argument.optional:
                 raise InvalidJob(f"{definition.name} needs a node for {name}")
             secondary[name] = None

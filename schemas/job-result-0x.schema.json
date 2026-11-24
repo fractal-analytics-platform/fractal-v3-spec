@@ -86,11 +86,17 @@
                 "$ref": "#/$defs/NodeRef"
               },
               {
+                "items": {
+                  "$ref": "#/$defs/NodeRef"
+                },
+                "type": "array"
+              },
+              {
                 "type": "null"
               }
             ]
           },
-          "description": "The node of each secondary node argument, by name. An optional node argument without a node is empty.",
+          "description": "The node of each secondary node argument, by name. An optional node argument without a node is empty. A node argument that takes many nodes has a list, in the order of the paths and then of the ids.",
           "title": "Secondary",
           "type": "object"
         },

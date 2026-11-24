@@ -38,13 +38,18 @@ The task definition declares six things:
 - the command that runs the task,
 - the OME-Zarr version that the task definition is for,
 - the primary node argument: its name and the node type that it accepts,
-- each secondary node argument: the node type that it accepts, and if it is optional,
+- each secondary node argument: the node type that it accepts, if it is optional, and if
+  it takes many nodes,
 - the parameters, as one JSON Schema.
 
 A task has exactly one primary node argument. It is the unit of work of the task: a step
 runs one job for each node of the primary node argument. The primary node argument is
 never optional, so a task always has an input. Every other node argument is a secondary
 node argument.
+
+A secondary node argument takes one node. It can take many nodes, for example every table
+of a plate. Then a job gives a list of nodes, in the order of their paths, and then of
+their ids. The list is empty only when the node argument is optional.
 
 A task definition is for one OME-Zarr version, because the types of the nodes and the
 node arguments of a task can differ between versions. A task that writes two versions
@@ -84,16 +89,18 @@ another place. The engine needs only the task definitions and the records.
 The job also has an id, the id of its step, the package and the version of the task, and
 the values of the parameters. The [workflow](workflow.md) chapter defines the step.
 
-The engine refuses the job in four cases:
+The engine refuses the job in five cases:
 
 - the task definition is not for the OME-Zarr version of the dataset,
 - a record is given for a name that is not a node argument,
 - a node argument that is not optional has no record,
+- a node argument that takes one node has two or more records,
 - the type of a record is not the type that the node argument accepts.
 
 The job holds a node reference for each node, not the record. The job keeps the node of
 the primary node argument apart from the nodes of the secondary node arguments, as the
-task definition does. An optional node argument without a node is empty in the job.
+task definition does. An optional node argument without a node is empty in the job. A
+node argument that takes many nodes has a list in the job.
 
 ### The task input
 
@@ -132,7 +139,8 @@ reference with two more things: the folder of the dataset, and the two joined.
 }
 ```
 
-The task opens `absolute_path`, and joins nothing. The task can also read `path`, which
+A node argument that takes many nodes has a list of resolved node references. The task
+opens `absolute_path`, and joins nothing. The task can also read `path`, which
 is still relative to the dataset. An optional node argument without a node is `null`.
 
 The task input is the same in 0.x and in 1.x. It does not give the OME-Zarr version. A

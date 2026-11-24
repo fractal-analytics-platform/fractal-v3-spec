@@ -58,7 +58,7 @@ file before a text uses it.
 - **Primary node argument**: the one node argument that is the unit of work of a task. A
   step runs one job for each of its nodes. It is never optional.
 - **Secondary node argument**: a node argument that is not the primary node argument. It
-  can be optional.
+  can be optional, and it can take many nodes.
 - **Harness**: the process that runs the task of one job, with the command of the task.
 - **Task input**: the JSON document that the harness writes for the task of one job.
 - **Task output**: the JSON document that a task writes for the harness. It holds the

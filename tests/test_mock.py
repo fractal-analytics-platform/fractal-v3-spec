@@ -16,7 +16,17 @@ from fractal_spec.models.node.v1x import (
     FractalTrait1x,
     NodeDocument1x,
 )
-from fractal_spec.models.task.common import Job, PrimaryNode, TaskInput
+from fractal_spec.models.task.common import (
+    Accepts,
+    Job,
+    PrimaryArgument,
+    PrimaryNode,
+    SecondaryArgument,
+    TaskDefinition,
+    TaskInput,
+    TaskRef,
+)
+from mock.framework.job import InvalidJob, make_job
 from mock.witnesses import (
     apply_05,
     apply_1x,
@@ -24,6 +34,8 @@ from mock.witnesses import (
     changeset_1x,
     node_05,
     node_1x,
+    selection_05,
+    selection_1x,
     task_05,
     task_1x,
 )
@@ -33,6 +45,8 @@ NODE = {"0.5": node_05, "1.0": node_1x}
 TASK = {"0.5": task_05, "1.0": task_1x}
 CHANGESET = {"0.5": changeset_05, "1.0": changeset_1x}
 APPLY = {"0.5": apply_05, "1.0": apply_1x}
+SELECTION = {"0.5": selection_05, "1.0": selection_1x}
+WELL = {"0.5": "plate.zarr/A/1", "1.0": "plate/A1"}
 
 IMAGE = {"0.5": "plate.zarr/A/1/0", "1.0": "plate/A1/0.zarr"}
 INSIDE = {"0.5": "plate.zarr/A/1/0", "1.0": "plate/A1"}  # what holds the new label
@@ -112,6 +126,41 @@ def test_task_a_job_that_the_definition_does_not_allow_is_refused(tmp_path, vers
         f"image accepts a {accepted}, not a {given}",
         "describe has no node argument plate",
     ]
+
+
+def test_task_a_node_argument_that_takes_many_nodes_gets_a_sorted_list(tmp_path):
+    dataset, records = node_05.build(str(tmp_path / "dataset"))
+    plate, well, image = records[1:]
+    arguments = {
+        "wells": SecondaryArgument(accepts=Accepts(type="well"), many=True),
+        "image": SecondaryArgument(accepts=Accepts(type="image"), optional=True),
+    }
+    definition = TaskDefinition(
+        name="collect",
+        command="collect",
+        ome_zarr_version="0.5",
+        primary=PrimaryArgument(name="plate", accepts=Accepts(type="plate")),
+        secondary=arguments,
+        parameters={},
+    )
+    task = TaskRef(package="example-tasks", name="collect", version="1.0.0")
+    other = well.model_copy(update={"path": "plate.zarr/A/0"})
+    job = make_job(
+        definition, task, "collect", "j1", dataset, {"plate": plate, "wells": [well, other]}
+    )
+    assert [node.path for node in job.secondary["wells"]] == ["plate.zarr/A/0", "plate.zarr/A/1"]
+    assert Job.model_validate_json(job.model_dump_json()) == job
+    with pytest.raises(InvalidJob, match="takes one node, not 2"):
+        make_job(
+            definition,
+            task,
+            "collect",
+            "j2",
+            dataset,
+            {"plate": plate, "wells": [well], "image": [image, image]},
+        )
+    with pytest.raises(InvalidJob, match="needs a node for wells"):
+        make_job(definition, task, "collect", "j3", dataset, {"plate": plate})
 
 
 # --- changeset -----------------------------------------------------------------
@@ -222,3 +271,18 @@ def test_apply_a_second_apply_with_the_same_records_changes_nothing(tmp_path, ve
     second = apply_step(dataset, records, f"{tmp_path}/work/results")
     assert second == first
     assert list_file.read_text() == before
+
+
+# --- selection -----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_selection_the_same_step_finds_its_nodes_in_both_versions(tmp_path, version):
+    assert selection_05.STEP == selection_1x.STEP
+    (nodes,), refused = SELECTION[version].run(str(tmp_path))
+    assert nodes["image"].path == IMAGE[version]
+    assert nodes["label"].path == LABEL[version]
+    assert nodes["well"].path == WELL[version]
+    assert [label.path for label in nodes["labels"]] == [LABEL[version]]
+    assert nodes["reference"] is None
+    assert "the selection gives the" in refused
