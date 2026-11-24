@@ -75,24 +75,28 @@ model.
 
 ## The principles
 
-A principle is what the design wants to stay true to. A principle can change. The first
-four are quoted word for word.
+A principle is what the design wants to stay true to. A principle can change. The
+principles 1, 2 and 4 are quoted word for word.
 
 1. **One-to-one relationship between workflow and dataset.**
 2. **Adopting "provenance" from the beginning helps us to avoid some antipatterns in how
    things can/cannot run.**
-3. **On-disk provenance cannot refer to a non-existing step in the workflow (see W7).**
-   This principle is not settled. The chapters on the workflow and on the run decide it.
+3. **At the end of a run, no node has a provenance that the workflow does not ask for.**
+   A kept node is exempt.
 4. **Interfaces between Fractal components (application, runner, task harness, task
    execution) are never in Python, and always based on data (typically JSON documents
    with a corresponding JSON Schema).** This does not make any assumption about the
    transport channel (files, SSH, HTTP, ..).
-5. **The disk is authoritative.** The records can be built again from the disk, and the
-   disk is never built from the records. The data must be valid OME-Zarr without Fractal.
+5. **The disk is authoritative for the nodes.** The node records can be built again from
+   the disk, and the disk is never built from the records. The data must be valid
+   OME-Zarr without Fractal.
 6. **The server and the engine open no file of the dataset.** Only a process where the
    dataset is opens a file: the task, the harness or a system task.
-7. **A task only creates nodes.** A task must not change and must not delete a node that
-   exists. This is a contract for the task developer. See [task](task.md).
+7. **A task only creates nodes.** A task does not change a node and does not delete a
+   node. Fractal can delete a node, and only in a run. This is a contract for the task
+   developer. See [task](task.md).
+8. **The database lists every node on disk.** A job made the node, or a person keeps the
+   node.
 
 ## The documents
 

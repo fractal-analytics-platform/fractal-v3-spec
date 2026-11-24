@@ -61,9 +61,9 @@ OME-Zarr version.
 
 A record holds no OME-Zarr metadata. The metadata stays on disk, in the documents.
 
-The disk is authoritative. The records can be built again from the disk, and the disk is
-never built from the records. The user owns the disk, and the data must be valid OME-Zarr
-without Fractal.
+The disk is authoritative for the nodes. The node records can be built again from the
+disk, and the disk is never built from the records. The user owns the disk, and the data
+must be valid OME-Zarr without Fractal.
 
 ### The dataset on disk, OME-Zarr 0.5
 

@@ -77,6 +77,8 @@ file before a text uses it.
   changesets.
 - **Workflow**: an ordered list of steps.
 - **Step**: one task in a workflow, and the jobs that run it.
+- **Run**: one submission of the workflow for a dataset.
+- **Kept node**: a node that a person marks, with a reason in free text.
 - **System task**: a job of Fractal itself that runs where the dataset is. The apply is a
   system task.
 - **Apply**: short for apply changesets, the system task that applies the changesets of a
