@@ -58,6 +58,99 @@
       ],
       "title": "NodeRef",
       "type": "object"
+    },
+    "PrimaryNode": {
+      "additionalProperties": false,
+      "description": "The node of the primary node argument, in a job and in a provenance.",
+      "properties": {
+        "name": {
+          "description": "The name of the primary node argument.",
+          "title": "Name",
+          "type": "string"
+        },
+        "node": {
+          "$ref": "#/$defs/NodeRef",
+          "description": "The node."
+        }
+      },
+      "required": [
+        "name",
+        "node"
+      ],
+      "title": "PrimaryNode",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "description": "The provenance of a node: the task that made the node, with its parameters and its inputs. Every new node of a job has the same provenance. The provenance holds nothing of the workflow.",
+      "properties": {
+        "task": {
+          "$ref": "#/$defs/TaskRef",
+          "description": "The task that made the node."
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The values of the parameters of the job.",
+          "title": "Parameters",
+          "type": "object"
+        },
+        "primary": {
+          "$ref": "#/$defs/PrimaryNode",
+          "description": "The node of the primary node argument of the job."
+        },
+        "secondary": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/NodeRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "The node of each secondary node argument of the job, by name.",
+          "title": "Secondary",
+          "type": "object"
+        }
+      },
+      "required": [
+        "task",
+        "parameters",
+        "primary"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "TaskRef": {
+      "additionalProperties": false,
+      "description": "A task at one version of its task package.",
+      "properties": {
+        "package": {
+          "description": "The name of the task package.",
+          "title": "Package",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the task.",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the task package.",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "package",
+        "name",
+        "version"
+      ],
+      "title": "TaskRef",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -110,6 +203,18 @@
         "values": {}
       },
       "description": "The Fractal trait of the node."
+    },
+    "provenance": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Provenance"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The provenance of the node. It is empty for a node that no job made."
     }
   },
   "required": [

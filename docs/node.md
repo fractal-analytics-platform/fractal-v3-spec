@@ -9,6 +9,9 @@ Each shape lives in one of four places. The place says where the shape exists.
 | [`v1x.py`](../src/fractal_spec/models/node/v1x.py) | a 1.x disk only | `CollectionDocument1x`, `Collection1x`, `Entry1x`, `NodeDocument1x`, `Node1x`, `Trait1x`, `FractalTrait1x`, `Extension1x`, `ExtensionSchema1x` | [`collection-1x`](../schemas/collection-1x.schema.json), [`node-1x`](../schemas/node-1x.schema.json), [`fractal-trait-1x`](../schemas/fractal-trait-1x.schema.json) |
 | [`db.py`](../src/fractal_spec/models/node/db.py) | the server only | `NodeRecord`, `DatasetRecord` | [`node-record`](../schemas/node-record.schema.json), [`dataset-record`](../schemas/dataset-record.schema.json) |
 
+The provenance in a node record, `Provenance`, is a shape of the
+[changeset](changeset.md) chapter.
+
 ## Purpose
 
 Fractal runs tasks that write OME-Zarr 0.5 or 1.x. The two versions store a dataset in
@@ -51,7 +54,8 @@ The server keeps the records in its database. The records have the same shape fo
 OME-Zarr version.
 
 - A node record is what the server knows about one node: the node reference, the type,
-  the name, the parent and the Fractal trait.
+  the name, the parent, the Fractal trait and the provenance. The provenance is empty
+  for a node that no job made.
 - A dataset record is what the server knows about one dataset: the name, the absolute
   folder and the OME-Zarr version. No other record holds an absolute folder.
 

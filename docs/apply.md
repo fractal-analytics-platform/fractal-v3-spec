@@ -45,7 +45,8 @@ For each changeset, the apply does three things.
    when the list names the new node already. So the apply can run again on the same job
    results, with the same node records, and the disk does not change.
 3. **Record.** The apply makes the node record of the new node from the changeset: the
-   node reference, the type, the name, the parent and the Fractal trait. The parent is
+   node reference, the type, the name, the parent and the Fractal trait. The apply
+   takes the provenance from the job of the job result. The parent is
    the node that holds the new node. A 0.x changeset has no type and no Fractal trait: the role gives both.
    A label has the type `label` and the role `label`.
 

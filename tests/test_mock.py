@@ -189,6 +189,15 @@ def test_apply_the_new_node_is_listed_and_has_a_node_record(tmp_path, version):
 
 
 @pytest.mark.parametrize("version", VERSIONS)
+def test_apply_the_node_record_has_the_provenance_of_the_job(tmp_path, version):
+    _, records, result = APPLY[version].run(str(tmp_path))
+    (record,) = result.records
+    assert record.provenance.primary == PrimaryNode(name="image", node=NodeRef(path=IMAGE[version]))
+    assert record.provenance.task.name == "segment"
+    assert all(before.provenance is None for before in records)
+
+
+@pytest.mark.parametrize("version", VERSIONS)
 def test_apply_a_refused_changeset_and_a_failed_job_list_nothing(tmp_path, version):
     _, _, result = APPLY[version].run(str(tmp_path))
     (refusal,) = result.refused

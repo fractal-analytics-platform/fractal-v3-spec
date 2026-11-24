@@ -4,6 +4,7 @@ The records have the same shape for every OME-Zarr version.
 """
 
 from fractal_spec.models.base import Model
+from fractal_spec.models.changeset.common import Provenance
 from fractal_spec.models.node.common import FractalTrait, NodeRef, NodeType, OmeZarrVersion
 
 
@@ -35,3 +36,6 @@ class NodeRecord(NodeRef):
 
     fractal: FractalTrait = FractalTrait()
     """The Fractal trait of the node."""
+
+    provenance: Provenance | None = None
+    """The provenance of the node. It is empty for a node that no job made."""

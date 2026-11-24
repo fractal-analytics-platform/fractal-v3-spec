@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 
 from fractal_spec.models.apply.common import ApplyResult, Refusal
+from fractal_spec.models.changeset.common import Provenance
 from fractal_spec.models.changeset.v0x import Changeset0x, JobResult0x
 from fractal_spec.models.node.common import FractalTrait
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
@@ -31,6 +32,14 @@ def apply_step(dataset: DatasetRecord, records: list[NodeRecord], results: str) 
     files = sorted(Path(results).glob("*.json"), key=lambda file: (len(file.stem), file.stem))
     for file in files:
         job_result = JobResult0x.model_validate_json(file.read_text())
+        # The provenance is the job, so it is the same for every new node.
+        job = job_result.job
+        provenance = Provenance(
+            task=job.task,
+            parameters=job.parameters,
+            primary=job.primary,
+            secondary=job.secondary,
+        )
         for change in job_result.changesets:
             known = [*records, *new_records]
             try:
@@ -45,7 +54,7 @@ def apply_step(dataset: DatasetRecord, records: list[NodeRecord], results: str) 
                     Refusal(job=job_result.job.job, path=change.path, reason=str(reason))
                 )
             else:
-                new_records.append(record)
+                new_records.append(record.model_copy(update={"provenance": provenance}))
 
     return ApplyResult(records=new_records, refused=refused)
 
