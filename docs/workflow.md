@@ -63,23 +63,20 @@ each step has an id.
 }
 ```
 
-### The step of a node
+### The step and the provenance
 
-Each new node names the step that made it.
+The engine writes the id of the step in each job of the step.
 
-1. **The job.** The engine writes the id of the step in each job of the step.
-2. **The provenance.** The harness copies the id from the job in the provenance of each
-   new node. So the disk names the step.
-
-The provenance also holds the task, the values of the parameters and the inputs. So a
-reader understands a node without the workflow. The id of the step says only which nodes
-one step made.
+The provenance of a node does not name the step. The provenance holds the task, the
+values of the parameters and the inputs, and nothing of the workflow. So a reader
+understands a node without the workflow, and an edit of the workflow does not make the
+provenance wrong.
 
 ## Witness
 
 The example of this chapter is a witness. A test checks it against the `Workflow` model.
-The witnesses of the [changeset](changeset.md) chapter show the step of a node: the
-provenance on the new label names the step of the job.
+The witnesses of the [changeset](changeset.md) chapter show the step: the job names its
+step, and the provenance on the new label does not.
 
 ```
 uv run pytest tests/test_documents.py

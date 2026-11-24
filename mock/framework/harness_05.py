@@ -88,7 +88,6 @@ def run_job(job: Job, work: str) -> JobResult0x:
     #    beside ``ome``. The role comes from the type of the changeset. The
     #    provenance is the job, so it is the same for every new node.
     provenance = Provenance(
-        step=job.step,
         task=job.task,
         parameters=job.parameters,
         primary=job.primary,

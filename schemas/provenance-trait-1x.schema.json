@@ -83,11 +83,6 @@
   "additionalProperties": false,
   "description": "The provenance, as one trait of a 1.x node.",
   "properties": {
-    "step": {
-      "description": "The id of the step that made the node.",
-      "title": "Step",
-      "type": "string"
-    },
     "task": {
       "$ref": "#/$defs/TaskRef",
       "description": "The task that made the node."
@@ -127,7 +122,6 @@
     }
   },
   "required": [
-    "step",
     "task",
     "parameters",
     "primary",

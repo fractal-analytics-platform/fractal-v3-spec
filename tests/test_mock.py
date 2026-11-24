@@ -158,7 +158,8 @@ def test_changeset_the_harness_writes_the_provenance_on_the_new_node(tmp_path, v
         provenance = ProvenanceTrait1x.model_validate(traits[2])
     assert role == "label"
     assert provenance.task == result.job.task
-    assert provenance.step == result.job.step == "k3f9x2ab"
+    assert result.job.step == "k3f9x2ab"
+    assert "step" not in provenance.model_dump()
     assert provenance.primary == result.job.primary
     assert provenance.secondary == result.job.secondary
 
