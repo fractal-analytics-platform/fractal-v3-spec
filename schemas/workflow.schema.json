@@ -1,5 +1,49 @@
 {
   "$defs": {
+    "DatasetSelection": {
+      "additionalProperties": false,
+      "description": "The dataset itself. It is one node, so a primary node argument with this selection gives one job.",
+      "properties": {
+        "type": {
+          "const": "dataset",
+          "description": "The form of the selection.",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "DatasetSelection",
+      "type": "object"
+    },
+    "FromSelection": {
+      "additionalProperties": false,
+      "description": "The nodes that one or more steps made: the nodes whose provenance names one of the steps.",
+      "properties": {
+        "type": {
+          "const": "from",
+          "description": "The form of the selection.",
+          "title": "Type",
+          "type": "string"
+        },
+        "steps": {
+          "description": "The ids of the steps. Each one is an earlier step of the workflow.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "steps"
+      ],
+      "title": "FromSelection",
+      "type": "object"
+    },
     "JsonValue": {},
     "Step": {
       "additionalProperties": false,
@@ -26,13 +70,55 @@
           "description": "The values of the parameters of the task.",
           "title": "Parameters",
           "type": "object"
+        },
+        "primary": {
+          "description": "The selection of the primary node argument. The step runs one job for each node that it gives.",
+          "discriminator": {
+            "mapping": {
+              "dataset": "#/$defs/DatasetSelection",
+              "from": "#/$defs/FromSelection"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/DatasetSelection"
+            },
+            {
+              "$ref": "#/$defs/FromSelection"
+            }
+          ],
+          "title": "Primary"
+        },
+        "secondary": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "dataset": "#/$defs/DatasetSelection",
+                "from": "#/$defs/FromSelection"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/DatasetSelection"
+              },
+              {
+                "$ref": "#/$defs/FromSelection"
+              }
+            ]
+          },
+          "description": "The selection of each secondary node argument, by name.",
+          "title": "Secondary",
+          "type": "object"
         }
       },
       "required": [
         "id",
         "name",
         "task",
-        "parameters"
+        "parameters",
+        "primary"
       ],
       "title": "Step",
       "type": "object"

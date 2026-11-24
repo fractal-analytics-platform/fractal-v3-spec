@@ -44,9 +44,28 @@ def test_a_task_has_a_primary_node_argument_and_a_name_is_one_node_argument():
 
 
 def test_two_steps_of_a_workflow_do_not_have_the_same_id():
-    step = {"id": "segment", "name": "s", "task": TaskRef(package="p", name="t", version="1")}
+    task = TaskRef(package="p", name="t", version="1")
+    step = {"id": "segment", "name": "s", "task": task, "primary": {"type": "dataset"}}
     with pytest.raises(ValidationError, match="same id"):
         Workflow(steps=[Step(**step, parameters={}), Step(**step, parameters={"a": 1})])
+
+
+def test_a_selection_names_only_earlier_steps():
+    task = TaskRef(package="p", name="t", version="1")
+    convert = Step(id="convert", name="c", task=task, parameters={}, primary={"type": "dataset"})
+    segment = Step(
+        id="segment",
+        name="s",
+        task=task,
+        parameters={},
+        primary={"type": "from", "steps": ["convert"]},
+    )
+    Workflow(steps=[convert, segment])
+    for steps in [[segment, convert], [segment]]:
+        with pytest.raises(ValidationError, match="not an earlier step"):
+            Workflow(steps=steps)
+    with pytest.raises(ValidationError, match="twice"):
+        Step(**{**segment.model_dump(), "primary": {"type": "from", "steps": ["a", "a"]}})
 
 
 def test_a_1x_changeset_always_names_the_collection():

@@ -108,10 +108,11 @@ principles 1, 2 and 4 are quoted word for word.
 | [changeset](changeset.md) | What a task returns, the provenance and the job result. |
 | [apply](apply.md) | How a new node becomes part of the dataset. |
 | [workflow](workflow.md) | The workflow and its steps. |
+| [selection](selection.md) | How a step finds its nodes. |
 | [stories](stories.md) | The stories of the team that the specification serves. |
 
 Read the glossary, then the chapters in this order: node, task, changeset, apply,
-workflow. Each one uses the one before.
+workflow, selection. Each one uses the one before.
 
 The specification is three things: the documents, the models and the schemas. The models
 are the source of every shape. The mock in `mock/` only shows that the shapes fit

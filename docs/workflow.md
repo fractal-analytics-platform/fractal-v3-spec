@@ -6,7 +6,8 @@
 
 The shapes are the same for every OME-Zarr version. The job, `Job`, is a shape of the
 [task](task.md) chapter. The provenance, `Provenance`, is a shape of the
-[changeset](changeset.md) chapter.
+[changeset](changeset.md) chapter. The selection, `Selection`, is a shape of the
+[selection](selection.md) chapter.
 
 ## Purpose
 
@@ -17,9 +18,9 @@ chapter defines the workflow and the step.
 
 ### The workflow
 
-A workflow is a list of steps. A step can depend on another step: it takes nodes that the
-other step made. A step comes after every step that it depends on. The order of the list
-means nothing else.
+A workflow is a list of steps. A step can depend on another step: a selection of the step
+names the other step. A step comes after every step that it depends on. The order of the
+list means nothing else.
 
 The workflow is a JSON document. The engine receives it with the records.
 
@@ -28,13 +29,14 @@ record.
 
 ### The step
 
-A step is exactly one task. A converter is a step like any other. The workflow holds four
+A step is exactly one task. A converter is a step like any other. The workflow holds five
 things for a step:
 
 - an id,
 - a name,
 - the task: its task package, its name and the version of the task package,
-- the values of the parameters.
+- the values of the parameters,
+- one selection for each node argument. See [selection](selection.md).
 
 One task can be in two steps, for example a segmentation with two sets of parameters. So
 each step has an id.
@@ -54,13 +56,15 @@ each step has an id.
       "id": "convert",
       "name": "Convert the plate",
       "task": {"package": "example-tasks", "name": "convert", "version": "1.0.0"},
-      "parameters": {"source": "/raw/screen"}
+      "parameters": {"source": "/raw/screen"},
+      "primary": {"type": "dataset"}
     },
     {
       "id": "segment",
       "name": "Segment the nuclei",
       "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
-      "parameters": {"label_name": "nuclei"}
+      "parameters": {"label_name": "nuclei"},
+      "primary": {"type": "from", "steps": ["convert"]}
     }
   ]
 }

@@ -11,9 +11,10 @@ from fractal_spec.generate import SCHEMAS
 from fractal_spec.models.changeset.v0x import Changeset0x
 from fractal_spec.models.changeset.v1x import Changeset1x
 from fractal_spec.models.node.v1x import Entry1x
+from fractal_spec.models.workflow.common import Step
 
 DOCS = Path(__file__).parent.parent / "docs"
-MODELS = [*SCHEMAS.values(), Changeset0x, Changeset1x, Entry1x]
+MODELS = [*SCHEMAS.values(), Changeset0x, Changeset1x, Entry1x, Step]
 
 EXAMPLES = [
     (file.name, block)

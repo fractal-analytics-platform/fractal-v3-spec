@@ -33,7 +33,7 @@ file before a text uses it.
 - **External component**: a part that a task developer writes and Fractal runs: a task or
   a task package.
 - **Chapter**: one unit of the specification: its models, its document and its witness.
-  The chapters are node, task, changeset, apply and workflow.
+  The chapters are node, task, changeset, apply, workflow and selection.
 - **Concept**: an object that the components handle. A concept has a schema.
 - **Server**: the service of Fractal. The server keeps the database and holds no logic of a run. The
   specification does not describe the rest of the server yet.
@@ -77,6 +77,7 @@ file before a text uses it.
   changesets.
 - **Workflow**: an ordered list of steps.
 - **Step**: one task in a workflow, and the jobs that run it.
+- **Selection**: how a step finds the node of one node argument.
 - **Run**: one submission of the workflow for a dataset.
 - **Kept node**: a node that a person marks, with a reason in free text.
 - **Kept mark**: what a person writes on a node to keep it. The kept mark holds the reason.

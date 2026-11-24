@@ -1,8 +1,9 @@
 """The workflow shapes that every version and the server share."""
 
-from pydantic import JsonValue, model_validator
+from pydantic import Field, JsonValue, model_validator
 
 from fractal_spec.models.base import Model
+from fractal_spec.models.selection.common import FromSelection, Selection
 from fractal_spec.models.task.common import TaskRef
 
 
@@ -22,6 +23,13 @@ class Step(Model):
     parameters: dict[str, JsonValue]
     """The values of the parameters of the task."""
 
+    primary: Selection
+    """The selection of the primary node argument. The step runs one job for
+    each node that it gives."""
+
+    secondary: dict[str, Selection] = Field(default_factory=dict)
+    """The selection of each secondary node argument, by name."""
+
 
 class Workflow(Model):
     """A workflow: an ordered list of steps."""
@@ -34,4 +42,16 @@ class Workflow(Model):
         ids = [step.id for step in self.steps]
         if len(set(ids)) != len(ids):
             raise ValueError("two steps have the same id")
+        return self
+
+    @model_validator(mode="after")
+    def _a_selection_names_earlier_steps(self):
+        earlier = set()
+        for step in self.steps:
+            for selection in [step.primary, *step.secondary.values()]:
+                if isinstance(selection, FromSelection):
+                    for named in selection.steps:
+                        if named not in earlier:
+                            raise ValueError(f"{step.id} selects from {named}: not an earlier step")
+            earlier.add(step.id)
         return self
