@@ -1,5 +1,22 @@
 {
   "$defs": {
+    "AncestorOf": {
+      "additionalProperties": false,
+      "description": "One step of a path: every node above the node, at every level.",
+      "properties": {
+        "type": {
+          "const": "ancestor_of",
+          "description": "The form of the step.",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "AncestorOf",
+      "type": "object"
+    },
     "DatasetSelection": {
       "additionalProperties": false,
       "description": "The dataset itself. It is one node, so a primary node argument with this selection gives one job.",
@@ -15,6 +32,40 @@
         "type"
       ],
       "title": "DatasetSelection",
+      "type": "object"
+    },
+    "DerivedFrom": {
+      "additionalProperties": false,
+      "description": "One step of a path: the nodes whose provenance has the node as an input, primary or secondary.",
+      "properties": {
+        "type": {
+          "const": "derived_from",
+          "description": "The form of the step.",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "DerivedFrom",
+      "type": "object"
+    },
+    "DescendantOf": {
+      "additionalProperties": false,
+      "description": "One step of a path: every node under the node, at every level.",
+      "properties": {
+        "type": {
+          "const": "descendant_of",
+          "description": "The form of the step.",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "DescendantOf",
       "type": "object"
     },
     "Equals": {
@@ -70,7 +121,7 @@
     },
     "FromSelection": {
       "additionalProperties": false,
-      "description": "The nodes that one or more steps made: the nodes whose provenance names one of the steps, and for which every predicate holds.",
+      "description": "The nodes that one or more steps made: the nodes whose provenance names one of the steps, for which every predicate holds, and that the relation reaches.",
       "properties": {
         "type": {
           "const": "from",
@@ -117,6 +168,18 @@
           },
           "title": "Where",
           "type": "array"
+        },
+        "relation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Relation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The relation. Only the selection of a secondary node argument has one."
         }
       },
       "required": [
@@ -176,6 +239,78 @@
         "type"
       ],
       "title": "NotExists",
+      "type": "object"
+    },
+    "Relation": {
+      "additionalProperties": false,
+      "description": "A relation: where the node of a secondary node argument is, as a walk from another node of the same job.",
+      "properties": {
+        "anchor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where the walk starts. Empty: the primary node of the job. A name: the node of that secondary node argument of the same step.",
+          "title": "Anchor"
+        },
+        "path": {
+          "description": "The steps of the walk, in order. Each one maps a set of nodes to a set of nodes.",
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "ancestor_of": "#/$defs/AncestorOf",
+                "derived_from": "#/$defs/DerivedFrom",
+                "descendant_of": "#/$defs/DescendantOf",
+                "sibling_of": "#/$defs/SiblingOf"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/SiblingOf"
+              },
+              {
+                "$ref": "#/$defs/DescendantOf"
+              },
+              {
+                "$ref": "#/$defs/AncestorOf"
+              },
+              {
+                "$ref": "#/$defs/DerivedFrom"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Path",
+          "type": "array"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "Relation",
+      "type": "object"
+    },
+    "SiblingOf": {
+      "additionalProperties": false,
+      "description": "One step of a path: the other nodes with the same parent.",
+      "properties": {
+        "type": {
+          "const": "sibling_of",
+          "description": "The form of the step.",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "SiblingOf",
       "type": "object"
     },
     "Step": {

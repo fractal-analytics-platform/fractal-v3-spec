@@ -62,6 +62,54 @@ AnyPredicate = Annotated[Exists | NotExists | Equals | NotEquals, Field(discrimi
 """One predicate of a selection."""
 
 
+class SiblingOf(Model):
+    """One step of a path: the other nodes with the same parent."""
+
+    type: Literal["sibling_of"]
+    """The form of the step."""
+
+
+class DescendantOf(Model):
+    """One step of a path: every node under the node, at every level."""
+
+    type: Literal["descendant_of"]
+    """The form of the step."""
+
+
+class AncestorOf(Model):
+    """One step of a path: every node above the node, at every level."""
+
+    type: Literal["ancestor_of"]
+    """The form of the step."""
+
+
+class DerivedFrom(Model):
+    """One step of a path: the nodes whose provenance has the node as an input,
+    primary or secondary."""
+
+    type: Literal["derived_from"]
+    """The form of the step."""
+
+
+RelationStep = Annotated[
+    SiblingOf | DescendantOf | AncestorOf | DerivedFrom, Field(discriminator="type")
+]
+"""One step of the path of a relation."""
+
+
+class Relation(Model):
+    """A relation: where the node of a secondary node argument is, as a walk from
+    another node of the same job."""
+
+    anchor: str | None = None
+    """Where the walk starts. Empty: the primary node of the job. A name: the
+    node of that secondary node argument of the same step."""
+
+    path: tuple[RelationStep, ...] = Field(min_length=1)
+    """The steps of the walk, in order. Each one maps a set of nodes to a set of
+    nodes."""
+
+
 class DatasetSelection(Model):
     """The dataset itself. It is one node, so a primary node argument with this
     selection gives one job."""
@@ -72,7 +120,8 @@ class DatasetSelection(Model):
 
 class FromSelection(Model):
     """The nodes that one or more steps made: the nodes whose provenance names
-    one of the steps, and for which every predicate holds."""
+    one of the steps, for which every predicate holds, and that the relation
+    reaches."""
 
     type: Literal["from"]
     """The form of the selection."""
@@ -82,6 +131,9 @@ class FromSelection(Model):
 
     where: tuple[AnyPredicate, ...] = ()
     """The predicates. Every predicate must hold for a node."""
+
+    relation: Relation | None = None
+    """The relation. Only the selection of a secondary node argument has one."""
 
     @model_validator(mode="after")
     def _a_step_is_named_once(self):

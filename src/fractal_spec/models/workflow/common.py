@@ -30,6 +30,25 @@ class Step(Model):
     secondary: dict[str, Selection] = Field(default_factory=dict)
     """The selection of each secondary node argument, by name."""
 
+    @model_validator(mode="after")
+    def _a_relation_starts_at_a_node_of_the_step(self):
+        if getattr(self.primary, "relation", None) is not None:
+            raise ValueError("the primary selection has no relation")
+        anchors = {
+            name: selection.relation.anchor
+            for name, selection in self.secondary.items()
+            if getattr(selection, "relation", None) is not None
+        }
+        for name in anchors:
+            seen = [name]
+            while (anchor := anchors.get(seen[-1])) is not None:
+                if anchor not in self.secondary:
+                    raise ValueError(f"the anchor {anchor} is not a secondary of the step")
+                if anchor in seen:
+                    raise ValueError(f"the anchors of {name} make a cycle")
+                seen.append(anchor)
+        return self
+
 
 class Workflow(Model):
     """A workflow: an ordered list of steps."""

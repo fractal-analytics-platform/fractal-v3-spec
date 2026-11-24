@@ -2,7 +2,7 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/selection/common.py) | every version and the server | `Selection`, `DatasetSelection`, `FromSelection`, `Exists`, `NotExists`, `Equals`, `NotEquals` | [`workflow`](../schemas/workflow.schema.json) |
+| [`common.py`](../src/fractal_spec/models/selection/common.py) | every version and the server | `Selection`, `DatasetSelection`, `FromSelection`, `Exists`, `NotExists`, `Equals`, `NotEquals`, `Relation`, `SiblingOf`, `DescendantOf`, `AncestorOf`, `DerivedFrom` | [`workflow`](../schemas/workflow.schema.json) |
 
 The shapes are the same for every OME-Zarr version. A selection is a part of a step, so
 the schema of the workflow holds it. The step, `Step`, is a shape of the
@@ -101,6 +101,83 @@ of row B:
 A predicate reads nothing along the provenance. A label does not get a value of the image
 that it was made from.
 
+### The relation
+
+A primary selection gives many nodes, one for each job. A secondary selection must give
+the one node that belongs to the primary node of the job. A predicate cannot say this,
+because it does not know the primary node. So a secondary `from` selection can have a
+relation: a walk from a node of the job.
+
+A relation has an anchor and a path.
+
+- The anchor is where the walk starts. With no anchor, the walk starts at the primary
+  node of the job. An anchor can also be the name of another secondary node argument of
+  the step. Then the engine resolves that argument first, and the walk starts at its
+  node.
+- The path is a list of steps. Each step maps a set of nodes to a set of nodes.
+
+| step | gives |
+| --- | --- |
+| `sibling_of` | the other nodes with the same parent |
+| `descendant_of` | every node under the node, at every level |
+| `ancestor_of` | every node above the node, at every level |
+| `derived_from` | the nodes whose provenance has the node as an input, primary or secondary |
+
+The selection gives the nodes that the last step reaches, that the named steps made, and
+for which every predicate holds. The predicates hold for these nodes only, and not inside
+the walk. A step has no number of levels: the predicates say which node is wanted, for
+example the ancestor with the role `well`.
+
+This selection gives the label `nuclei` that the step `segment` made from the image of
+the job. It is the same in 0.5 and in 1.x, because `derived_from` does not read the
+tree:
+
+```json
+{
+  "type": "from",
+  "steps": ["segment"],
+  "where": [{"type": "equals", "attribute": "name", "value": "nuclei"}],
+  "relation": {"path": [{"type": "derived_from"}]}
+}
+```
+
+An anchor filters in the middle of a walk. In this step, `reference` is the image with
+acquisition 0 in the well of the primary node, and `reference_table` is the table that
+the step `measure` made from that image:
+
+```json
+{
+  "id": "register",
+  "name": "Register to the first acquisition",
+  "task": {"package": "example-tasks", "name": "register", "version": "1.0.0"},
+  "parameters": {},
+  "primary": {
+    "type": "from",
+    "steps": ["convert"],
+    "where": [{"type": "equals", "attribute": "role", "value": "image"}]
+  },
+  "secondary": {
+    "reference": {
+      "type": "from",
+      "steps": ["convert"],
+      "where": [
+        {"type": "equals", "attribute": "role", "value": "image"},
+        {"type": "equals", "attribute": "values.acquisition", "value": 0}
+      ],
+      "relation": {"path": [{"type": "sibling_of"}]}
+    },
+    "reference_table": {
+      "type": "from",
+      "steps": ["measure"],
+      "relation": {"anchor": "reference", "path": [{"type": "derived_from"}]}
+    }
+  }
+}
+```
+
+The step model refuses a relation on the primary selection, an anchor that is not a
+secondary of the step, and a cycle between anchors.
+
 ### What a selection must give
 
 - A selection must give only nodes that the node argument accepts. The engine refuses the
@@ -108,6 +185,10 @@ that it was made from.
   accepts an image. The engine does not drop the node.
 - A primary selection can give no node. Then the step has no job, and this is not an
   error.
+- A secondary selection must give exactly one node for a job, with or without a
+  relation. When it gives no node, an optional node argument gets none, and for a
+  required one the engine refuses the run. When it gives two or more nodes, the engine
+  refuses the run. An anchor that got no node gives no node.
 
 ### The order of the steps
 
