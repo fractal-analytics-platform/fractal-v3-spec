@@ -55,8 +55,8 @@ class FractalBlock0x(FractalTrait):
     role: Role0x
     """What the node is to Fractal. The list of 0.x roles is closed."""
 
-    provenance: Provenance | None = None
-    """The provenance of the node. It is empty for a node that no job made."""
+    provenance: Provenance
+    """The provenance of the node."""
 
     kept: Kept | None = None
     """The kept mark of the node."""

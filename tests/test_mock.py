@@ -66,6 +66,7 @@ def test_node_1x_every_collection_follows_the_model(tmp_path):
     assert [trait["type"] for trait in well["traits"]] == [
         "well",
         "https://fractal.design/v3/trait",
+        "https://fractal.design/v3/provenance",
     ]
     image = NodeDocument1x.model_validate(read(dataset / "plate/A1/0.zarr/zarr.json")["attributes"])
     assert image.ome.extensionManifest == (FRACTAL_EXTENSION_1X,)
@@ -78,6 +79,8 @@ def test_node_only_the_dataset_record_has_an_absolute_folder(tmp_path, version):
     there, second = NODE[version].build(str(tmp_path / "there"))
     assert first == second
     assert first[0].path == "."
+    assert first[0].provenance is None
+    assert all(record.provenance.step == "convert" for record in first[1:])
     assert (here.folder, there.folder) == (str(tmp_path / "here"), str(tmp_path / "there"))
 
 
@@ -189,11 +192,10 @@ def test_apply_the_new_node_is_listed_and_has_a_node_record(tmp_path, version):
 
 @pytest.mark.parametrize("version", VERSIONS)
 def test_apply_the_node_record_has_the_provenance_of_the_job(tmp_path, version):
-    _, records, result = APPLY[version].run(str(tmp_path))
+    _, _, result = APPLY[version].run(str(tmp_path))
     (record,) = result.records
     assert record.provenance.primary == PrimaryNode(name="image", node=NodeRef(path=IMAGE[version]))
     assert record.provenance.task.name == "segment"
-    assert all(before.provenance is None for before in records)
 
 
 @pytest.mark.parametrize("version", VERSIONS)

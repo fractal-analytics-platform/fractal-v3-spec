@@ -11,6 +11,7 @@ import json
 import shutil
 from pathlib import Path
 
+from fractal_spec.models.changeset.common import Provenance
 from fractal_spec.models.node.common import FractalTrait, NodeRef
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
 
@@ -21,6 +22,16 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
     """Write the dataset in ``root``. Return the dataset record and the node
     records: four records, for four folders."""
     folder = Path(root)
+
+    # The provenance that a ``convert`` step would leave on each node. Its
+    # primary node is the dataset.
+    provenance = {
+        "step": "convert",
+        "task": {"package": "example-tasks", "name": "convert", "version": "1.0.0"},
+        "parameters": {},
+        "primary": {"name": "dataset", "node": {"path": ".", "id": None}},
+        "secondary": {},
+    }
 
     # 1. The dataset. 0.5 has no document for a dataset, so Fractal writes its
     #    own, ``fractal_dataset.json``. It lists the nodes at the root.
@@ -42,7 +53,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
     (folder / "fractal_dataset.json").write_text(json.dumps(dataset_document, indent=2) + "\n")
 
     # 2. The plate. Below the root, 0.5 keeps its native lists: a plate lists
-    #    its wells.
+    #    its wells. The Fractal block is beside ``ome``.
     plate_document = {
         "zarr_format": 3,
         "node_type": "group",
@@ -55,7 +66,8 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                     "columns": [{"name": "1"}],
                     "wells": [{"path": "A/1", "rowIndex": 0, "columnIndex": 0}],
                 },
-            }
+            },
+            "fractal": {"role": "plate", "values": {}, "provenance": provenance},
         },
     }
     (folder / "plate.zarr").mkdir()
@@ -65,7 +77,14 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
     well_document = {
         "zarr_format": 3,
         "node_type": "group",
-        "attributes": {"ome": {"version": "0.5", "well": {"images": [{"path": "0"}]}}},
+        "attributes": {
+            "ome": {"version": "0.5", "well": {"images": [{"path": "0"}]}},
+            "fractal": {
+                "role": "well",
+                "values": {"row": "A", "column": "1"},
+                "provenance": provenance,
+            },
+        },
     }
     (folder / "plate.zarr/A/1").mkdir(parents=True)
     (folder / "plate.zarr/A/1/zarr.json").write_text(json.dumps(well_document, indent=2) + "\n")
@@ -89,7 +108,8 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                         ],
                     }
                 ],
-            }
+            },
+            "fractal": {"role": "image", "values": {}, "provenance": provenance},
         },
     }
     array_document = {
@@ -119,6 +139,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             name="plate",
             parent=NodeRef(path="."),
             fractal=FractalTrait(role="plate"),
+            provenance=Provenance.model_validate(provenance),
         ),
         NodeRecord(
             path="plate.zarr/A/1",
@@ -126,6 +147,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             name="A1",
             parent=NodeRef(path="plate.zarr"),
             fractal=FractalTrait(role="well", values={"row": "A", "column": "1"}),
+            provenance=Provenance.model_validate(provenance),
         ),
         NodeRecord(
             path="plate.zarr/A/1/0",
@@ -133,6 +155,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             name="0",
             parent=NodeRef(path="plate.zarr/A/1"),
             fractal=FractalTrait(role="image"),
+            provenance=Provenance.model_validate(provenance),
         ),
     ]
     return dataset, records

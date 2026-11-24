@@ -44,21 +44,23 @@ def apply_step(dataset: DatasetRecord, records: list[NodeRecord], results: str) 
             known = [*records, *new_records]
             try:
                 # One function for every changeset.
-                record = apply_node(dataset, known, change)
+                record = apply_node(dataset, known, change, provenance)
             except Refused as reason:
                 # A refused changeset lists nothing. The apply continues.
                 refused.append(
                     Refusal(job=job_result.job.job, path=change.node.path, reason=str(reason))
                 )
             else:
-                new_records.append(record.model_copy(update={"provenance": provenance}))
+                new_records.append(record)
 
     return ApplyResult(records=new_records, refused=refused)
 
 
-def apply_node(dataset: DatasetRecord, known: list[NodeRecord], change: Changeset1x) -> NodeRecord:
+def apply_node(
+    dataset: DatasetRecord, known: list[NodeRecord], change: Changeset1x, provenance: Provenance
+) -> NodeRecord:
     """Check, list and record one new node. ``known`` are the node records of
-    the dataset so far."""
+    the dataset so far, and ``provenance`` is the provenance of the job."""
     node = change.node
 
     # 1. Check. The new node can go inside any collection of the dataset. It
@@ -103,4 +105,5 @@ def apply_node(dataset: DatasetRecord, known: list[NodeRecord], change: Changese
         name=node.name or node.id,
         parent=change.inside,
         fractal=node.fractal,
+        provenance=provenance,
     )

@@ -7,6 +7,7 @@ from fractal_spec.models.changeset.common import Provenance
 from fractal_spec.models.changeset.v0x import FractalBlock0x
 from fractal_spec.models.changeset.v1x import Changeset1x, CreatedNode1x
 from fractal_spec.models.node.common import NodeRef
+from fractal_spec.models.node.db import NodeRecord
 from fractal_spec.models.node.v0x import Entry0x
 from fractal_spec.models.node.v1x import Entry1x, Node1x
 from fractal_spec.models.task.common import (
@@ -64,9 +65,10 @@ def test_the_0x_roles_are_a_closed_list():
             FractalBlock0x(role=role, provenance=provenance)
 
 
-def test_a_0x_node_that_no_job_made_has_a_fractal_block_without_provenance():
-    block = FractalBlock0x(role="label", kept={"reason": "by hand"})
-    assert block.provenance is None
+def test_only_the_dataset_has_a_node_record_without_provenance():
+    NodeRecord(path=".", type="collection", name="dataset")
+    with pytest.raises(ValidationError, match="enters through a job"):
+        NodeRecord(path="plate.zarr", type="plate", name="plate")
 
 
 def test_a_1x_node_document_allows_other_fields_and_is_not_a_collection():

@@ -95,8 +95,8 @@ principles 1, 2 and 4 are quoted word for word.
 7. **A task only creates nodes.** A task does not change a node and does not delete a
    node. Fractal can delete a node, and only in a run. This is a contract for the task
    developer. See [task](task.md).
-8. **The database lists every node on disk.** A job made the node, or a person keeps the
-   node.
+8. **A node enters the database only through a job.** Data without provenance can be on
+   disk, and Fractal does not know it.
 
 ## The documents
 

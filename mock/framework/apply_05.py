@@ -46,7 +46,7 @@ def apply_step(dataset: DatasetRecord, records: list[NodeRecord], results: str) 
             try:
                 # One function for each type of changeset. The list is closed.
                 if change.type == "add_label":
-                    record = apply_label(dataset, known, change)
+                    record = apply_label(dataset, known, change, provenance)
                 else:
                     raise Refused(f"the apply has no rule for {change.type}")
             except Refused as reason:
@@ -55,14 +55,16 @@ def apply_step(dataset: DatasetRecord, records: list[NodeRecord], results: str) 
                     Refusal(job=job_result.job.job, path=change.path, reason=str(reason))
                 )
             else:
-                new_records.append(record.model_copy(update={"provenance": provenance}))
+                new_records.append(record)
 
     return ApplyResult(records=new_records, refused=refused)
 
 
-def apply_label(dataset: DatasetRecord, known: list[NodeRecord], change: Changeset0x) -> NodeRecord:
+def apply_label(
+    dataset: DatasetRecord, known: list[NodeRecord], change: Changeset0x, provenance: Provenance
+) -> NodeRecord:
     """Check, list and record one new label. ``known`` are the node records of
-    the dataset so far."""
+    the dataset so far, and ``provenance`` is the provenance of the job."""
 
     # 1. Check. A label goes inside its image, in <image>/labels/<name>. The
     #    label must be on disk, as a 0.5 label, and must have no record yet.
@@ -104,4 +106,5 @@ def apply_label(dataset: DatasetRecord, known: list[NodeRecord], change: Changes
         name=change.name,
         parent=change.inside,
         fractal=FractalTrait(role="label"),
+        provenance=provenance,
     )

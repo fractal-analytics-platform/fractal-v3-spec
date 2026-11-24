@@ -55,7 +55,7 @@ OME-Zarr version.
 
 - A node record is what the server knows about one node: the node reference, the type,
   the name, the parent, the Fractal trait, the provenance and the kept mark. The
-  provenance is empty for a node that no job made.
+  provenance is empty only for the dataset.
 - A dataset record is what the server knows about one dataset: the name, the absolute
   folder and the OME-Zarr version. No other record holds an absolute folder.
 
@@ -161,39 +161,30 @@ This is the document of the image, the attributes of `plate/A1/0.zarr/zarr.json`
 
 ### The kept node
 
-A person can keep a node. A run does not delete a kept node. A node is a kept node in
-two cases:
-
-- The node has a kept mark. A person writes the kept mark on the node, with a reason in
-  free text. A kept node with provenance keeps its provenance.
-- The node has no provenance. No job made it, for example data from outside. This node
-  needs no kept mark.
+A person can keep a node. The person writes a kept mark on the node, with a reason in
+free text. A run does not delete a kept node. A kept node keeps its provenance.
 
 In 0.5 the kept mark is the key `kept` in the Fractal block of the node, beside the
-provenance. This is the Fractal block of a label that a person made by hand:
-
-```json
-{
-  "role": "label",
-  "values": {},
-  "kept": {"reason": "nuclei drawn by hand for the figure"}
-}
-```
+provenance: `"kept": {"reason": "corrected by hand"}`.
 
 In 1.x the kept mark is one trait of the node, beside the Fractal trait:
 
 ```json
-{"type": "https://fractal.design/v3/kept", "reason": "nuclei drawn by hand for the figure"}
+{"type": "https://fractal.design/v3/kept", "reason": "corrected by hand"}
 ```
 
 The node record holds the kept mark. A task does not write a kept mark.
+
+Data that no job made can be on disk. Fractal does not know it, and it has no node
+record.
 
 ## Witness
 
 [`mock/witnesses/node_05.py`](../mock/witnesses/node_05.py) and
 [`mock/witnesses/node_1x.py`](../mock/witnesses/node_1x.py), one script for each
 OME-Zarr version. The scripts write every document by hand, because no converter exists yet.
-A test checks the two examples of the kept mark against their models.
+Each node has the provenance that a `convert` step would leave. A test checks the example
+of the kept mark against its model.
 
 ```
 uv run python -m mock.witnesses.node_05

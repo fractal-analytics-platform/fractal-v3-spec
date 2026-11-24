@@ -12,6 +12,7 @@ import json
 import shutil
 from pathlib import Path
 
+from fractal_spec.models.changeset.common import Provenance
 from fractal_spec.models.node.common import FractalTrait, NodeRef
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
 
@@ -45,6 +46,16 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
         ],
     }
 
+    # The provenance that a ``convert`` step would leave on each node. Its
+    # primary node is the dataset.
+    provenance = {
+        "step": "convert",
+        "task": {"package": "example-tasks", "name": "convert", "version": "1.0.0"},
+        "parameters": {},
+        "primary": {"name": "dataset", "node": {"path": ".", "id": None}},
+        "secondary": {},
+    }
+
     # 1. The dataset is a native collection. It lists the plate. One kind of
     #    list for every node: an entry in the collection that holds it.
     dataset_document = {
@@ -71,7 +82,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
     (folder / "collection.json").write_text(json.dumps(dataset_document, indent=2) + "\n")
 
     # 2. The plate is a collection with a ``plate`` trait and a Fractal trait.
-    #    It lists the well.
+    #    It lists the well. Each node has the provenance as one more trait.
     plate_document = {
         "ome": {
             "version": "1.0",
@@ -82,6 +93,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             "traits": [
                 {"type": "plate", "rows": [{"name": "A"}], "columns": [{"name": "1"}]},
                 {"type": "https://fractal.design/v3/trait", "role": "plate", "values": {}},
+                {"type": "https://fractal.design/v3/provenance", **provenance},
             ],
             "nodes": [
                 {
@@ -112,6 +124,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                     "role": "well",
                     "values": {"row": "A", "column": "1"},
                 },
+                {"type": "https://fractal.design/v3/provenance", **provenance},
             ],
             "nodes": [
                 {
@@ -138,7 +151,8 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                 "name": "0",
                 "extensionManifest": [extension],
                 "traits": [
-                    {"type": "https://fractal.design/v3/trait", "role": "image", "values": {}}
+                    {"type": "https://fractal.design/v3/trait", "role": "image", "values": {}},
+                    {"type": "https://fractal.design/v3/provenance", **provenance},
                 ],
             }
         },
@@ -157,6 +171,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             name="plate",
             parent=NodeRef(path="."),
             fractal=FractalTrait(role="plate"),
+            provenance=Provenance.model_validate(provenance),
         ),
         NodeRecord(
             path="plate/A1",
@@ -164,6 +179,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             name="A1",
             parent=NodeRef(path="plate"),
             fractal=FractalTrait(role="well", values={"row": "A", "column": "1"}),
+            provenance=Provenance.model_validate(provenance),
         ),
         NodeRecord(
             path="plate/A1/0.zarr",
@@ -171,6 +187,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             name="0",
             parent=NodeRef(path="plate/A1"),
             fractal=FractalTrait(role="image"),
+            provenance=Provenance.model_validate(provenance),
         ),
     ]
     return dataset, records

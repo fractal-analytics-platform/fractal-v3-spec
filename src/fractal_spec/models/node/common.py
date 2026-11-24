@@ -50,7 +50,7 @@ class FractalTrait(Model):
 
 class Kept(Model):
     """The kept mark of a node. A person writes it, and a run does not delete the
-    node. A node without provenance is a kept node with no kept mark."""
+    node."""
 
     reason: str
     """Why the person keeps the node, in free text."""
