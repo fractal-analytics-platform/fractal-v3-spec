@@ -3,13 +3,43 @@
 from pydantic import Field, JsonValue, model_validator
 
 from fractal_spec.models.base import Model
+from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.selection.common import (
+    AnyPredicate,
     FromSelection,
     PrimarySelection,
     RelatedSelection,
     Selection,
 )
 from fractal_spec.models.task.common import TaskRef
+
+
+class WhenNodes(Model):
+    """The condition of an arm, as a list of node references."""
+
+    nodes: tuple[NodeRef, ...] = Field(min_length=1)
+    """The node references. The condition holds when the primary node of the job
+    is one of them."""
+
+
+class WhenPredicates(Model):
+    """The condition of an arm, as a list of predicates."""
+
+    where: tuple[AnyPredicate, ...] = Field(min_length=1)
+    """The predicates. The condition holds when every predicate holds for the
+    primary node of the job."""
+
+
+class Arm(Model):
+    """An arm of a step: a condition on the primary node of a job, with values
+    of the parameters."""
+
+    when: WhenNodes | WhenPredicates
+    """The condition on the primary node of the job."""
+
+    parameters: dict[str, JsonValue]
+    """The values of the parameters of the task, for a job of this arm. The arm
+    takes no value from the parameters of the step."""
 
 
 class Step(Model):
@@ -34,6 +64,10 @@ class Step(Model):
 
     secondary: dict[str, Selection] = Field(default_factory=dict)
     """The selection of each secondary node argument, by name."""
+
+    arms: tuple[Arm, ...] = ()
+    """The arms, in order. A job takes the parameters of the first arm that
+    holds, or the parameters of the step when no arm holds."""
 
     @model_validator(mode="after")
     def _a_walk_starts_at_a_node_of_the_step(self):

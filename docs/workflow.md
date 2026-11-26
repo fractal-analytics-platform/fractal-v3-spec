@@ -2,7 +2,7 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/workflow/common.py) | every version and the server | `Workflow`, `Step` | [`workflow`](../schemas/workflow.schema.json) |
+| [`common.py`](../src/fractal_spec/models/workflow/common.py) | every version and the server | `Workflow`, `Step`, `Arm`, `WhenNodes`, `WhenPredicates` | [`workflow`](../schemas/workflow.schema.json) |
 
 The shapes are the same for every OME-Zarr version. The job, `Job`, is a shape of the
 [task](task.md) chapter. The provenance, `Provenance`, is a shape of the
@@ -37,6 +37,8 @@ things for a step:
 - the task: its task package, its name and the version of the task package,
 - the values of the parameters,
 - one selection for each node argument. See [selection](selection.md).
+
+A step can also hold arms.
 
 One task can be in two steps, for example a segmentation with two sets of parameters. So
 each step has an id.
@@ -74,6 +76,58 @@ each step has an id.
 }
 ```
 
+### The arms
+
+A step can have an ordered list of arms. An arm gives other values of the parameters to
+the jobs of some nodes. For example, the jobs of `segment` fail on two images, and the
+user gives a lower threshold to these two images. No other step changes.
+
+An arm has a condition, `when`, on the primary node of the job, and its own
+`parameters`. The condition has one of two forms:
+
+- `nodes`: a list of node references. The condition holds when the primary node is one
+  of them.
+- `where`: a list of predicates, as in a [selection](selection.md). The condition holds
+  when every predicate holds for the primary node.
+
+The engine reads the arms in order when it makes a job. The job takes the `parameters`
+of the first arm that holds. When no arm holds, the job takes the `parameters` of the
+step.
+
+The `parameters` of an arm are a full set of values, as the `parameters` of the step
+are. A job of an arm takes no value from the `parameters` of the step, and the engine
+merges nothing. The parameters of a task can be nested, and a merge of two nested values
+has no clear rule.
+
+A list of node references is only in an arm. It is never a part of a selection.
+
+```json
+{
+  "id": "segment",
+  "name": "Segment the nuclei",
+  "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
+  "parameters": {"label_name": "nuclei", "threshold": 0.5},
+  "primary": {
+    "type": "from",
+    "steps": ["convert"],
+    "where": [{"type": "equals", "attribute": "role", "value": "image"}]
+  },
+  "arms": [
+    {
+      "when": {"nodes": [{"path": "plate.zarr/B/3/0"}, {"path": "plate.zarr/C/7/1"}]},
+      "parameters": {"label_name": "nuclei", "threshold": 0.2}
+    },
+    {
+      "when": {"where": [{"type": "equals", "attribute": "values.row", "value": "C"}]},
+      "parameters": {"label_name": "nuclei", "threshold": 0.3}
+    }
+  ]
+}
+```
+
+The image `plate.zarr/C/7/1` is in row C, and both arms hold for it. The job takes the
+`parameters` of the first arm.
+
 ### The step and the provenance
 
 The engine writes the id of the step in each job of the step. The harness copies the id
@@ -85,7 +139,8 @@ reader understands a node without the workflow.
 
 ## Witness
 
-The example of this chapter is a witness. A test checks it against the `Workflow` model.
+The examples of this chapter are witnesses. A test checks them against the `Workflow`
+model and the `Step` model.
 The witnesses of the [changeset](changeset.md) chapter show the step: the
 provenance on the new label names the step of the job.
 

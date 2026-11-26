@@ -58,6 +58,38 @@
       "title": "AncestorOf",
       "type": "object"
     },
+    "Arm": {
+      "additionalProperties": false,
+      "description": "An arm of a step: a condition on the primary node of a job, with values of the parameters.",
+      "properties": {
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WhenNodes"
+            },
+            {
+              "$ref": "#/$defs/WhenPredicates"
+            }
+          ],
+          "description": "The condition on the primary node of the job.",
+          "title": "When"
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The values of the parameters of the task, for a job of this arm. The arm takes no value from the parameters of the step.",
+          "title": "Parameters",
+          "type": "object"
+        }
+      },
+      "required": [
+        "when",
+        "parameters"
+      ],
+      "title": "Arm",
+      "type": "object"
+    },
     "DatasetSelection": {
       "additionalProperties": false,
       "description": "The dataset itself. It is one node, so a primary node argument with this selection gives one job.",
@@ -301,6 +333,35 @@
       "type": "object"
     },
     "JsonValue": {},
+    "NodeRef": {
+      "additionalProperties": false,
+      "description": "A node reference: where a node is.",
+      "properties": {
+        "path": {
+          "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
+          "title": "Path",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
+          "title": "Id"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "NodeRef",
+      "type": "object"
+    },
     "NotEquals": {
       "additionalProperties": false,
       "description": "The attribute has another value, or is absent.",
@@ -542,6 +603,15 @@
           "description": "The selection of each secondary node argument, by name.",
           "title": "Secondary",
           "type": "object"
+        },
+        "arms": {
+          "default": [],
+          "description": "The arms, in order. A job takes the parameters of the first arm that holds, or the parameters of the step when no arm holds.",
+          "items": {
+            "$ref": "#/$defs/Arm"
+          },
+          "title": "Arms",
+          "type": "array"
         }
       },
       "required": [
@@ -580,6 +650,68 @@
         "version"
       ],
       "title": "TaskRef",
+      "type": "object"
+    },
+    "WhenNodes": {
+      "additionalProperties": false,
+      "description": "The condition of an arm, as a list of node references.",
+      "properties": {
+        "nodes": {
+          "description": "The node references. The condition holds when the primary node of the job is one of them.",
+          "items": {
+            "$ref": "#/$defs/NodeRef"
+          },
+          "minItems": 1,
+          "title": "Nodes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "nodes"
+      ],
+      "title": "WhenNodes",
+      "type": "object"
+    },
+    "WhenPredicates": {
+      "additionalProperties": false,
+      "description": "The condition of an arm, as a list of predicates.",
+      "properties": {
+        "where": {
+          "description": "The predicates. The condition holds when every predicate holds for the primary node of the job.",
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "equals": "#/$defs/Equals",
+                "exists": "#/$defs/Exists",
+                "not_equals": "#/$defs/NotEquals",
+                "not_exists": "#/$defs/NotExists"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Exists"
+              },
+              {
+                "$ref": "#/$defs/NotExists"
+              },
+              {
+                "$ref": "#/$defs/Equals"
+              },
+              {
+                "$ref": "#/$defs/NotEquals"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Where",
+          "type": "array"
+        }
+      },
+      "required": [
+        "where"
+      ],
+      "title": "WhenPredicates",
       "type": "object"
     }
   },

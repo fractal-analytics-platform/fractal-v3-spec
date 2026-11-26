@@ -79,6 +79,8 @@ file before a text uses it.
   changesets.
 - **Workflow**: an ordered list of steps.
 - **Step**: one task in a workflow, and the jobs that run it.
+- **Arm**: a condition on the primary node of a job, with values of the parameters. A
+  step can have an ordered list of arms.
 - **Selection**: how a step finds the node of one node argument.
 - **Attribute**: a field of the node record that a predicate reads: the type, the name,
   the role or a free value.
