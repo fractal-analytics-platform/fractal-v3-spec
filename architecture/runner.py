@@ -12,7 +12,7 @@ class Runner(RunnerInterface):
 
     @override
     def execute_jobs(self, jobs: list[Job]) -> list[Update]:
-        print(f"[runner] execute_jobs")
+        print("[runner] execute_jobs")
         return [Update(job_id=job.id) for job in jobs]
 
     @override
