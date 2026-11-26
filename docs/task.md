@@ -89,13 +89,15 @@ another place. The engine needs only the task definitions and the records.
 The job also has an id, the id of its step, the package and the version of the task, and
 the values of the parameters. The [workflow](workflow.md) chapter defines the step.
 
-The engine refuses the job in five cases:
+The engine refuses the job in four cases:
 
 - the task definition is not for the OME-Zarr version of the dataset,
 - a record is given for a name that is not a node argument,
-- a node argument that is not optional has no record,
 - a node argument that takes one node has two or more records,
 - the type of a record is not the type that the node argument accepts.
+
+A node argument that is not optional can have no record. Then the engine does not make
+the job, and the job is a blocked job. See [selection](selection.md).
 
 The job holds a node reference for each node, not the record. The job keeps the node of
 the primary node argument apart from the nodes of the secondary node arguments, as the

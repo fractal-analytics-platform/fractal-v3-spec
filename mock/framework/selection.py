@@ -10,16 +10,13 @@ from fractal_spec.models.task.common import TaskDefinition
 from fractal_spec.models.workflow.common import Step
 
 
-class Refused(Exception):
-    """The engine refuses the run. The message is the reason."""
-
-
 def resolve_step(
     step: Step, definition: TaskDefinition, records: list[NodeRecord]
-) -> list[dict[str, NodeRecord | list[NodeRecord] | None]]:
+) -> tuple[list[dict[str, NodeRecord | list[NodeRecord] | None]], list[str], list[str]]:
     """The nodes of each job of ``step``: one dictionary for each node that the
     primary selection gives, with one node for each node argument, by name, and
-    a list for a node argument that takes many nodes."""
+    a list for a node argument that takes many nodes. Then the blocked jobs and
+    the refused jobs, with one reason for each."""
     by_place = {(record.path, record.id): record for record in records}
 
     def ancestors(node):
@@ -108,20 +105,24 @@ def resolve_step(
 
     # 1. The primary selection gives one node for each job. Every node must be
     #    one that the primary node argument accepts.
-    jobs = []
+    #    The engine refuses the job of another node, and not the run.
+    jobs, blocked, refused = [], [], []
     for primary in gives(step.primary):
         if primary.type != definition.primary.accepts.type:
-            raise Refused(
+            refused.append(
                 f"{definition.primary.name} accepts a {definition.primary.accepts.type}, "
                 f"and the selection gives the {primary.type} {primary.path}"
             )
+            continue
         nodes = {definition.primary.name: primary}
 
         # 2. Each secondary selection gives exactly one node for the job, or a
         #    list for a node argument that takes many nodes. A selection with
-        #    an anchor waits for the node of its anchor.
+        #    an anchor waits for the node of its anchor. A required node
+        #    argument with no node gives a blocked job.
+        why_blocked, why_refused = None, None
         waiting = list(step.secondary)
-        while waiting:
+        while waiting and not why_blocked and not why_refused:
             name = waiting.pop(0)
             selection = step.secondary[name]
             if isinstance(selection, RelatedSelection):
@@ -136,15 +137,22 @@ def resolve_step(
 
             argument = definition.secondary[name]
             if len(found) > 1 and not argument.many:
-                raise Refused(f"{name} gets {len(found)} nodes for {primary.path}")
-            if not found and not argument.optional:
-                raise Refused(f"{name} gets no node for {primary.path}")
-            for node in found:
-                if node.type != argument.accepts.type:
-                    raise Refused(f"{name} accepts a {argument.accepts.type}, not a {node.type}")
-            if argument.many:
+                why_refused = f"{name} gets {len(found)} nodes for {primary.path}"
+            elif not found and not argument.optional:
+                why_blocked = f"{name} gets no node for {primary.path}"
+            elif any(node.type != argument.accepts.type for node in found):
+                why_refused = f"{name} accepts a {argument.accepts.type} for {primary.path}"
+            elif argument.many:
                 nodes[name] = sorted(found, key=lambda node: (node.path, node.id or ""))
             else:
                 nodes[name] = found[0] if found else None
-        jobs.append(nodes)
-    return jobs
+
+        # 3. The engine makes the job, or the job is a blocked job, or the
+        #    engine refuses the job. The other jobs of the step do not change.
+        if why_refused:
+            refused.append(why_refused)
+        elif why_blocked:
+            blocked.append(why_blocked)
+        else:
+            jobs.append(nodes)
+    return jobs, blocked, refused

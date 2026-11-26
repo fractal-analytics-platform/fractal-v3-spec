@@ -176,18 +176,22 @@ anchors.
 ### What a selection must give
 
 - A selection must give only nodes that the node argument accepts. The engine refuses the
-  run when a selection gives another node, for example a plate for an argument that
+  job when a selection gives another node, for example a plate for an argument that
   accepts an image. The engine does not drop the node.
 - A primary selection can give no node. Then the step has no job, and this is not an
   error.
 - A secondary selection for one node must give exactly one node for a job. When it gives
-  no node, an optional node argument gets none, and for a required one the engine
-  refuses the run. When it gives two or more nodes, the engine refuses the run.
-- A secondary selection for many nodes gives every node that it finds. When it gives no
-  node, an optional node argument gets an empty list, and for a required one the engine
-  refuses the run.
+  two or more nodes, the engine refuses the job.
+- A secondary selection for many nodes gives every node that it finds.
+- A secondary selection can give no node. Then an optional node argument gets none, or
+  an empty list. For a required node argument, the engine does not make the job. The job
+  is a blocked job.
 - An anchor that got no node gives no node. An anchor with many nodes starts the walk at
   every one of them.
+
+The engine refuses one job and not the run. The engine makes the other jobs of the step.
+A blocked job is not an error of the run. A step can have thousands of jobs, and one
+node that is absent must not stop the other jobs.
 
 ### The order of the steps
 
@@ -207,8 +211,9 @@ So a step depends on another step when one of its selections names that step.
 each OME-Zarr version. One step, with the same selections in both versions, finds its
 nodes from the node records, with a `from` selection and five `related` selections: the
 images of row A, the label that was made from each image, the well above it, and the list of the labels under that well. An optional node argument
-gets no node. A selection that
-gives a plate for an image is refused.
+gets no node. A second image with no label gives a blocked job, and the job of the first
+image is made. A selection that gives a plate for an image refuses the job of the plate,
+and the job of the image is made.
 
 The examples of this chapter are witnesses too. A test checks them against the `Step`
 model, the `FromSelection` model and the `RelatedSelection` model.

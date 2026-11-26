@@ -66,6 +66,8 @@ file before a text uses it.
 - **Parameter**: one named input of a task that is not a node.
 - **Contract**: what a task must do so that Fractal can keep the dataset correct.
 - **Job**: one run of a task on the nodes that the job gives it.
+- **Blocked job**: a job that the engine does not make, because a required node argument
+  got no node.
 - **Converter**: a task that makes nodes from data outside the dataset.
 - **Changeset**: what a task returns for one new node: what the node is, where the task
   wrote it, and which node the new node goes inside.
