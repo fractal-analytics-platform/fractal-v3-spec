@@ -2,7 +2,7 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/workflow/common.py) | every version and the server | `Workflow`, `Step`, `Arm`, `WhenNodes`, `WhenPredicates` | [`workflow`](../schemas/workflow.schema.json) |
+| [`common.py`](../src/fractal_spec/models/workflow/common.py) | every version and the server | `Workflow`, `Step`, `Arm`, `SkipArm`, `WhenNodes`, `WhenPredicates` | [`workflow`](../schemas/workflow.schema.json) |
 
 The shapes are the same for every OME-Zarr version. The job, `Job`, is a shape of the
 [task](task.md) chapter. The provenance, `Provenance`, is a shape of the
@@ -101,6 +101,16 @@ has no clear rule.
 
 A list of node references is only in an arm. It is never a part of a selection.
 
+An arm can give `skip` in place of `parameters`. When the first arm that holds is a
+`skip` arm, the engine does not make the job. The job is a skipped job.
+
+- A filter for a part of the dataset is a `skip` arm of a step. The workflow has no
+  list of nodes outside the steps.
+- A `skip` arm with predicates needs no path, for example for the images of one row.
+- A `skip` arm also has a `when`.
+- A `skip` arm is for one step. A later step with the same primary nodes needs its own
+  `skip` arm.
+
 ```json
 {
   "id": "segment",
@@ -120,13 +130,17 @@ A list of node references is only in an arm. It is never a part of a selection.
     {
       "when": {"where": [{"type": "equals", "attribute": "values.row", "value": "C"}]},
       "parameters": {"label_name": "nuclei", "threshold": 0.3}
+    },
+    {
+      "when": {"where": [{"type": "equals", "attribute": "values.row", "value": "H"}]},
+      "skip": true
     }
   ]
 }
 ```
 
-The image `plate.zarr/C/7/1` is in row C, and both arms hold for it. The job takes the
-`parameters` of the first arm.
+The image `plate.zarr/C/7/1` is in row C, and the first two arms hold for it. The job
+takes the `parameters` of the first arm. The step makes no job for the images of row H.
 
 ### The step and the provenance
 

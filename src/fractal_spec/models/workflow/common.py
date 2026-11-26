@@ -1,5 +1,7 @@
 """The workflow shapes that every version and the server share."""
 
+from typing import Literal
+
 from pydantic import Field, JsonValue, model_validator
 
 from fractal_spec.models.base import Model
@@ -42,6 +44,17 @@ class Arm(Model):
     takes no value from the parameters of the step."""
 
 
+class SkipArm(Model):
+    """An arm of a step that gives ``skip``: the engine makes no job for a
+    primary node that the condition holds for."""
+
+    when: WhenNodes | WhenPredicates
+    """The condition on the primary node of the job."""
+
+    skip: Literal[True]
+    """The engine does not make the job."""
+
+
 class Step(Model):
     """A step of a workflow."""
 
@@ -65,9 +78,10 @@ class Step(Model):
     secondary: dict[str, Selection] = Field(default_factory=dict)
     """The selection of each secondary node argument, by name."""
 
-    arms: tuple[Arm, ...] = ()
-    """The arms, in order. A job takes the parameters of the first arm that
-    holds, or the parameters of the step when no arm holds."""
+    arms: tuple[Arm | SkipArm, ...] = ()
+    """The arms, in order. The first arm that holds gives the parameters of a
+    job, or skips the job. When no arm holds, the job takes the parameters of
+    the step."""
 
     @model_validator(mode="after")
     def _a_walk_starts_at_a_node_of_the_step(self):

@@ -533,6 +533,36 @@
       "title": "SiblingOf",
       "type": "object"
     },
+    "SkipArm": {
+      "additionalProperties": false,
+      "description": "An arm of a step that gives ``skip``: the engine makes no job for a primary node that the condition holds for.",
+      "properties": {
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WhenNodes"
+            },
+            {
+              "$ref": "#/$defs/WhenPredicates"
+            }
+          ],
+          "description": "The condition on the primary node of the job.",
+          "title": "When"
+        },
+        "skip": {
+          "const": true,
+          "description": "The engine does not make the job.",
+          "title": "Skip",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "when",
+        "skip"
+      ],
+      "title": "SkipArm",
+      "type": "object"
+    },
     "Step": {
       "additionalProperties": false,
       "description": "A step of a workflow.",
@@ -606,9 +636,16 @@
         },
         "arms": {
           "default": [],
-          "description": "The arms, in order. A job takes the parameters of the first arm that holds, or the parameters of the step when no arm holds.",
+          "description": "The arms, in order. The first arm that holds gives the parameters of a job, or skips the job. When no arm holds, the job takes the parameters of the step.",
           "items": {
-            "$ref": "#/$defs/Arm"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Arm"
+              },
+              {
+                "$ref": "#/$defs/SkipArm"
+              }
+            ]
           },
           "title": "Arms",
           "type": "array"
