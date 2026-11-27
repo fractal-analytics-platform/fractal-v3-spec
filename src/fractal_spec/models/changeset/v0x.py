@@ -10,7 +10,6 @@ from fractal_spec.models.base import Model
 from fractal_spec.models.changeset.common import Provenance
 from fractal_spec.models.node.common import FractalTrait, Kept, NodeRef
 from fractal_spec.models.node.v0x import Role0x
-from fractal_spec.models.task.common import Job
 
 
 class Changeset0x(Model):
@@ -39,10 +38,11 @@ class TaskOutput0x(Model):
 
 
 class JobResult0x(Model):
-    """The job result of a job on a 0.x dataset."""
+    """The job result of a job on a 0.x dataset: the provenance and the
+    changesets. It holds no absolute folder."""
 
-    job: Job
-    """The job."""
+    provenance: Provenance
+    """The provenance that the harness wrote on each new node of the job."""
 
     changesets: tuple[Changeset0x, ...]
     """One changeset for each new node."""

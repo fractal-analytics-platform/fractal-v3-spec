@@ -171,8 +171,8 @@ def test_changeset_the_task_returns_one_changeset_and_lists_nothing(tmp_path, ve
     (change,) = result.changesets
     assert change.inside == NodeRef(path=INSIDE[version])
     assert (change.path if version == "0.5" else change.node.path) == LABEL[version]
-    assert result.job.primary.name == "image"
-    assert set(result.job.secondary) == (set() if version == "0.5" else {"container"})
+    assert result.provenance.primary.name == "image"
+    assert set(result.provenance.secondary) == (set() if version == "0.5" else {"container"})
 
     work = tmp_path / "work"
     output = TaskOutput0x if version == "0.5" else TaskOutput1x
@@ -208,10 +208,10 @@ def test_changeset_the_harness_writes_the_provenance_on_the_new_node(tmp_path, v
         role = FractalTrait1x.model_validate(traits[1]).role
         provenance = ProvenanceTrait1x.model_validate(traits[2])
     assert role == "label"
-    assert provenance.task == result.job.task
-    assert provenance.step == result.job.step == "segment"
-    assert provenance.primary == result.job.primary
-    assert provenance.secondary == result.job.secondary
+    assert provenance.task == result.provenance.task
+    assert provenance.step == result.provenance.step == "segment"
+    assert provenance.primary == result.provenance.primary
+    assert provenance.secondary == result.provenance.secondary
 
 
 # --- apply ---------------------------------------------------------------------

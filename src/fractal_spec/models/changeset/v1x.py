@@ -11,7 +11,6 @@ from fractal_spec.models.base import Model
 from fractal_spec.models.changeset.common import Provenance
 from fractal_spec.models.node.common import FractalTrait, NodeRef, NodeType
 from fractal_spec.models.node.v1x import FRACTAL_EXTENSION
-from fractal_spec.models.task.common import Job
 
 FRACTAL_PROVENANCE = FRACTAL_EXTENSION + "provenance"
 """The type of the provenance trait on a 1.x node."""
@@ -59,10 +58,11 @@ class TaskOutput1x(Model):
 
 
 class JobResult1x(Model):
-    """The job result of a job on a 1.x dataset."""
+    """The job result of a job on a 1.x dataset: the provenance and the
+    changesets. It holds no absolute folder."""
 
-    job: Job
-    """The job."""
+    provenance: Provenance
+    """The provenance that the harness wrote on each new node of the job."""
 
     changesets: tuple[Changeset1x, ...]
     """One changeset for each new node."""

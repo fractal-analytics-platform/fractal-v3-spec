@@ -75,8 +75,8 @@ file before a text uses it.
   values of the parameters and the inputs of the job.
 - **Fractal block**: the key `fractal` in the document of a 0.x node. The Fractal block
   holds the Fractal trait, the provenance and the kept mark.
-- **Job result**: the document that the harness gives for one job: the job and its
-  changesets.
+- **Job result**: the document that the harness gives for one job: the provenance and
+  the changesets.
 - **Workflow**: an ordered list of steps.
 - **Step**: one task in a workflow, and the jobs that run it.
 - **Arm**: a condition on the primary node of a job, with values of the parameters or

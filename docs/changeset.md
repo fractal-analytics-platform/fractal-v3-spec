@@ -72,7 +72,9 @@ node. The provenance holds four things from the job:
 Every new node of a job has the same provenance, because the provenance is the job. The
 task states nothing about it.
 
-Then the harness gives the job result: the job and its changesets, in one JSON document.
+Then the harness gives the job result: the provenance and the changesets, in one JSON
+document. The job result holds no absolute folder, as the provenance holds none. So the
+job result of a job stays the same when a person moves the dataset.
 
 ### OME-Zarr 0.5
 

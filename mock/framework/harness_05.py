@@ -115,8 +115,8 @@ def run_job(job: Job, work: str, job_name: str) -> JobResult0x:
         document["attributes"]["fractal"] = block.model_dump()
         file.write_text(json.dumps(document, indent=2) + "\n")
 
-    # 5. Give the job result: the job and its changesets, in one document.
-    job_result = JobResult0x(job=job, changesets=task_output.changesets)
+    # 5. Give the job result: the provenance and the changesets, in one document.
+    job_result = JobResult0x(provenance=provenance, changesets=task_output.changesets)
     results = Path(work) / "results"
     results.mkdir(parents=True, exist_ok=True)
     (results / f"{job_name}.json").write_text(job_result.model_dump_json(indent=2) + "\n")

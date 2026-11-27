@@ -32,15 +32,8 @@ def apply_step(dataset: DatasetRecord, records: list[NodeRecord], results: str) 
     files = sorted(Path(results).glob("*.json"), key=lambda file: (len(file.stem), file.stem))
     for file in files:
         job_result = JobResult0x.model_validate_json(file.read_text())
-        # The provenance is the job, so it is the same for every new node.
-        job = job_result.job
-        provenance = Provenance(
-            step=job.step,
-            task=job.task,
-            parameters=job.parameters,
-            primary=job.primary,
-            secondary=job.secondary,
-        )
+        # The provenance is the same for every new node of the job.
+        provenance = job_result.provenance
         for change in job_result.changesets:
             known = [*records, *new_records]
             try:
@@ -53,8 +46,8 @@ def apply_step(dataset: DatasetRecord, records: list[NodeRecord], results: str) 
                 # A refused changeset lists nothing. The apply continues.
                 refused.append(
                     Refusal(
-                        step=job.step,
-                        primary=job.primary.node,
+                        step=provenance.step,
+                        primary=provenance.primary.node,
                         path=change.path,
                         reason=str(reason),
                     )
