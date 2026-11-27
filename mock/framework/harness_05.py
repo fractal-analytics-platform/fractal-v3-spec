@@ -29,9 +29,10 @@ class InvalidResult(Exception):
     """The task output is not the changesets of the job."""
 
 
-def run_job(job: Job, work: str) -> JobResult0x:
-    """Run the task of ``job``. The files of the job go in ``<work>/jobs/<job>``
-    and the job result goes in ``<work>/results``."""
+def run_job(job: Job, work: str, job_name: str) -> JobResult0x:
+    """Run the task of ``job``. The files of the job go in ``<work>/jobs/<job_name>``
+    and the job result goes in ``<work>/results/<job_name>.json``. A job has no id,
+    and no document gives a place to these files, so the caller gives ``job_name``."""
 
     # 1. Write the task input: a resolved node reference for the primary node
     #    argument and for each secondary one, and the values of the parameters. A resolved node reference
@@ -70,7 +71,7 @@ def run_job(job: Job, work: str) -> JobResult0x:
             )
     task_input = TaskInput(primary=primary, secondary=secondary, parameters=job.parameters)
 
-    folder = Path(work) / "jobs" / job.job
+    folder = Path(work) / "jobs" / job_name
     folder.mkdir(parents=True, exist_ok=True)
     input_file = folder / "input.json"
     output_file = folder / "output.json"
@@ -118,5 +119,5 @@ def run_job(job: Job, work: str) -> JobResult0x:
     job_result = JobResult0x(job=job, changesets=task_output.changesets)
     results = Path(work) / "results"
     results.mkdir(parents=True, exist_ok=True)
-    (results / f"{job.job}.json").write_text(job_result.model_dump_json(indent=2) + "\n")
+    (results / f"{job_name}.json").write_text(job_result.model_dump_json(indent=2) + "\n")
     return job_result

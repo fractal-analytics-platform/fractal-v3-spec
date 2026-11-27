@@ -28,7 +28,7 @@ def apply_step(dataset: DatasetRecord, records: list[NodeRecord], results: str) 
     new_records = []
     refused = []
 
-    # Read the job results in the order of the jobs: j9 before j10.
+    # Read the job results in the order of their files: j9 before j10.
     files = sorted(Path(results).glob("*.json"), key=lambda file: (len(file.stem), file.stem))
     for file in files:
         job_result = JobResult0x.model_validate_json(file.read_text())
@@ -52,7 +52,12 @@ def apply_step(dataset: DatasetRecord, records: list[NodeRecord], results: str) 
             except Refused as reason:
                 # A refused changeset lists nothing. The apply continues.
                 refused.append(
-                    Refusal(job=job_result.job.job, path=change.path, reason=str(reason))
+                    Refusal(
+                        step=job.step,
+                        primary=job.primary.node,
+                        path=change.path,
+                        reason=str(reason),
+                    )
                 )
             else:
                 new_records.append(record)

@@ -100,9 +100,6 @@ class PrimaryNode(Model):
 class Job(Model):
     """A job: one run of a task on the nodes that the job gives it."""
 
-    job: str
-    """The id of the job."""
-
     step: str
     """The id of the step that the job is for."""
 

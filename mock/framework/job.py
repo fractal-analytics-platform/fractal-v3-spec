@@ -15,7 +15,6 @@ def make_job(
     definition: TaskDefinition,
     task: TaskRef,
     step: str,
-    job: str,
     dataset: DatasetRecord,
     records: dict[str, NodeRecord | list[NodeRecord]],
     parameters: dict[str, JsonValue] | None = None,
@@ -60,7 +59,6 @@ def make_job(
         else:
             secondary[name] = NodeRef(path=record.path, id=record.id)
     return Job(
-        job=job,
         step=step,
         ome_zarr_version=version,
         dataset=dataset.folder,

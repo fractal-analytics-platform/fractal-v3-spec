@@ -1,14 +1,18 @@
 """The apply shapes that every version shares."""
 
 from fractal_spec.models.base import Model
+from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.db import NodeRecord
 
 
 class Refusal(Model):
     """A refusal: one changeset that the apply did not accept."""
 
-    job: str
-    """The id of the job that returned the changeset."""
+    step: str
+    """The id of the step of the job that returned the changeset."""
+
+    primary: NodeRef
+    """The primary node of the job that returned the changeset."""
 
     path: str
     """The folder of the new node that the changeset names, relative to the

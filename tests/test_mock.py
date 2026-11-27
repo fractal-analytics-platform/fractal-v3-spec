@@ -145,9 +145,7 @@ def test_task_a_node_argument_that_takes_many_nodes_gets_a_sorted_list(tmp_path)
     )
     task = TaskRef(package="example-tasks", name="collect", version="1.0.0")
     other = well.model_copy(update={"path": "plate.zarr/A/0"})
-    job = make_job(
-        definition, task, "collect", "j1", dataset, {"plate": plate, "wells": [well, other]}
-    )
+    job = make_job(definition, task, "collect", dataset, {"plate": plate, "wells": [well, other]})
     assert [node.path for node in job.secondary["wells"]] == ["plate.zarr/A/0", "plate.zarr/A/1"]
     assert Job.model_validate_json(job.model_dump_json()) == job
     with pytest.raises(InvalidJob, match="takes one node, not 2"):
@@ -155,12 +153,11 @@ def test_task_a_node_argument_that_takes_many_nodes_gets_a_sorted_list(tmp_path)
             definition,
             task,
             "collect",
-            "j2",
             dataset,
             {"plate": plate, "wells": [well], "image": [image, image]},
         )
     with pytest.raises(InvalidJob, match="needs a node for wells"):
-        make_job(definition, task, "collect", "j3", dataset, {"plate": plate})
+        make_job(definition, task, "collect", dataset, {"plate": plate})
 
 
 # --- changeset -----------------------------------------------------------------
@@ -252,7 +249,8 @@ def test_apply_a_refused_changeset_and_a_failed_job_list_nothing(tmp_path, versi
     _, _, result = APPLY[version].run(str(tmp_path))
     (refusal,) = result.refused
     holder = "an image" if version == "0.5" else "a collection"
-    assert (refusal.job, refusal.reason) == ("j2", f"nowhere is not {holder} of the dataset")
+    assert (refusal.step, refusal.primary) == ("segment", NodeRef(path=IMAGE[version]))
+    assert refusal.reason == f"nowhere is not {holder} of the dataset"
     assert refusal.path == LABEL[version].replace("nuclei", "cells")
 
     results = tmp_path / "work" / "results"

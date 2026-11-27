@@ -56,7 +56,7 @@ with the next changeset, so one wrong job does not stop the step.
 ### The apply result
 
 The apply result has two lists: the new node records, and the refusals. A refusal names
-the job, the folder of the new node and the reason. The server adds the node records to its records. The apply
+the step and the primary node of the job, the folder of the new node and the reason. The server adds the node records to its records. The apply
 result has no absolute folder.
 
 ### OME-Zarr 0.5

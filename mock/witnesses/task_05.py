@@ -37,20 +37,18 @@ def run(root: str) -> tuple[list[tuple[Job, dict, str]], list[str]]:
     #    argument. The
     #    second does not, and sets a parameter.
     jobs = [
-        make_job(DEFINITION, task, "describe", "j1", dataset, {"image": image, "well": well}),
-        make_job(
-            DEFINITION, task, "describe", "j2", dataset, {"image": image}, {"word": "picture"}
-        ),
+        make_job(DEFINITION, task, "describe", dataset, {"image": image, "well": well}),
+        make_job(DEFINITION, task, "describe", dataset, {"image": image}, {"word": "picture"}),
     ]
 
     # 3. The harness runs each job. It leaves the task input and the log in the
     #    folder of the job.
     done = []
-    for job in jobs:
-        run_job(job, work=f"{root}/work")
-        task_input = json.loads(Path(f"{root}/work/jobs/{job.job}/input.json").read_text())
-        printed = Path(f"{root}/work/jobs/{job.job}/log.txt").read_text().strip()
-        print(f"{job.job}: {job.command} <task input> <task output>")
+    for name, job in zip(["j1", "j2"], jobs, strict=True):
+        run_job(job, f"{root}/work", name)
+        task_input = json.loads(Path(f"{root}/work/jobs/{name}/input.json").read_text())
+        printed = Path(f"{root}/work/jobs/{name}/log.txt").read_text().strip()
+        print(f"{name}: {job.command} <task input> <task output>")
         print(f"  task input: {json.dumps(task_input)}")
         print(f"  the task printed: {printed}")
         done.append((job, task_input, printed))
@@ -61,7 +59,7 @@ def run(root: str) -> tuple[list[tuple[Job, dict, str]], list[str]]:
     reasons = []
     for nodes in [{"well": well}, {"image": well}, {"image": image, "plate": well}]:
         try:
-            make_job(DEFINITION, task, "describe", "j3", dataset, nodes)
+            make_job(DEFINITION, task, "describe", dataset, nodes)
         except InvalidJob as error:
             print(f"refused: {error}")
             reasons.append(str(error))

@@ -241,10 +241,14 @@
       "additionalProperties": false,
       "description": "A refusal: one changeset that the apply did not accept.",
       "properties": {
-        "job": {
-          "description": "The id of the job that returned the changeset.",
-          "title": "Job",
+        "step": {
+          "description": "The id of the step of the job that returned the changeset.",
+          "title": "Step",
           "type": "string"
+        },
+        "primary": {
+          "$ref": "#/$defs/NodeRef",
+          "description": "The primary node of the job that returned the changeset."
         },
         "path": {
           "description": "The folder of the new node that the changeset names, relative to the dataset.",
@@ -258,7 +262,8 @@
         }
       },
       "required": [
-        "job",
+        "step",
+        "primary",
         "path",
         "reason"
       ],

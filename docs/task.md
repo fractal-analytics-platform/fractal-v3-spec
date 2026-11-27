@@ -86,8 +86,12 @@ The engine is the logic of a run. The server is the service that keeps the datab
 two are separate parts, so that a workflow can run from the Fractal server and also from
 another place. The engine needs only the task definitions and the records.
 
-The job also has an id, the id of its step, the package and the version of the task, and
-the values of the parameters. The [workflow](workflow.md) chapter defines the step.
+The job also has the id of its step, the package and the version of the task, and the
+values of the parameters. The [workflow](workflow.md) chapter defines the step.
+
+A job has no id of its own. A step has one job for each primary node, so the step and the
+primary node name the job. Both are in the provenance, so the name of a job is the same
+in every run and on every server. See principle 9 of the [overview](overview.md).
 
 The engine fills no default value of a parameter. The job holds the values as the
 workflow writes them, and the task uses its own default for a value that the job does

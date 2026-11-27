@@ -38,15 +38,14 @@ def run(root: str) -> tuple[DatasetRecord, list[NodeRecord], ApplyResult]:
     work = f"{root}/work"
 
     # 1. j1 makes the label ``nuclei``.
-    run_job(make_job(DEFINITION, task, "segment", "j1", dataset, {"image": image}), work)
+    run_job(make_job(DEFINITION, task, "segment", dataset, {"image": image}), work, "j1")
 
     # 2. j2 makes the label ``cells``. Then the script changes its job result
     #    by hand, as if the task had named a node that is not in the dataset.
     run_job(
-        make_job(
-            DEFINITION, task, "segment", "j2", dataset, {"image": image}, {"label_name": "cells"}
-        ),
+        make_job(DEFINITION, task, "segment", dataset, {"image": image}, {"label_name": "cells"}),
         work,
+        "j2",
     )
     file = Path(work) / "results" / "j2.json"
     job_result = json.loads(file.read_text())
@@ -59,7 +58,7 @@ def run(root: str) -> tuple[DatasetRecord, list[NodeRecord], ApplyResult]:
         update={"command": "python -c \"raise SystemExit('the task failed')\""}
     )
     try:
-        run_job(make_job(fails, task, "segment", "j3", dataset, {"image": image}), work)
+        run_job(make_job(fails, task, "segment", dataset, {"image": image}), work, "j3")
     except TaskFailed as error:
         print(f"j3 failed: {error}")
 
@@ -72,7 +71,7 @@ def run(root: str) -> tuple[DatasetRecord, list[NodeRecord], ApplyResult]:
     for record in result.records:
         print(f"new node record: {record.type} {record.path}, parent {record.parent.path}")
     for refusal in result.refused:
-        print(f"refused, {refusal.job}: {refusal.reason}")
+        print(f"refused, {refusal.step} on {refusal.primary.path}: {refusal.reason}")
 
     return dataset, records, result
 

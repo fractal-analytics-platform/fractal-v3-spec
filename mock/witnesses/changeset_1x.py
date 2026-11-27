@@ -32,11 +32,11 @@ def run(root: str) -> JobResult1x:
     image = next(record for record in records if record.fractal.role == "image")
     well = next(record for record in records if record.fractal.role == "well")
     task = TaskRef(package="example-tasks", name="segment", version="1.0.0")
-    job = make_job(DEFINITION, task, "segment", "j1", dataset, {"image": image, "container": well})
+    job = make_job(DEFINITION, task, "segment", dataset, {"image": image, "container": well})
 
     # 2. The harness runs the job. The task writes the label and returns one
     #    changeset. The harness writes two traits on the label.
-    job_result = run_job(job, work=f"{root}/work")
+    job_result = run_job(job, f"{root}/work", "j1")
     changeset = job_result.changesets[0]
     print("the changeset:")
     print(changeset.model_dump_json(indent=2, exclude_defaults=True))
@@ -47,7 +47,7 @@ def run(root: str) -> JobResult1x:
     for trait in document["attributes"]["ome"]["traits"]:
         if trait["type"].startswith("https://fractal.design/v3/"):
             print(json.dumps(trait, indent=2))
-    print(f"the job result is in work/results/{job.job}.json")
+    print("the job result is in work/results/j1.json")
 
     return job_result
 

@@ -42,11 +42,6 @@
       "additionalProperties": false,
       "description": "A job: one run of a task on the nodes that the job gives it.",
       "properties": {
-        "job": {
-          "description": "The id of the job.",
-          "title": "Job",
-          "type": "string"
-        },
         "step": {
           "description": "The id of the step that the job is for.",
           "title": "Step",
@@ -110,7 +105,6 @@
         }
       },
       "required": [
-        "job",
         "step",
         "ome_zarr_version",
         "dataset",
