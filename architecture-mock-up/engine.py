@@ -1,16 +1,23 @@
-from typing import Protocol
-from common import (
-    DatabaseInterface,
+from _models import (
     Dataset,
     Job,
     Plan,
     Record,
-    RunnerInterface,
     Step,
     Workflow,
 )
+from _protocols import DatabaseInterface, RunnerInterface, StoppingConditionHook
 
-GLOBAL_JOB_ID_COUNTER = 0
+
+class JobIDIterator:
+    _count: int = 0
+
+    def __next__(self) -> int:
+        self._count += 1
+        return self._count
+
+
+_JOB_ID = JobIDIterator()
 
 
 def make_plan(
@@ -18,14 +25,8 @@ def make_plan(
     step: Step,
     records: list[Record],
 ) -> Plan:
-    global GLOBAL_JOB_ID_COUNTER
-    plan = Plan(jobs=[Job(GLOBAL_JOB_ID_COUNTER), Job(GLOBAL_JOB_ID_COUNTER + 1)])
-    GLOBAL_JOB_ID_COUNTER += 2
+    plan = Plan(jobs=[Job(next(_JOB_ID)), Job(next(_JOB_ID))])
     return plan
-
-
-class StoppingConditionHook(Protocol):
-    def __call__() -> bool: ...
 
 
 def run(
@@ -35,13 +36,12 @@ def run(
     runner: RunnerInterface,
     stopping_condition_hook: StoppingConditionHook | None = None,
 ):
-    print("[engine] Start `run`")
     print()
     for step in workflow.steps:
         if stopping_condition_hook is not None and stopping_condition_hook():
-            print("Stop processing, because the stopping condition is True.")
+            # Stop processing, because the stopping condition is True
             break
-        print(f"[engine] Start processing {step=}")
+        print(f"[engine] Start processing step {step.ind}.")
         current_records = store.get_records(dataset.id)
         plan = make_plan(
             workflow,
@@ -50,26 +50,15 @@ def run(
         )
         planned_jobs = plan.jobs
         print(f"[engine] Produced {plan=}")
-        print()
 
-        # Sequential version
-        print("[engine] START Sequential job submission")
-        updates = runner.execute_jobs(planned_jobs)
-        for update in updates:
-            store.write_update(update)
-        print("[engine] END Sequential job submission")
-
-        # Concurrent version with incremental updates
         # This is an example of how database operations may be pushed into
         # the runner, while keeping the runner db-independnet
-        print("[engine] START Concurrent job submission")
+        print("[engine] Start job submission")
         for job in planned_jobs:
-            runner.submit_job(
-                job,
-                write_hook=store.write_update,
-            )
-        print("[engine] END Concurrent job submission")
-        print()
-        print(f"[engine] End processing {step=}")
+            runner.submit_job(job)
+        print("[engine] All jobs submitted, start retrieval phase.")
+        runner.wait_for_jobs(write_hook=store.write_update)
+        print("[engine] All jobs are complete, move to the next step.")
+        print(f"[engine] End processing step {step.ind}.")
         print()
     print("[engine] End `run`")

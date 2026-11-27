@@ -1,23 +1,24 @@
 from pathlib import Path
 
-from common import Dataset, Step, Workflow
-from db import DatabaseStore
+from _application_db import DatabaseStore
+from _models import Dataset, Step, Workflow
 from engine import run
 from runner import Runner
 
 # Configure application at startup
 db_store = DatabaseStore(config={"host": "localhost", "port": 5432})
-runner = Runner(config={"host": "cluster.university.ch"})
 
 # Create objects (via API/UI/...)
 dataset = Dataset(id=1)
 workflow = Workflow(steps=[Step(ind=0), Step(ind=1)])
 
 
-# Example of the stopping condition
 def stop_based_on_file():
-    return Path("/tmp/stop-everything").exists()
+    return Path("/tmp/my-job/stop-everything").exists()
 
+
+# Define one runner per `run` call
+runner = Runner(config={"host": "cluster.university.ch", "username": "pippo"})
 
 # Trigger execution
 run(
@@ -25,7 +26,7 @@ run(
     workflow=workflow,
     store=db_store,
     runner=runner,
-    # Example of stopping conditions
-    # stopping_condition_hook=stop_based_on_file,
-    # stopping_condition_hook=store.check_stopping_condition_in_database,
+    stopping_condition_hook=stop_based_on_file,
+    # Alternative stopping-condition example:
+    # stopping_condition_hook=db_store.check_stopping_condition_in_database,
 )

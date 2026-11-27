@@ -1,14 +1,12 @@
 from typing import override
 
-from common import DatabaseInterface, Record, Update
+from _models import Record, Update
+from _protocols import DatabaseInterface
 
 
 class DatabaseStore(DatabaseInterface):
-    _updates: list[Update]
-
     def __init__(self, config):
         print(f"[db] Initialize database based on {config=}")
-        self._updates = []
 
     @override
     def get_records(self, dataset_id: int) -> list[Record]:
@@ -21,7 +19,6 @@ class DatabaseStore(DatabaseInterface):
     @override
     def write_update(self, update: Update) -> None:
         print(f"[db] write {update=}")
-        self._updates.append(update)
         # More realistic implementation:
         # with self._get_session() as session:
         #     session.insert(...)
