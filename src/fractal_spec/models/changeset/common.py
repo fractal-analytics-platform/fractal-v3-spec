@@ -1,5 +1,7 @@
 """The changeset shapes that every version shares."""
 
+from uuid import UUID
+
 from pydantic import Field, JsonValue
 
 from fractal_spec.models.base import Model
@@ -26,3 +28,14 @@ class Provenance(Model):
     secondary: dict[str, NodeRef | tuple[NodeRef, ...] | None] = Field(default_factory=dict)
     """The node, or the list of nodes, of each secondary node argument of the
     job, by name."""
+
+
+class JobMark(Model):
+    """The job mark of a node: the id of the run and the id of the job that made
+    the node. Fractal compares the two ids with nothing."""
+
+    run: UUID
+    """The id of the run."""
+
+    job: UUID
+    """The id of the job."""

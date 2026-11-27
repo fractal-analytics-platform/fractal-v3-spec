@@ -1,9 +1,11 @@
 """The rules that the models state. No mock is needed."""
 
+from uuid import uuid4
+
 import pytest
 from pydantic import ValidationError
 
-from fractal_spec.models.changeset.common import Provenance
+from fractal_spec.models.changeset.common import JobMark, Provenance
 from fractal_spec.models.changeset.v0x import FractalBlock0x
 from fractal_spec.models.changeset.v1x import Changeset1x, CreatedNode1x
 from fractal_spec.models.node.common import NodeRef
@@ -79,10 +81,11 @@ def test_the_0x_roles_are_a_closed_list():
     task = TaskRef(package="p", name="t", version="1")
     primary = PrimaryNode(name="image", node=NodeRef(path="a"))
     provenance = Provenance(step="segment", task=task, parameters={}, primary=primary)
-    FractalBlock0x(role="label", provenance=provenance)
+    job_mark = JobMark(run=uuid4(), job=uuid4())
+    FractalBlock0x(role="label", provenance=provenance, job_mark=job_mark)
     for role in ["organoid", "image_container"]:
         with pytest.raises(ValidationError):
-            FractalBlock0x(role=role, provenance=provenance)
+            FractalBlock0x(role=role, provenance=provenance, job_mark=job_mark)
 
 
 def test_only_the_dataset_has_a_node_record_without_provenance():

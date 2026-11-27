@@ -1,5 +1,29 @@
 {
   "$defs": {
+    "JobMark": {
+      "additionalProperties": false,
+      "description": "The job mark of a node: the id of the run and the id of the job that made the node. Fractal compares the two ids with nothing.",
+      "properties": {
+        "run": {
+          "description": "The id of the run.",
+          "format": "uuid",
+          "title": "Run",
+          "type": "string"
+        },
+        "job": {
+          "description": "The id of the job.",
+          "format": "uuid",
+          "title": "Job",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run",
+        "job"
+      ],
+      "title": "JobMark",
+      "type": "object"
+    },
     "JsonValue": {},
     "Kept": {
       "additionalProperties": false,
@@ -153,7 +177,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "The Fractal block: what the key ``fractal`` holds in the document of a 0.x node. It is the Fractal trait, the provenance and the kept mark.",
+  "description": "The Fractal block: what the key ``fractal`` holds in the document of a 0.x node. It is the Fractal trait, the provenance, the job mark and the kept mark.",
   "properties": {
     "role": {
       "description": "What the node is to Fractal. The list of 0.x roles is closed.",
@@ -179,6 +203,10 @@
       "$ref": "#/$defs/Provenance",
       "description": "The provenance of the node."
     },
+    "job_mark": {
+      "$ref": "#/$defs/JobMark",
+      "description": "The job mark of the node."
+    },
     "kept": {
       "anyOf": [
         {
@@ -194,7 +222,8 @@
   },
   "required": [
     "role",
-    "provenance"
+    "provenance",
+    "job_mark"
   ],
   "title": "FractalBlock0x",
   "type": "object"

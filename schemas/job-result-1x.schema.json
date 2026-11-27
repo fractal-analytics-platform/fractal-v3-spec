@@ -105,6 +105,30 @@
       "title": "FractalTrait",
       "type": "object"
     },
+    "JobMark": {
+      "additionalProperties": false,
+      "description": "The job mark of a node: the id of the run and the id of the job that made the node. Fractal compares the two ids with nothing.",
+      "properties": {
+        "run": {
+          "description": "The id of the run.",
+          "format": "uuid",
+          "title": "Run",
+          "type": "string"
+        },
+        "job": {
+          "description": "The id of the job.",
+          "format": "uuid",
+          "title": "Job",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run",
+        "job"
+      ],
+      "title": "JobMark",
+      "type": "object"
+    },
     "JsonValue": {},
     "NodeRef": {
       "additionalProperties": false,
@@ -242,8 +266,12 @@
     }
   },
   "additionalProperties": false,
-  "description": "The job result of a job on a 1.x dataset: the provenance and the changesets. It holds no absolute folder.",
+  "description": "The job result of a job on a 1.x dataset: the job mark, the provenance and the changesets. It holds no absolute folder.",
   "properties": {
+    "job_mark": {
+      "$ref": "#/$defs/JobMark",
+      "description": "The job mark that the harness wrote on each new node of the job."
+    },
     "provenance": {
       "$ref": "#/$defs/Provenance",
       "description": "The provenance that the harness wrote on each new node of the job."
@@ -258,6 +286,7 @@
     }
   },
   "required": [
+    "job_mark",
     "provenance",
     "changesets"
   ],

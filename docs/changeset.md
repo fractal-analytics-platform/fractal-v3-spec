@@ -2,13 +2,14 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/changeset/common.py) | every version | `Provenance` | |
+| [`common.py`](../src/fractal_spec/models/changeset/common.py) | every version | `Provenance`, `JobMark` | |
 | [`v0x.py`](../src/fractal_spec/models/changeset/v0x.py) | a 0.x dataset only | `Changeset0x`, `TaskOutput0x` | [`task-output-0x`](../schemas/task-output-0x.schema.json) |
 | | | `JobResult0x` | [`job-result-0x`](../schemas/job-result-0x.schema.json) |
 | | | `FractalBlock0x` | [`fractal-block-0x`](../schemas/fractal-block-0x.schema.json) |
 | [`v1x.py`](../src/fractal_spec/models/changeset/v1x.py) | a 1.x dataset only | `Changeset1x`, `CreatedNode1x`, `TaskOutput1x` | [`task-output-1x`](../schemas/task-output-1x.schema.json) |
 | | | `JobResult1x` | [`job-result-1x`](../schemas/job-result-1x.schema.json) |
 | | | `ProvenanceTrait1x` | [`provenance-trait-1x`](../schemas/provenance-trait-1x.schema.json) |
+| | | `JobMarkTrait1x` | [`job-mark-trait-1x`](../schemas/job-mark-trait-1x.schema.json) |
 
 ## Purpose
 
@@ -18,7 +19,8 @@ Each new node records where it comes from (T2).
 This chapter defines the changeset, the task output, the job result and the provenance.
 The changeset is what a task returns for one new node. The task output is the document
 that holds the changesets of a task. The job result is the document that the harness
-gives for one job. The provenance is what the harness writes on each new node.
+gives for one job. The provenance is what the harness writes on each new node. The job
+mark states which run and which job made the node.
 
 This chapter does not list a new node and does not make a node record.
 The [apply](apply.md) does both.
@@ -31,8 +33,8 @@ Three parts write on disk, and each part writes in its own place.
 
 - The task writes each new node, in its folder. The task writes on no other node, so the
   jobs of one step can run at the same time.
-- The harness writes what Fractal states on each new node: the Fractal trait and the
-  provenance. The harness has the job and the changesets, and needs nothing else.
+- The harness writes what Fractal states on each new node: the Fractal trait, the
+  provenance and the job mark. The harness has the job and the changesets, and needs nothing else.
 - The [apply](apply.md) writes on the node that lists the new node.
 
 ### The task
@@ -72,8 +74,12 @@ node. The provenance holds four things from the job:
 Every new node of a job has the same provenance, because the provenance is the job. The
 task states nothing about it.
 
-Then the harness gives the job result: the provenance and the changesets, in one JSON
-document. The job result holds no absolute folder, as the provenance holds none. So the
+The harness also writes the job mark on each new node: the id of the run and the id of
+the job. The job mark is apart from the provenance, because the engine compares a
+provenance and compares no id of a run or of a job.
+
+Then the harness gives the job result: the job mark, the provenance and the changesets,
+in one JSON document. The job result holds no absolute folder, as the provenance holds none. So the
 job result of a job stays the same when a person moves the dataset.
 
 The harness writes the job result in the dataset, in one file for each job. The step and
@@ -114,8 +120,8 @@ correct.
 ```
 
 0.x has no traits. The harness writes the Fractal block in the document of the new node,
-under the key `fractal` beside `ome`. The Fractal block holds the role, the free values
-and the provenance. It can also hold a kept mark, see [node](node.md). The harness takes the role from the type of the changeset.
+under the key `fractal` beside `ome`. The Fractal block holds the role, the free values,
+the provenance and the job mark. It can also hold a kept mark, see [node](node.md). The harness takes the role from the type of the changeset.
 
 ```json
 "fractal": {
@@ -127,6 +133,10 @@ and the provenance. It can also hold a kept mark, see [node](node.md). The harne
     "parameters": {},
     "primary": {"name": "image", "node": {"path": "plate.zarr/A/1/0", "id": null}},
     "secondary": {}
+  },
+  "job_mark": {
+    "run": "0b0d3f6e-5a57-4a7c-9d53-0d6d2b1c8a11",
+    "job": "6f1c2a9e-3b0f-4a43-8c5e-2f7d9e4b1c02"
   }
 }
 ```
@@ -154,9 +164,13 @@ example, a label can go inside the well of its image.
 The folder of a 1.x node is free. The task creates the id of the new node,
 because the task writes the document of the node and the document holds the id.
 
-The harness writes two traits in the document of the new node: the Fractal trait and the
-provenance trait, with the type `https://fractal.design/v3/provenance`. The harness also
-names the Fractal extension in the `extensionManifest` of the document.
+The harness writes three traits in the document of the new node:
+
+- the Fractal trait,
+- the provenance trait, with the type `https://fractal.design/v3/provenance`,
+- the job mark trait, with the type `https://fractal.design/v3/job-mark`.
+
+The harness also names the Fractal extension in the `extensionManifest` of the document.
 
 ## Witness
 

@@ -10,7 +10,12 @@ from pathlib import Path
 
 from fractal_spec.models.apply.common import ApplyResult
 from fractal_spec.models.changeset.v0x import FractalBlock0x, JobResult0x, TaskOutput0x
-from fractal_spec.models.changeset.v1x import JobResult1x, ProvenanceTrait1x, TaskOutput1x
+from fractal_spec.models.changeset.v1x import (
+    JobMarkTrait1x,
+    JobResult1x,
+    ProvenanceTrait1x,
+    TaskOutput1x,
+)
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
 from fractal_spec.models.node.v0x import DatasetDocument0x
 from fractal_spec.models.node.v1x import (
@@ -40,6 +45,7 @@ SCHEMAS = {
     "fractal-block-0x": FractalBlock0x,
     "apply-result": ApplyResult,
     "provenance-trait-1x": ProvenanceTrait1x,
+    "job-mark-trait-1x": JobMarkTrait1x,
     "workflow": Workflow,
 }
 """Each schema file, by name, and the model it comes from."""

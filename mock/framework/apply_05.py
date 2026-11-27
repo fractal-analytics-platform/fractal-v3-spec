@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 from fractal_spec.models.apply.common import ApplyResult, Refusal
-from fractal_spec.models.changeset.common import Provenance
+from fractal_spec.models.changeset.common import JobMark, Provenance
 from fractal_spec.models.changeset.v0x import Changeset0x, JobResult0x
 from fractal_spec.models.node.common import FractalTrait
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
@@ -42,14 +42,15 @@ def apply_step(dataset: DatasetRecord, records: list[NodeRecord], step: str) -> 
         )
     )
     for job_result in job_results:
-        # The provenance is the same for every new node of the job.
+        # The provenance and the job mark are the same for every new node of the job.
         provenance = job_result.provenance
+        job_mark = job_result.job_mark
         for change in job_result.changesets:
             known = [*records, *new_records]
             try:
                 # One function for each type of changeset. The list is closed.
                 if change.type == "add_label":
-                    record = apply_label(dataset, known, change, provenance)
+                    record = apply_label(dataset, known, change, provenance, job_mark)
                 else:
                     raise Refused(f"the apply has no rule for {change.type}")
             except Refused as reason:
@@ -69,10 +70,14 @@ def apply_step(dataset: DatasetRecord, records: list[NodeRecord], step: str) -> 
 
 
 def apply_label(
-    dataset: DatasetRecord, known: list[NodeRecord], change: Changeset0x, provenance: Provenance
+    dataset: DatasetRecord,
+    known: list[NodeRecord],
+    change: Changeset0x,
+    provenance: Provenance,
+    job_mark: JobMark,
 ) -> NodeRecord:
     """Check, list and record one new label. ``known`` are the node records of
-    the dataset so far, and ``provenance`` is the provenance of the job."""
+    the dataset so far. ``provenance`` and ``job_mark`` are the ones of the job."""
 
     # 1. Check. A label goes inside its image, in <image>/labels/<name>. The
     #    label must be on disk, as a 0.5 label, and must have no record yet.
@@ -115,4 +120,5 @@ def apply_label(
         parent=change.inside,
         fractal=FractalTrait(role="label"),
         provenance=provenance,
+        job_mark=job_mark,
     )

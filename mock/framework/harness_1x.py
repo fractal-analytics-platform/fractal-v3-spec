@@ -15,9 +15,11 @@ from pathlib import Path, PurePosixPath
 
 from pydantic import ValidationError
 
-from fractal_spec.models.changeset.common import Provenance
+from fractal_spec.models.changeset.common import JobMark, Provenance
 from fractal_spec.models.changeset.v1x import (
+    FRACTAL_JOB_MARK,
     FRACTAL_PROVENANCE,
+    JobMarkTrait1x,
     JobResult1x,
     ProvenanceTrait1x,
     TaskOutput1x,
@@ -102,10 +104,11 @@ def run_job(job: Job, work: str, job_name: str) -> JobResult1x:
     except (FileNotFoundError, ValidationError):
         raise InvalidResult(f"{job.task.name} gave no valid 1.x task output") from None
 
-    # 4. Write two traits on each new node: the Fractal trait, which the task
-    #    stated in the changeset, and the provenance trait. The provenance is
-    #    the job, so it is the same for every new node. The two types are
-    #    custom types, so the document names the Fractal extension.
+    # 4. Write three traits on each new node: the Fractal trait, which the task
+    #    stated in the changeset, the provenance trait and the job mark trait.
+    #    The provenance is the job, so it is the same for every new node. The
+    #    three types are custom types, so the document names the Fractal
+    #    extension.
     #    Here a new node is a Zarr group. A new collection would keep its
     #    document in ``collection.json``.
     provenance = Provenance(
@@ -115,17 +118,22 @@ def run_job(job: Job, work: str, job_name: str) -> JobResult1x:
         primary=job.primary,
         secondary=job.secondary,
     )
+    # The job mark is the id of the run and the id of the job. It is apart from
+    # the provenance, because the engine compares no id of a run or of a job.
+    job_mark = JobMark(run=job.run, job=job.job)
     for change in task_output.changesets:
         file = Path(job.dataset) / change.node.path / "zarr.json"
         if not file.exists():
             raise InvalidResult(f"{job.task.name} did not write the node {change.node.path}")
         fractal_trait = FractalTrait1x(type=FRACTAL_TRAIT, **change.node.fractal.model_dump())
         provenance_trait = ProvenanceTrait1x(type=FRACTAL_PROVENANCE, **provenance.model_dump())
+        job_mark_trait = JobMarkTrait1x(type=FRACTAL_JOB_MARK, **job_mark.model_dump())
         document = json.loads(file.read_text())
         ome = document["attributes"]["ome"]
         ome.setdefault("traits", [])
         ome["traits"].append(fractal_trait.model_dump())
         ome["traits"].append(provenance_trait.model_dump())
+        ome["traits"].append(job_mark_trait.model_dump(mode="json"))
         ome["extensionManifest"] = [
             {
                 "id": FRACTAL_EXTENSION,
@@ -142,6 +150,10 @@ def run_job(job: Job, work: str, job_name: str) -> JobResult1x:
                     },
                     {
                         "type": "jsonschema",
+                        "url": f"{FRACTAL_EXTENSION}job-mark-trait-1x.schema.json",
+                    },
+                    {
+                        "type": "jsonschema",
                         "url": f"{FRACTAL_EXTENSION}kept-trait-1x.schema.json",
                     },
                 ],
@@ -149,12 +161,15 @@ def run_job(job: Job, work: str, job_name: str) -> JobResult1x:
         ]
         file.write_text(json.dumps(document, indent=2) + "\n")
 
-    # 5. Give the job result: the provenance and the changesets, in one document.
+    # 5. Give the job result: the job mark, the provenance and the changesets, in
+    #    one document.
     #    The harness writes it in the dataset, in one file for each job. The step
     #    and the primary node give the place of the file:
     #    fractal/job-results/<id of the step>/<path of the primary node>/job-result.json
     #    A second run of the job writes over the job result of the first.
-    job_result = JobResult1x(provenance=provenance, changesets=task_output.changesets)
+    job_result = JobResult1x(
+        job_mark=job_mark, provenance=provenance, changesets=task_output.changesets
+    )
     #    For an inlined node, the folder is the path, a ``#`` and the id.
     node = job.primary.node
     place = node.path if node.id is None else f"{node.path}#{node.id}"

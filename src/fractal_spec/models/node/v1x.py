@@ -80,11 +80,14 @@ FRACTAL_EXTENSION_1X = Extension1x(
         ExtensionSchema1x(
             type="jsonschema", url=FRACTAL_EXTENSION + "provenance-trait-1x.schema.json"
         ),
+        ExtensionSchema1x(
+            type="jsonschema", url=FRACTAL_EXTENSION + "job-mark-trait-1x.schema.json"
+        ),
         ExtensionSchema1x(type="jsonschema", url=FRACTAL_EXTENSION + "kept-trait-1x.schema.json"),
     ),
 )
 """The Fractal extension, as a 1.x document names it. The version is the version
-of the three schemas, and not the version of Fractal."""
+of the four schemas, and not the version of Fractal."""
 
 
 class Entry1x(Model):

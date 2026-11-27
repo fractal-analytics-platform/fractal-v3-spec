@@ -75,10 +75,12 @@ file before a text uses it.
   wrote it, and which node the new node goes inside.
 - **Provenance**: where a node comes from: the step and the task that made it, with the
   values of the parameters and the inputs of the job.
+- **Job mark**: the id of the run and the id of the job that made a node. The harness
+  writes it on each new node, apart from the provenance.
 - **Fractal block**: the key `fractal` in the document of a 0.x node. The Fractal block
-  holds the Fractal trait, the provenance and the kept mark.
-- **Job result**: the document that the harness gives for one job: the provenance and
-  the changesets.
+  holds the Fractal trait, the provenance, the job mark and the kept mark.
+- **Job result**: the document that the harness gives for one job: the job mark, the
+  provenance and the changesets.
 - **Workflow**: an ordered list of steps.
 - **Step**: one task in a workflow, and the jobs that run it.
 - **Arm**: a condition on the primary node of a job, with values of the parameters or

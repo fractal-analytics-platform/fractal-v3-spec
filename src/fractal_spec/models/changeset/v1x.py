@@ -8,12 +8,15 @@ node, beside the Fractal trait.
 from typing import Literal
 
 from fractal_spec.models.base import Model
-from fractal_spec.models.changeset.common import Provenance
+from fractal_spec.models.changeset.common import JobMark, Provenance
 from fractal_spec.models.node.common import FractalTrait, NodeRef, NodeType
 from fractal_spec.models.node.v1x import FRACTAL_EXTENSION
 
 FRACTAL_PROVENANCE = FRACTAL_EXTENSION + "provenance"
 """The type of the provenance trait on a 1.x node."""
+
+FRACTAL_JOB_MARK = FRACTAL_EXTENSION + "job-mark"
+"""The type of the job mark trait on a 1.x node."""
 
 
 class CreatedNode1x(Model):
@@ -58,8 +61,11 @@ class TaskOutput1x(Model):
 
 
 class JobResult1x(Model):
-    """The job result of a job on a 1.x dataset: the provenance and the
-    changesets. It holds no absolute folder."""
+    """The job result of a job on a 1.x dataset: the job mark, the provenance
+    and the changesets. It holds no absolute folder."""
+
+    job_mark: JobMark
+    """The job mark that the harness wrote on each new node of the job."""
 
     provenance: Provenance
     """The provenance that the harness wrote on each new node of the job."""
@@ -72,4 +78,11 @@ class ProvenanceTrait1x(Provenance):
     """The provenance, as one trait of a 1.x node."""
 
     type: Literal["https://fractal.design/v3/provenance"]
+    """The type of the trait."""
+
+
+class JobMarkTrait1x(JobMark):
+    """The job mark, as one trait of a 1.x node."""
+
+    type: Literal["https://fractal.design/v3/job-mark"]
     """The type of the trait."""

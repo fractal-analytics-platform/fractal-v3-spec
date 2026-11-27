@@ -11,7 +11,7 @@ import json
 import shutil
 from pathlib import Path
 
-from fractal_spec.models.changeset.common import Provenance
+from fractal_spec.models.changeset.common import JobMark, Provenance
 from fractal_spec.models.node.common import FractalTrait, NodeRef
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
 
@@ -31,6 +31,11 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
         "parameters": {},
         "primary": {"name": "dataset", "node": {"path": ".", "id": None}},
         "secondary": {},
+    }
+    # The job mark that the same job would leave: the id of its run and its id.
+    job_mark = {
+        "run": "0b0d3f6e-5a57-4a7c-9d53-0d6d2b1c8a11",
+        "job": "6f1c2a9e-3b0f-4a43-8c5e-2f7d9e4b1c02",
     }
 
     # 1. The dataset. 0.5 has no document for a dataset, so Fractal writes its
@@ -67,7 +72,12 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                     "wells": [{"path": "A/1", "rowIndex": 0, "columnIndex": 0}],
                 },
             },
-            "fractal": {"role": "plate", "values": {}, "provenance": provenance},
+            "fractal": {
+                "role": "plate",
+                "values": {},
+                "provenance": provenance,
+                "job_mark": job_mark,
+            },
         },
     }
     (folder / "plate.zarr").mkdir()
@@ -86,6 +96,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                 "role": "well",
                 "values": {"row": "A", "column": "1"},
                 "provenance": provenance,
+                "job_mark": job_mark,
             },
         },
     }
@@ -129,7 +140,12 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                         }
                     ],
                 },
-                "fractal": {"role": "image", "values": {}, "provenance": provenance},
+                "fractal": {
+                    "role": "image",
+                    "values": {},
+                    "provenance": provenance,
+                    "job_mark": job_mark,
+                },
             },
         }
         (folder / f"plate.zarr/A/1/{name}/0").mkdir(parents=True)
@@ -152,6 +168,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             parent=NodeRef(path="."),
             fractal=FractalTrait(role="plate"),
             provenance=Provenance.model_validate(provenance),
+            job_mark=JobMark.model_validate(job_mark),
         ),
         NodeRecord(
             path="plate.zarr/A/1",
@@ -160,6 +177,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             parent=NodeRef(path="plate.zarr"),
             fractal=FractalTrait(role="well", values={"row": "A", "column": "1"}),
             provenance=Provenance.model_validate(provenance),
+            job_mark=JobMark.model_validate(job_mark),
         ),
         *[
             NodeRecord(
@@ -169,6 +187,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                 parent=NodeRef(path="plate.zarr/A/1"),
                 fractal=FractalTrait(role="image"),
                 provenance=Provenance.model_validate(provenance),
+                job_mark=JobMark.model_validate(job_mark),
             )
             for name in ["0", "1", "2"]
         ],

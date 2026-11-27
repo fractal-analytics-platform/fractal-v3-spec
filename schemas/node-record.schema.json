@@ -29,6 +29,30 @@
       "title": "FractalTrait",
       "type": "object"
     },
+    "JobMark": {
+      "additionalProperties": false,
+      "description": "The job mark of a node: the id of the run and the id of the job that made the node. Fractal compares the two ids with nothing.",
+      "properties": {
+        "run": {
+          "description": "The id of the run.",
+          "format": "uuid",
+          "title": "Run",
+          "type": "string"
+        },
+        "job": {
+          "description": "The id of the job.",
+          "format": "uuid",
+          "title": "Job",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run",
+        "job"
+      ],
+      "title": "JobMark",
+      "type": "object"
+    },
     "JsonValue": {},
     "Kept": {
       "additionalProperties": false,
@@ -243,6 +267,18 @@
       ],
       "default": null,
       "description": "The provenance of the node. It is empty for the dataset only."
+    },
+    "job_mark": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/JobMark"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The job mark of the node. It is empty for the dataset only."
     },
     "kept": {
       "anyOf": [

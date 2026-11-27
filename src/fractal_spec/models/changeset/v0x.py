@@ -7,7 +7,7 @@ own way. The Fractal block is what the harness writes on a new 0.x node.
 from typing import Literal
 
 from fractal_spec.models.base import Model
-from fractal_spec.models.changeset.common import Provenance
+from fractal_spec.models.changeset.common import JobMark, Provenance
 from fractal_spec.models.node.common import FractalTrait, Kept, NodeRef
 from fractal_spec.models.node.v0x import Role0x
 
@@ -38,8 +38,11 @@ class TaskOutput0x(Model):
 
 
 class JobResult0x(Model):
-    """The job result of a job on a 0.x dataset: the provenance and the
-    changesets. It holds no absolute folder."""
+    """The job result of a job on a 0.x dataset: the job mark, the provenance
+    and the changesets. It holds no absolute folder."""
+
+    job_mark: JobMark
+    """The job mark that the harness wrote on each new node of the job."""
 
     provenance: Provenance
     """The provenance that the harness wrote on each new node of the job."""
@@ -50,13 +53,17 @@ class JobResult0x(Model):
 
 class FractalBlock0x(FractalTrait):
     """The Fractal block: what the key ``fractal`` holds in the document of a
-    0.x node. It is the Fractal trait, the provenance and the kept mark."""
+    0.x node. It is the Fractal trait, the provenance, the job mark and the kept
+    mark."""
 
     role: Role0x
     """What the node is to Fractal. The list of 0.x roles is closed."""
 
     provenance: Provenance
     """The provenance of the node."""
+
+    job_mark: JobMark
+    """The job mark of the node."""
 
     kept: Kept | None = None
     """The kept mark of the node."""

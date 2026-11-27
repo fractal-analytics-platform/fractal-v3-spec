@@ -1,0 +1,31 @@
+{
+  "additionalProperties": false,
+  "description": "The job mark, as one trait of a 1.x node.",
+  "properties": {
+    "run": {
+      "description": "The id of the run.",
+      "format": "uuid",
+      "title": "Run",
+      "type": "string"
+    },
+    "job": {
+      "description": "The id of the job.",
+      "format": "uuid",
+      "title": "Job",
+      "type": "string"
+    },
+    "type": {
+      "const": "https://fractal.design/v3/job-mark",
+      "description": "The type of the trait.",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run",
+    "job",
+    "type"
+  ],
+  "title": "JobMarkTrait1x",
+  "type": "object"
+}

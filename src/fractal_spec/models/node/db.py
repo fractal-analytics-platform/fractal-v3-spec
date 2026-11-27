@@ -6,7 +6,7 @@ The records have the same shape for every OME-Zarr version.
 from pydantic import model_validator
 
 from fractal_spec.models.base import Model
-from fractal_spec.models.changeset.common import Provenance
+from fractal_spec.models.changeset.common import JobMark, Provenance
 from fractal_spec.models.node.common import FractalTrait, Kept, NodeRef, NodeType, OmeZarrVersion
 
 
@@ -42,14 +42,19 @@ class NodeRecord(NodeRef):
     provenance: Provenance | None = None
     """The provenance of the node. It is empty for the dataset only."""
 
+    job_mark: JobMark | None = None
+    """The job mark of the node. It is empty for the dataset only."""
+
     kept: Kept | None = None
     """The kept mark of the node."""
 
     @model_validator(mode="after")
     def _only_the_dataset_has_no_provenance(self) -> "NodeRecord":
         is_dataset = self.path == "." and self.id is None
-        if is_dataset and self.provenance is not None:
-            raise ValueError("the dataset has no provenance")
-        if not is_dataset and self.provenance is None:
-            raise ValueError("a node record needs a provenance: a node enters through a job")
+        if is_dataset and (self.provenance is not None or self.job_mark is not None):
+            raise ValueError("the dataset has no provenance and no job mark")
+        if not is_dataset and (self.provenance is None or self.job_mark is None):
+            raise ValueError(
+                "a node record needs a provenance and a job mark: a node enters through a job"
+            )
         return self

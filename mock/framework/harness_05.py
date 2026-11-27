@@ -15,7 +15,7 @@ from pathlib import Path, PurePosixPath
 
 from pydantic import ValidationError
 
-from fractal_spec.models.changeset.common import Provenance
+from fractal_spec.models.changeset.common import JobMark, Provenance
 from fractal_spec.models.changeset.v0x import FractalBlock0x, JobResult0x, TaskOutput0x
 from fractal_spec.models.node.common import ResolvedNodeRef
 from fractal_spec.models.task.common import Job, ResolvedPrimaryNode, TaskInput
@@ -106,21 +106,29 @@ def run_job(job: Job, work: str, job_name: str) -> JobResult0x:
         primary=job.primary,
         secondary=job.secondary,
     )
+    # The job mark is the id of the run and the id of the job. It is apart from
+    # the provenance, because the engine compares no id of a run or of a job.
+    job_mark = JobMark(run=job.run, job=job.job)
     for change in task_output.changesets:
         file = Path(job.dataset) / change.path / "zarr.json"
         if not file.exists():
             raise InvalidResult(f"{job.task.name} did not write the node {change.path}")
-        block = FractalBlock0x(role=change.type.removeprefix("add_"), provenance=provenance)
+        block = FractalBlock0x(
+            role=change.type.removeprefix("add_"), provenance=provenance, job_mark=job_mark
+        )
         document = json.loads(file.read_text())
-        document["attributes"]["fractal"] = block.model_dump()
+        document["attributes"]["fractal"] = block.model_dump(mode="json")
         file.write_text(json.dumps(document, indent=2) + "\n")
 
-    # 5. Give the job result: the provenance and the changesets, in one document.
+    # 5. Give the job result: the job mark, the provenance and the changesets, in
+    #    one document.
     #    The harness writes it in the dataset, in one file for each job. The step
     #    and the primary node give the place of the file:
     #    fractal/job-results/<id of the step>/<path of the primary node>/job-result.json
     #    A second run of the job writes over the job result of the first.
-    job_result = JobResult0x(provenance=provenance, changesets=task_output.changesets)
+    job_result = JobResult0x(
+        job_mark=job_mark, provenance=provenance, changesets=task_output.changesets
+    )
     folder = Path(job.dataset) / "fractal" / "job-results" / job.step / job.primary.node.path
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "job-result.json").write_text(job_result.model_dump_json(indent=2) + "\n")

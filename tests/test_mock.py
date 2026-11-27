@@ -8,7 +8,12 @@ from uuid import uuid4
 import pytest
 
 from fractal_spec.models.changeset.v0x import FractalBlock0x, JobResult0x, TaskOutput0x
-from fractal_spec.models.changeset.v1x import JobResult1x, ProvenanceTrait1x, TaskOutput1x
+from fractal_spec.models.changeset.v1x import (
+    JobMarkTrait1x,
+    JobResult1x,
+    ProvenanceTrait1x,
+    TaskOutput1x,
+)
 from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.v0x import DatasetDocument0x
 from fractal_spec.models.node.v1x import (
@@ -84,6 +89,7 @@ def test_node_1x_every_collection_follows_the_model(tmp_path):
         "well",
         "https://fractal.design/v3/trait",
         "https://fractal.design/v3/provenance",
+        "https://fractal.design/v3/job-mark",
     ]
     image = NodeDocument1x.model_validate(read(dataset / "plate/A1/0.zarr/zarr.json")["attributes"])
     assert image.ome.extensionManifest == (FRACTAL_EXTENSION_1X,)
@@ -201,7 +207,7 @@ def test_changeset_the_harness_writes_the_provenance_on_the_new_node(tmp_path, v
     attributes = read(tmp_path / "dataset" / LABEL[version] / "zarr.json")["attributes"]
     if version == "0.5":
         block = FractalBlock0x.model_validate(attributes["fractal"])
-        role, provenance = block.role, block.provenance
+        role, provenance, job_mark = block.role, block.provenance, block.job_mark
     else:
         label = NodeDocument1x.model_validate(attributes)
         assert label.ome.extensionManifest == (FRACTAL_EXTENSION_1X,)
@@ -210,14 +216,17 @@ def test_changeset_the_harness_writes_the_provenance_on_the_new_node(tmp_path, v
             "labels",
             "https://fractal.design/v3/trait",
             "https://fractal.design/v3/provenance",
+            "https://fractal.design/v3/job-mark",
         ]
         role = FractalTrait1x.model_validate(traits[1]).role
         provenance = ProvenanceTrait1x.model_validate(traits[2])
+        job_mark = JobMarkTrait1x.model_validate(traits[3])
     assert role == "label"
     assert provenance.task == result.provenance.task
     assert provenance.step == result.provenance.step == "segment"
     assert provenance.primary == result.provenance.primary
     assert provenance.secondary == result.provenance.secondary
+    assert (job_mark.run, job_mark.job) == (result.job_mark.run, result.job_mark.job)
 
 
 # --- apply ---------------------------------------------------------------------
@@ -250,6 +259,8 @@ def test_apply_the_node_record_has_the_provenance_of_the_job(tmp_path, version):
     (record,) = result.records
     assert record.provenance.primary == PrimaryNode(name="image", node=NodeRef(path=IMAGE[version]))
     assert record.provenance.task.name == "segment"
+    place = tmp_path / "dataset/fractal/job-results/segment" / IMAGE[version] / "job-result.json"
+    assert record.job_mark.model_dump(mode="json") == read(place)["job_mark"]
 
 
 @pytest.mark.parametrize("version", VERSIONS)

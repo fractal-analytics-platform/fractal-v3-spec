@@ -12,7 +12,7 @@ import json
 import shutil
 from pathlib import Path
 
-from fractal_spec.models.changeset.common import Provenance
+from fractal_spec.models.changeset.common import JobMark, Provenance
 from fractal_spec.models.node.common import FractalTrait, NodeRef
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
 
@@ -41,6 +41,10 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             },
             {
                 "type": "jsonschema",
+                "url": "https://fractal.design/v3/job-mark-trait-1x.schema.json",
+            },
+            {
+                "type": "jsonschema",
                 "url": "https://fractal.design/v3/kept-trait-1x.schema.json",
             },
         ],
@@ -54,6 +58,11 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
         "parameters": {},
         "primary": {"name": "dataset", "node": {"path": ".", "id": None}},
         "secondary": {},
+    }
+    # The job mark that the same job would leave: the id of its run and its id.
+    job_mark = {
+        "run": "0b0d3f6e-5a57-4a7c-9d53-0d6d2b1c8a11",
+        "job": "6f1c2a9e-3b0f-4a43-8c5e-2f7d9e4b1c02",
     }
 
     # 1. The dataset is a native collection. It lists the plate. One kind of
@@ -94,6 +103,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                 {"type": "plate", "rows": [{"name": "A"}], "columns": [{"name": "1"}]},
                 {"type": "https://fractal.design/v3/trait", "role": "plate", "values": {}},
                 {"type": "https://fractal.design/v3/provenance", **provenance},
+                {"type": "https://fractal.design/v3/job-mark", **job_mark},
             ],
             "nodes": [
                 {
@@ -125,6 +135,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                     "values": {"row": "A", "column": "1"},
                 },
                 {"type": "https://fractal.design/v3/provenance", **provenance},
+                {"type": "https://fractal.design/v3/job-mark", **job_mark},
             ],
             "nodes": [
                 {
@@ -156,6 +167,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                     "traits": [
                         {"type": "https://fractal.design/v3/trait", "role": "image", "values": {}},
                         {"type": "https://fractal.design/v3/provenance", **provenance},
+                        {"type": "https://fractal.design/v3/job-mark", **job_mark},
                     ],
                 }
             },
@@ -177,6 +189,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             parent=NodeRef(path="."),
             fractal=FractalTrait(role="plate"),
             provenance=Provenance.model_validate(provenance),
+            job_mark=JobMark.model_validate(job_mark),
         ),
         NodeRecord(
             path="plate/A1",
@@ -185,6 +198,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             parent=NodeRef(path="plate"),
             fractal=FractalTrait(role="well", values={"row": "A", "column": "1"}),
             provenance=Provenance.model_validate(provenance),
+            job_mark=JobMark.model_validate(job_mark),
         ),
         *[
             NodeRecord(
@@ -194,6 +208,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                 parent=NodeRef(path="plate/A1"),
                 fractal=FractalTrait(role="image"),
                 provenance=Provenance.model_validate(provenance),
+                job_mark=JobMark.model_validate(job_mark),
             )
             for name in ["0", "1", "2"]
         ],
