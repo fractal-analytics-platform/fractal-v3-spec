@@ -66,6 +66,8 @@ file before a text uses it.
 - **Parameter**: one named input of a task that is not a node.
 - **Contract**: what a task must do so that Fractal can keep the dataset correct.
 - **Job**: one run of a task on the nodes that the job gives it.
+- **UUID**: an identifier of 128 bits that is unique with no registry, as RFC 9562
+  defines it. The id of a run and the id of a job are UUIDs.
 - **Blocked job**: a job that the engine does not make, because a required node argument
   got no node.
 - **Converter**: a task that makes nodes from data outside the dataset.

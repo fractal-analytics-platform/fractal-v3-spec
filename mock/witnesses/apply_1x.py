@@ -16,6 +16,7 @@ See ``docs/apply.md``.
 import json
 import shutil
 from pathlib import Path
+from uuid import uuid4
 
 from fractal_spec.models.apply.common import ApplyResult
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
@@ -37,11 +38,12 @@ def run(root: str) -> tuple[DatasetRecord, list[NodeRecord], ApplyResult]:
     first, second, third = [record for record in records if record.fractal.role == "image"]
     well = next(record for record in records if record.fractal.role == "well")
     task = TaskRef(package="example-tasks", name="segment", version="1.0.0")
+    run_id = uuid4()
     work = f"{root}/work"
 
     # 1. j1, the job of the first image, makes the label ``nuclei``.
     run_job(
-        make_job(DEFINITION, task, "segment", dataset, {"image": first, "container": well}),
+        make_job(DEFINITION, task, run_id, "segment", dataset, {"image": first, "container": well}),
         work,
         "j1",
     )
@@ -50,7 +52,9 @@ def run(root: str) -> tuple[DatasetRecord, list[NodeRecord], ApplyResult]:
     #    script changes its job result by hand, as if the task had named a
     #    collection that is not in the dataset.
     run_job(
-        make_job(DEFINITION, task, "segment", dataset, {"image": second, "container": well}),
+        make_job(
+            DEFINITION, task, run_id, "segment", dataset, {"image": second, "container": well}
+        ),
         work,
         "j2",
     )
@@ -66,7 +70,7 @@ def run(root: str) -> tuple[DatasetRecord, list[NodeRecord], ApplyResult]:
     )
     try:
         run_job(
-            make_job(fails, task, "segment", dataset, {"image": third, "container": well}),
+            make_job(fails, task, run_id, "segment", dataset, {"image": third, "container": well}),
             work,
             "j3",
         )

@@ -3,6 +3,7 @@ document that it writes follows its model."""
 
 import json
 from pathlib import Path
+from uuid import uuid4
 
 import pytest
 
@@ -146,20 +147,24 @@ def test_task_a_node_argument_that_takes_many_nodes_gets_a_sorted_list(tmp_path)
         parameters={},
     )
     task = TaskRef(package="example-tasks", name="collect", version="1.0.0")
+    run_id = uuid4()
     other = well.model_copy(update={"path": "plate.zarr/A/0"})
-    job = make_job(definition, task, "collect", dataset, {"plate": plate, "wells": [well, other]})
+    job = make_job(
+        definition, task, run_id, "collect", dataset, {"plate": plate, "wells": [well, other]}
+    )
     assert [node.path for node in job.secondary["wells"]] == ["plate.zarr/A/0", "plate.zarr/A/1"]
     assert Job.model_validate_json(job.model_dump_json()) == job
     with pytest.raises(InvalidJob, match="takes one node, not 2"):
         make_job(
             definition,
             task,
+            run_id,
             "collect",
             dataset,
             {"plate": plate, "wells": [well], "image": [image, image]},
         )
     with pytest.raises(InvalidJob, match="needs a node for wells"):
-        make_job(definition, task, "collect", dataset, {"plate": plate})
+        make_job(definition, task, run_id, "collect", dataset, {"plate": plate})
 
 
 # --- changeset -----------------------------------------------------------------

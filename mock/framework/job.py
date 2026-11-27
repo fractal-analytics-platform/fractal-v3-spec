@@ -1,5 +1,7 @@
 """Make a job from a task definition and records."""
 
+from uuid import UUID, uuid4
+
 from pydantic import JsonValue
 
 from fractal_spec.models.node.common import NodeRef
@@ -14,12 +16,13 @@ class InvalidJob(Exception):
 def make_job(
     definition: TaskDefinition,
     task: TaskRef,
+    run: UUID,
     step: str,
     dataset: DatasetRecord,
     records: dict[str, NodeRecord | list[NodeRecord]],
     parameters: dict[str, JsonValue] | None = None,
 ) -> Job:
-    """A job of the step ``step`` that runs the task on ``records`` of ``dataset``, one node record
+    """A job of the run ``run`` and of the step ``step`` that runs the task on ``records`` of ``dataset``, one node record
     for each node argument and a list of them for one that takes many nodes, with ``parameters``. Raise ``InvalidJob`` when the task definition does
     not allow it."""
     version = dataset.ome_zarr_version
@@ -58,7 +61,10 @@ def make_job(
             raise InvalidJob(f"{name} accepts a {argument.accepts.type}, not a {record.type}")
         else:
             secondary[name] = NodeRef(path=record.path, id=record.id)
+    # The engine creates the id of the job.
     return Job(
+        run=run,
+        job=uuid4(),
         step=step,
         ome_zarr_version=version,
         dataset=dataset.folder,

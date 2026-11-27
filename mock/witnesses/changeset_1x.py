@@ -11,6 +11,7 @@ the label yet: see the apply witness. See ``docs/changeset.md``.
 import json
 import shutil
 from pathlib import Path
+from uuid import uuid4
 
 from fractal_spec.models.changeset.v1x import JobResult1x
 from fractal_spec.models.task.common import TaskRef
@@ -32,7 +33,10 @@ def run(root: str) -> JobResult1x:
     image = next(record for record in records if record.fractal.role == "image")
     well = next(record for record in records if record.fractal.role == "well")
     task = TaskRef(package="example-tasks", name="segment", version="1.0.0")
-    job = make_job(DEFINITION, task, "segment", dataset, {"image": image, "container": well})
+    run_id = uuid4()
+    job = make_job(
+        DEFINITION, task, run_id, "segment", dataset, {"image": image, "container": well}
+    )
 
     # 2. The harness runs the job. The task writes the label and returns one
     #    changeset. The harness writes two traits on the label.

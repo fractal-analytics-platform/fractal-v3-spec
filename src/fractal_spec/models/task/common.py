@@ -1,5 +1,7 @@
 """The task shapes that every version and the server share."""
 
+from uuid import UUID
+
 from pydantic import Field, JsonValue, model_validator
 
 from fractal_spec.models.base import Model
@@ -99,6 +101,12 @@ class PrimaryNode(Model):
 
 class Job(Model):
     """A job: one run of a task on the nodes that the job gives it."""
+
+    run: UUID
+    """The id of the run of the job. The engine receives it."""
+
+    job: UUID
+    """The id of the job. The engine creates it when it makes the job."""
 
     step: str
     """The id of the step that the job is for."""

@@ -16,6 +16,7 @@ See ``docs/apply.md``.
 import json
 import shutil
 from pathlib import Path
+from uuid import uuid4
 
 from fractal_spec.models.apply.common import ApplyResult
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
@@ -36,15 +37,16 @@ def run(root: str) -> tuple[DatasetRecord, list[NodeRecord], ApplyResult]:
     dataset, records = build(f"{root}/dataset")
     first, second, third = [record for record in records if record.fractal.role == "image"]
     task = TaskRef(package="example-tasks", name="segment", version="1.0.0")
+    run_id = uuid4()
     work = f"{root}/work"
 
     # 1. j1, the job of the first image, makes the label ``nuclei``.
-    run_job(make_job(DEFINITION, task, "segment", dataset, {"image": first}), work, "j1")
+    run_job(make_job(DEFINITION, task, run_id, "segment", dataset, {"image": first}), work, "j1")
 
     # 2. j2, the job of the second image, makes its label ``nuclei``. Then the
     #    script changes its job result by hand, as if the task had named a node
     #    that is not in the dataset.
-    run_job(make_job(DEFINITION, task, "segment", dataset, {"image": second}), work, "j2")
+    run_job(make_job(DEFINITION, task, run_id, "segment", dataset, {"image": second}), work, "j2")
     file = Path(dataset.folder) / "fractal/job-results/segment" / second.path / "job-result.json"
     job_result = json.loads(file.read_text())
     job_result["changesets"][0]["inside"]["path"] = "nowhere"
@@ -56,7 +58,7 @@ def run(root: str) -> tuple[DatasetRecord, list[NodeRecord], ApplyResult]:
         update={"command": "python -c \"raise SystemExit('the task failed')\""}
     )
     try:
-        run_job(make_job(fails, task, "segment", dataset, {"image": third}), work, "j3")
+        run_job(make_job(fails, task, run_id, "segment", dataset, {"image": third}), work, "j3")
     except TaskFailed as error:
         print(f"j3 failed: {error}")
 

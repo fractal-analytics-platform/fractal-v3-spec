@@ -11,6 +11,7 @@ task definition does not allow them. See ``docs/task.md``.
 import json
 import shutil
 from pathlib import Path
+from uuid import uuid4
 
 from fractal_spec.models.task.common import Job, TaskRef
 from mock.framework.harness_1x import run_job
@@ -32,13 +33,16 @@ def run(root: str) -> tuple[list[tuple[Job, dict, str]], list[str]]:
     image = next(record for record in records if record.fractal.role == "image")
     well = next(record for record in records if record.fractal.role == "well")
     task = TaskRef(package="example-tasks", name="describe", version="1.0.0")
+    run_id = uuid4()
 
     # 2. Two jobs, for two steps with the same task. The first gives a node to the optional secondary node
     #    argument. The
     #    second does not, and sets a parameter.
     jobs = [
-        make_job(DEFINITION, task, "describe", dataset, {"image": image, "well": well}),
-        make_job(DEFINITION, task, "describe-2", dataset, {"image": image}, {"word": "picture"}),
+        make_job(DEFINITION, task, run_id, "describe", dataset, {"image": image, "well": well}),
+        make_job(
+            DEFINITION, task, run_id, "describe-2", dataset, {"image": image}, {"word": "picture"}
+        ),
     ]
 
     # 3. The harness runs each job. It leaves the task input and the log in the
@@ -59,7 +63,7 @@ def run(root: str) -> tuple[list[tuple[Job, dict, str]], list[str]]:
     reasons = []
     for nodes in [{"well": well}, {"image": well}, {"image": image, "plate": well}]:
         try:
-            make_job(DEFINITION, task, "describe", dataset, nodes)
+            make_job(DEFINITION, task, run_id, "describe", dataset, nodes)
         except InvalidJob as error:
             print(f"refused: {error}")
             reasons.append(str(error))

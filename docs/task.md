@@ -89,9 +89,11 @@ another place. The engine needs only the task definitions and the records.
 The job also has the id of its step, the package and the version of the task, and the
 values of the parameters. The [workflow](workflow.md) chapter defines the step.
 
-A job has no id of its own. A step has one job for each primary node, so the step and the
-primary node name the job. Both are in the provenance, so the name of a job is the same
-in every run and on every server. See principle 9 of the [overview](overview.md).
+The job has two more ids: the id of its run, and an id of its own. Each id is a UUID. The
+engine receives the id of the run, and creates the id of the job when it makes the job.
+When a later run makes the same job again, the job gets a new id. The two ids state
+which run and which job made a node, and Fractal compares them with nothing. See
+principle 9 of the [overview](overview.md).
 
 The engine fills no default value of a parameter. The job holds the values as the
 workflow writes them, and the task uses its own default for a value that the job does

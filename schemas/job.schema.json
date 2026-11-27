@@ -83,6 +83,18 @@
   "additionalProperties": false,
   "description": "A job: one run of a task on the nodes that the job gives it.",
   "properties": {
+    "run": {
+      "description": "The id of the run of the job. The engine receives it.",
+      "format": "uuid",
+      "title": "Run",
+      "type": "string"
+    },
+    "job": {
+      "description": "The id of the job. The engine creates it when it makes the job.",
+      "format": "uuid",
+      "title": "Job",
+      "type": "string"
+    },
     "step": {
       "description": "The id of the step that the job is for.",
       "title": "Step",
@@ -146,6 +158,8 @@
     }
   },
   "required": [
+    "run",
+    "job",
     "step",
     "ome_zarr_version",
     "dataset",
