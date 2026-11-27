@@ -27,8 +27,9 @@ The apply runs once for a step, after every job of the step has ended. The apply
 process, so only one writer changes the lists and the jobs need no lock.
 
 The apply receives three things: the job results of the step, the dataset record, and
-the node records of the dataset. The apply reads the job results in the order of the
-jobs. A job that fails has no job result, so the apply does not read it.
+the node records of the dataset. The apply reads the job results in the order of their
+primary nodes, by path and then by id. This order is the same in every run. A job that
+fails has no job result, so the apply does not read it.
 
 The apply opens files, so the apply runs where the dataset is, not in the server. The
 server receives the apply result.
