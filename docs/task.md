@@ -89,6 +89,12 @@ another place. The engine needs only the task definitions and the records.
 The job also has an id, the id of its step, the package and the version of the task, and
 the values of the parameters. The [workflow](workflow.md) chapter defines the step.
 
+The engine fills no default value of a parameter. The job holds the values as the
+workflow writes them, and the task uses its own default for a value that the job does
+not hold. So a workflow that writes a default and a workflow that leaves it out give two
+different jobs. A program that writes a workflow must write the defaults in the same way
+each time.
+
 The engine refuses the job in four cases:
 
 - the task definition is not for the OME-Zarr version of the dataset,
