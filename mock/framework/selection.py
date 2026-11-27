@@ -4,19 +4,21 @@ The records have the same shape for every OME-Zarr version, so one file serves
 both. See ``docs/selection.md``.
 """
 
+from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.db import NodeRecord
 from fractal_spec.models.selection.common import DatasetSelection, RelatedSelection
 from fractal_spec.models.task.common import TaskDefinition
-from fractal_spec.models.workflow.common import Step
+from fractal_spec.models.workflow.common import SkipArm, Step, WhenNodes
 
 
 def resolve_step(
     step: Step, definition: TaskDefinition, records: list[NodeRecord]
-) -> tuple[list[dict[str, NodeRecord | list[NodeRecord] | None]], list[str], list[str]]:
-    """The nodes of each job of ``step``: one dictionary for each node that the
-    primary selection gives, with one node for each node argument, by name, and
-    a list for a node argument that takes many nodes. Then the blocked jobs and
-    the refused jobs, with one reason for each."""
+) -> tuple[list[tuple[dict, dict]], list[str], list[str], list[str]]:
+    """The jobs of ``step``: for each node that the primary selection gives, the
+    nodes and the parameters of the job. The nodes are one dictionary, with one
+    node for each node argument, by name, and a list for a node argument that
+    takes many nodes. Then the skipped jobs, the blocked jobs and the refused
+    jobs, with one reason for each."""
     by_place = {(record.path, record.id): record for record in records}
 
     def ancestors(node):
@@ -106,7 +108,7 @@ def resolve_step(
     # 1. The primary selection gives one node for each job. Every node must be
     #    one that the primary node argument accepts.
     #    The engine refuses the job of another node, and not the run.
-    jobs, blocked, refused = [], [], []
+    jobs, skipped, blocked, refused = [], [], [], []
     for primary in gives(step.primary):
         if primary.type != definition.primary.accepts.type:
             refused.append(
@@ -116,7 +118,26 @@ def resolve_step(
             continue
         nodes = {definition.primary.name: primary}
 
-        # 2. Each secondary selection gives exactly one node for the job, or a
+        # 2. The arms, in order. The first arm that holds gives the parameters
+        #    of the job, or skips the job. When no arm holds, the job takes the
+        #    parameters of the step.
+        parameters, skip = step.parameters, False
+        for arm in step.arms:
+            if isinstance(arm.when, WhenNodes):
+                arm_holds = NodeRef(path=primary.path, id=primary.id) in arm.when.nodes
+            else:
+                arm_holds = all(holds(predicate, primary) for predicate in arm.when.where)
+            if arm_holds:
+                if isinstance(arm, SkipArm):
+                    skip = True
+                else:
+                    parameters = arm.parameters
+                break
+        if skip:
+            skipped.append(f"a skip arm holds for {primary.path}")
+            continue
+
+        # 3. Each secondary selection gives exactly one node for the job, or a
         #    list for a node argument that takes many nodes. A selection with
         #    an anchor waits for the node of its anchor. A required node
         #    argument with no node gives a blocked job.
@@ -147,12 +168,12 @@ def resolve_step(
             else:
                 nodes[name] = found[0] if found else None
 
-        # 3. The engine makes the job, or the job is a blocked job, or the
+        # 4. The engine makes the job, or the job is a blocked job, or the
         #    engine refuses the job. The other jobs of the step do not change.
         if why_refused:
             refused.append(why_refused)
         elif why_blocked:
             blocked.append(why_blocked)
         else:
-            jobs.append(nodes)
-    return jobs, blocked, refused
+            jobs.append((nodes, parameters))
+    return jobs, skipped, blocked, refused

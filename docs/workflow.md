@@ -156,10 +156,15 @@ reader understands a node without the workflow.
 The examples of this chapter are witnesses. A test checks them against the `Workflow`
 model and the `Step` model.
 The witnesses of the [changeset](changeset.md) chapter show the step: the
-provenance on the new label names the step of the job.
+provenance on the new label names the step of the job. The witnesses of the
+[selection](selection.md) chapter show the arms: two arms hold for one image, and the
+first arm gives the `parameters`. A `skip` arm holds for another image, and its job is a
+skipped job.
 
 ```
 uv run pytest tests/test_documents.py
 uv run python -m mock.witnesses.changeset_05
 uv run python -m mock.witnesses.changeset_1x
+uv run python -m mock.witnesses.selection_05
+uv run python -m mock.witnesses.selection_1x
 ```

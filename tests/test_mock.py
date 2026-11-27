@@ -279,7 +279,7 @@ def test_apply_a_second_apply_with_the_same_records_changes_nothing(tmp_path, ve
 @pytest.mark.parametrize("version", VERSIONS)
 def test_selection_the_same_step_finds_its_nodes_in_both_versions(tmp_path, version):
     assert selection_05.STEP == selection_1x.STEP
-    (nodes,), blocked, refused = SELECTION[version].run(str(tmp_path))
+    ((nodes, parameters),), blocked, refused, armed, skipped = SELECTION[version].run(str(tmp_path))
     assert nodes["image"].path == IMAGE[version]
     assert nodes["label"].path == LABEL[version]
     assert nodes["well"].path == WELL[version]
@@ -291,3 +291,10 @@ def test_selection_the_same_step_finds_its_nodes_in_both_versions(tmp_path, vers
     assert reason.startswith("label gets no node for")
     assert len(refused) == 2
     assert all("the selection gives the" in reason for reason in refused)
+    # With no arm, the job takes the parameters of the step. With two arms, the job of the
+    # first image takes the parameters of the first arm, and the job of the second is skipped.
+    assert parameters == {}
+    ((nodes, parameters),) = armed
+    assert (nodes["image"].path, parameters) == (IMAGE[version], {"threshold": 0.2})
+    (reason,) = skipped
+    assert reason.startswith("a skip arm holds for")
