@@ -76,6 +76,24 @@ Then the harness gives the job result: the provenance and the changesets, in one
 document. The job result holds no absolute folder, as the provenance holds none. So the
 job result of a job stays the same when a person moves the dataset.
 
+The harness writes the job result in the dataset, in one file for each job. The step and
+the primary node name a job, so the two give the place of the file:
+
+```
+fractal/job-results/<id of the step>/<path of the primary node>/job-result.json
+```
+
+```
+fractal/job-results/
+  convert/job-result.json                     the dataset, with the path `.`
+  segment/plate.zarr/A/1/0/job-result.json    the image plate.zarr/A/1/0
+```
+
+When the primary node is an inlined node, the folder is the path, a `#` and the id of
+the node: `<path of the primary node>#<id>`.
+
+A second run of a job writes over the job result of the first.
+
 ### OME-Zarr 0.5
 
 A 0.x changeset has one type for each role, because 0.x lists each role in its own way.
