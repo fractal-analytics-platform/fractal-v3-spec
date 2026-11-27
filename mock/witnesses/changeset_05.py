@@ -43,7 +43,7 @@ def run(root: str) -> JobResult0x:
     document = json.loads(Path(f"{root}/dataset/{changeset.path}/zarr.json").read_text())
     print(f"on the new node, {changeset.path}:")
     print(json.dumps(document["attributes"]["fractal"], indent=2))
-    print("the job result is in work/results/j1.json")
+    print(f"the job result is in fractal/job-results/segment/{image.path}/job-result.json")
 
     return job_result
 

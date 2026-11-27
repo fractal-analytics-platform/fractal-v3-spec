@@ -47,7 +47,7 @@ def run(root: str) -> JobResult1x:
     for trait in document["attributes"]["ome"]["traits"]:
         if trait["type"].startswith("https://fractal.design/v3/"):
             print(json.dumps(trait, indent=2))
-    print("the job result is in work/results/j1.json")
+    print(f"the job result is in fractal/job-results/segment/{image.path}/job-result.json")
 
     return job_result
 

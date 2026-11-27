@@ -178,9 +178,10 @@ def test_changeset_the_task_returns_one_changeset_and_lists_nothing(tmp_path, ve
     output = TaskOutput0x if version == "0.5" else TaskOutput1x
     assert output.model_validate(read(work / "jobs/j1/output.json")).changesets == (change,)
     job_result = JobResult0x if version == "0.5" else JobResult1x
-    assert job_result.model_validate(read(work / "results/j1.json")) == result
-
     dataset = tmp_path / "dataset"
+    place = dataset / "fractal/job-results/segment" / IMAGE[version] / "job-result.json"
+    assert job_result.model_validate(read(place)) == result
+
     assert (dataset / LABEL[version] / "zarr.json").exists()
     if version == "0.5":
         assert not (dataset / IMAGE[version] / "labels" / "zarr.json").exists()
@@ -255,8 +256,11 @@ def test_apply_a_refused_changeset_and_a_failed_job_list_nothing(tmp_path, versi
     assert refusal.reason == f"nowhere is not {holder} of the dataset"
     assert refusal.path == SECOND_LABEL[version]
 
-    results = tmp_path / "work" / "results"
-    assert sorted(file.name for file in results.iterdir()) == ["j1.json", "j2.json"]
+    results = tmp_path / "dataset" / "fractal/job-results/segment"
+    assert sorted(str(file.relative_to(results)) for file in results.rglob("*.json")) == [
+        f"{IMAGE[version]}/job-result.json",
+        f"{SECOND_IMAGE[version]}/job-result.json",
+    ]
     assert "the task failed" in (tmp_path / "work/jobs/j3/log.txt").read_text()
 
 
@@ -268,7 +272,7 @@ def test_apply_a_second_apply_with_the_same_records_changes_nothing(tmp_path, ve
     list_file = holder / "labels/zarr.json" if version == "0.5" else holder / "collection.json"
     before = list_file.read_text()
 
-    second = apply_step(dataset, records, f"{tmp_path}/work/results")
+    second = apply_step(dataset, records, "segment")
     assert second == first
     assert list_file.read_text() == before
 

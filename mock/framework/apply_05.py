@@ -22,16 +22,26 @@ class Refused(Exception):
     """The apply does not accept this changeset. The message is the reason."""
 
 
-def apply_step(dataset: DatasetRecord, records: list[NodeRecord], results: str) -> ApplyResult:
-    """Apply the job results in the folder ``results`` to ``dataset``.
-    ``records`` are the node records of the dataset before the step."""
+def apply_step(dataset: DatasetRecord, records: list[NodeRecord], step: str) -> ApplyResult:
+    """Apply the job results of the step ``step`` to ``dataset``. ``records``
+    are the node records of the dataset before the step."""
     new_records = []
     refused = []
 
-    # Read the job results in the order of their files: j9 before j10.
-    files = sorted(Path(results).glob("*.json"), key=lambda file: (len(file.stem), file.stem))
-    for file in files:
-        job_result = JobResult0x.model_validate_json(file.read_text())
+    # Read the job results of the step in the order of their primary nodes, by
+    # path and then by id.
+    folder = Path(dataset.folder) / "fractal" / "job-results" / step
+    job_results = [
+        JobResult0x.model_validate_json(file.read_text())
+        for file in folder.rglob("job-result.json")
+    ]
+    job_results.sort(
+        key=lambda job_result: (
+            job_result.provenance.primary.node.path,
+            job_result.provenance.primary.node.id or "",
+        )
+    )
+    for job_result in job_results:
         # The provenance is the same for every new node of the job.
         provenance = job_result.provenance
         for change in job_result.changesets:

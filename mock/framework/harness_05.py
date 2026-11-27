@@ -30,9 +30,9 @@ class InvalidResult(Exception):
 
 
 def run_job(job: Job, work: str, job_name: str) -> JobResult0x:
-    """Run the task of ``job``. The files of the job go in ``<work>/jobs/<job_name>``
-    and the job result goes in ``<work>/results/<job_name>.json``. A job has no id,
-    and no document gives a place to these files, so the caller gives ``job_name``."""
+    """Run the task of ``job``. The task input, the task output and the log go in
+    ``<work>/jobs/<job_name>``. No document gives a place to these files, so the
+    caller gives ``job_name``. The job result goes in the dataset."""
 
     # 1. Write the task input: a resolved node reference for the primary node
     #    argument and for each secondary one, and the values of the parameters. A resolved node reference
@@ -116,8 +116,12 @@ def run_job(job: Job, work: str, job_name: str) -> JobResult0x:
         file.write_text(json.dumps(document, indent=2) + "\n")
 
     # 5. Give the job result: the provenance and the changesets, in one document.
+    #    The harness writes it in the dataset, in one file for each job. The step
+    #    and the primary node give the place of the file:
+    #    fractal/job-results/<id of the step>/<path of the primary node>/job-result.json
+    #    A second run of the job writes over the job result of the first.
     job_result = JobResult0x(provenance=provenance, changesets=task_output.changesets)
-    results = Path(work) / "results"
-    results.mkdir(parents=True, exist_ok=True)
-    (results / f"{job_name}.json").write_text(job_result.model_dump_json(indent=2) + "\n")
+    folder = Path(job.dataset) / "fractal" / "job-results" / job.step / job.primary.node.path
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "job-result.json").write_text(job_result.model_dump_json(indent=2) + "\n")
     return job_result

@@ -45,7 +45,7 @@ def run(root: str) -> tuple[DatasetRecord, list[NodeRecord], ApplyResult]:
     #    script changes its job result by hand, as if the task had named a node
     #    that is not in the dataset.
     run_job(make_job(DEFINITION, task, "segment", dataset, {"image": second}), work, "j2")
-    file = Path(work) / "results" / "j2.json"
+    file = Path(dataset.folder) / "fractal/job-results/segment" / second.path / "job-result.json"
     job_result = json.loads(file.read_text())
     job_result["changesets"][0]["inside"]["path"] = "nowhere"
     file.write_text(json.dumps(job_result, indent=2) + "\n")
@@ -61,7 +61,7 @@ def run(root: str) -> tuple[DatasetRecord, list[NodeRecord], ApplyResult]:
         print(f"j3 failed: {error}")
 
     # 4. The apply runs once, after the jobs of the step.
-    result = apply_step(dataset, records, f"{work}/results")
+    result = apply_step(dataset, records, "segment")
 
     # 5. What the apply did: the list on disk, the new record, the refusal.
     labels = json.loads(Path(f"{dataset.folder}/{first.path}/labels/zarr.json").read_text())
