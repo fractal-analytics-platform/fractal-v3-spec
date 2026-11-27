@@ -172,14 +172,18 @@ A task is the code of a task developer, and Fractal runs the code as it is. Frac
 cannot stop a task that changes or deletes a file. So Fractal states a contract, checks
 what is cheap to check, and promises nothing for a task that breaks the contract.
 
-A task must do five things:
+A task must do six things:
 
 - create nodes only, and not change or delete a node that exists,
 - write each new node in the OME-Zarr version of its input, in the folder that the rule
   of the version gives,
+- replace the data that it finds at the folder of a new node,
 - write one changeset for each new node, and no changeset for another node,
 - write each path of a changeset relative to the dataset, and inside the dataset,
 - write nothing else in the dataset.
+
+A job that stops in the middle can leave data that no document names. The next job for
+the same node finds the data at the folder of the new node, and the task replaces it.
 
 The harness and the apply check a task in five ways. The [changeset](changeset.md) and
 [apply](apply.md) chapters describe each check.
