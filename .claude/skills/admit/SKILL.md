@@ -70,7 +70,7 @@ each version.
 
 The Mechanism section states each rule with its reason. Do not order the rules by the
 date of the decision. Do not write a Rejected section or an Open section. Follow the size
-rules of `CLAUDE.md`: at most about 1,500 words for a chapter.
+rules of `CLAUDE.md`: about 1,500 words for a chapter, as a guide and not as a limit.
 
 The mock does not shape the document. Do not describe a helper, a class or a folder of
 the mock as if it were a part of Fractal. A short Python snippet is welcome when it shows

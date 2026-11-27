@@ -21,9 +21,11 @@
 
 ## The size of the text
 
-The user must be able to read every change. Keep the text small.
+The user must be able to read every change. Write dry and short text.
 
-- A chapter has at most about 1,500 words. The overview has at most about 1,800 words.
+- A chapter has about 1,500 words and the overview has about 1,800 words. The two
+  numbers are a guide and not a limit. Do not drop a rule to stay under a number, and do
+  not make a sentence ambiguous.
 - A chapter has no Rejected section and no Open section. Do not write a list of rejected
   alternatives or a list of open questions in a document.
 - A change adds text only for what the user decided. A short answer of the user does not
