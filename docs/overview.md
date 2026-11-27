@@ -97,6 +97,11 @@ principles 1, 2 and 4 are quoted word for word.
    developer. See [task](task.md).
 8. **A node enters the database only through a job.** Data without provenance can be on
    disk, and Fractal does not know it.
+9. **A document on disk holds no identifier that one server creates for itself.** A
+   provenance holds four identifiers: the id of a step, the task with its package and
+   its version, the name of a node argument, and a node reference. A job, a run and a
+   record have no identifier on disk. So a second server that has the same workflow and
+   the same task packages can work on the dataset.
 
 ## The documents
 
