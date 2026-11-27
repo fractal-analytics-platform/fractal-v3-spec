@@ -51,6 +51,8 @@ WELL = {"0.5": "plate.zarr/A/1", "1.0": "plate/A1"}
 IMAGE = {"0.5": "plate.zarr/A/1/0", "1.0": "plate/A1/0.zarr"}
 INSIDE = {"0.5": "plate.zarr/A/1/0", "1.0": "plate/A1"}  # what holds the new label
 LABEL = {"0.5": "plate.zarr/A/1/0/labels/nuclei", "1.0": "plate/A1/0_nuclei.zarr"}
+SECOND_IMAGE = {"0.5": "plate.zarr/A/1/1", "1.0": "plate/A1/1.zarr"}
+SECOND_LABEL = {"0.5": "plate.zarr/A/1/1/labels/nuclei", "1.0": "plate/A1/1_nuclei.zarr"}
 
 
 def read(file: Path) -> dict:
@@ -65,15 +67,15 @@ def test_node_05_the_dataset_document_and_one_node_for_each_folder(tmp_path):
     document = read(tmp_path / "dataset" / "fractal_dataset.json")
     listed = DatasetDocument0x.model_validate(document).fractal.nodes
     assert [entry.name for entry in listed] == ["plate"]
-    assert len({record.path for record in records}) == len(records) == 4
-    assert [record.type for record in records] == ["collection", "plate", "well", "image"]
+    assert len({record.path for record in records}) == len(records) == 6
+    assert [record.type for record in records] == ["collection", "plate", "well", *["image"] * 3]
     assert all(record.type == record.fractal.role for record in records[1:])
 
 
 def test_node_1x_every_collection_follows_the_model(tmp_path):
     node_1x.build(str(tmp_path / "dataset"))
     dataset = tmp_path / "dataset"
-    for folder, listed in [("", ["plate"]), ("plate", ["A1"]), ("plate/A1", ["0"])]:
+    for folder, listed in [("", ["plate"]), ("plate", ["A1"]), ("plate/A1", ["0", "1", "2"])]:
         document = CollectionDocument1x.model_validate(read(dataset / folder / "collection.json"))
         assert [entry.name for entry in document.ome.nodes] == listed
     well = read(dataset / "plate/A1/collection.json")["ome"]
@@ -130,7 +132,7 @@ def test_task_a_job_that_the_definition_does_not_allow_is_refused(tmp_path, vers
 
 def test_task_a_node_argument_that_takes_many_nodes_gets_a_sorted_list(tmp_path):
     dataset, records = node_05.build(str(tmp_path / "dataset"))
-    plate, well, image = records[1:]
+    plate, well, image = records[1:4]
     arguments = {
         "wells": SecondaryArgument(accepts=Accepts(type="well"), many=True),
         "image": SecondaryArgument(accepts=Accepts(type="image"), optional=True),
@@ -184,7 +186,7 @@ def test_changeset_the_task_returns_one_changeset_and_lists_nothing(tmp_path, ve
         assert not (dataset / IMAGE[version] / "labels" / "zarr.json").exists()
     else:
         well = read(dataset / INSIDE[version] / "collection.json")
-        assert [entry["name"] for entry in well["ome"]["nodes"]] == ["0"]
+        assert [entry["name"] for entry in well["ome"]["nodes"]] == ["0", "1", "2"]
 
 
 @pytest.mark.parametrize("version", VERSIONS)
@@ -225,7 +227,7 @@ def test_apply_the_new_node_is_listed_and_has_a_node_record(tmp_path, version):
         well = CollectionDocument1x.model_validate(
             read(Path(dataset.folder) / INSIDE[version] / "collection.json")
         )
-        assert [entry.name for entry in well.ome.nodes] == ["0", "nuclei"]
+        assert [entry.name for entry in well.ome.nodes] == ["0", "1", "2", "nuclei"]
 
     (record,) = result.records
     assert (record.path, record.type, record.fractal.role) == (
@@ -249,9 +251,9 @@ def test_apply_a_refused_changeset_and_a_failed_job_list_nothing(tmp_path, versi
     _, _, result = APPLY[version].run(str(tmp_path))
     (refusal,) = result.refused
     holder = "an image" if version == "0.5" else "a collection"
-    assert (refusal.step, refusal.primary) == ("segment", NodeRef(path=IMAGE[version]))
+    assert (refusal.step, refusal.primary) == ("segment", NodeRef(path=SECOND_IMAGE[version]))
     assert refusal.reason == f"nowhere is not {holder} of the dataset"
-    assert refusal.path == LABEL[version].replace("nuclei", "cells")
+    assert refusal.path == SECOND_LABEL[version]
 
     results = tmp_path / "work" / "results"
     assert sorted(file.name for file in results.iterdir()) == ["j1.json", "j2.json"]
@@ -284,15 +286,15 @@ def test_selection_the_same_step_finds_its_nodes_in_both_versions(tmp_path, vers
     assert [label.path for label in nodes["labels"]] == [LABEL[version]]
     assert nodes["reference"] is None
     assert nodes["label_again"].path == LABEL[version]
-    # One blocked job, for the second image. Two refused jobs, for the plate and the well.
-    (reason,) = blocked
-    assert reason.startswith("label gets no node for")
+    # Two blocked jobs, for the images with no label. Two refused jobs, for the plate and the well.
+    assert len(blocked) == 2
+    assert all(reason.startswith("label gets no node for") for reason in blocked)
     assert len(refused) == 2
     assert all("the selection gives the" in reason for reason in refused)
     # With no arm, the job takes the parameters of the step. With two arms, the job of the
-    # first image takes the parameters of the first arm, and the job of the second is skipped.
+    # first image takes the parameters of the first arm, and the other two jobs are skipped.
     assert parameters == {}
     ((nodes, parameters),) = armed
     assert (nodes["image"].path, parameters) == (IMAGE[version], {"threshold": 0.2})
-    (reason,) = skipped
-    assert reason.startswith("a skip arm holds for")
+    assert len(skipped) == 2
+    assert all(reason.startswith("a skip arm holds for") for reason in skipped)

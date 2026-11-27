@@ -1,8 +1,8 @@
 """The witness of the selection chapter, for OME-Zarr 1.x.
 
 The dataset is the dataset of the apply witness: a ``convert`` step made the
-plate, the well and the image, and a ``segment`` step made the label
-``nuclei`` from the image. A step ``measure`` selects its nodes from the node
+plate, the well and three images, and a ``segment`` step made the label
+``nuclei`` from the first image only. A step ``measure`` selects its nodes from the node
 records. See ``docs/selection.md``.
 
     uv run python -m mock.witnesses.selection_1x
@@ -84,15 +84,15 @@ STEP = {
             "anchor": "well",
             "path": [{"type": "descendant_of", "steps": ["segment"]}],
         },
-        # Another image in the same well. The well has one image, so this
-        # optional node argument gets no node.
+        # An image with the name ``reference`` in the same well. The well has
+        # none, so this optional node argument gets no node.
         "reference": {
             "type": "related",
             "path": [
                 {
                     "type": "sibling_of",
                     "steps": ["convert"],
-                    "where": [{"type": "equals", "attribute": "role", "value": "image"}],
+                    "where": [{"type": "equals", "attribute": "name", "value": "reference"}],
                 }
             ],
         },
@@ -116,7 +116,7 @@ STEP = {
 
 def run(root: str) -> tuple[list, list[str], list[str], list, list[str]]:
     """Run the apply witness in ``root``, then resolve the step. Return the
-    jobs, the blocked jobs after a second image with no label, the refused jobs
+    jobs, the blocked jobs of the images with no label, the refused jobs
     of a wider step, and the jobs and the skipped jobs of the step with arms."""
 
     # 1. The node records after the two steps: the records of the node witness
@@ -124,36 +124,33 @@ def run(root: str) -> tuple[list, list[str], list[str], list, list[str]]:
     _, records, result = apply(root)
     records = [*records, *result.records]
 
-    # 2. Resolve the step: one job for each image of row A.
-    jobs, _, _, _ = resolve_step(Step.model_validate(STEP), DEFINITION, records)
+    # 2. Resolve the step: one job for each image of row A. The step
+    #    ``segment`` made a label from the first image only. So the engine
+    #    makes the job of the first image. The required node argument ``label``
+    #    gets no node for the other two images, and their jobs are blocked
+    #    jobs.
+    jobs, _, blocked, _ = resolve_step(Step.model_validate(STEP), DEFINITION, records)
     for nodes, _ in jobs:
         for name, node in nodes.items():
             if isinstance(node, list):
                 print(f"{name}: {[one.path for one in node]}")
             else:
                 print(f"{name}: {node.path if node else 'no node'}")
-
-    # 3. A second image in the well, with no label. The required node argument
-    #    ``label`` gets no node, so the job of the second image is a blocked
-    #    job. The engine makes the job of the first image.
-    first = jobs[0][0]["image"]
-    second = first.model_copy(update={"path": "plate/A1/1.zarr", "name": "1"})
-    made, _, blocked, _ = resolve_step(Step.model_validate(STEP), DEFINITION, [*records, second])
-    print(f"made: {[nodes['image'].path for nodes, _ in made]}")
     print(f"blocked: {blocked}")
 
-    # 4. Without the predicate on the role, the primary selection gives the
+    # 3. Without the predicate on the role, the primary selection gives the
     #    plate and the well too. The engine refuses these two jobs, and not
-    #    the run. The engine makes the job of the image.
+    #    the run. The engine makes the job of the first image.
     wide = Step.model_validate({**STEP, "primary": {"type": "from", "steps": ["convert"]}})
     made, _, _, refused = resolve_step(wide, DEFINITION, records)
     print(f"made: {[nodes['image'].path for nodes, _ in made]}")
     print(f"refused: {refused}")
 
-    # 5. The step with two arms, on the two images. Both arms hold for the
-    #    first image, and its job takes the parameters of the first arm. Only
-    #    the ``skip`` arm holds for the second image, and its job is a skipped
-    #    job, so it is not a blocked job any more.
+    # 4. The step with two arms. Both arms hold for the first image, and its
+    #    job takes the parameters of the first arm. Only the ``skip`` arm holds
+    #    for the other two images. Their jobs are skipped jobs, so they are not
+    #    blocked jobs any more.
+    first = jobs[0][0]["image"]
     arms = [
         {"when": {"nodes": [{"path": first.path}]}, "parameters": {"threshold": 0.2}},
         {
@@ -162,7 +159,7 @@ def run(root: str) -> tuple[list, list[str], list[str], list, list[str]]:
         },
     ]
     with_arms = Step.model_validate({**STEP, "parameters": {"threshold": 0.5}, "arms": arms})
-    armed, skipped, _, _ = resolve_step(with_arms, DEFINITION, [*records, second])
+    armed, skipped, _, _ = resolve_step(with_arms, DEFINITION, records)
     print(f"made: {[(nodes['image'].path, parameters) for nodes, parameters in armed]}")
     print(f"skipped: {skipped}")
 

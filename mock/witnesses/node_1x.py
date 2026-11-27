@@ -1,6 +1,6 @@
 """The witness of the node chapter, for OME-Zarr 1.x.
 
-One dataset with a plate, a well and an image, and the records that describe
+One dataset with a plate, a well and three images, and the records that describe
 it. The script writes every document by hand, as if a converter and the apply
 had run. The id of a node is its name here, which RFC-8 advises against. See
 ``docs/node.md``.
@@ -21,7 +21,7 @@ OUT = Path(__file__).parent / "out" / "node_1x"
 
 def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
     """Write the dataset in ``root``. Return the dataset record and the node
-    records: four records, for four folders."""
+    records: six records, for six folders."""
     folder = Path(root)
 
     # A document that has a Fractal trait names the Fractal extension, because
@@ -109,7 +109,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
     (folder / "plate/collection.json").write_text(json.dumps(plate_document, indent=2) + "\n")
 
     # 3. The well is a collection with a ``well`` trait and a Fractal trait.
-    #    It lists the image.
+    #    It lists the three images.
     well_document = {
         "ome": {
             "version": "1.0",
@@ -129,36 +129,41 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             "nodes": [
                 {
                     "type": "multiscale",
-                    "id": "0",
-                    "name": "0",
-                    "path": {"type": "zarr", "format": "relative", "href": "0.zarr"},
+                    "id": name,
+                    "name": name,
+                    "path": {"type": "zarr", "format": "relative", "href": f"{name}.zarr"},
                 }
+                for name in ["0", "1", "2"]
             ],
         }
     }
     (folder / "plate/A1").mkdir()
     (folder / "plate/A1/collection.json").write_text(json.dumps(well_document, indent=2) + "\n")
 
-    # 4. The image is a multiscale. It holds no node.
-    image_document = {
-        "zarr_format": 3,
-        "node_type": "group",
-        "attributes": {
-            "ome": {
-                "version": "1.0",
-                "type": "multiscale",
-                "id": "0",
-                "name": "0",
-                "extensionManifest": [extension],
-                "traits": [
-                    {"type": "https://fractal.design/v3/trait", "role": "image", "values": {}},
-                    {"type": "https://fractal.design/v3/provenance", **provenance},
-                ],
-            }
-        },
-    }
-    (folder / "plate/A1/0.zarr").mkdir()
-    (folder / "plate/A1/0.zarr/zarr.json").write_text(json.dumps(image_document, indent=2) + "\n")
+    # 4. The three images of the well. An image is a multiscale. It holds no
+    #    node.
+    for name in ["0", "1", "2"]:
+        image_document = {
+            "zarr_format": 3,
+            "node_type": "group",
+            "attributes": {
+                "ome": {
+                    "version": "1.0",
+                    "type": "multiscale",
+                    "id": name,
+                    "name": name,
+                    "extensionManifest": [extension],
+                    "traits": [
+                        {"type": "https://fractal.design/v3/trait", "role": "image", "values": {}},
+                        {"type": "https://fractal.design/v3/provenance", **provenance},
+                    ],
+                }
+            },
+        }
+        (folder / f"plate/A1/{name}.zarr").mkdir()
+        (folder / f"plate/A1/{name}.zarr/zarr.json").write_text(
+            json.dumps(image_document, indent=2) + "\n"
+        )
 
     # 5. The records. Only the dataset record has an absolute folder. The
     #    records have the same shape as the 0.5 records.
@@ -181,14 +186,17 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             fractal=FractalTrait(role="well", values={"row": "A", "column": "1"}),
             provenance=Provenance.model_validate(provenance),
         ),
-        NodeRecord(
-            path="plate/A1/0.zarr",
-            type="multiscale",
-            name="0",
-            parent=NodeRef(path="plate/A1"),
-            fractal=FractalTrait(role="image"),
-            provenance=Provenance.model_validate(provenance),
-        ),
+        *[
+            NodeRecord(
+                path=f"plate/A1/{name}.zarr",
+                type="multiscale",
+                name=name,
+                parent=NodeRef(path="plate/A1"),
+                fractal=FractalTrait(role="image"),
+                provenance=Provenance.model_validate(provenance),
+            )
+            for name in ["0", "1", "2"]
+        ],
     ]
     return dataset, records
 

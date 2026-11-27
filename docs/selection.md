@@ -211,8 +211,8 @@ So a step depends on another step when one of its selections names that step.
 each OME-Zarr version. One step, with the same selections in both versions, finds its
 nodes from the node records, with a `from` selection and five `related` selections: the
 images of row A, the label that was made from each image, the well above it, and the list of the labels under that well. An optional node argument
-gets no node. A second image with no label gives a blocked job, and the job of the first
-image is made. A selection that gives a plate for an image refuses the job of the plate,
+gets no node. The second image and the third image have no label, so their jobs are blocked jobs, and
+the job of the first image is made. A selection that gives a plate for an image refuses the job of the plate,
 and the job of the image is made.
 
 The examples of this chapter are witnesses too. A test checks them against the `Step`

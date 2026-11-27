@@ -33,12 +33,12 @@ def run(root: str) -> tuple[list[tuple[Job, dict, str]], list[str]]:
     well = next(record for record in records if record.fractal.role == "well")
     task = TaskRef(package="example-tasks", name="describe", version="1.0.0")
 
-    # 2. Two jobs. The first gives a node to the optional secondary node
+    # 2. Two jobs, for two steps with the same task. The first gives a node to the optional secondary node
     #    argument. The
     #    second does not, and sets a parameter.
     jobs = [
         make_job(DEFINITION, task, "describe", dataset, {"image": image, "well": well}),
-        make_job(DEFINITION, task, "describe", dataset, {"image": image}, {"word": "picture"}),
+        make_job(DEFINITION, task, "describe-2", dataset, {"image": image}, {"word": "picture"}),
     ]
 
     # 3. The harness runs each job. It leaves the task input and the log in the

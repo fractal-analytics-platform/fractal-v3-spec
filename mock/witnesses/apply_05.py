@@ -1,6 +1,7 @@
 """The witness of the apply chapter, for OME-Zarr 0.5.
 
-Three jobs of one step run on the dataset of the node witness:
+The three jobs of one step run on the dataset of the node witness, one for
+each image:
 
 - ``j1`` makes a label. The apply lists the label and makes its node record.
 - ``j2`` makes a label, and its job result says that the label goes inside a
@@ -33,32 +34,29 @@ def run(root: str) -> tuple[DatasetRecord, list[NodeRecord], ApplyResult]:
     then apply the step. Return the dataset record, the node records before
     the step, and the apply result."""
     dataset, records = build(f"{root}/dataset")
-    image = next(record for record in records if record.fractal.role == "image")
+    first, second, third = [record for record in records if record.fractal.role == "image"]
     task = TaskRef(package="example-tasks", name="segment", version="1.0.0")
     work = f"{root}/work"
 
-    # 1. j1 makes the label ``nuclei``.
-    run_job(make_job(DEFINITION, task, "segment", dataset, {"image": image}), work, "j1")
+    # 1. j1, the job of the first image, makes the label ``nuclei``.
+    run_job(make_job(DEFINITION, task, "segment", dataset, {"image": first}), work, "j1")
 
-    # 2. j2 makes the label ``cells``. Then the script changes its job result
-    #    by hand, as if the task had named a node that is not in the dataset.
-    run_job(
-        make_job(DEFINITION, task, "segment", dataset, {"image": image}, {"label_name": "cells"}),
-        work,
-        "j2",
-    )
+    # 2. j2, the job of the second image, makes its label ``nuclei``. Then the
+    #    script changes its job result by hand, as if the task had named a node
+    #    that is not in the dataset.
+    run_job(make_job(DEFINITION, task, "segment", dataset, {"image": second}), work, "j2")
     file = Path(work) / "results" / "j2.json"
     job_result = json.loads(file.read_text())
     job_result["changesets"][0]["inside"]["path"] = "nowhere"
     file.write_text(json.dumps(job_result, indent=2) + "\n")
 
-    # 3. j3 fails: its command ends with an error. A job that fails leaves no
-    #    job result.
+    # 3. j3, the job of the third image, fails: its command ends with an error.
+    #    A job that fails leaves no job result.
     fails = DEFINITION.model_copy(
         update={"command": "python -c \"raise SystemExit('the task failed')\""}
     )
     try:
-        run_job(make_job(fails, task, "segment", dataset, {"image": image}), work, "j3")
+        run_job(make_job(fails, task, "segment", dataset, {"image": third}), work, "j3")
     except TaskFailed as error:
         print(f"j3 failed: {error}")
 
@@ -66,8 +64,8 @@ def run(root: str) -> tuple[DatasetRecord, list[NodeRecord], ApplyResult]:
     result = apply_step(dataset, records, f"{work}/results")
 
     # 5. What the apply did: the list on disk, the new record, the refusal.
-    labels = json.loads(Path(f"{dataset.folder}/{image.path}/labels/zarr.json").read_text())
-    print(f"the image lists the labels {labels['attributes']['ome']['labels']}")
+    labels = json.loads(Path(f"{dataset.folder}/{first.path}/labels/zarr.json").read_text())
+    print(f"the first image lists the labels {labels['attributes']['ome']['labels']}")
     for record in result.records:
         print(f"new node record: {record.type} {record.path}, parent {record.parent.path}")
     for refusal in result.refused:

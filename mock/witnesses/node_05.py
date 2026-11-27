@@ -1,6 +1,6 @@
 """The witness of the node chapter, for OME-Zarr 0.5.
 
-One dataset with a plate, a well and an image, and the records that describe
+One dataset with a plate, a well and three images, and the records that describe
 it. The script writes every document by hand, as if a converter and the apply
 had run. See ``docs/node.md``.
 
@@ -20,7 +20,7 @@ OUT = Path(__file__).parent / "out" / "node_05"
 
 def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
     """Write the dataset in ``root``. Return the dataset record and the node
-    records: four records, for four folders."""
+    records: six records, for six folders."""
     folder = Path(root)
 
     # The provenance that a ``convert`` step would leave on each node. Its
@@ -78,7 +78,10 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
         "zarr_format": 3,
         "node_type": "group",
         "attributes": {
-            "ome": {"version": "0.5", "well": {"images": [{"path": "0"}]}},
+            "ome": {
+                "version": "0.5",
+                "well": {"images": [{"path": "0"}, {"path": "1"}, {"path": "2"}]},
+            },
             "fractal": {
                 "role": "well",
                 "values": {"row": "A", "column": "1"},
@@ -89,29 +92,8 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
     (folder / "plate.zarr/A/1").mkdir(parents=True)
     (folder / "plate.zarr/A/1/zarr.json").write_text(json.dumps(well_document, indent=2) + "\n")
 
-    # 4. The image. One folder is one node. The image will hold its labels.
-    image_document = {
-        "zarr_format": 3,
-        "node_type": "group",
-        "attributes": {
-            "ome": {
-                "version": "0.5",
-                "multiscales": [
-                    {
-                        "name": "0",
-                        "axes": [{"name": "y", "type": "space"}, {"name": "x", "type": "space"}],
-                        "datasets": [
-                            {
-                                "path": "0",
-                                "coordinateTransformations": [{"type": "scale", "scale": [1, 1]}],
-                            }
-                        ],
-                    }
-                ],
-            },
-            "fractal": {"role": "image", "values": {}, "provenance": provenance},
-        },
-    }
+    # 4. The three images of the well. One folder is one node. An image will
+    #    hold its labels.
     array_document = {
         "zarr_format": 3,
         "node_type": "array",
@@ -122,11 +104,41 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
         "fill_value": 0,
         "codecs": [{"name": "bytes", "configuration": {"endian": "little"}}],
     }
-    (folder / "plate.zarr/A/1/0/0").mkdir(parents=True)
-    (folder / "plate.zarr/A/1/0/zarr.json").write_text(json.dumps(image_document, indent=2) + "\n")
-    (folder / "plate.zarr/A/1/0/0/zarr.json").write_text(
-        json.dumps(array_document, indent=2) + "\n"
-    )
+    for name in ["0", "1", "2"]:
+        image_document = {
+            "zarr_format": 3,
+            "node_type": "group",
+            "attributes": {
+                "ome": {
+                    "version": "0.5",
+                    "multiscales": [
+                        {
+                            "name": name,
+                            "axes": [
+                                {"name": "y", "type": "space"},
+                                {"name": "x", "type": "space"},
+                            ],
+                            "datasets": [
+                                {
+                                    "path": "0",
+                                    "coordinateTransformations": [
+                                        {"type": "scale", "scale": [1, 1]}
+                                    ],
+                                }
+                            ],
+                        }
+                    ],
+                },
+                "fractal": {"role": "image", "values": {}, "provenance": provenance},
+            },
+        }
+        (folder / f"plate.zarr/A/1/{name}/0").mkdir(parents=True)
+        (folder / f"plate.zarr/A/1/{name}/zarr.json").write_text(
+            json.dumps(image_document, indent=2) + "\n"
+        )
+        (folder / f"plate.zarr/A/1/{name}/0/zarr.json").write_text(
+            json.dumps(array_document, indent=2) + "\n"
+        )
 
     # 5. The records. Only the dataset record has an absolute folder. In 0.x
     #    the type of a node is its role. Only the dataset is a ``collection``.
@@ -149,14 +161,17 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             fractal=FractalTrait(role="well", values={"row": "A", "column": "1"}),
             provenance=Provenance.model_validate(provenance),
         ),
-        NodeRecord(
-            path="plate.zarr/A/1/0",
-            type="image",
-            name="0",
-            parent=NodeRef(path="plate.zarr/A/1"),
-            fractal=FractalTrait(role="image"),
-            provenance=Provenance.model_validate(provenance),
-        ),
+        *[
+            NodeRecord(
+                path=f"plate.zarr/A/1/{name}",
+                type="image",
+                name=name,
+                parent=NodeRef(path="plate.zarr/A/1"),
+                fractal=FractalTrait(role="image"),
+                provenance=Provenance.model_validate(provenance),
+            )
+            for name in ["0", "1", "2"]
+        ],
     ]
     return dataset, records
 
