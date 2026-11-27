@@ -82,23 +82,15 @@ Then the harness gives the job result: the job mark, the provenance and the chan
 in one JSON document. The job result holds no absolute folder, as the provenance holds none. So the
 job result of a job stays the same when a person moves the dataset.
 
-The harness writes the job result in the dataset, in one file for each job. The step and
-the primary node name a job, so the two give the place of the file:
+The harness writes the job result in the dataset, in one file for each job. The id of
+the run and the id of the job give the place of the file:
 
 ```
-fractal/job-results/<id of the step>/<path of the primary node>/job-result.json
+fractal/job-results/<id of the run>/<id of the job>.json
 ```
 
-```
-fractal/job-results/
-  convert/job-result.json                     the dataset, with the path `.`
-  segment/plate.zarr/A/1/0/job-result.json    the image plate.zarr/A/1/0
-```
-
-When the primary node is an inlined node, the folder is the path, a `#` and the id of
-the node: `<path of the primary node>#<id>`.
-
-A second run of a job writes over the job result of the first.
+So the job results of one run are in one folder, and a later run writes over no job
+result.
 
 ### OME-Zarr 0.5
 
