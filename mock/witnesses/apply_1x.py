@@ -42,23 +42,17 @@ def run(root: str) -> tuple[DatasetRecord, list[NodeRecord], ApplyResult]:
     work = f"{root}/work"
 
     # 1. j1, the job of the first image, makes the label ``nuclei``.
-    run_job(
-        make_job(DEFINITION, task, run_id, "segment", dataset, {"image": first, "container": well}),
-        work,
-        "j1",
-    )
+    j1 = make_job(DEFINITION, task, run_id, "segment", dataset, {"image": first, "container": well})
+    run_job(j1, work)
 
     # 2. j2, the job of the second image, makes its label ``nuclei``. Then the
     #    script changes its job result by hand, as if the task had named a
     #    collection that is not in the dataset.
-    run_job(
-        make_job(
-            DEFINITION, task, run_id, "segment", dataset, {"image": second, "container": well}
-        ),
-        work,
-        "j2",
+    j2 = make_job(
+        DEFINITION, task, run_id, "segment", dataset, {"image": second, "container": well}
     )
-    file = Path(dataset.folder) / "fractal/job-results/segment" / second.path / "job-result.json"
+    run_job(j2, work)
+    file = Path(dataset.folder) / "fractal/job-results" / str(run_id) / f"{j2.job}.json"
     job_result = json.loads(file.read_text())
     job_result["changesets"][0]["inside"]["path"] = "nowhere"
     file.write_text(json.dumps(job_result, indent=2) + "\n")
@@ -68,17 +62,16 @@ def run(root: str) -> tuple[DatasetRecord, list[NodeRecord], ApplyResult]:
     fails = DEFINITION.model_copy(
         update={"command": "python -c \"raise SystemExit('the task failed')\""}
     )
+    j3 = make_job(fails, task, run_id, "segment", dataset, {"image": third, "container": well})
     try:
-        run_job(
-            make_job(fails, task, run_id, "segment", dataset, {"image": third, "container": well}),
-            work,
-            "j3",
-        )
+        run_job(j3, work)
     except TaskFailed as error:
         print(f"j3 failed: {error}")
 
-    # 4. The apply runs once, after the jobs of the step.
-    result = apply_step(dataset, records, "segment")
+    # 4. The apply runs once, after the jobs of the step. It receives the id of
+    #    the run and the ids of the three jobs, and reads the job results that
+    #    exist.
+    result = apply_step(dataset, records, run_id, [j1.job, j2.job, j3.job])
 
     # 5. What the apply did: the list on disk, the new record, the refusal.
     collection = json.loads(Path(f"{dataset.folder}/{well.path}/collection.json").read_text())

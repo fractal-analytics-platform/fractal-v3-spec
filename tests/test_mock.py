@@ -3,7 +3,7 @@ document that it writes follows its model."""
 
 import json
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 
@@ -187,10 +187,11 @@ def test_changeset_the_task_returns_one_changeset_and_lists_nothing(tmp_path, ve
 
     work = tmp_path / "work"
     output = TaskOutput0x if version == "0.5" else TaskOutput1x
-    assert output.model_validate(read(work / "jobs/j1/output.json")).changesets == (change,)
+    job = str(result.job_mark.job)
+    assert output.model_validate(read(work / "jobs" / job / "output.json")).changesets == (change,)
     job_result = JobResult0x if version == "0.5" else JobResult1x
     dataset = tmp_path / "dataset"
-    place = dataset / "fractal/job-results/segment" / IMAGE[version] / "job-result.json"
+    place = dataset / "fractal/job-results" / str(result.job_mark.run) / f"{job}.json"
     assert job_result.model_validate(read(place)) == result
 
     assert (dataset / LABEL[version] / "zarr.json").exists()
@@ -259,8 +260,9 @@ def test_apply_the_node_record_has_the_provenance_of_the_job(tmp_path, version):
     (record,) = result.records
     assert record.provenance.primary == PrimaryNode(name="image", node=NodeRef(path=IMAGE[version]))
     assert record.provenance.task.name == "segment"
-    place = tmp_path / "dataset/fractal/job-results/segment" / IMAGE[version] / "job-result.json"
-    assert record.job_mark.model_dump(mode="json") == read(place)["job_mark"]
+    run, job = str(record.job_mark.run), str(record.job_mark.job)
+    place = tmp_path / "dataset/fractal/job-results" / run / f"{job}.json"
+    assert read(place)["job_mark"] == {"run": run, "job": job}
 
 
 @pytest.mark.parametrize("version", VERSIONS)
@@ -272,12 +274,13 @@ def test_apply_a_refused_changeset_and_a_failed_job_list_nothing(tmp_path, versi
     assert refusal.reason == f"nowhere is not {holder} of the dataset"
     assert refusal.path == SECOND_LABEL[version]
 
-    results = tmp_path / "dataset" / "fractal/job-results/segment"
-    assert sorted(str(file.relative_to(results)) for file in results.rglob("*.json")) == [
-        f"{IMAGE[version]}/job-result.json",
-        f"{SECOND_IMAGE[version]}/job-result.json",
-    ]
-    assert "the task failed" in (tmp_path / "work/jobs/j3/log.txt").read_text()
+    # The three jobs are of one run. Two of them have a job result, and the log
+    # of the third has the error.
+    (run,) = (tmp_path / "dataset/fractal/job-results").iterdir()
+    assert len(list(run.glob("*.json"))) == 2
+    logs = [file.read_text() for file in (tmp_path / "work/jobs").glob("*/log.txt")]
+    assert len(logs) == 3
+    assert sum("the task failed" in log for log in logs) == 1
 
 
 @pytest.mark.parametrize("version", VERSIONS)
@@ -288,7 +291,9 @@ def test_apply_a_second_apply_with_the_same_records_changes_nothing(tmp_path, ve
     list_file = holder / "labels/zarr.json" if version == "0.5" else holder / "collection.json"
     before = list_file.read_text()
 
-    second = apply_step(dataset, records, "segment")
+    (run,) = (Path(dataset.folder) / "fractal/job-results").iterdir()
+    jobs = [UUID(file.stem) for file in run.glob("*.json")]
+    second = apply_step(dataset, records, UUID(run.name), jobs)
     assert second == first
     assert list_file.read_text() == before
 

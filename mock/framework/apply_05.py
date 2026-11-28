@@ -10,6 +10,7 @@ for ``add_label``.
 
 import json
 from pathlib import Path
+from uuid import UUID
 
 from fractal_spec.models.apply.common import ApplyResult, Refusal
 from fractal_spec.models.changeset.common import JobMark, Provenance
@@ -22,18 +23,23 @@ class Refused(Exception):
     """The apply does not accept this changeset. The message is the reason."""
 
 
-def apply_step(dataset: DatasetRecord, records: list[NodeRecord], step: str) -> ApplyResult:
-    """Apply the job results of the step ``step`` to ``dataset``. ``records``
-    are the node records of the dataset before the step."""
+def apply_step(
+    dataset: DatasetRecord, records: list[NodeRecord], run: UUID, jobs: list[UUID]
+) -> ApplyResult:
+    """Apply the job results of one step to ``dataset``. ``run`` is the id of the
+    run and ``jobs`` are the ids of the jobs of the step. ``records`` are the
+    node records of the dataset before the step."""
     new_records = []
     refused = []
 
-    # Read the job results of the step in the order of their primary nodes, by
-    # path and then by id.
-    folder = Path(dataset.folder) / "fractal" / "job-results" / step
+    # Read the job result of each job of the step that has one. A job that fails
+    # has no job result. The order is the order of the primary nodes, by path and
+    # then by id.
+    folder = Path(dataset.folder) / "fractal" / "job-results" / str(run)
     job_results = [
-        JobResult0x.model_validate_json(file.read_text())
-        for file in folder.rglob("job-result.json")
+        JobResult0x.model_validate_json((folder / f"{job}.json").read_text())
+        for job in jobs
+        if (folder / f"{job}.json").exists()
     ]
     job_results.sort(
         key=lambda job_result: (

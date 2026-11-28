@@ -49,9 +49,9 @@ def run(root: str) -> tuple[list[tuple[Job, dict, str]], list[str]]:
     #    folder of the job.
     done = []
     for name, job in zip(["j1", "j2"], jobs, strict=True):
-        run_job(job, f"{root}/work", name)
-        task_input = json.loads(Path(f"{root}/work/jobs/{name}/input.json").read_text())
-        printed = Path(f"{root}/work/jobs/{name}/log.txt").read_text().strip()
+        run_job(job, f"{root}/work")
+        task_input = json.loads(Path(f"{root}/work/jobs/{job.job}/input.json").read_text())
+        printed = Path(f"{root}/work/jobs/{job.job}/log.txt").read_text().strip()
         print(f"{name}: {job.command} <task input> <task output>")
         print(f"  task input: {json.dumps(task_input)}")
         print(f"  the task printed: {printed}")

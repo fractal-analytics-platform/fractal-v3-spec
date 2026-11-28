@@ -36,7 +36,7 @@ def run(root: str) -> JobResult0x:
 
     # 2. The harness runs the job. The task writes the label and returns one
     #    changeset. The harness writes the Fractal block on the label.
-    job_result = run_job(job, f"{root}/work", "j1")
+    job_result = run_job(job, f"{root}/work")
     changeset = job_result.changesets[0]
     print("the changeset:")
     print(changeset.model_dump_json(indent=2, exclude_defaults=True))
@@ -45,7 +45,7 @@ def run(root: str) -> JobResult0x:
     document = json.loads(Path(f"{root}/dataset/{changeset.path}/zarr.json").read_text())
     print(f"on the new node, {changeset.path}:")
     print(json.dumps(document["attributes"]["fractal"], indent=2))
-    print(f"the job result is in fractal/job-results/segment/{image.path}/job-result.json")
+    print(f"the job result is in fractal/job-results/{job.run}/{job.job}.json")
 
     return job_result
 
