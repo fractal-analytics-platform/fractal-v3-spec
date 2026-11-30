@@ -163,7 +163,8 @@ This is the document of the image, the attributes of `plate/A1/0.zarr/zarr.json`
 ### The kept node
 
 A person can keep a node. The person writes a kept mark on the node, with a reason in
-free text. A run does not delete a kept node. A kept node keeps its provenance.
+free text. A run does not delete a kept node. A kept node keeps its provenance. The [run](run.md)
+chapter says what a kept node freezes.
 
 In 0.5 the kept mark is the key `kept` in the Fractal block of the node, beside the
 provenance: `"kept": {"reason": "corrected by hand"}`.

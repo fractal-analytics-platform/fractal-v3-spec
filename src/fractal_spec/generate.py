@@ -25,6 +25,7 @@ from fractal_spec.models.node.v1x import (
     KeptTrait1x,
     NodeDocument1x,
 )
+from fractal_spec.models.run.common import Plan, StepCounts
 from fractal_spec.models.task.common import Job, TaskDefinition, TaskInput
 from fractal_spec.models.workflow.common import Workflow
 
@@ -46,6 +47,8 @@ SCHEMAS = {
     "fractal-block-0x": FractalBlock0x,
     "apply-result": ApplyResult,
     "delete-result": DeleteResult,
+    "plan": Plan,
+    "step-counts": StepCounts,
     "provenance-trait-1x": ProvenanceTrait1x,
     "job-mark-trait-1x": JobMarkTrait1x,
     "workflow": Workflow,

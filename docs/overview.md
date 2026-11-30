@@ -19,7 +19,7 @@ local machine and a runner for Slurm.
 | component | what it does | where it runs | document |
 | --- | --- | --- | --- |
 | **Server** | The service. Keeps the database and holds no logic of a run. | the server | [node](node.md) |
-| **Engine** | The logic of a run. Makes the jobs from the task definitions and the records. | in the server, or in another place | [task](task.md) |
+| **Engine** | The logic of a run. The plan gives the deletes and the jobs from the workflow, the task definitions and the records. The loop orders the run. | in the server, or in another place | [task](task.md), [run](run.md) |
 | **Harness** | Runs the task of one job as a CLI, then writes what Fractal states on each new node. | one process for each job, where the dataset is | [task](task.md), [changeset](changeset.md) |
 | **System task** | A job of Fractal itself that runs where the dataset is. | one process, where the dataset is | [apply](apply.md), [delete](delete.md) |
 
@@ -61,13 +61,14 @@ is an abstraction, and it is also an interface between components.
 
 ## The documents of a run
 
-Eight documents move between the components and the task. Each one is JSON and has a
+Nine documents move between the components and the task. Each one is JSON and has a
 model.
 
 | document | from | to | model |
 | --- | --- | --- | --- |
 | task definition | task package | engine | `TaskDefinition` |
 | records | server | engine, apply, delete | `DatasetRecord`, `NodeRecord` |
+| plan | engine | server | `Plan` |
 | job | engine | harness | `Job` |
 | task input | harness | task | `TaskInput` |
 | task output | task | harness | `TaskOutput0x`, `TaskOutput1x` |
@@ -84,7 +85,7 @@ principles 1, 2 and 4 are quoted word for word.
 2. **Adopting "provenance" from the beginning helps us to avoid some antipatterns in how
    things can/cannot run.**
 3. **At the end of a run, no node has a provenance that the workflow does not ask for.**
-   A kept node is exempt.
+   A kept node and the nodes of a frozen job are exempt. See [run](run.md).
 4. **Interfaces between Fractal components (application, runner, task harness, task
    execution) are never in Python, and always based on data (typically JSON documents
    with a corresponding JSON Schema).** This does not make any assumption about the
@@ -119,10 +120,11 @@ principles 1, 2 and 4 are quoted word for word.
 | [delete](delete.md) | How Fractal removes a node, and the kept mark on disk. |
 | [workflow](workflow.md) | The workflow and its steps. |
 | [selection](selection.md) | How a step finds its nodes. |
+| [run](run.md) | The plan, the valid node, the order of a run and its end. |
 | [stories](stories.md) | The stories of the team that the specification serves. |
 
 Read the glossary, then the chapters in this order: node, task, changeset, apply,
-delete, workflow, selection. Each one uses the one before.
+delete, workflow, selection, run. Each one uses the one before.
 
 The specification is three things: the documents, the models and the schemas. The models
 are the source of every shape. The mock in `mock/` only shows that the shapes fit

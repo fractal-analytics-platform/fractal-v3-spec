@@ -1,0 +1,298 @@
+{
+  "$defs": {
+    "FrozenJob": {
+      "additionalProperties": false,
+      "description": "A frozen job: a job that the engine does not make again, because a kept node comes from its nodes.",
+      "properties": {
+        "primary": {
+          "$ref": "#/$defs/NodeRef",
+          "description": "The primary node of the job."
+        },
+        "kept": {
+          "$ref": "#/$defs/NodeRef",
+          "description": "A kept node that comes from the nodes of the job."
+        }
+      },
+      "required": [
+        "primary",
+        "kept"
+      ],
+      "title": "FrozenJob",
+      "type": "object"
+    },
+    "Job": {
+      "additionalProperties": false,
+      "description": "A job: one run of a task on the nodes that the job gives it.",
+      "properties": {
+        "run": {
+          "description": "The id of the run of the job. The engine receives it.",
+          "format": "uuid",
+          "title": "Run",
+          "type": "string"
+        },
+        "job": {
+          "description": "The id of the job. The engine creates it when it makes the job.",
+          "format": "uuid",
+          "title": "Job",
+          "type": "string"
+        },
+        "step": {
+          "description": "The id of the step that the job is for.",
+          "title": "Step",
+          "type": "string"
+        },
+        "ome_zarr_version": {
+          "description": "The OME-Zarr version of the dataset. The task does not receive it.",
+          "enum": [
+            "0.5",
+            "1.0"
+          ],
+          "title": "Ome Zarr Version",
+          "type": "string"
+        },
+        "dataset": {
+          "description": "The folder of the dataset. Each node reference is relative to it.",
+          "title": "Dataset",
+          "type": "string"
+        },
+        "task": {
+          "$ref": "#/$defs/TaskRef",
+          "description": "The task that the job runs."
+        },
+        "command": {
+          "description": "The command that runs the task, from the task definition.",
+          "title": "Command",
+          "type": "string"
+        },
+        "primary": {
+          "$ref": "#/$defs/PrimaryNode",
+          "description": "The node of the primary node argument."
+        },
+        "secondary": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/NodeRef"
+              },
+              {
+                "items": {
+                  "$ref": "#/$defs/NodeRef"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "The node of each secondary node argument, by name. An optional node argument without a node is empty. A node argument that takes many nodes has a list, in the order of the paths and then of the ids.",
+          "title": "Secondary",
+          "type": "object"
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The values of the parameters of the task.",
+          "title": "Parameters",
+          "type": "object"
+        }
+      },
+      "required": [
+        "run",
+        "job",
+        "step",
+        "ome_zarr_version",
+        "dataset",
+        "task",
+        "command",
+        "primary",
+        "parameters"
+      ],
+      "title": "Job",
+      "type": "object"
+    },
+    "JobNotMade": {
+      "additionalProperties": false,
+      "description": "A job that the engine does not make, with the reason: a blocked job or a refused job.",
+      "properties": {
+        "primary": {
+          "$ref": "#/$defs/NodeRef",
+          "description": "The primary node of the job."
+        },
+        "reason": {
+          "description": "Why the engine does not make the job.",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "primary",
+        "reason"
+      ],
+      "title": "JobNotMade",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "NodeRef": {
+      "additionalProperties": false,
+      "description": "A node reference: where a node is.",
+      "properties": {
+        "path": {
+          "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
+          "title": "Path",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
+          "title": "Id"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "NodeRef",
+      "type": "object"
+    },
+    "PrimaryNode": {
+      "additionalProperties": false,
+      "description": "The node of the primary node argument, in a job and in a provenance.",
+      "properties": {
+        "name": {
+          "description": "The name of the primary node argument.",
+          "title": "Name",
+          "type": "string"
+        },
+        "node": {
+          "$ref": "#/$defs/NodeRef",
+          "description": "The node."
+        }
+      },
+      "required": [
+        "name",
+        "node"
+      ],
+      "title": "PrimaryNode",
+      "type": "object"
+    },
+    "TaskRef": {
+      "additionalProperties": false,
+      "description": "A task at one version of its task package.",
+      "properties": {
+        "package": {
+          "description": "The name of the task package.",
+          "title": "Package",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the task.",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the task package.",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "package",
+        "name",
+        "version"
+      ],
+      "title": "TaskRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A plan: what the engine gives for one step, from the workflow and the records as they are now.",
+  "properties": {
+    "step": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The id of the step. It is empty for the plan before the first step, which holds only deletes.",
+      "title": "Step"
+    },
+    "deletes": {
+      "default": [],
+      "description": "The nodes to delete, before the jobs of the plan.",
+      "items": {
+        "$ref": "#/$defs/NodeRef"
+      },
+      "title": "Deletes",
+      "type": "array"
+    },
+    "jobs": {
+      "default": [],
+      "description": "The jobs to run.",
+      "items": {
+        "$ref": "#/$defs/Job"
+      },
+      "title": "Jobs",
+      "type": "array"
+    },
+    "exist": {
+      "default": [],
+      "description": "The primary node of each job that the engine does not make, because a node with the provenance of the job exists.",
+      "items": {
+        "$ref": "#/$defs/NodeRef"
+      },
+      "title": "Exist",
+      "type": "array"
+    },
+    "frozen": {
+      "default": [],
+      "description": "The frozen jobs.",
+      "items": {
+        "$ref": "#/$defs/FrozenJob"
+      },
+      "title": "Frozen",
+      "type": "array"
+    },
+    "skipped": {
+      "default": [],
+      "description": "The primary node of each skipped job.",
+      "items": {
+        "$ref": "#/$defs/NodeRef"
+      },
+      "title": "Skipped",
+      "type": "array"
+    },
+    "blocked": {
+      "default": [],
+      "description": "The blocked jobs.",
+      "items": {
+        "$ref": "#/$defs/JobNotMade"
+      },
+      "title": "Blocked",
+      "type": "array"
+    },
+    "refused": {
+      "default": [],
+      "description": "The jobs that the engine refuses.",
+      "items": {
+        "$ref": "#/$defs/JobNotMade"
+      },
+      "title": "Refused",
+      "type": "array"
+    }
+  },
+  "title": "Plan",
+  "type": "object"
+}

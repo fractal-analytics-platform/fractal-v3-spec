@@ -33,12 +33,12 @@ file before a text uses it.
 - **External component**: a part that a task developer writes and Fractal runs: a task or
   a task package.
 - **Chapter**: one unit of the specification: its models, its document and its witness.
-  The chapters are node, task, changeset, apply, delete, workflow and selection.
+  The chapters are node, task, changeset, apply, delete, workflow, selection and run.
 - **Concept**: an object that the components handle. A concept has a schema.
 - **Server**: the service of Fractal. The server keeps the database and holds no logic of a run. The
   specification does not describe the rest of the server yet.
 - **Engine**: the part of Fractal that holds the logic of a run. The engine makes the
-  jobs. It is separate from the server.
+  jobs. It is separate from the server. The engine has two parts, the plan and the loop.
 - **Framework**: every part of Fractal that is not a task: the server, the engine, the harness and the
   system tasks.
 - **Database**: where the server keeps the records.
@@ -94,8 +94,18 @@ file before a text uses it.
 - **Predicate**: one condition of a selection on an attribute of the node record.
 - **Anchor**: the node where the walk of a `related` selection starts.
 - **Run**: one submission of the workflow for a dataset.
-- **Plan**: the jobs that the engine makes for the records as they are now. The engine
-  runs a plan, and a user writes a step.
+- **Plan**: what the engine gives for one step, from the records as they are now: the
+  nodes to delete and the jobs to run. The engine runs a plan, and a user writes a
+  step.
+- **Loop**: the part of the engine that orders a run. The loop asks for each plan and
+  starts the delete, the jobs and the apply.
+- **Valid node**: a node with a provenance that a job of the workflow gives now. A run
+  deletes a node that is not valid.
+- **Failed job**: a job that ended with an error, or that the harness refused. A failed
+  job has no job result.
+- **Frozen job**: a job that the engine does not make again and whose nodes the engine
+  does not delete, because a kept node comes from its nodes.
+- **End state**: how a run ends: complete, incomplete or stopped.
 - **Kept node**: a node that a person marks, with a reason in free text.
 - **Kept mark**: what a person writes on a node to keep it. The kept mark holds the reason.
 - **System task**: a job of Fractal itself that runs where the dataset is. The apply and the

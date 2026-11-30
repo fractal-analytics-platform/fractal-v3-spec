@@ -38,7 +38,7 @@ def delete_nodes(
         if not document.exists():
             continue
         block = json.loads(document.read_text())["attributes"].get("fractal", {})
-        if "kept" in block:
+        if block.get("kept"):
             kept.append(KeptNode(node=NodeRef(path=record.path, id=record.id), kept=block["kept"]))
 
     #    When the delete finds a kept mark, it removes no node of the list.

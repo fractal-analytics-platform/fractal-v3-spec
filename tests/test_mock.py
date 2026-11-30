@@ -8,6 +8,7 @@ from uuid import UUID, uuid4
 import pytest
 from pydantic import ValidationError
 
+from fractal_spec.models.changeset.common import JobMark
 from fractal_spec.models.changeset.v0x import FractalBlock0x, JobResult0x, TaskOutput0x
 from fractal_spec.models.changeset.v1x import (
     JobMarkTrait1x,
@@ -17,6 +18,7 @@ from fractal_spec.models.changeset.v1x import (
 )
 from fractal_spec.models.delete.common import DeleteResult
 from fractal_spec.models.node.common import NodeRef
+from fractal_spec.models.node.db import NodeRecord
 from fractal_spec.models.node.v0x import DatasetDocument0x
 from fractal_spec.models.node.v1x import (
     FRACTAL_EXTENSION_1X,
@@ -24,6 +26,7 @@ from fractal_spec.models.node.v1x import (
     FractalTrait1x,
     NodeDocument1x,
 )
+from fractal_spec.models.run.common import Plan
 from fractal_spec.models.task.common import (
     Accepts,
     Job,
@@ -34,7 +37,9 @@ from fractal_spec.models.task.common import (
     TaskInput,
     TaskRef,
 )
+from fractal_spec.models.workflow.common import Workflow
 from mock.framework.job import InvalidJob, make_job
+from mock.framework.plan import make_plan
 from mock.witnesses import (
     apply_05,
     apply_1x,
@@ -44,6 +49,8 @@ from mock.witnesses import (
     delete_1x,
     node_05,
     node_1x,
+    run_05,
+    run_1x,
     selection_05,
     selection_1x,
     task_05,
@@ -56,6 +63,7 @@ TASK = {"0.5": task_05, "1.0": task_1x}
 CHANGESET = {"0.5": changeset_05, "1.0": changeset_1x}
 APPLY = {"0.5": apply_05, "1.0": apply_1x}
 DELETE = {"0.5": delete_05, "1.0": delete_1x}
+RUN = {"0.5": run_05, "1.0": run_1x}
 SELECTION = {"0.5": selection_05, "1.0": selection_1x}
 WELL = {"0.5": "plate.zarr/A/1", "1.0": "plate/A1"}
 
@@ -345,13 +353,89 @@ def test_selection_the_same_step_finds_its_nodes_in_both_versions(tmp_path, vers
     assert nodes["label_again"].path == LABEL[version]
     # Two blocked jobs, for the images with no label. Two refused jobs, for the plate and the well.
     assert len(blocked) == 2
-    assert all(reason.startswith("label gets no node for") for reason in blocked)
+    assert all(reason.startswith("label gets no node for") for _, reason in blocked)
     assert len(refused) == 2
-    assert all("the selection gives the" in reason for reason in refused)
+    assert all("the selection gives the" in reason for _, reason in refused)
     # With no arm, the job takes the parameters of the step. With two arms, the job of the
     # first image takes the parameters of the first arm, and the other two jobs are skipped.
     assert parameters == {}
     ((nodes, parameters),) = armed
     assert (nodes["image"].path, parameters) == (IMAGE[version], {"threshold": 0.2})
     assert len(skipped) == 2
-    assert all(reason.startswith("a skip arm holds for") for reason in skipped)
+    assert all(reason.startswith("a skip arm holds for") for _, reason in skipped)
+
+
+# --- run -----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_run_a_later_run_makes_only_what_is_absent(tmp_path, version):
+    (first, second, third), states, _ = RUN[version].run(str(tmp_path))
+    assert states == ["complete", "complete", "complete"]
+    # Run 1: the nodes of convert exist, and segment makes three labels.
+    assert [(c.step, c.done, c.exist) for c in first] == [("convert", 0, 1), ("segment", 3, 0)]
+    # Run 2: the same workflow makes no job.
+    assert [(c.done, c.exist, c.deleted) for c in second] == [(0, 1, 0), (0, 3, 0)]
+    # Run 3: a changed parameter deletes the three labels and makes them again.
+    assert [(c.done, c.exist, c.deleted) for c in third] == [(0, 1, 0), (3, 0, 3)]
+    made = sorted(file.parent.name for file in (tmp_path / "dataset").rglob("*cells*/zarr.json"))
+    assert len(made) == 3
+    assert not list((tmp_path / "dataset").rglob("*nuclei*/zarr.json"))
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_run_a_kept_node_freezes_its_job(tmp_path, version):
+    _, _, plan = RUN[version].run(str(tmp_path))
+    assert Plan.model_validate_json(plan.model_dump_json()) == plan
+    (frozen,) = plan.frozen
+    assert frozen.primary == NodeRef(path=IMAGE[version])
+    assert "cells" in frozen.kept.path
+    assert len(plan.deletes) == 2
+    assert frozen.kept not in plan.deletes
+    assert [job.primary.node for job in plan.jobs] == [
+        NodeRef(path=SECOND_IMAGE[version]),
+        NodeRef(path=SECOND_IMAGE[version][:-1] + "2")
+        if version == "0.5"
+        else NodeRef(path="plate/A1/2.zarr"),
+    ]
+
+
+def test_run_the_delete_follows_the_records(tmp_path):
+    dataset, records = node_05.build(str(tmp_path / "dataset"))
+    image = records[3]
+    made_from = {"primary": {"name": "image", "node": {"path": image.path}}, "secondary": {}}
+    task = {"package": "example-tasks", "name": "segment", "version": "1.0.0"}
+    label = NodeRecord(
+        path=f"{image.path}/labels/nuclei",
+        type="label",
+        name="nuclei",
+        parent=NodeRef(path=image.path),
+        provenance={"step": "segment", "task": task, "parameters": {}, **made_from},
+        job_mark=JobMark(run=uuid4(), job=uuid4()),
+    )
+    # A table that a later step made from the label.
+    table = label.model_copy(
+        update={
+            "path": f"{image.path}/tables/nuclei",
+            "type": "table",
+            "provenance": label.provenance.model_copy(
+                update={
+                    "step": "measure",
+                    "primary": PrimaryNode(name="label", node=NodeRef(path=label.path)),
+                }
+            ),
+        }
+    )
+    records = [*records, label, table]
+    workflow = Workflow.model_validate(run_05.WORKFLOW)
+
+    # The workflow has no step measure. The plan before the first step deletes
+    # the table, and not the label.
+    before = make_plan(workflow, None, None, uuid4(), dataset, records)
+    assert before.deletes == (NodeRef(path=table.path),)
+
+    # The label has other parameters than the step asks for. The plan of
+    # segment deletes the label, and the table that a job made from it.
+    plan = make_plan(workflow, workflow.steps[1], run_05.SEGMENT, uuid4(), dataset, records)
+    assert plan.deletes == (NodeRef(path=label.path), NodeRef(path=table.path))
+    assert len(plan.jobs) == 3

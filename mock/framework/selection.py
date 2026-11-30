@@ -13,12 +13,12 @@ from fractal_spec.models.workflow.common import SkipArm, Step, WhenNodes
 
 def resolve_step(
     step: Step, definition: TaskDefinition, records: list[NodeRecord]
-) -> tuple[list[tuple[dict, dict]], list[str], list[str], list[str]]:
+) -> tuple[list[tuple[dict, dict]], list[tuple], list[tuple], list[tuple]]:
     """The jobs of ``step``: for each node that the primary selection gives, the
     nodes and the parameters of the job. The nodes are one dictionary, with one
     node for each node argument, by name, and a list for a node argument that
     takes many nodes. Then the skipped jobs, the blocked jobs and the refused
-    jobs, with one reason for each."""
+    jobs: for each one, its primary node and one reason."""
     by_place = {(record.path, record.id): record for record in records}
 
     def ancestors(node):
@@ -111,10 +111,10 @@ def resolve_step(
     jobs, skipped, blocked, refused = [], [], [], []
     for primary in gives(step.primary):
         if primary.type != definition.primary.accepts.type:
-            refused.append(
-                f"{definition.primary.name} accepts a {definition.primary.accepts.type}, "
-                f"and the selection gives the {primary.type} {primary.path}"
-            )
+            accepted = definition.primary.accepts.type
+            reason = f"{definition.primary.name} accepts a {accepted}, "
+            reason += f"and the selection gives the {primary.type} {primary.path}"
+            refused.append((primary, reason))
             continue
         nodes = {definition.primary.name: primary}
 
@@ -134,7 +134,7 @@ def resolve_step(
                     parameters = arm.parameters
                 break
         if skip:
-            skipped.append(f"a skip arm holds for {primary.path}")
+            skipped.append((primary, f"a skip arm holds for {primary.path}"))
             continue
 
         # 3. Each secondary selection gives exactly one node for the job, or a
@@ -171,9 +171,9 @@ def resolve_step(
         # 4. The engine makes the job, or the job is a blocked job, or the
         #    engine refuses the job. The other jobs of the step do not change.
         if why_refused:
-            refused.append(why_refused)
+            refused.append((primary, why_refused))
         elif why_blocked:
-            blocked.append(why_blocked)
+            blocked.append((primary, why_blocked))
         else:
             jobs.append((nodes, parameters))
     return jobs, skipped, blocked, refused

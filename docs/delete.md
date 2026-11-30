@@ -17,7 +17,8 @@ This chapter defines the system task delete and the delete result. The delete re
 each node of a list from the node that holds it, and removes its folder. The delete
 result is what one delete gives to the server.
 
-This chapter does not say which nodes a run deletes. The engine gives the list.
+This chapter does not say which nodes a run deletes. The engine gives the list, see
+[run](run.md).
 
 ## Mechanism
 
@@ -36,7 +37,7 @@ server receives the delete result.
 ### The kept nodes
 
 A run does not delete a kept node. The engine reads the kept marks in the node records,
-and decides what stays for each kept node. So the list of the delete names no kept node
+and decides what stays for each kept node, see [run](run.md). So the list of the delete names no kept node
 that the server knows.
 
 A person can also write a kept mark in the document of a node by hand. Then the node

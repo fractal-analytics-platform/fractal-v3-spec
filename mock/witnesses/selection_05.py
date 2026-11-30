@@ -136,7 +136,7 @@ def run(root: str) -> tuple[list, list[str], list[str], list, list[str]]:
                 print(f"{name}: {[one.path for one in node]}")
             else:
                 print(f"{name}: {node.path if node else 'no node'}")
-    print(f"blocked: {blocked}")
+    print(f"blocked: {[reason for _, reason in blocked]}")
 
     # 3. Without the predicate on the role, the primary selection gives the
     #    plate and the well too. The engine refuses these two jobs, and not
@@ -144,7 +144,7 @@ def run(root: str) -> tuple[list, list[str], list[str], list, list[str]]:
     wide = Step.model_validate({**STEP, "primary": {"type": "from", "steps": ["convert"]}})
     made, _, _, refused = resolve_step(wide, DEFINITION, records)
     print(f"made: {[nodes['image'].path for nodes, _ in made]}")
-    print(f"refused: {refused}")
+    print(f"refused: {[reason for _, reason in refused]}")
 
     # 4. The step with two arms. Both arms hold for the first image, and its
     #    job takes the parameters of the first arm. Only the ``skip`` arm holds
@@ -161,7 +161,7 @@ def run(root: str) -> tuple[list, list[str], list[str], list, list[str]]:
     with_arms = Step.model_validate({**STEP, "parameters": {"threshold": 0.5}, "arms": arms})
     armed, skipped, _, _ = resolve_step(with_arms, DEFINITION, records)
     print(f"made: {[(nodes['image'].path, parameters) for nodes, parameters in armed]}")
-    print(f"skipped: {skipped}")
+    print(f"skipped: {[reason for _, reason in skipped]}")
 
     return jobs, blocked, refused, armed, skipped
 
