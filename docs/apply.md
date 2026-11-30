@@ -9,32 +9,32 @@ node records of the [node](node.md) chapter.
 
 ## Purpose
 
-A task only reports a new node in a changeset (T2). After the jobs of a step end, each
-new node must be part of the dataset, so that a later step can select it. The apply does
-what the changeset asks.
+A task only reports a new node in a changeset (T2). A new node must be part of the
+dataset before a later job can select it. The apply does what the changeset asks.
 
 This chapter defines the system task apply changesets, named the apply for short, and
 the apply result. The apply is a system task: a job
 of Fractal itself that runs where the dataset is. The apply lists each new node in
-the node that holds it and makes its node record. The apply result is what the apply gives to the
-server for one step.
+the node that holds it and makes its node record. The apply result is what one apply
+gives to the server.
 
 ## Mechanism
 
-### One apply for one step
+### One apply at a time
 
-The apply runs once for a step, after every job of the step has ended. The apply is one
-process, so only one writer changes the lists and the jobs need no lock.
+The apply runs on the job results of a set of jobs, after every job of the set has
+ended. Only one apply runs at a time for a dataset. So only one writer changes the
+lists, and the jobs need no lock.
 
-The apply receives four things: the id of the run, the ids of the jobs of the step, the
+The apply receives four things: the id of the run, the ids of the jobs of the set, the
 dataset record, and the node records of the dataset. The apply reads the job result of
 each job that has one, and opens no other file of the folder of the run. A job that
 fails has no job result, so the apply does not read it. The apply reads the job results
 in the order of their primary nodes, by path and then by id.
 
-A run can stop after the jobs of a step and before the apply of the step. The job results
-of the step stay on disk, in the folder of that run. A later run starts the apply with
-the id of the run that stopped and the ids of these jobs. So a run that stops loses no
+A run can stop after the jobs of a set end and before the apply of the set. The job
+results of the set stay on disk, in the folder of that run. A later run starts the apply
+with the id of the run that stopped and the ids of these jobs. So a run that stops loses no
 job that ended.
 
 The apply opens files, so the apply runs where the dataset is, not in the server. The
@@ -58,7 +58,7 @@ For each changeset, the apply does three things.
    A label has the type `label` and the role `label`.
 
 A changeset that fails a check is refused. The apply lists nothing for it and continues
-with the next changeset, so one wrong job does not stop the step.
+with the next changeset, so one wrong job does not stop the other jobs.
 
 ### The apply result
 
