@@ -37,10 +37,14 @@ file before a text uses it.
 - **Concept**: an object that the components handle. A concept has a schema.
 - **Server**: the service of Fractal. The server keeps the database and holds no logic of a run. The
   specification does not describe the rest of the server yet.
+- **Application**: a program that takes the part of the server on one machine, with its
+  own database. The chapters say "the server" for both.
+- **Runner**: the component that starts each process where the dataset is, and reports
+  the state of each job. The specification does not describe it yet.
 - **Engine**: the part of Fractal that holds the logic of a run. The engine makes the
   jobs. It is separate from the server. The engine has two parts, the plan and the loop.
-- **Framework**: every part of Fractal that is not a task: the server, the engine, the harness and the
-  system tasks.
+- **Framework**: every part of Fractal that is not a task: the server, the engine, the runner, the
+  harness and the system tasks.
 - **Database**: where the server keeps the records.
 - **Record**: what the server keeps in the database. A record is a node record, a
   dataset record, or one of the three records of a run.

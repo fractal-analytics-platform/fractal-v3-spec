@@ -20,11 +20,13 @@ local machine and a runner for Slurm.
 | --- | --- | --- | --- |
 | **Server** | The service. Keeps the database and holds no logic of a run. | the server | [node](node.md) |
 | **Engine** | The logic of a run. The plan gives the deletes and the jobs from the workflow, the task definitions and the records. The loop orders the run. | in the server, or in another place | [task](task.md), [run](run.md) |
+| **Runner** | Starts each process where the dataset is, for a job or a system task, and reports the state of each job. One runner for each place. | in the server, or in another place | not described yet |
 | **Harness** | Runs the task of one job as a CLI, then writes what Fractal states on each new node. | one process for each job, where the dataset is | [task](task.md), [changeset](changeset.md) |
 | **System task** | A job of Fractal itself that runs where the dataset is. | one process, where the dataset is | [apply](apply.md), [delete](delete.md) |
 
 The server and the engine open no file of the dataset. The specification describes the
-server and the engine only this far.
+server only as the part that keeps the database. A local application can take this part,
+with its own database. The chapters say "the server" for both.
 
 ### The system tasks
 
@@ -53,11 +55,17 @@ is an abstraction, and it is also an interface between components.
 | concept | what it is | document |
 | --- | --- | --- |
 | **Dataset** | The nodes on disk, as valid OME-Zarr, plus additional side car files (auxiliary nodes, logs and others). The user owns it. | [node](node.md) |
-| **Database** | The records that the server keeps: one for the dataset and one for each node. | [node](node.md) |
+| **Database** | The records that the server keeps: one for the dataset, one for each node, and the records of a run. | [node](node.md), [run records](run-records.md) |
 | **Task definition** | What a task package declares about one task, for one OME-Zarr version. | [task](task.md) |
 | **Job** | One run of a task on the nodes that the job names. | [task](task.md) |
 | **Changeset** | What a task returns for one new node. | [changeset](changeset.md) |
 | **Provenance** | Where a node comes from. The harness writes it on each new node. | [changeset](changeset.md) |
+| **Kept node** | A node that a person marks. A run does not delete it, and freezes the jobs that it comes from. | [node](node.md), [run](run.md) |
+| **Workflow** | An ordered list of steps. A user writes it. | [workflow](workflow.md) |
+| **Step** | One task, its selections and its parameters. | [workflow](workflow.md) |
+| **Selection** | How a step finds the node of one node argument, from the node records. | [selection](selection.md) |
+| **Plan** | The nodes to delete and the jobs to run, for one step, from the records as they are now. | [run](run.md) |
+| **Run** | One submission of the workflow for a dataset. It makes only what is absent. | [run](run.md) |
 
 ## The documents of a run
 
@@ -76,6 +84,19 @@ model.
 | job result | harness | apply | `JobResult0x`, `JobResult1x` |
 | apply result | apply | server | `ApplyResult` |
 | delete result | delete | server | `DeleteResult` |
+
+A run goes through the steps in the order of the workflow. For each step, four things
+happen, see [run](run.md):
+
+```
+plan     engine          workflow, task definitions, records  ->  plan
+delete   system task     the nodes of the plan                ->  delete result
+jobs     harness, task   each job of the plan                 ->  job results, on disk
+apply    system task     the job results                      ->  apply result
+```
+
+The server removes node records after the delete, and adds node records after the apply.
+The next plan reads the new records.
 
 ## The principles
 
