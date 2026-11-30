@@ -174,8 +174,9 @@ A task is the code of a task developer, and Fractal runs the code as it is. Frac
 cannot stop a task that changes or deletes a file. So Fractal states a contract, checks
 what is cheap to check, and promises nothing for a task that breaks the contract.
 
-A task must do seven things:
+A task must do eight things:
 
+- create at least one node,
 - create nodes only, and not change or delete a node that exists,
 - write each new node in the OME-Zarr version of its input, in the folder that the rule
   of the version gives,

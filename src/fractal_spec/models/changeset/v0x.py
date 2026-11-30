@@ -6,6 +6,8 @@ own way. The Fractal block is what the harness writes on a new 0.x node.
 
 from typing import Literal
 
+from pydantic import Field
+
 from fractal_spec.models.base import Model
 from fractal_spec.models.changeset.common import JobMark, Provenance
 from fractal_spec.models.node.common import FractalTrait, Kept, NodeRef
@@ -33,8 +35,8 @@ class TaskOutput0x(Model):
     """The task output of a task on a 0.x dataset: the document that the task
     writes for the harness."""
 
-    changesets: tuple[Changeset0x, ...]
-    """One changeset for each new node."""
+    changesets: tuple[Changeset0x, ...] = Field(min_length=1)
+    """One changeset for each new node, and at least one."""
 
 
 class JobResult0x(Model):
@@ -47,8 +49,8 @@ class JobResult0x(Model):
     provenance: Provenance
     """The provenance that the harness wrote on each new node of the job."""
 
-    changesets: tuple[Changeset0x, ...]
-    """One changeset for each new node."""
+    changesets: tuple[Changeset0x, ...] = Field(min_length=1)
+    """One changeset for each new node, and at least one."""
 
 
 class FractalBlock0x(FractalTrait):

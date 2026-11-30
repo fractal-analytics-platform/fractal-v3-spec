@@ -7,6 +7,8 @@ node, beside the Fractal trait.
 
 from typing import Literal
 
+from pydantic import Field
+
 from fractal_spec.models.base import Model
 from fractal_spec.models.changeset.common import JobMark, Provenance
 from fractal_spec.models.node.common import FractalTrait, NodeRef, NodeType
@@ -56,8 +58,8 @@ class TaskOutput1x(Model):
     """The task output of a task on a 1.x dataset: the document that the task
     writes for the harness."""
 
-    changesets: tuple[Changeset1x, ...]
-    """One changeset for each new node."""
+    changesets: tuple[Changeset1x, ...] = Field(min_length=1)
+    """One changeset for each new node, and at least one."""
 
 
 class JobResult1x(Model):
@@ -70,8 +72,8 @@ class JobResult1x(Model):
     provenance: Provenance
     """The provenance that the harness wrote on each new node of the job."""
 
-    changesets: tuple[Changeset1x, ...]
-    """One changeset for each new node."""
+    changesets: tuple[Changeset1x, ...] = Field(min_length=1)
+    """One changeset for each new node, and at least one."""
 
 
 class ProvenanceTrait1x(Provenance):

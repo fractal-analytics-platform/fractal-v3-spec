@@ -210,10 +210,11 @@
       "description": "The provenance that the harness wrote on each new node of the job."
     },
     "changesets": {
-      "description": "One changeset for each new node.",
+      "description": "One changeset for each new node, and at least one.",
       "items": {
         "$ref": "#/$defs/Changeset0x"
       },
+      "minItems": 1,
       "title": "Changesets",
       "type": "array"
     }

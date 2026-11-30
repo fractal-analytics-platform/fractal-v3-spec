@@ -140,10 +140,11 @@
   "description": "The task output of a task on a 1.x dataset: the document that the task writes for the harness.",
   "properties": {
     "changesets": {
-      "description": "One changeset for each new node.",
+      "description": "One changeset for each new node, and at least one.",
       "items": {
         "$ref": "#/$defs/Changeset1x"
       },
+      "minItems": 1,
       "title": "Changesets",
       "type": "array"
     }

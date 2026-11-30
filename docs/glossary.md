@@ -62,7 +62,7 @@ file before a text uses it.
 - **Harness**: the process that runs the task of one job, with the command of the task.
 - **Task input**: the JSON document that the harness writes for the task of one job.
 - **Task output**: the JSON document that a task writes for the harness. It holds the
-  changesets.
+  changesets, at least one.
 - **Parameter**: one named input of a task that is not a node.
 - **Contract**: what a task must do so that Fractal can keep the dataset correct.
 - **Job**: one run of a task on the nodes that the job gives it.

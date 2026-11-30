@@ -44,6 +44,10 @@ task output holds a list of changesets, one for each new node. A changeset says 
 new node is, where the task wrote it, and which node the new node goes inside. Each
 path in a changeset is relative to the dataset.
 
+A task must return at least one changeset. The engine knows that a job ran only from a
+node with the provenance of the job. A job with no new node leaves nothing that the
+engine can compare.
+
 A task that makes a node receives, as an input, the node that the new node goes inside.
 In 1.x that node is a collection. In 0.5 it is the image of a label. So the changeset
 always names that node, and the apply finds nothing itself.
@@ -59,8 +63,9 @@ of the node fixes the folder. In 1.x the folder is free.
 
 The harness runs the command of the task and then reads the task output. The harness
 refuses a task output that does not hold the changesets of the OME-Zarr version of the
-job. The harness also refuses a changeset for a node that the task did not write. A
-refused job has no job result.
+job. The harness refuses a task output with no changeset. The harness also refuses a
+changeset for a node that the task did not write. A refused job fails, and has no job
+result.
 
 For each changeset, the harness writes the Fractal trait and the provenance on the new
 node. The provenance holds four things from the job:
