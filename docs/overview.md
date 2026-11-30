@@ -61,13 +61,14 @@ is an abstraction, and it is also an interface between components.
 
 ## The documents of a run
 
-Nine documents move between the components and the task. Each one is JSON and has a
+Ten documents move between the components and the task. Each one is JSON and has a
 model.
 
 | document | from | to | model |
 | --- | --- | --- | --- |
 | task definition | task package | engine | `TaskDefinition` |
 | records | server | engine, apply, delete | `DatasetRecord`, `NodeRecord` |
+| records of a run | engine | server | `RunRecord`, `JobRecord`, `StoredDelete` |
 | plan | engine | server | `Plan` |
 | job | engine | harness | `Job` |
 | task input | harness | task | `TaskInput` |
@@ -121,10 +122,11 @@ principles 1, 2 and 4 are quoted word for word.
 | [workflow](workflow.md) | The workflow and its steps. |
 | [selection](selection.md) | How a step finds its nodes. |
 | [run](run.md) | The plan, the valid node, the order of a run and its end. |
+| [run records](run-records.md) | What the server keeps for a run, and a run that stops. |
 | [stories](stories.md) | The stories of the team that the specification serves. |
 
 Read the glossary, then the chapters in this order: node, task, changeset, apply,
-delete, workflow, selection, run. Each one uses the one before.
+delete, workflow, selection, run, run records. Each one uses the one before.
 
 The specification is three things: the documents, the models and the schemas. The models
 are the source of every shape. The mock in `mock/` only shows that the shapes fit

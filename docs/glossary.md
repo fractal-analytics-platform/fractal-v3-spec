@@ -42,8 +42,8 @@ file before a text uses it.
 - **Framework**: every part of Fractal that is not a task: the server, the engine, the harness and the
   system tasks.
 - **Database**: where the server keeps the records.
-- **Record**: what the server keeps in the database. A record is a node record or a
-  dataset record.
+- **Record**: what the server keeps in the database. A record is a node record, a
+  dataset record, or one of the three records of a run.
 - **Node record**: the record of one node.
 - **Dataset record**: the record of one dataset: its name, its absolute folder and its
   OME-Zarr version.
@@ -106,6 +106,12 @@ file before a text uses it.
 - **Frozen job**: a job that the engine does not make again and whose nodes the engine
   does not delete, because a kept node comes from its nodes.
 - **End state**: how a run ends: complete, incomplete or stopped.
+- **Run record**: what the server knows about one run: its id, its state and the counts
+  of each step.
+- **Job record**: what the server knows about one job of a run: its ids, its state, and
+  if an apply read its job result.
+- **Stored delete**: the list of a delete, which the loop writes in the database before
+  the delete starts.
 - **Kept node**: a node that a person marks, with a reason in free text.
 - **Kept mark**: what a person writes on a node to keep it. The kept mark holds the reason.
 - **System task**: a job of Fractal itself that runs where the dataset is. The apply and the

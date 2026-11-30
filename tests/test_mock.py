@@ -27,6 +27,7 @@ from fractal_spec.models.node.v1x import (
     NodeDocument1x,
 )
 from fractal_spec.models.run.common import Plan
+from fractal_spec.models.run.db import RunRecord
 from fractal_spec.models.task.common import (
     Accepts,
     Job,
@@ -51,6 +52,8 @@ from mock.witnesses import (
     node_1x,
     run_05,
     run_1x,
+    run_records_05,
+    run_records_1x,
     selection_05,
     selection_1x,
     task_05,
@@ -64,6 +67,7 @@ CHANGESET = {"0.5": changeset_05, "1.0": changeset_1x}
 APPLY = {"0.5": apply_05, "1.0": apply_1x}
 DELETE = {"0.5": delete_05, "1.0": delete_1x}
 RUN = {"0.5": run_05, "1.0": run_1x}
+RUN_RECORDS = {"0.5": run_records_05, "1.0": run_records_1x}
 SELECTION = {"0.5": selection_05, "1.0": selection_1x}
 WELL = {"0.5": "plate.zarr/A/1", "1.0": "plate/A1"}
 
@@ -370,8 +374,9 @@ def test_selection_the_same_step_finds_its_nodes_in_both_versions(tmp_path, vers
 
 @pytest.mark.parametrize("version", VERSIONS)
 def test_run_a_later_run_makes_only_what_is_absent(tmp_path, version):
-    (first, second, third), states, _ = RUN[version].run(str(tmp_path))
-    assert states == ["complete", "complete", "complete"]
+    runs, _ = RUN[version].run(str(tmp_path))
+    assert [run.state for run in runs] == ["complete", "complete", "complete"]
+    first, second, third = [run.counts for run in runs]
     # Run 1: the nodes of convert exist, and segment makes three labels.
     assert [(c.step, c.done, c.exist) for c in first] == [("convert", 0, 1), ("segment", 3, 0)]
     # Run 2: the same workflow makes no job.
@@ -385,7 +390,7 @@ def test_run_a_later_run_makes_only_what_is_absent(tmp_path, version):
 
 @pytest.mark.parametrize("version", VERSIONS)
 def test_run_a_kept_node_freezes_its_job(tmp_path, version):
-    _, _, plan = RUN[version].run(str(tmp_path))
+    _, plan = RUN[version].run(str(tmp_path))
     assert Plan.model_validate_json(plan.model_dump_json()) == plan
     (frozen,) = plan.frozen
     assert frozen.primary == NodeRef(path=IMAGE[version])
@@ -439,3 +444,26 @@ def test_run_the_delete_follows_the_records(tmp_path):
     plan = make_plan(workflow, workflow.steps[1], run_05.SEGMENT, uuid4(), dataset, records)
     assert plan.deletes == (NodeRef(path=label.path), NodeRef(path=table.path))
     assert len(plan.jobs) == 3
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_run_records_a_run_that_stops_loses_no_job_and_no_delete(tmp_path, version):
+    db, (first, second, third, fourth), refused = RUN_RECORDS[version].run(str(tmp_path))
+    assert refused == "a run is active for the dataset"
+    assert [run.state for run in db["runs"].values()] == [
+        "stopped",
+        "complete",
+        "stopped",
+        "complete",
+    ]
+    # Run 2 made no job: the apply read the three job results of run 1.
+    assert (second.counts[1].done, second.counts[1].exist) == (0, 3)
+    of_first = [job for job in db["jobs"].values() if job.run == first.run]
+    assert [(job.state, job.applied) for job in of_first] == [("done", True)] * 3
+    # Run 4 finished the stored delete of run 3, then made the three labels again.
+    assert db["delete"] is None
+    assert (fourth.counts[1].done, fourth.counts[1].exist) == (3, 0)
+    labels = [record for record in db["nodes"] if record.fractal.role == "label"]
+    assert {record.job_mark.run for record in labels} == {fourth.run}
+    for record in [first, second, third, fourth]:
+        assert RunRecord.model_validate_json(record.model_dump_json()) == record

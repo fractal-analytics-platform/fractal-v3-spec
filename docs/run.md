@@ -17,7 +17,8 @@ end of a run, no node must have a provenance that the workflow does not ask for
 (principle 3).
 
 This chapter defines the plan, the valid node, the frozen job, the order of a run and
-the end of a run. This chapter does not describe how the loop keeps the state of a run.
+the end of a run. The [records of a run](run-records.md) are what the loop reads and
+writes in the database.
 
 ## Mechanism
 

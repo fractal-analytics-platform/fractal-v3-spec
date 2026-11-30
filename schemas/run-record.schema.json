@@ -1,0 +1,119 @@
+{
+  "$defs": {
+    "StepCounts": {
+      "additionalProperties": false,
+      "description": "The counts of one step in one run.",
+      "properties": {
+        "step": {
+          "description": "The id of the step.",
+          "title": "Step",
+          "type": "string"
+        },
+        "deleted": {
+          "description": "The nodes that the delete removed for the plan of the step.",
+          "minimum": 0,
+          "title": "Deleted",
+          "type": "integer"
+        },
+        "done": {
+          "description": "The jobs that ran and have a job result.",
+          "minimum": 0,
+          "title": "Done",
+          "type": "integer"
+        },
+        "failed": {
+          "description": "The failed jobs.",
+          "minimum": 0,
+          "title": "Failed",
+          "type": "integer"
+        },
+        "exist": {
+          "description": "The jobs that the engine did not make, because their nodes exist.",
+          "minimum": 0,
+          "title": "Exist",
+          "type": "integer"
+        },
+        "frozen": {
+          "description": "The frozen jobs.",
+          "minimum": 0,
+          "title": "Frozen",
+          "type": "integer"
+        },
+        "skipped": {
+          "description": "The skipped jobs.",
+          "minimum": 0,
+          "title": "Skipped",
+          "type": "integer"
+        },
+        "blocked": {
+          "description": "The blocked jobs.",
+          "minimum": 0,
+          "title": "Blocked",
+          "type": "integer"
+        },
+        "refused": {
+          "description": "The jobs that the engine refused.",
+          "minimum": 0,
+          "title": "Refused",
+          "type": "integer"
+        },
+        "refused_changesets": {
+          "description": "The changesets that the apply refused.",
+          "minimum": 0,
+          "title": "Refused Changesets",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "step",
+        "deleted",
+        "done",
+        "failed",
+        "exist",
+        "frozen",
+        "skipped",
+        "blocked",
+        "refused",
+        "refused_changesets"
+      ],
+      "title": "StepCounts",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A run record: what the server knows about one run.",
+  "properties": {
+    "run": {
+      "description": "The id of the run.",
+      "format": "uuid",
+      "title": "Run",
+      "type": "string"
+    },
+    "state": {
+      "description": "``active`` while the run is not over, and then the end state.",
+      "enum": [
+        "active",
+        "complete",
+        "incomplete",
+        "stopped"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "counts": {
+      "default": [],
+      "description": "The counts of each step that the run reached.",
+      "items": {
+        "$ref": "#/$defs/StepCounts"
+      },
+      "title": "Counts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run",
+    "state"
+  ],
+  "title": "RunRecord",
+  "type": "object"
+}

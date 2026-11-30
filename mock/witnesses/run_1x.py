@@ -21,14 +21,12 @@ import shutil
 from pathlib import Path
 from uuid import uuid4
 
-from fractal_spec.models.node.common import Kept, NodeRef
-from fractal_spec.models.node.db import DatasetRecord, NodeRecord
-from fractal_spec.models.run.common import Plan, StepCounts
+from fractal_spec.models.node.common import Kept
+from fractal_spec.models.run.common import Plan
+from fractal_spec.models.run.db import RunRecord
 from fractal_spec.models.task.common import Accepts, PrimaryArgument, TaskDefinition
 from fractal_spec.models.workflow.common import Workflow
-from mock.framework.apply_1x import apply_step
-from mock.framework.delete_1x import delete_nodes
-from mock.framework.harness_1x import InvalidResult, TaskFailed, run_job
+from mock.framework.loop_1x import run_workflow
 from mock.framework.plan import make_plan
 from mock.tasks.segment_1x import DEFINITION as SEGMENT
 from mock.witnesses.node_1x import build
@@ -83,89 +81,33 @@ WORKFLOW = {
 }
 
 
-def one_run(
-    workflow: Workflow, dataset: DatasetRecord, records: list[NodeRecord], work: str
-) -> tuple[list[NodeRecord], list[StepCounts], str]:
-    """One run of ``workflow``, in the order of ``docs/run.md``. Return the node
-    records after the run, the counts of each step, and the end state."""
-    run_id = uuid4()
-    counts = []
-
-    # The plan before the first step, then one plan for each step, in the order
-    # of the workflow.
-    for step in [None, *workflow.steps]:
-        # 1. The plan, from the records as they are now.
-        definition = DEFINITIONS[step.task.name] if step else None
-        plan = make_plan(workflow, step, definition, run_id, dataset, records)
-
-        # 2. The delete. Then the server removes the node record of each
-        #    removed node. Here no kept mark is on disk only.
-        removed = []
-        if plan.deletes:
-            removed = delete_nodes(dataset, records, list(plan.deletes)).removed
-            records = [r for r in records if NodeRef(path=r.path, id=r.id) not in removed]
-
-        # 3. The jobs. A failed job does not stop the other jobs.
-        failed = 0
-        for job in plan.jobs:
-            try:
-                run_job(job, work)
-            except (TaskFailed, InvalidResult):
-                failed += 1
-
-        # 4. The apply, on the job results of these jobs. Then the server adds
-        #    the new node records.
-        applied = apply_step(dataset, records, run_id, [job.job for job in plan.jobs])
-        records = [*records, *applied.records]
-
-        # 5. The counts of the step.
-        if step is not None:
-            counts.append(
-                StepCounts(
-                    step=step.id,
-                    deleted=len(removed),
-                    done=len(plan.jobs) - failed,
-                    failed=failed,
-                    exist=len(plan.exist),
-                    frozen=len(plan.frozen),
-                    skipped=len(plan.skipped),
-                    blocked=len(plan.blocked),
-                    refused=len(plan.refused),
-                    refused_changesets=len(applied.refused),
-                )
-            )
-
-    # The run is complete when no job is failed, blocked or refused, and the
-    # apply refused no changeset.
-    wrong = sum(c.failed + c.blocked + c.refused + c.refused_changesets for c in counts)
-    state = "complete" if wrong == 0 else "incomplete"
-    for c in counts:
+def show(run: RunRecord) -> None:
+    for c in run.counts:
         print(f"  {c.step}: {c.deleted} deleted, {c.done} done, {c.exist} exist")
-    print(f"  the run is {state}")
-    return records, counts, state
+    print(f"  the run is {run.state}")
 
 
-def run(root: str) -> tuple[list[list[StepCounts]], list[str], Plan]:
+def run(root: str) -> tuple[list[RunRecord], Plan]:
     """Write the dataset of the node witness in ``<root>/dataset`` and run the
-    workflow three times. Return the counts and the end state of each run, and
-    the plan of ``segment`` with a kept label."""
+    workflow three times, with the loop of the mock. Return the three run
+    records, and the plan of ``segment`` with a kept label."""
     dataset, records = build(f"{root}/dataset")
     work = f"{root}/work"
-    all_counts, states = [], []
+    # The database of the server, in memory. See ``mock/framework/loop_1x.py``.
+    db = {"nodes": records, "runs": {}, "jobs": {}, "delete": None}
+    runs = []
 
     # 1. The first run. The nodes of ``convert`` exist, so the engine makes no
     #    job for it. The engine makes one job of ``segment`` for each image.
     print("run 1")
-    records, counts, state = one_run(Workflow.model_validate(WORKFLOW), dataset, records, work)
-    all_counts.append(counts)
-    states.append(state)
+    runs.append(run_workflow(Workflow.model_validate(WORKFLOW), DEFINITIONS, dataset, db, work))
+    show(runs[-1])
 
     # 2. The second run, with the same workflow. Every node exists, so the
     #    engine makes no job.
     print("run 2, the same workflow")
-    records, counts, state = one_run(Workflow.model_validate(WORKFLOW), dataset, records, work)
-    all_counts.append(counts)
-    states.append(state)
+    runs.append(run_workflow(Workflow.model_validate(WORKFLOW), DEFINITIONS, dataset, db, work))
+    show(runs[-1])
 
     # 3. The user changes a parameter of ``segment``. No job that the workflow
     #    asks for gives the provenance of the three labels. The run deletes
@@ -173,12 +115,12 @@ def run(root: str) -> tuple[list[list[StepCounts]], list[str], Plan]:
     changed = json.loads(json.dumps(WORKFLOW))
     changed["steps"][1]["parameters"] = {"label_name": "cells"}
     print("run 3, with label_name = cells")
-    records, counts, state = one_run(Workflow.model_validate(changed), dataset, records, work)
-    all_counts.append(counts)
-    states.append(state)
+    runs.append(run_workflow(Workflow.model_validate(changed), DEFINITIONS, dataset, db, work))
+    show(runs[-1])
 
     # 4. A person keeps the label of the first image. The mark is in the
     #    document of the label and in its node record.
+    records = db["nodes"]
     label = next(record for record in records if record.name == "cells")
     file = Path(dataset.folder) / label.path / "zarr.json"
     document = json.loads(file.read_text())
@@ -200,7 +142,7 @@ def run(root: str) -> tuple[list[list[StepCounts]], list[str], Plan]:
     print(f"  jobs: {[job.primary.node.path for job in plan.jobs]}")
     print(f"  frozen: {[(job.primary.path, job.kept.path) for job in plan.frozen]}")
 
-    return all_counts, states, plan
+    return runs, plan
 
 
 if __name__ == "__main__":
