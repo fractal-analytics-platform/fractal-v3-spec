@@ -32,6 +32,11 @@ each job that has one, and opens no other file of the folder of the run. A job t
 fails has no job result, so the apply does not read it. The apply reads the job results
 in the order of their primary nodes, by path and then by id.
 
+A run can stop after the jobs of a step and before the apply of the step. The job results
+of the step stay on disk, in the folder of that run. A later run starts the apply with
+the id of the run that stopped and the ids of these jobs. So a run that stops loses no
+job that ended.
+
 The apply opens files, so the apply runs where the dataset is, not in the server. The
 server receives the apply result.
 
