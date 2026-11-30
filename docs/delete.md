@@ -1,0 +1,112 @@
+# Delete
+
+| module | where the shape exists | shapes | schema |
+| --- | --- | --- | --- |
+| [`common.py`](../src/fractal_spec/models/delete/common.py) | every version | `DeleteResult`, `KeptNode` | [`delete-result`](../schemas/delete-result.schema.json) |
+
+The delete removes nodes that the [apply](apply.md) listed, and reads the kept mark of
+the [node](node.md) chapter on disk.
+
+## Purpose
+
+At the end of a run, no node has a provenance that the workflow does not ask for
+(principle 3). A task only creates nodes (principle 7). So Fractal itself must remove a
+node that the workflow no longer asks for.
+
+This chapter defines the system task delete and the delete result. The delete removes
+each node of a list from the node that holds it, and removes its folder. The delete
+result is what one delete gives to the server.
+
+This chapter does not say which nodes a run deletes. The engine gives the list.
+
+## Mechanism
+
+### One delete at a time
+
+Only the delete removes a node. A task and the harness remove nothing, so one part of
+Fractal knows every node that is gone.
+
+The delete receives three things: the dataset record, the node records of the dataset,
+and the node references of the nodes to delete. The delete runs when no job and no
+apply runs on the dataset. So only one writer changes the lists.
+
+The delete opens files, so the delete runs where the dataset is, not in the server. The
+server receives the delete result.
+
+### The kept nodes
+
+A run does not delete a kept node. The engine reads the kept marks in the node records,
+and decides what stays for each kept node. So the list of the delete names no kept node
+that the server knows.
+
+A person can also write a kept mark in the document of a node by hand. Then the node
+record does not have the kept mark until a sync. A sync is the operation that makes the
+records agree with the disk. This specification does not describe the sync yet. Without
+a sync, only the delete can find the kept mark.
+
+So before the delete removes a node, the delete reads the document of each node of the
+list and of each node inside it. The node records name the nodes inside, so the delete
+searches no folder.
+
+When the delete finds a kept mark, the delete removes no node of the list. The engine
+made the list without the kept mark, so the list can name nodes that must stay. The
+delete result names each kept node that the delete found. The server writes each kept
+mark in its node record, and the engine makes a new list.
+
+### One node
+
+For each node that the delete removes, the delete does two things.
+
+1. **List.** The delete removes the node from the list of the node that holds it. The
+   delete writes on that node only.
+2. **Folder.** The delete removes the folder of the node, with the nodes inside it.
+
+The list comes first. So when a delete stops in the middle, no list names a node that
+is gone. The data that stays is data that no document names.
+
+The delete does nothing for a node that is gone already. So the delete can run again
+with the same list. The disk does not change, and the delete result is the same.
+
+### The delete result
+
+The delete result has two lists: the nodes that the delete removed, and the kept nodes
+that the delete found. When the second list has a node, the first list is empty. The
+delete result has no absolute folder.
+
+```json
+{
+  "removed": [],
+  "kept": [
+    {
+      "node": {"path": "plate.zarr/A/1/0/labels/nuclei"},
+      "kept": {"reason": "corrected by hand"}
+    }
+  ]
+}
+```
+
+The server removes the node record of each removed node.
+
+### OME-Zarr 0.5
+
+0.x lists each role in its own way, so the delete has one rule for each role. The list
+of rules is closed. The specification has one rule so far, for a label. The delete
+removes the name of the label from the group `<image>/labels`, and then removes the
+folder `<image>/labels/<name>`.
+
+### OME-Zarr 1.x
+
+1.x lists every node in the same way, so the delete has one rule for every node. The
+delete removes the entry that names the node from the `nodes` of the collection that
+holds it. Then the delete removes the folder of the node.
+
+## Witness
+
+[`mock/witnesses/delete_05.py`](../mock/witnesses/delete_05.py) and
+[`mock/witnesses/delete_1x.py`](../mock/witnesses/delete_1x.py), one script for each
+OME-Zarr version.
+
+```
+uv run python -m mock.witnesses.delete_05
+uv run python -m mock.witnesses.delete_1x
+```

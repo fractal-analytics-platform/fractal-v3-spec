@@ -21,19 +21,20 @@ local machine and a runner for Slurm.
 | **Server** | The service. Keeps the database and holds no logic of a run. | the server | [node](node.md) |
 | **Engine** | The logic of a run. Makes the jobs from the task definitions and the records. | in the server, or in another place | [task](task.md) |
 | **Harness** | Runs the task of one job as a CLI, then writes what Fractal states on each new node. | one process for each job, where the dataset is | [task](task.md), [changeset](changeset.md) |
-| **System task** | A job of Fractal itself that runs where the dataset is. | one process, where the dataset is | [apply](apply.md) |
+| **System task** | A job of Fractal itself that runs where the dataset is. | one process, where the dataset is | [apply](apply.md), [delete](delete.md) |
 
 The server and the engine open no file of the dataset. The specification describes the
 server and the engine only this far.
 
 ### The system tasks
 
-The specification describes one system task so far: apply changesets. The documents name
-it the apply, for short.
+The specification describes two system tasks so far: apply changesets and delete. The
+documents name the first one the apply, for short.
 
 | system task | what it does | when it runs |
 | --- | --- | --- |
 | **Apply changesets** | Lists each new node in the node that holds it, and makes its node record. See [apply](apply.md). | after the jobs that it applies, one apply at a time for a dataset |
+| **Delete** | Removes each node of a list from the node that holds it, and removes its folder. Removes nothing when it finds a kept mark. See [delete](delete.md). | when no job and no apply runs on the dataset |
 
 ## The external components
 
@@ -60,18 +61,19 @@ is an abstraction, and it is also an interface between components.
 
 ## The documents of a run
 
-Seven documents move between the components and the task. Each one is JSON and has a
+Eight documents move between the components and the task. Each one is JSON and has a
 model.
 
 | document | from | to | model |
 | --- | --- | --- | --- |
 | task definition | task package | engine | `TaskDefinition` |
-| records | server | engine, apply | `DatasetRecord`, `NodeRecord` |
+| records | server | engine, apply, delete | `DatasetRecord`, `NodeRecord` |
 | job | engine | harness | `Job` |
 | task input | harness | task | `TaskInput` |
 | task output | task | harness | `TaskOutput0x`, `TaskOutput1x` |
 | job result | harness | apply | `JobResult0x`, `JobResult1x` |
 | apply result | apply | server | `ApplyResult` |
+| delete result | delete | server | `DeleteResult` |
 
 ## The principles
 
@@ -114,12 +116,13 @@ principles 1, 2 and 4 are quoted word for word.
 | [task](task.md) | What a task declares, the job, and what a task receives. |
 | [changeset](changeset.md) | What a task returns, the provenance and the job result. |
 | [apply](apply.md) | How a new node becomes part of the dataset. |
+| [delete](delete.md) | How Fractal removes a node, and the kept mark on disk. |
 | [workflow](workflow.md) | The workflow and its steps. |
 | [selection](selection.md) | How a step finds its nodes. |
 | [stories](stories.md) | The stories of the team that the specification serves. |
 
 Read the glossary, then the chapters in this order: node, task, changeset, apply,
-workflow, selection. Each one uses the one before.
+delete, workflow, selection. Each one uses the one before.
 
 The specification is three things: the documents, the models and the schemas. The models
 are the source of every shape. The mock in `mock/` only shows that the shapes fit

@@ -6,6 +6,7 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
+from pydantic import ValidationError
 
 from fractal_spec.models.changeset.v0x import FractalBlock0x, JobResult0x, TaskOutput0x
 from fractal_spec.models.changeset.v1x import (
@@ -14,6 +15,7 @@ from fractal_spec.models.changeset.v1x import (
     ProvenanceTrait1x,
     TaskOutput1x,
 )
+from fractal_spec.models.delete.common import DeleteResult
 from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.v0x import DatasetDocument0x
 from fractal_spec.models.node.v1x import (
@@ -38,6 +40,8 @@ from mock.witnesses import (
     apply_1x,
     changeset_05,
     changeset_1x,
+    delete_05,
+    delete_1x,
     node_05,
     node_1x,
     selection_05,
@@ -51,6 +55,7 @@ NODE = {"0.5": node_05, "1.0": node_1x}
 TASK = {"0.5": task_05, "1.0": task_1x}
 CHANGESET = {"0.5": changeset_05, "1.0": changeset_1x}
 APPLY = {"0.5": apply_05, "1.0": apply_1x}
+DELETE = {"0.5": delete_05, "1.0": delete_1x}
 SELECTION = {"0.5": selection_05, "1.0": selection_1x}
 WELL = {"0.5": "plate.zarr/A/1", "1.0": "plate/A1"}
 
@@ -296,6 +301,33 @@ def test_apply_a_second_apply_with_the_same_records_changes_nothing(tmp_path, ve
     second = apply_step(dataset, records, UUID(run.name), jobs)
     assert second == first
     assert list_file.read_text() == before
+
+
+# --- delete --------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_delete_a_kept_mark_on_disk_stops_the_delete(tmp_path, version):
+    _, label, (first, _, _) = DELETE[version].run(str(tmp_path))
+    assert first.removed == ()
+    (kept,) = first.kept
+    assert (kept.node, kept.kept.reason) == (NodeRef(path=label.path), "corrected by hand")
+    with pytest.raises(ValidationError, match="removes no node"):
+        DeleteResult(removed=[kept.node], kept=[kept])
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_delete_the_node_leaves_its_list_and_its_folder(tmp_path, version):
+    dataset, label, (_, second, third) = DELETE[version].run(str(tmp_path))
+    assert second.removed == (NodeRef(path=LABEL[version]),)
+    assert not (Path(dataset.folder) / label.path).exists()
+    if version == "0.5":
+        labels = read(Path(dataset.folder) / IMAGE[version] / "labels" / "zarr.json")
+        assert labels["attributes"]["ome"]["labels"] == []
+    else:
+        well = read(Path(dataset.folder) / INSIDE[version] / "collection.json")
+        assert [entry["name"] for entry in well["ome"]["nodes"]] == ["0", "1", "2"]
+    assert third == second
 
 
 # --- selection -----------------------------------------------------------------

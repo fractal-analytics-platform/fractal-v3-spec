@@ -33,7 +33,7 @@ file before a text uses it.
 - **External component**: a part that a task developer writes and Fractal runs: a task or
   a task package.
 - **Chapter**: one unit of the specification: its models, its document and its witness.
-  The chapters are node, task, changeset, apply, workflow and selection.
+  The chapters are node, task, changeset, apply, delete, workflow and selection.
 - **Concept**: an object that the components handle. A concept has a schema.
 - **Server**: the service of Fractal. The server keeps the database and holds no logic of a run. The
   specification does not describe the rest of the server yet.
@@ -98,13 +98,19 @@ file before a text uses it.
   runs a plan, and a user writes a step.
 - **Kept node**: a node that a person marks, with a reason in free text.
 - **Kept mark**: what a person writes on a node to keep it. The kept mark holds the reason.
-- **System task**: a job of Fractal itself that runs where the dataset is. The apply is a
-  system task.
+- **System task**: a job of Fractal itself that runs where the dataset is. The apply and the
+  delete are system tasks.
 - **Apply**: short for apply changesets, the system task that applies the changesets of a
   set of jobs. It lists the new nodes and makes their node records, from the job results.
 - **Apply result**: what one apply gives to the server: the new node records and the
   refusals.
 - **Refusal**: one changeset that the apply did not accept, with the reason.
+- **Delete**: the system task that removes nodes. It removes each node from the list of
+  the node that holds it, and removes its folder.
+- **Delete result**: what one delete gives to the server: the nodes that it removed, or
+  the kept nodes that it found on disk.
+- **Sync**: the operation that makes the records agree with the disk. The specification
+  does not describe it yet.
 - **Witness**: a script in `mock/witnesses/` that shows a chapter at work, for one OME-Zarr
   version.
 - **0.x**: an OME-Zarr version before 1.0. Today the specification covers 0.5.

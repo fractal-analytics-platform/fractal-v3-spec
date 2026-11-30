@@ -16,6 +16,7 @@ from fractal_spec.models.changeset.v1x import (
     ProvenanceTrait1x,
     TaskOutput1x,
 )
+from fractal_spec.models.delete.common import DeleteResult
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
 from fractal_spec.models.node.v0x import DatasetDocument0x
 from fractal_spec.models.node.v1x import (
@@ -44,6 +45,7 @@ SCHEMAS = {
     "job-result-1x": JobResult1x,
     "fractal-block-0x": FractalBlock0x,
     "apply-result": ApplyResult,
+    "delete-result": DeleteResult,
     "provenance-trait-1x": ProvenanceTrait1x,
     "job-mark-trait-1x": JobMarkTrait1x,
     "workflow": Workflow,
