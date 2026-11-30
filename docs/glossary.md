@@ -82,7 +82,8 @@ file before a text uses it.
 - **Job result**: the document that the harness gives for one job: the job mark, the
   provenance and the changesets.
 - **Workflow**: an ordered list of steps.
-- **Step**: one task in a workflow, and the jobs that run it.
+- **Step**: one entry of a workflow: a task, its selections and its parameters. A user
+  writes the step.
 - **Arm**: a condition on the primary node of a job, with values of the parameters or
   `skip`. A step can have an ordered list of arms.
 - **Skipped job**: a job that the engine does not make, because a `skip` arm holds for
@@ -93,14 +94,16 @@ file before a text uses it.
 - **Predicate**: one condition of a selection on an attribute of the node record.
 - **Anchor**: the node where the walk of a `related` selection starts.
 - **Run**: one submission of the workflow for a dataset.
+- **Plan**: the jobs that the engine makes for the records as they are now. The engine
+  runs a plan, and a user writes a step.
 - **Kept node**: a node that a person marks, with a reason in free text.
 - **Kept mark**: what a person writes on a node to keep it. The kept mark holds the reason.
 - **System task**: a job of Fractal itself that runs where the dataset is. The apply is a
   system task.
 - **Apply**: short for apply changesets, the system task that applies the changesets of a
-  step. It lists the new nodes and makes their node records, from the job results.
-- **Apply result**: what the apply gives to the server for one step: the new node records
-  and the refusals.
+  set of jobs. It lists the new nodes and makes their node records, from the job results.
+- **Apply result**: what one apply gives to the server: the new node records and the
+  refusals.
 - **Refusal**: one changeset that the apply did not accept, with the reason.
 - **Witness**: a script in `mock/witnesses/` that shows a chapter at work, for one OME-Zarr
   version.

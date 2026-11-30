@@ -33,7 +33,7 @@ it the apply, for short.
 
 | system task | what it does | when it runs |
 | --- | --- | --- |
-| **Apply changesets** | Lists each new node of a step in the node that holds it, and makes its node record. See [apply](apply.md). | once for each step, after its jobs |
+| **Apply changesets** | Lists each new node in the node that holds it, and makes its node record. See [apply](apply.md). | after the jobs that it applies, one apply at a time for a dataset |
 
 ## The external components
 
