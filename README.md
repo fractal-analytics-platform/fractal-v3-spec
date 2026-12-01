@@ -38,8 +38,8 @@ The order of the work. A chapter is ticked when its models and its document exis
 - [x] `apply`: the rules of each version, the lists, the node records
 - [x] `workflow`: the workflow and its steps
 - [x] `selection`: how a step selects its nodes
-- [x] `run`: the plan, the valid node, the frozen job, the order and the end of a run,
-  and the records of a run
+- [x] `run`: the plan, the valid node, the frozen job, the order, the preview and the
+  end of a run, and the records of a run
 - [x] `delete`: the removal of nodes, and the kept mark on disk
 - [ ] the tools of the task author
 - [ ] the runner

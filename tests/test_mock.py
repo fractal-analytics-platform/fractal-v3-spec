@@ -8,7 +8,7 @@ from uuid import UUID, uuid4
 import pytest
 from pydantic import ValidationError
 
-from fractal_spec.models.changeset.common import JobMark
+from fractal_spec.models.changeset.common import JobMark, Provenance
 from fractal_spec.models.changeset.v0x import FractalBlock0x, JobResult0x, TaskOutput0x
 from fractal_spec.models.changeset.v1x import (
     JobMarkTrait1x,
@@ -17,7 +17,7 @@ from fractal_spec.models.changeset.v1x import (
     TaskOutput1x,
 )
 from fractal_spec.models.delete.common import DeleteResult
-from fractal_spec.models.node.common import NodeRef
+from fractal_spec.models.node.common import Kept, NodeRef
 from fractal_spec.models.node.db import NodeRecord
 from fractal_spec.models.node.v0x import DatasetDocument0x
 from fractal_spec.models.node.v1x import (
@@ -26,7 +26,7 @@ from fractal_spec.models.node.v1x import (
     FractalTrait1x,
     NodeDocument1x,
 )
-from fractal_spec.models.run.common import Plan
+from fractal_spec.models.run.common import Plan, Preview, StepPreview
 from fractal_spec.models.run.db import RunRecord
 from fractal_spec.models.task.common import (
     Accepts,
@@ -41,6 +41,7 @@ from fractal_spec.models.task.common import (
 from fractal_spec.models.workflow.common import Workflow
 from mock.framework.job import InvalidJob, make_job
 from mock.framework.plan import make_plan
+from mock.framework.preview import make_preview
 from mock.witnesses import (
     apply_05,
     apply_1x,
@@ -374,7 +375,7 @@ def test_selection_the_same_step_finds_its_nodes_in_both_versions(tmp_path, vers
 
 @pytest.mark.parametrize("version", VERSIONS)
 def test_run_a_later_run_makes_only_what_is_absent(tmp_path, version):
-    runs, _ = RUN[version].run(str(tmp_path))
+    runs, _, _ = RUN[version].run(str(tmp_path))
     assert [run.state for run in runs] == ["complete", "complete", "complete"]
     first, second, third = [run.counts for run in runs]
     # Run 1: the nodes of convert exist, and segment makes three labels.
@@ -390,7 +391,7 @@ def test_run_a_later_run_makes_only_what_is_absent(tmp_path, version):
 
 @pytest.mark.parametrize("version", VERSIONS)
 def test_run_a_kept_node_freezes_its_job(tmp_path, version):
-    _, plan = RUN[version].run(str(tmp_path))
+    _, plan, _ = RUN[version].run(str(tmp_path))
     assert Plan.model_validate_json(plan.model_dump_json()) == plan
     (frozen,) = plan.frozen
     assert frozen.primary == NodeRef(path=IMAGE[version])
@@ -444,6 +445,71 @@ def test_run_the_delete_follows_the_records(tmp_path):
     plan = make_plan(workflow, workflow.steps[1], run_05.SEGMENT, uuid4(), dataset, records)
     assert plan.deletes == (NodeRef(path=label.path), NodeRef(path=table.path))
     assert len(plan.jobs) == 3
+
+    # The preview says the same before a run. The job of the label runs again.
+    # The table has no job after its delete.
+    preview = make_preview(workflow, run_05.DEFINITIONS, dataset, records)
+    assert preview.steps == (
+        StepPreview(step="measure", deleted=[NodeRef(path=table.path)]),
+        StepPreview(step="segment", made_again=[NodeRef(path=label.path)]),
+    )
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_run_the_preview_names_the_frozen_job(tmp_path, version):
+    _, plan, preview = RUN[version].run(str(tmp_path))
+    assert Preview.model_validate_json(preview.model_dump_json()) == preview
+    (part,) = preview.steps
+    assert part.step == "segment"
+    assert part.frozen == plan.frozen
+    assert part.made_again == plan.deletes
+    assert part.deleted == () and part.at_most == ()
+
+
+def test_run_the_preview_names_the_deletes_at_most(tmp_path):
+    dataset, records = node_05.build(str(tmp_path / "dataset"))
+    steps = [*run_05.WORKFLOW["steps"], selection_05.STEP]
+    workflow = Workflow.model_validate({"steps": steps})
+    definitions = {**run_05.DEFINITIONS, "measure": selection_05.DEFINITION}
+
+    # The label of the first image, with the provenance that the workflow asks
+    # for. The other two images have no label: their jobs failed.
+    plan = make_plan(workflow, workflow.steps[1], run_05.SEGMENT, uuid4(), dataset, records)
+    job = plan.jobs[0]
+    image = job.primary.node
+    label = NodeRecord(
+        path=f"{image.path}/labels/nuclei",
+        type="label",
+        name="nuclei",
+        parent=image,
+        provenance=Provenance(**job.model_dump(include=set(Provenance.model_fields))),
+        job_mark=JobMark(run=uuid4(), job=uuid4()),
+    )
+    records = [*records, label]
+
+    # The table that measure made for the first image. The node argument
+    # ``labels`` takes every label under the well: one label today.
+    plan = make_plan(workflow, workflow.steps[2], definitions["measure"], uuid4(), dataset, records)
+    (job,) = plan.jobs
+    table = label.model_copy(
+        update={
+            "path": f"{image.path}/tables/nuclei",
+            "type": "table",
+            "provenance": Provenance(**job.model_dump(include=set(Provenance.model_fields))),
+        }
+    )
+    records = [*records, table]
+
+    # A run makes the two absent labels. Then ``labels`` gives three labels,
+    # and the table is no longer valid. The preview cannot know which labels
+    # appear, so the table is a delete at most.
+    preview = make_preview(workflow, definitions, dataset, records)
+    assert preview.steps == (StepPreview(step="measure", at_most=[NodeRef(path=table.path)]),)
+
+    # A kept table is in no group: the run does not delete it.
+    kept = table.model_copy(update={"kept": Kept(reason="checked by hand")})
+    preview = make_preview(workflow, definitions, dataset, [*records[:-1], kept])
+    assert preview.steps == ()
 
 
 @pytest.mark.parametrize("version", VERSIONS)

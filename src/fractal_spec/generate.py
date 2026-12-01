@@ -25,7 +25,7 @@ from fractal_spec.models.node.v1x import (
     KeptTrait1x,
     NodeDocument1x,
 )
-from fractal_spec.models.run.common import Plan, StepCounts
+from fractal_spec.models.run.common import Plan, Preview, StepCounts
 from fractal_spec.models.run.db import JobRecord, RunRecord, StoredDelete
 from fractal_spec.models.task.common import Job, TaskDefinition, TaskInput
 from fractal_spec.models.workflow.common import Workflow
@@ -49,6 +49,7 @@ SCHEMAS = {
     "apply-result": ApplyResult,
     "delete-result": DeleteResult,
     "plan": Plan,
+    "preview": Preview,
     "step-counts": StepCounts,
     "run-record": RunRecord,
     "job-record": JobRecord,

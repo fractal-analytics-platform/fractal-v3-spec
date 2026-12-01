@@ -69,7 +69,7 @@ is an abstraction, and it is also an interface between components.
 
 ## The documents of a run
 
-Ten documents move between the components and the task. Each one is JSON and has a
+Eleven documents move between the components and the task. Each one is JSON and has a
 model.
 
 | document | from | to | model |
@@ -78,6 +78,7 @@ model.
 | records | server | engine, apply, delete | `DatasetRecord`, `NodeRecord` |
 | records of a run | engine | server | `RunRecord`, `JobRecord`, `StoredDelete` |
 | plan | engine | server | `Plan` |
+| preview | engine | server | `Preview` |
 | job | engine | harness | `Job` |
 | task input | harness | task | `TaskInput` |
 | task output | task | harness | `TaskOutput0x`, `TaskOutput1x` |
@@ -142,7 +143,7 @@ principles 1, 2 and 4 are quoted word for word.
 | [delete](delete.md) | How Fractal removes a node, and the kept mark on disk. |
 | [workflow](workflow.md) | The workflow and its steps. |
 | [selection](selection.md) | How a step finds its nodes. |
-| [run](run.md) | The plan, the valid node, the order of a run and its end. |
+| [run](run.md) | The plan, the valid node, the order of a run, the preview and its end. |
 | [run records](run-records.md) | What the server keeps for a run, and a run that stops. |
 | [stories](stories.md) | The stories of the team that the specification serves. |
 

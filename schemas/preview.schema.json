@@ -1,0 +1,120 @@
+{
+  "$defs": {
+    "FrozenJob": {
+      "additionalProperties": false,
+      "description": "A frozen job: a job that the engine does not make again, because a kept node comes from its nodes.",
+      "properties": {
+        "primary": {
+          "$ref": "#/$defs/NodeRef",
+          "description": "The primary node of the job."
+        },
+        "kept": {
+          "$ref": "#/$defs/NodeRef",
+          "description": "A kept node that comes from the nodes of the job."
+        }
+      },
+      "required": [
+        "primary",
+        "kept"
+      ],
+      "title": "FrozenJob",
+      "type": "object"
+    },
+    "NodeRef": {
+      "additionalProperties": false,
+      "description": "A node reference: where a node is.",
+      "properties": {
+        "path": {
+          "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
+          "title": "Path",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
+          "title": "Id"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "NodeRef",
+      "type": "object"
+    },
+    "StepPreview": {
+      "additionalProperties": false,
+      "description": "The part of a preview for the nodes of one step.",
+      "properties": {
+        "step": {
+          "description": "The id of the step. The workflow can no longer have this step.",
+          "title": "Step",
+          "type": "string"
+        },
+        "frozen": {
+          "default": [],
+          "description": "The frozen jobs that the workflow asks for with another provenance.",
+          "items": {
+            "$ref": "#/$defs/FrozenJob"
+          },
+          "title": "Frozen",
+          "type": "array"
+        },
+        "deleted": {
+          "default": [],
+          "description": "The nodes that a run deletes, with no job after the delete.",
+          "items": {
+            "$ref": "#/$defs/NodeRef"
+          },
+          "title": "Deleted",
+          "type": "array"
+        },
+        "made_again": {
+          "default": [],
+          "description": "The nodes that a run deletes, and whose job runs again.",
+          "items": {
+            "$ref": "#/$defs/NodeRef"
+          },
+          "title": "Made Again",
+          "type": "array"
+        },
+        "at_most": {
+          "default": [],
+          "description": "The nodes that a run can delete, when a new node changes the inputs of their job. The job then runs again.",
+          "items": {
+            "$ref": "#/$defs/NodeRef"
+          },
+          "title": "At Most",
+          "type": "array"
+        }
+      },
+      "required": [
+        "step"
+      ],
+      "title": "StepPreview",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A preview: what a run deletes and what a run leaves frozen, from the workflow and the records as they are now.",
+  "properties": {
+    "steps": {
+      "default": [],
+      "description": "One part for each step with at least one node in a group.",
+      "items": {
+        "$ref": "#/$defs/StepPreview"
+      },
+      "title": "Steps",
+      "type": "array"
+    }
+  },
+  "title": "Preview",
+  "type": "object"
+}

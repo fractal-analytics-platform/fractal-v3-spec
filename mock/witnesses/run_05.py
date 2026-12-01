@@ -9,7 +9,8 @@ shows four things:
 - The user changes a parameter of ``segment``. The third run deletes the three
   labels and makes them again.
 - A person keeps one label, and the user changes the parameter back. The plan
-  deletes two labels, makes two jobs, and has one frozen job.
+  deletes two labels, makes two jobs, and has one frozen job. The preview says
+  the same before a run.
 
 See ``docs/run.md``.
 
@@ -22,12 +23,13 @@ from pathlib import Path
 from uuid import uuid4
 
 from fractal_spec.models.node.common import Kept
-from fractal_spec.models.run.common import Plan
+from fractal_spec.models.run.common import Plan, Preview
 from fractal_spec.models.run.db import RunRecord
 from fractal_spec.models.task.common import Accepts, PrimaryArgument, TaskDefinition
 from fractal_spec.models.workflow.common import Workflow
 from mock.framework.loop_05 import run_workflow
 from mock.framework.plan import make_plan
+from mock.framework.preview import make_preview
 from mock.tasks.segment_05 import DEFINITION as SEGMENT
 from mock.witnesses.node_05 import build
 
@@ -74,10 +76,10 @@ def show(run: RunRecord) -> None:
     print(f"  the run is {run.state}")
 
 
-def run(root: str) -> tuple[list[RunRecord], Plan]:
+def run(root: str) -> tuple[list[RunRecord], Plan, Preview]:
     """Write the dataset of the node witness in ``<root>/dataset`` and run the
     workflow three times, with the loop of the mock. Return the three run
-    records, and the plan of ``segment`` with a kept label."""
+    records, and the plan of ``segment`` and the preview with a kept label."""
     dataset, records = build(f"{root}/dataset")
     work = f"{root}/work"
     # The database of the server, in memory. See ``mock/framework/loop_05.py``.
@@ -127,7 +129,20 @@ def run(root: str) -> tuple[list[RunRecord], Plan]:
     print(f"  jobs: {[job.primary.node.path for job in plan.jobs]}")
     print(f"  frozen: {[(job.primary.path, job.kept.path) for job in plan.frozen]}")
 
-    return runs, plan
+    # 6. The preview, for the same workflow and the same records. The user
+    #    reads it before a run: one frozen job, and two labels that a run
+    #    deletes and whose job runs again.
+    preview = make_preview(workflow, DEFINITIONS, dataset, records)
+    print("the preview")
+    for part in preview.steps:
+        print(
+            f"  {part.step}, frozen: {[(job.primary.path, job.kept.path) for job in part.frozen]}"
+        )
+        print(f"  {part.step}, deleted: {[node.path for node in part.deleted]}")
+        print(f"  {part.step}, made again: {[node.path for node in part.made_again]}")
+        print(f"  {part.step}, at most: {[node.path for node in part.at_most]}")
+
+    return runs, plan, preview
 
 
 if __name__ == "__main__":

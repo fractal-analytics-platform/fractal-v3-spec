@@ -60,6 +60,34 @@ class Plan(Model):
     """The jobs that the engine refuses."""
 
 
+class StepPreview(Model):
+    """The part of a preview for the nodes of one step."""
+
+    step: str
+    """The id of the step. The workflow can no longer have this step."""
+
+    frozen: tuple[FrozenJob, ...] = ()
+    """The frozen jobs that the workflow asks for with another provenance."""
+
+    deleted: tuple[NodeRef, ...] = ()
+    """The nodes that a run deletes, with no job after the delete."""
+
+    made_again: tuple[NodeRef, ...] = ()
+    """The nodes that a run deletes, and whose job runs again."""
+
+    at_most: tuple[NodeRef, ...] = ()
+    """The nodes that a run can delete, when a new node changes the inputs of
+    their job. The job then runs again."""
+
+
+class Preview(Model):
+    """A preview: what a run deletes and what a run leaves frozen, from the
+    workflow and the records as they are now."""
+
+    steps: tuple[StepPreview, ...] = ()
+    """One part for each step with at least one node in a group."""
+
+
 class StepCounts(Model):
     """The counts of one step in one run."""
 

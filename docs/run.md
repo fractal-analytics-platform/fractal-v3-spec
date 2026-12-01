@@ -3,6 +3,7 @@
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
 | [`common.py`](../src/fractal_spec/models/run/common.py) | every version | `Plan`, `JobNotMade`, `FrozenJob` | [`plan`](../schemas/plan.schema.json) |
+| | | `Preview`, `StepPreview` | [`preview`](../schemas/preview.schema.json) |
 | | | `StepCounts` | [`step-counts`](../schemas/step-counts.schema.json) |
 
 The shapes are the same for every OME-Zarr version. The run uses the
@@ -16,8 +17,8 @@ job is the rule and not the exception. A later run must make only what is absent
 end of a run, no node must have a provenance that the workflow does not ask for
 (principle 3).
 
-This chapter defines the plan, the valid node, the frozen job, the order of a run and
-the end of a run. The [records of a run](run-records.md) are what the loop reads and
+This chapter defines the plan, the valid node, the frozen job, the order of a run, the
+preview and the end of a run. The [records of a run](run-records.md) are what the loop reads and
 writes in the database.
 
 ## Mechanism
@@ -129,6 +130,38 @@ on 1 of 4 images, and the table comes from 3 labels. In run 2, the table is vali
 A run never returns to an earlier step, because a step depends only on earlier steps.
 The jobs of one plan do not depend on each other, because a task only creates nodes. So
 the jobs of one plan can run at the same time.
+
+### The preview
+
+A user must know what a run deletes before the run starts. The preview is what the
+engine gives for a workflow and a dataset, from the records as they are now. The preview
+needs no run and changes nothing. For each step, it names four groups.
+
+- **Frozen.** The frozen jobs that the workflow asks for with another provenance. Each
+  one names its primary node and its kept node.
+- **Deleted.** The nodes that a run deletes, with no job after the delete. The workflow
+  no longer has the step, or it asks for no job on the primary node.
+- **Made again.** The nodes that a run deletes, and whose job runs again. The workflow
+  asks for a job of the same step on the same primary node.
+- **At most.** The nodes that a run can delete, and whose job then runs again.
+
+The engine follows the records, as a run does. A node that the engine finds this way
+takes the group of the node that it comes from. A node of a frozen job is in no group.
+
+The fourth group is a limit, and not a list of sure deletes. A new node can change the
+inputs of a job, and only the task decides which nodes it makes. A new node can change
+only a node argument that takes a list of nodes or that is optional. So the group holds
+the nodes of a step where such a node argument reads a step with jobs in this run. In
+the example above, the table of `well_table` is in this group before run 2.
+
+"The job runs again" does not promise a new node. The job can fail, and it can be a
+blocked job.
+
+The preview does not bind a run. A run plans from the records as they are when the run
+starts. The server can show the preview to the user before a run. For example, a person
+keeps the label of image `0`, and the user changes a parameter of `segment`. The preview
+names one frozen job, and two labels in the group "made again". The user removes the
+kept mark, or starts the run for the other two images.
 
 ### What does not stop a run
 

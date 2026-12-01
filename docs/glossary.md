@@ -109,6 +109,8 @@ file before a text uses it.
   job has no job result.
 - **Frozen job**: a job that the engine does not make again and whose nodes the engine
   does not delete, because a kept node comes from its nodes.
+- **Preview**: what the engine gives for a workflow and a dataset before a run: the
+  frozen jobs and the nodes that a run deletes. The preview changes nothing.
 - **End state**: how a run ends: complete, incomplete or stopped.
 - **Run record**: what the server knows about one run: its id, its state and the counts
   of each step.
