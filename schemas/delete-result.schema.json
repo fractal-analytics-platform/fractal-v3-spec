@@ -70,7 +70,7 @@
   "description": "A delete result: what one delete gives to the server.",
   "properties": {
     "removed": {
-      "description": "The nodes that the delete removed.",
+      "description": "The nodes of the list that are gone after the delete.",
       "items": {
         "$ref": "#/$defs/NodeRef"
       },
@@ -78,7 +78,7 @@
       "type": "array"
     },
     "kept": {
-      "description": "The kept nodes that the delete found. When the delete finds one, it removes no node.",
+      "description": "The kept nodes that the delete found. When the delete finds one, it removes no node. Then ``removed`` names only the nodes that an earlier delete removed.",
       "items": {
         "$ref": "#/$defs/KeptNode"
       },

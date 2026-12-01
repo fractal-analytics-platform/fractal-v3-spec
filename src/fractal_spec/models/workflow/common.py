@@ -8,7 +8,6 @@ from fractal_spec.models.base import Model
 from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.selection.common import (
     AnyPredicate,
-    FromSelection,
     PrimarySelection,
     RelatedSelection,
     Selection,
@@ -78,6 +77,10 @@ class Step(Model):
     secondary: dict[str, Selection] = Field(default_factory=dict)
     """The selection of each secondary node argument, by name."""
 
+    temporary: bool = False
+    """True when the nodes of the step are only for later steps. A complete run
+    buries them."""
+
     arms: tuple[Arm | SkipArm, ...] = ()
     """The arms, in order. The first arm that holds gives the parameters of a
     job, or skips the job. When no arm holds, the job takes the parameters of
@@ -118,14 +121,18 @@ class Workflow(Model):
     def _a_selection_names_earlier_steps(self):
         earlier = set()
         for step in self.steps:
+            # Each place of the step that names steps or holds predicates: a
+            # selection, a step of a path, and the condition of an arm.
+            places = [arm.when for arm in step.arms]
             for selection in [step.primary, *step.secondary.values()]:
-                named = []
-                if isinstance(selection, FromSelection):
-                    named = [*selection.steps]
-                if isinstance(selection, RelatedSelection):
-                    named = [one for path_step in selection.path for one in path_step.steps]
-                for one in named:
-                    if one not in earlier:
-                        raise ValueError(f"{step.id} selects from {one}: not an earlier step")
+                places += selection.path if isinstance(selection, RelatedSelection) else [selection]
+            named = []
+            for place in places:
+                named += getattr(place, "steps", ())
+                for predicate in getattr(place, "where", ()):
+                    named += getattr(predicate, "steps", ())
+            for one in named:
+                if one not in earlier:
+                    raise ValueError(f"{step.id} selects from {one}: not an earlier step")
             earlier.add(step.id)
         return self

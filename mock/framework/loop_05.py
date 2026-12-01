@@ -16,7 +16,7 @@ from uuid import uuid4
 
 from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.db import DatasetRecord
-from fractal_spec.models.run.common import StepCounts
+from fractal_spec.models.run.common import RunRequest, StepCounts
 from fractal_spec.models.run.db import JobRecord, RunRecord, StoredDelete
 from fractal_spec.models.task.common import TaskDefinition
 from fractal_spec.models.workflow.common import Workflow
@@ -48,7 +48,12 @@ def run_workflow(
         raise RunRefused("a run is active for the dataset")
     run_id = uuid4()
     db["runs"][run_id] = RunRecord(
-        run=run_id, dataset=dataset.name, state="active", started=datetime.now(UTC)
+        run=run_id,
+        dataset=dataset.name,
+        request=RunRequest(dataset=dataset.name),
+        workflow=workflow,
+        state="active",
+        started=datetime.now(UTC),
     )
 
     # 2. A stored delete of an earlier run comes first, before any plan. A
@@ -112,12 +117,15 @@ def run_workflow(
             db["jobs"][job.job] = JobRecord(
                 run=run_id, job=job.job, step=job.step, primary=job.primary.node, state="submitted"
             )
+        #    The loop takes the part of a local runner here: it runs one job
+        #    after the other, and writes the state and the two times of each job.
         for job in plan.jobs:
-            update = {"state": "done"}
+            update = {"state": "done", "started": datetime.now(UTC)}
             try:
                 run_job(job, work)
             except (TaskFailed, InvalidResult) as error:
-                update = {"state": "failed", "error": str(error)}
+                update = {**update, "state": "failed", "error": str(error)}
+            update["ended"] = datetime.now(UTC)
             db["jobs"][job.job] = db["jobs"][job.job].model_copy(update=update)
         if stop == "jobs" and plan.jobs:
             return db["runs"][run_id]
@@ -148,9 +156,10 @@ def run_workflow(
             )
             db["runs"][run_id] = db["runs"][run_id].model_copy(update={"counts": tuple(counts)})
 
-    # 9. The end state. The run is complete when no job is failed, blocked or
+    # 9. The end state and the time of the end. The run is complete when no job is failed, blocked or
     #    refused, and the apply refused no changeset.
     wrong = sum(c.failed + c.blocked + c.refused + c.refused_changesets for c in counts)
     state = "complete" if wrong == 0 else "incomplete"
-    db["runs"][run_id] = db["runs"][run_id].model_copy(update={"state": state})
+    ended = {"state": state, "ended": datetime.now(UTC)}
+    db["runs"][run_id] = db["runs"][run_id].model_copy(update=ended)
     return db["runs"][run_id]

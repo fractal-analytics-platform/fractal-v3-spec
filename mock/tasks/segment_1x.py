@@ -8,6 +8,7 @@ and what it returns. The body of ``segment`` is in the order of
 """
 
 import json
+import shutil
 import uuid
 from pathlib import Path, PurePosixPath
 
@@ -56,6 +57,17 @@ def segment(
     path = f"{container.path}/{image_name}_{name}.zarr"
     id = str(uuid.uuid4())
     folder = Path(image.dataset) / path
+
+    # The task can find data at this folder. Then it reads the list of the
+    # collection. When an entry has the path of the label, the node exists and
+    # the task ends with an error. When no entry has it, a job that stopped left
+    # the data, and the task replaces the data.
+    if folder.exists():
+        document = json.loads((Path(container.absolute_path) / "collection.json").read_text())
+        hrefs = [entry["path"]["href"] for entry in document["ome"]["nodes"]]
+        if f"{image_name}_{name}.zarr" in hrefs:
+            raise SystemExit(f"{path} is a node of the dataset already")
+        shutil.rmtree(folder)
     folder.mkdir(parents=True)
 
     # The label is a Zarr group with the 1.x metadata of a multiscale. The

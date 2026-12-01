@@ -1,7 +1,5 @@
 """The delete shapes that every version shares."""
 
-from pydantic import model_validator
-
 from fractal_spec.models.base import Model
 from fractal_spec.models.node.common import Kept, NodeRef
 
@@ -20,14 +18,9 @@ class DeleteResult(Model):
     """A delete result: what one delete gives to the server."""
 
     removed: tuple[NodeRef, ...]
-    """The nodes that the delete removed."""
+    """The nodes of the list that are gone after the delete."""
 
     kept: tuple[KeptNode, ...]
     """The kept nodes that the delete found. When the delete finds one, it
-    removes no node."""
-
-    @model_validator(mode="after")
-    def _a_kept_node_stops_the_delete(self) -> "DeleteResult":
-        if self.kept and self.removed:
-            raise ValueError("a delete that finds a kept node removes no node")
-        return self
+    removes no node. Then ``removed`` names only the nodes that an earlier
+    delete removed."""

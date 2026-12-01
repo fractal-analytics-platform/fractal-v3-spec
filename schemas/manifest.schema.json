@@ -1,0 +1,291 @@
+{
+  "$defs": {
+    "Accepts": {
+      "additionalProperties": false,
+      "description": "What a node argument accepts.",
+      "properties": {
+        "type": {
+          "description": "The type of the node.",
+          "title": "Type",
+          "type": "string"
+        },
+        "where": {
+          "default": [],
+          "description": "The predicates on the node record. Every predicate must hold.",
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "equals": "#/$defs/Equals",
+                "exists": "#/$defs/Exists",
+                "not_equals": "#/$defs/NotEquals",
+                "not_exists": "#/$defs/NotExists"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Exists"
+              },
+              {
+                "$ref": "#/$defs/NotExists"
+              },
+              {
+                "$ref": "#/$defs/Equals"
+              },
+              {
+                "$ref": "#/$defs/NotEquals"
+              }
+            ]
+          },
+          "title": "Where",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "Accepts",
+      "type": "object"
+    },
+    "Equals": {
+      "additionalProperties": false,
+      "description": "The attribute has this value.",
+      "properties": {
+        "attribute": {
+          "description": "``type``, ``name``, ``role``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
+          "title": "Attribute",
+          "type": "string"
+        },
+        "type": {
+          "const": "equals",
+          "description": "The form of the predicate.",
+          "title": "Type",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/JsonValue",
+          "description": "The value that the attribute must have."
+        }
+      },
+      "required": [
+        "attribute",
+        "type",
+        "value"
+      ],
+      "title": "Equals",
+      "type": "object"
+    },
+    "Exists": {
+      "additionalProperties": false,
+      "description": "The attribute is present.",
+      "properties": {
+        "attribute": {
+          "description": "``type``, ``name``, ``role``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
+          "title": "Attribute",
+          "type": "string"
+        },
+        "type": {
+          "const": "exists",
+          "description": "The form of the predicate.",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "attribute",
+        "type"
+      ],
+      "title": "Exists",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "NotEquals": {
+      "additionalProperties": false,
+      "description": "The attribute has another value, or is absent.",
+      "properties": {
+        "attribute": {
+          "description": "``type``, ``name``, ``role``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
+          "title": "Attribute",
+          "type": "string"
+        },
+        "type": {
+          "const": "not_equals",
+          "description": "The form of the predicate.",
+          "title": "Type",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/JsonValue",
+          "description": "The value that the attribute must not have."
+        }
+      },
+      "required": [
+        "attribute",
+        "type",
+        "value"
+      ],
+      "title": "NotEquals",
+      "type": "object"
+    },
+    "NotExists": {
+      "additionalProperties": false,
+      "description": "The attribute is absent.",
+      "properties": {
+        "attribute": {
+          "description": "``type``, ``name``, ``role``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
+          "title": "Attribute",
+          "type": "string"
+        },
+        "type": {
+          "const": "not_exists",
+          "description": "The form of the predicate.",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "attribute",
+        "type"
+      ],
+      "title": "NotExists",
+      "type": "object"
+    },
+    "PrimaryArgument": {
+      "additionalProperties": false,
+      "description": "The primary node argument of a task. A step runs one job for each node that it selects for the primary node argument, so it is never optional.",
+      "properties": {
+        "name": {
+          "description": "The name of the node argument.",
+          "title": "Name",
+          "type": "string"
+        },
+        "accepts": {
+          "$ref": "#/$defs/Accepts",
+          "description": "What the node argument accepts."
+        }
+      },
+      "required": [
+        "name",
+        "accepts"
+      ],
+      "title": "PrimaryArgument",
+      "type": "object"
+    },
+    "SecondaryArgument": {
+      "additionalProperties": false,
+      "description": "One secondary node argument of a task.",
+      "properties": {
+        "accepts": {
+          "$ref": "#/$defs/Accepts",
+          "description": "What the node argument accepts."
+        },
+        "optional": {
+          "default": false,
+          "description": "A job can leave an optional node argument without a node.",
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "many": {
+          "default": false,
+          "description": "The node argument takes a list of nodes. A job always gives a list, and the list is empty only when the node argument is optional.",
+          "title": "Many",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "accepts"
+      ],
+      "title": "SecondaryArgument",
+      "type": "object"
+    },
+    "TaskDefinition": {
+      "additionalProperties": false,
+      "description": "A task definition: what a task package declares about one task, for one OME-Zarr version. A task that writes two versions has two task definitions with the same name.",
+      "properties": {
+        "name": {
+          "description": "The name of the task in its task package.",
+          "title": "Name",
+          "type": "string"
+        },
+        "command": {
+          "description": "The command that runs the task. The harness adds two arguments: the file of the task input and the file of the task output.",
+          "title": "Command",
+          "type": "string"
+        },
+        "ome_zarr_version": {
+          "description": "The OME-Zarr version that the task definition is for.",
+          "enum": [
+            "0.5",
+            "1.0"
+          ],
+          "title": "Ome Zarr Version",
+          "type": "string"
+        },
+        "converter": {
+          "default": false,
+          "description": "True when the task is a converter. A run can make the job of a converter again while its nodes exist.",
+          "title": "Converter",
+          "type": "boolean"
+        },
+        "primary": {
+          "$ref": "#/$defs/PrimaryArgument",
+          "description": "The primary node argument of the task."
+        },
+        "secondary": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SecondaryArgument"
+          },
+          "description": "The secondary node arguments of the task, by name.",
+          "title": "Secondary",
+          "type": "object"
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The JSON Schema of the parameters of the task.",
+          "title": "Parameters",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "command",
+        "ome_zarr_version",
+        "primary",
+        "parameters"
+      ],
+      "title": "TaskDefinition",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A manifest: what a task package declares about itself. The server reads it when a person registers the task package.",
+  "properties": {
+    "package": {
+      "description": "The name of the task package.",
+      "title": "Package",
+      "type": "string"
+    },
+    "version": {
+      "description": "The version of the task package. Every task of the package has it.",
+      "title": "Version",
+      "type": "string"
+    },
+    "tasks": {
+      "description": "The task definitions. A task has one for each OME-Zarr version that it writes.",
+      "items": {
+        "$ref": "#/$defs/TaskDefinition"
+      },
+      "title": "Tasks",
+      "type": "array"
+    }
+  },
+  "required": [
+    "package",
+    "version",
+    "tasks"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

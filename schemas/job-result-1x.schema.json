@@ -277,11 +277,10 @@
       "description": "The provenance that the harness wrote on each new node of the job."
     },
     "changesets": {
-      "description": "One changeset for each new node, and at least one.",
+      "description": "One changeset for each new node. Only the job of a converter that runs again can have none.",
       "items": {
         "$ref": "#/$defs/Changeset1x"
       },
-      "minItems": 1,
       "title": "Changesets",
       "type": "array"
     },

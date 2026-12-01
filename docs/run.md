@@ -54,20 +54,25 @@ job again.
 A person can delete a node outside a run, see [delete](delete.md). Then the node is
 absent, and the later run makes its job again.
 
+A run request can name a converter step that runs again. Then the engine makes its job
+also when a node with the provenance exists, see [converter](converter.md).
+
 The engine does not make a job in five cases. The plan names each one.
 
 - A node with the provenance of the job exists.
 - The job is a frozen job. See below.
-- The job is a skipped job. See [workflow](workflow.md).
+- The job is a skipped job: a `skip` arm holds for its primary node, or a `skip` arm
+  of an earlier step left the job with no input. See [workflow](workflow.md).
 - The job is a blocked job. See [selection](selection.md).
 - The engine refuses the job. See [selection](selection.md).
 
 ### The valid node
 
 A node of a step is valid when a job that the workflow asks for now gives the provenance
-of the node. A node is no longer valid in four cases:
+of the node. A node is no longer valid in five cases:
 
 - the user changes a parameter or the version of the task,
+- the primary selection no longer gives the primary node of the job,
 - a selection gives other inputs, for example one more label in a list,
 - a `skip` arm now holds for the primary node,
 - the workflow no longer has the step.
@@ -106,19 +111,30 @@ images again.
 So a part of the dataset can have the old parameters. Each node still states its true
 provenance. The nodes of a frozen job are exempt from principle 3, as the kept node is.
 
+A job with many nodes is frozen as a whole. For example, one `convert` job made every
+image of the plate, so one kept label freezes the `convert` job. Then a new parameter
+of `convert` makes no node again, and the preview names the frozen job.
+
+The frozen job is provisional. The team did not confirm this rule yet.
+
 ### The order of a run
 
 Before the first step, the engine gives a plan with the nodes of the steps that the
 workflow no longer has. The loop starts the delete for them.
 
-Then, for each step in the order of the workflow, the loop does four things.
+Then, for each step in the order of the workflow, the loop does five things.
 
 1. **Plan.** The engine gives the plan of the step, from the records as they are now.
 2. **Delete.** The [delete](delete.md) removes the nodes of the plan. The server removes
    their node records.
-3. **Jobs.** The harness runs each job of the plan.
-4. **Apply.** The [apply](apply.md) runs on the job results of these jobs. The server
+3. **Refill.** The harness runs each refill of the plan, and the apply runs on their
+   job results. A refill makes a buried node again, see [bury](bury.md).
+4. **Jobs.** The harness runs each job of the plan.
+5. **Apply.** The [apply](apply.md) runs on the job results of these jobs. The server
    adds the new node records.
+
+After the last step, a complete run buries the nodes of the temporary
+steps, see [bury](bury.md).
 
 The engine makes a job when it knows the node of each node argument of the job. Today
 the engine knows a node only from its node record, and a node has a node record only
@@ -138,7 +154,11 @@ the jobs of one plan can run at the same time.
 
 A user must know what a run deletes before the run starts. The preview is what the
 engine gives for a workflow and a dataset, from the records as they are now. The preview
-needs no run and changes nothing. For each step, it names four groups.
+needs no run and changes nothing.
+
+For each step, the preview gives the number of jobs and of refills of the plan (U1). This number is
+from the records as they are now, so a step after a step with jobs can have more jobs
+in the run. For each step, the preview also names four groups.
 
 - **Frozen.** The frozen jobs that the workflow asks for with another provenance. Each
   one names its primary node and its kept node.
@@ -146,7 +166,8 @@ needs no run and changes nothing. For each step, it names four groups.
   no longer has the step, or it asks for no job on the primary node.
 - **Overwrite.** The nodes that a run deletes, and whose job runs again. The workflow
   asks for a job of the same step on the same primary node.
-- **Maybe overwrite.** The nodes that a run can delete, and whose job then runs again.
+- **Maybe overwrite.** The nodes that a run can delete. Their job then runs again, or
+  the primary selection no longer gives their primary node.
 
 The engine follows the records, as a run does. A node that the engine finds this way
 takes the group of the node that it comes from. A node of a frozen job is in no group.
@@ -155,7 +176,9 @@ The fourth group is a limit, and not a list of sure deletes. A new node can chan
 inputs of a job, and only the task decides which nodes it makes. A new node can change
 only a node argument that takes a list of nodes or that is optional. So the group holds
 the nodes of a step where such a node argument reads a step with jobs in this run. In
-the example above, the table of `well_table` is in this group before run 2.
+the example above, the table of `well_table` is in this group before run 2. A predicate
+on the derived nodes can also read a step with jobs in this run. Then the group holds
+the nodes of the step of the predicate.
 
 "The job runs again" does not promise a new node. The job can fail, and it can be a
 blocked job.
@@ -182,8 +205,8 @@ and its label. The step `aggregate` takes the table of `measure`.
 | `measure` | 10,000 | 9,988 done, 12 blocked |
 | `aggregate` | 9,988 | 9,988 done |
 
-Only a failure of Fractal itself stops a run: the delete fails, the apply fails, or a
-process cannot start. A run has no limit for the number of failed jobs.
+Only a failure of Fractal itself stops a run: the delete fails, the apply fails, the
+bury fails, or a process cannot start. A run has no limit for the number of failed jobs.
 
 ### The end of a run
 
@@ -193,7 +216,8 @@ A run ends in one of three states.
   changeset.
 - **Incomplete.** At least one job is failed, blocked or refused, or the apply refused
   a changeset.
-- **Stopped.** Fractal itself failed, or a person stopped the run.
+- **Stopped.** Fractal itself failed, or a person stopped the run. See
+  [runner](runner.md) for the cancel.
 
 A skipped job and a frozen job do not make a run incomplete. A `skip` arm and a kept
 mark are choices of a person.
@@ -201,6 +225,7 @@ mark are choices of a person.
 A run gives the counts of each step:
 
 - the nodes that the delete removed,
+- the refills that ran,
 - the jobs that ended with a job result,
 - the failed jobs,
 - the jobs that the engine did not make, because their nodes exist,

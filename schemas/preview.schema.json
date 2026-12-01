@@ -58,6 +58,20 @@
           "title": "Step",
           "type": "string"
         },
+        "jobs": {
+          "default": 0,
+          "description": "The jobs that the plan of the step holds, from the records as they are now. A step after a step with jobs can have more.",
+          "minimum": 0,
+          "title": "Jobs",
+          "type": "integer"
+        },
+        "refills": {
+          "default": 0,
+          "description": "The refills that the plan of the step holds, from the records as they are now.",
+          "minimum": 0,
+          "title": "Refills",
+          "type": "integer"
+        },
         "frozen": {
           "default": [],
           "description": "The frozen jobs that the workflow asks for with another provenance.",
@@ -107,7 +121,7 @@
   "properties": {
     "steps": {
       "default": [],
-      "description": "One part for each step with at least one node in a group.",
+      "description": "One part for each step with at least one job or one node in a group.",
       "items": {
         "$ref": "#/$defs/StepPreview"
       },

@@ -6,6 +6,7 @@ from pydantic import Field, JsonValue, model_validator
 
 from fractal_spec.models.base import Model
 from fractal_spec.models.node.common import NodeRef, NodeType, OmeZarrVersion, ResolvedNodeRef
+from fractal_spec.models.selection.common import AttributePredicate
 
 # --- what a task package declares --------------------------------------------
 
@@ -15,6 +16,9 @@ class Accepts(Model):
 
     type: NodeType
     """The type of the node."""
+
+    where: tuple[AttributePredicate, ...] = ()
+    """The predicates on the node record. Every predicate must hold."""
 
 
 class PrimaryArgument(Model):
@@ -57,6 +61,10 @@ class TaskDefinition(Model):
     ome_zarr_version: OmeZarrVersion
     """The OME-Zarr version that the task definition is for."""
 
+    converter: bool = False
+    """True when the task is a converter. A run can make the job of a converter
+    again while its nodes exist."""
+
     primary: PrimaryArgument
     """The primary node argument of the task."""
 
@@ -70,6 +78,28 @@ class TaskDefinition(Model):
     def _a_name_is_one_node_argument(self):
         if self.primary.name in self.secondary:
             raise ValueError(f"{self.primary.name} is the primary and a secondary node argument")
+        return self
+
+
+class Manifest(Model):
+    """A manifest: what a task package declares about itself. The server reads
+    it when a person registers the task package."""
+
+    package: str
+    """The name of the task package."""
+
+    version: str
+    """The version of the task package. Every task of the package has it."""
+
+    tasks: tuple[TaskDefinition, ...]
+    """The task definitions. A task has one for each OME-Zarr version that it
+    writes."""
+
+    @model_validator(mode="after")
+    def _a_task_has_one_definition_for_a_version(self):
+        seen = [(task.name, task.ome_zarr_version) for task in self.tasks]
+        if len(set(seen)) != len(seen):
+            raise ValueError("a task has two task definitions for one OME-Zarr version")
         return self
 
 
@@ -133,6 +163,10 @@ class Job(Model):
 
     parameters: dict[str, JsonValue]
     """The values of the parameters of the task."""
+
+    again: bool = False
+    """True when the job is the job of a converter that runs again. Only then
+    the task can return no changeset."""
 
 
 # --- what a task receives ----------------------------------------------------

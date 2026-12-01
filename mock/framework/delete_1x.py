@@ -47,9 +47,16 @@ def delete_nodes(
                     )
                 )
 
-    #    When the delete finds a kept mark, it removes no node of the list.
+    #    When the delete finds a kept mark, it removes no node of the list. The
+    #    delete result still names each node of the list that is gone already,
+    #    from a delete that stopped.
     if kept:
-        return DeleteResult(removed=[], kept=kept)
+        gone = [
+            NodeRef(path=record.path, id=record.id)
+            for record in doomed
+            if not (Path(dataset.folder) / record.path).exists()
+        ]
+        return DeleteResult(removed=gone, kept=kept)
 
     removed = []
     for record in doomed:

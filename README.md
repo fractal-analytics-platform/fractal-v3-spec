@@ -24,7 +24,7 @@ and every document.
 ```
 uv sync
 uv run pytest                           # the checks
-uv run python -m mock.witnesses.apply_05   # a witness: node, task, changeset, apply, delete, selection or run, _05 or _1x
+uv run python -m mock.witnesses.apply_05   # a witness: node, task, changeset, apply, delete, selection, run or run_records, _05 or _1x
 uv run python -m fractal_spec.generate  # write schemas/ after a model changes
 ```
 
@@ -33,15 +33,16 @@ uv run python -m fractal_spec.generate  # write schemas/ after a model changes
 The order of the work. A chapter is ticked when its models and its document exist.
 
 - [x] `node`: the internal model and the dataset documents
-- [x] `task`: what a task declares and what the framework runs, for the input of a task
+- [x] `task`: what a task declares and what the framework runs, for the input of a task,
+  with the converter and the task package
 - [x] `changeset`: what a task returns, in 0.x and in 1.x, and the provenance
 - [x] `apply`: the rules of each version, the lists, the node records
 - [x] `workflow`: the workflow and its steps
-- [x] `selection`: how a step selects its nodes
-- [x] `run`: the plan, the valid node, the frozen job, the order, the preview and the
-  end of a run, and the records of a run
+- [x] `selection`: how a step selects its nodes, and the selection counts
+- [x] `run`: the plan, the valid node, the frozen job, the order, the preview
+  and the end of a run, and the records of a run
 - [x] `delete`: the removal of nodes, and the kept mark on disk
-- [ ] the tools of the task author
-- [ ] the runner
-- [ ] OME-Zarr 0.4 and 0.6
-- [ ] preview and the UI
+- [x] `bury`: the temporary step, the buried node, the graveyard and the refill
+- [x] `runner`: how a job starts, the job update and the cancel
+- [x] `server`: what the server keeps, the requests and the run request
+- [x] `sync`: the node records, built again from the disk

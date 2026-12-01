@@ -7,6 +7,16 @@ from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.task.common import Job
 
 
+class RunRequest(Model):
+    """A run request: what a person gives to the server to start a run."""
+
+    dataset: str
+    """The name of the dataset. The run uses the workflow of the dataset."""
+
+    again: tuple[str, ...] = ()
+    """The ids of the converter steps that run again while their nodes exist."""
+
+
 class JobNotMade(Model):
     """A job that the engine does not make, with the reason: a blocked job or a
     refused job."""
@@ -40,6 +50,10 @@ class Plan(Model):
     deletes: tuple[NodeRef, ...] = ()
     """The nodes to delete, before the jobs of the plan."""
 
+    refills: tuple[Job, ...] = ()
+    """The jobs that make a buried node again, because a job of the plan takes
+    the node. They run before the jobs of the plan, in this order."""
+
     jobs: tuple[Job, ...] = ()
     """The jobs to run."""
 
@@ -51,7 +65,9 @@ class Plan(Model):
     """The frozen jobs."""
 
     skipped: tuple[NodeRef, ...] = ()
-    """The primary node of each skipped job."""
+    """The primary node of each skipped job: a ``skip`` arm of the step holds
+    for the node, or a ``skip`` arm of an earlier step left the job with no
+    input."""
 
     blocked: tuple[JobNotMade, ...] = ()
     """The blocked jobs."""
@@ -65,6 +81,14 @@ class StepPreview(Model):
 
     step: str
     """The id of the step. The workflow can no longer have this step."""
+
+    jobs: int = Field(default=0, ge=0)
+    """The jobs that the plan of the step holds, from the records as they are
+    now. A step after a step with jobs can have more."""
+
+    refills: int = Field(default=0, ge=0)
+    """The refills that the plan of the step holds, from the records as they
+    are now."""
 
     frozen: tuple[FrozenJob, ...] = ()
     """The frozen jobs that the workflow asks for with another provenance."""
@@ -85,7 +109,7 @@ class Preview(Model):
     workflow and the records as they are now."""
 
     steps: tuple[StepPreview, ...] = ()
-    """One part for each step with at least one node in a group."""
+    """One part for each step with at least one job or one node in a group."""
 
 
 class StepCounts(Model):
@@ -102,6 +126,9 @@ class StepCounts(Model):
 
     failed: int = Field(ge=0)
     """The failed jobs."""
+
+    refilled: int = Field(default=0, ge=0)
+    """The refills that ran for the plan of the step."""
 
     exist: int = Field(ge=0)
     """The jobs that the engine did not make, because their nodes exist."""

@@ -7,6 +7,8 @@
         "type": {
           "description": "What the new node is. The role is the type without ``add_``.",
           "enum": [
+            "add_plate",
+            "add_well",
             "add_image",
             "add_label",
             "add_table"
@@ -26,7 +28,15 @@
         },
         "inside": {
           "$ref": "#/$defs/NodeRef",
-          "description": "The node that the new node goes inside: the well of an image, the image of a label or of a table."
+          "description": "The node that the new node goes inside, for example the dataset for a plate, the plate for a well, the image for a label."
+        },
+        "values": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The free values that the task gives to the Fractal trait of the node, for example the row of a well.",
+          "title": "Values",
+          "type": "object"
         }
       },
       "required": [
@@ -38,6 +48,7 @@
       "title": "Changeset0x",
       "type": "object"
     },
+    "JsonValue": {},
     "NodeRef": {
       "additionalProperties": false,
       "description": "A node reference: where a node is.",
@@ -72,11 +83,10 @@
   "description": "The task output of a task on a 0.x dataset: the document that the task writes for the harness.",
   "properties": {
     "changesets": {
-      "description": "One changeset for each new node, and at least one.",
+      "description": "One changeset for each new node. Only the job of a converter that runs again can have none.",
       "items": {
         "$ref": "#/$defs/Changeset0x"
       },
-      "minItems": 1,
       "title": "Changesets",
       "type": "array"
     },

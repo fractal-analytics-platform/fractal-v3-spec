@@ -22,7 +22,8 @@ A workflow is a list of steps. A step can depend on another step: a selection of
 names the other step. A step comes after every step that it depends on. The order of the
 list means nothing else.
 
-The workflow is a JSON document. The engine receives it with the records.
+The workflow is a JSON document. The server keeps one workflow for each dataset, see
+[server](server.md). The engine receives it with the records.
 
 The workflow has no OME-Zarr version. The engine takes the version from the dataset
 record.
@@ -38,7 +39,8 @@ things for a step:
 - the values of the parameters,
 - one selection for each node argument. See [selection](selection.md).
 
-A step can also hold arms.
+A step can also hold arms, and the mark `temporary`. A run buries the nodes of a
+temporary step when the run is complete, see [bury](bury.md).
 
 One task can be in two steps, for example a segmentation with two sets of parameters. So
 each step has an id.
@@ -105,7 +107,8 @@ An arm can give `skip` in place of `parameters`. When the first arm that holds i
 `skip` arm, the engine does not make the job. The job is a skipped job.
 
 - A filter for a part of the dataset is a `skip` arm of a step. The workflow has no
-  list of nodes outside the steps.
+  list of nodes outside the steps, and a run request names no part of the dataset.
+- A run deletes the nodes of a skipped job.
 - A `skip` arm with predicates needs no path, for example for the images of one row.
 - A `skip` arm also has a `when`.
 - A `skip` arm is for one step. A later step with the same primary nodes needs its own
@@ -141,6 +144,66 @@ An arm can give `skip` in place of `parameters`. When the first arm that holds i
 
 The image `plate.zarr/C/7/1` is in row C, and the first two arms hold for it. The job
 takes the `parameters` of the first arm. The step makes no job for the images of row H.
+
+### A skip arm and the later steps
+
+A `skip` arm of a step leaves a later step with no input. For example, `segment` has a
+`skip` arm for row H, and `measure` takes each image and its label. The jobs of
+`measure` on row H get no label.
+
+The engine reads the arms of each step that the empty selection names. When a `skip`
+arm of such a step holds for the primary node of the job, the job is a skipped job and
+not a blocked job. So the choice of a person does not make the run incomplete, and the
+later step needs no arm of its own for this case.
+
+A later step with another primary node, for example the well, gets no such help. Its
+job is a blocked job, or the step has its own `skip` arm.
+
+### A step on a part of the dataset
+
+A user tries the parameters of a step on one well, and then runs the step on the other
+wells (WD1). The arms serve this, and a run request names no part of the dataset.
+
+```json
+{
+  "id": "segment",
+  "name": "Segment the nuclei",
+  "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
+  "parameters": {"label_name": "nuclei", "threshold": 0.5},
+  "primary": {
+    "type": "from",
+    "steps": ["convert"],
+    "where": [{"type": "equals", "attribute": "role", "value": "image"}]
+  },
+  "arms": [
+    {
+      "when": {
+        "where": [
+          {"type": "equals", "attribute": "values.row", "value": "A"},
+          {"type": "equals", "attribute": "values.column", "value": "1"}
+        ]
+      },
+      "parameters": {"label_name": "nuclei", "threshold": 0.3}
+    },
+    {
+      "when": {"where": [{"type": "exists", "attribute": "role"}]},
+      "skip": true
+    }
+  ]
+}
+```
+
+- **The first tries.** The first arm holds the parameters for the well `A/1`. The second
+  arm holds for every other image and skips its job. Each new value in the first arm
+  deletes the label of `A/1` and makes it again. No other well has a job.
+- **The other wells.** The user writes the last values in the `parameters` of the step
+  and removes the two arms. The job of `A/1` gives the same provenance as before, so
+  the engine does not make it again. The engine makes the jobs of the other wells.
+- **A later try.** The other wells have labels, and the user tries a new value on
+  `A/1`. The step has only the first arm. The other wells keep their provenance, and
+  the run changes only `A/1`.
+
+A program that writes a workflow can write the two arms for the user.
 
 ### The step and the provenance
 

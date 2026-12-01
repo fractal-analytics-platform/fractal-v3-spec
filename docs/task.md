@@ -22,7 +22,8 @@ This chapter defines the task definition and the job. The task definition is wha
 task package declares about one task, for one OME-Zarr version. The job is what the engine makes for one run of a task.
 
 This chapter covers the input of a task only. The [changeset](changeset.md) chapter
-defines what a task returns.
+defines what a task returns. Two documents are parts of this chapter: the
+[converter](converter.md) and the [task package](task-package.md).
 
 ## Mechanism
 
@@ -32,15 +33,25 @@ A task is a command-line program (CLI). The command is the line that starts it. 
 other value that the task takes is a parameter. The parameters of a task are one JSON
 object.
 
-The task definition declares six things:
+The task definition declares seven things:
 
 - the name of the task,
 - the command that runs the task,
 - the OME-Zarr version that the task definition is for,
-- the primary node argument: its name and the node type that it accepts,
-- each secondary node argument: the node type that it accepts, if it is optional, and if
-  it takes many nodes,
+- if the task is a converter, see [converter](converter.md),
+- the primary node argument: its name and what it accepts,
+- each secondary node argument: what it accepts, if it is optional, and if it takes many
+  nodes,
 - the parameters, as one JSON Schema.
+
+A node argument accepts one node type. It can also hold predicates on the node record,
+with the forms of a [selection](selection.md). The task developer says what an input
+is, and not where it comes from (T5). In 1.x an image and a label are both a
+`multiscale`, and a predicate on the role tells them apart:
+
+```python
+Accepts(type="multiscale", where=[Equals(type="equals", attribute="role", value="label")])
+```
 
 A task has exactly one primary node argument. It is the unit of work of the task: a step
 runs one job for each node of the primary node argument. The primary node argument is
@@ -106,7 +117,8 @@ The engine refuses the job in five cases:
 - the task definition is not for the OME-Zarr version of the dataset,
 - a record is given for a name that is not a node argument,
 - a node argument that takes one node has two or more records,
-- the type of a record is not the type that the node argument accepts,
+- a record is not what the node argument accepts: it has another type, or a predicate
+  does not hold,
 - the values of the parameters do not follow the schema of the task definition.
 
 The plan names each refused job with its reason, and the preview needs no run. So a
@@ -170,7 +182,8 @@ dataset is empty.
 A task that ends with an error fails its job. The harness gives the error text of the
 failed job: the end of the error output of the command. A task that fails writes no
 task output, so the error text has no other source. For a job that the harness refuses,
-the error text is the reason of the harness.
+the error text is the reason of the harness. The harness prints the error text last on
+its own error output, and the runner gives it to the loop, see [runner](runner.md).
 
 The contract of a task is the command and the two documents. A developer can run a task
 with no framework: write a task input by hand and run the command.
@@ -181,10 +194,11 @@ A task is the code of a task developer, and Fractal runs the code as it is. Frac
 cannot stop a task that changes or deletes a file. So Fractal states a contract, checks
 what is cheap to check, and promises nothing for a task that breaks the contract.
 
-A task must do eight things:
+A task must do nine things:
 
 - create at least one node,
 - create nodes only, and not change or delete a node that exists,
+- write at no folder where another job of the same step writes,
 - write each new node in the OME-Zarr version of its input, in the folder that the rule
   of the version gives,
 - replace the data that it finds at the folder of a new node, when no list names the
@@ -201,16 +215,22 @@ in each OME-Zarr version.
 - **The list does not name the new node.** A job that stopped in the middle left the
   data, and no document names it. The task replaces the data.
 - **The list names the new node.** The node exists, and another job made it. The task
-  ends with an error and changes nothing.
+  ends with an error and changes nothing. Only a converter leaves the node and
+  continues, see [converter](converter.md).
 
 Only the apply writes a node in a list, and the delete removes a node from its list
 before its folder. So a list names every node that exists, and names no data that a job
 left. No list changes while a job runs.
 
+The jobs of one step run at the same time and read the same lists. So one job cannot
+see the new node of another job. When two jobs put a new node inside the same node, the
+name of each folder must come from the primary node of its job. For example, the label
+of the image `0` in the well `plate/A1` is `plate/A1/0_nuclei.zarr`.
+
 The folder `fractal` of the dataset holds the files of Fractal, for example the job
 results. See [changeset](changeset.md).
 
-The harness and the apply check a task in five ways. The [changeset](changeset.md) and
+The harness and the apply check a task in six ways. The [changeset](changeset.md) and
 [apply](apply.md) chapters describe each check.
 
 - The task output follows its schema.
@@ -219,6 +239,7 @@ The harness and the apply check a task in five ways. The [changeset](changeset.m
 - Each new node has no node record yet.
 - Each new node is in the OME-Zarr version of the dataset, in the folder that the version
   gives.
+- No two jobs name the same folder for a new node.
 
 These checks find mistakes. They do not find every broken contract. When a task breaks
 the contract, the dataset can be wrong, and Fractal can fail to see it.

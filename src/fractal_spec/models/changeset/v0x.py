@@ -6,7 +6,7 @@ own way. The Fractal block is what the harness writes on a new 0.x node.
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, JsonValue
 
 from fractal_spec.models.base import Model
 from fractal_spec.models.changeset.common import JobMark, Provenance
@@ -17,7 +17,7 @@ from fractal_spec.models.node.v0x import Role0x
 class Changeset0x(Model):
     """A 0.x changeset: the task made one node with a 0.x role."""
 
-    type: Literal["add_image", "add_label", "add_table"]
+    type: Literal["add_plate", "add_well", "add_image", "add_label", "add_table"]
     """What the new node is. The role is the type without ``add_``."""
 
     name: str
@@ -27,16 +27,21 @@ class Changeset0x(Model):
     """The folder where the task wrote the new node, relative to the dataset."""
 
     inside: NodeRef
-    """The node that the new node goes inside: the well of an image, the image
-    of a label or of a table."""
+    """The node that the new node goes inside, for example the dataset for a
+    plate, the plate for a well, the image for a label."""
+
+    values: dict[str, JsonValue] = Field(default_factory=dict)
+    """The free values that the task gives to the Fractal trait of the node, for
+    example the row of a well."""
 
 
 class TaskOutput0x(Model):
     """The task output of a task on a 0.x dataset: the document that the task
     writes for the harness."""
 
-    changesets: tuple[Changeset0x, ...] = Field(min_length=1)
-    """One changeset for each new node, and at least one."""
+    changesets: tuple[Changeset0x, ...]
+    """One changeset for each new node. Only the job of a converter that runs
+    again can have none."""
 
     warnings: tuple[str, ...] = ()
     """The warnings of the task, each a text for a person."""
@@ -52,8 +57,9 @@ class JobResult0x(Model):
     provenance: Provenance
     """The provenance that the harness wrote on each new node of the job."""
 
-    changesets: tuple[Changeset0x, ...] = Field(min_length=1)
-    """One changeset for each new node, and at least one."""
+    changesets: tuple[Changeset0x, ...]
+    """One changeset for each new node. Only the job of a converter that runs
+    again can have none."""
 
     warnings: tuple[str, ...] = ()
     """The warnings of the task, each a text for a person."""

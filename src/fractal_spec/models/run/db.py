@@ -6,7 +6,8 @@ from uuid import UUID
 
 from fractal_spec.models.base import Model
 from fractal_spec.models.node.common import NodeRef
-from fractal_spec.models.run.common import StepCounts
+from fractal_spec.models.run.common import RunRequest, StepCounts
+from fractal_spec.models.workflow.common import Workflow
 
 RunState = Literal["active", "complete", "incomplete", "stopped"]
 JobState = Literal["submitted", "running", "done", "failed"]
@@ -21,6 +22,12 @@ class RunRecord(Model):
     dataset: str
     """The name of the dataset of the run, as in the dataset record."""
 
+    request: RunRequest
+    """The run request of the run."""
+
+    workflow: Workflow
+    """The workflow as it was when the run started."""
+
     state: RunState
     """``active`` while the run is not over, and then the end state."""
 
@@ -32,6 +39,22 @@ class RunRecord(Model):
 
     ended: datetime | None = None
     """The time when the run ended. A run that is not over has none."""
+
+
+class JobUpdate(Model):
+    """A job update: what the runner gives when the state of a job changes."""
+
+    job: UUID
+    """The id of the job."""
+
+    state: JobState
+    """The new state of the job."""
+
+    time: datetime
+    """The time of the change."""
+
+    error: str | None = None
+    """The error text of a failed job."""
 
 
 class JobRecord(Model):
@@ -78,3 +101,6 @@ class StoredDelete(Model):
 
     nodes: tuple[NodeRef, ...]
     """The nodes to delete."""
+
+    bury: bool = False
+    """True when the list is the list of a bury, and not of a delete."""

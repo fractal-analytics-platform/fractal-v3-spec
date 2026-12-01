@@ -3,7 +3,7 @@
   "description": "A dataset record: what the server knows about one dataset.",
   "properties": {
     "name": {
-      "description": "The name of the dataset.",
+      "description": "The name of the dataset. It is unique in a database.",
       "title": "Name",
       "type": "string"
     },

@@ -12,9 +12,11 @@ from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.db import NodeRecord
 from fractal_spec.models.node.v0x import Entry0x
 from fractal_spec.models.node.v1x import Entry1x, Node1x
+from fractal_spec.models.run.common import RunRequest
 from fractal_spec.models.selection.common import Equals, RelatedSelection
 from fractal_spec.models.task.common import (
     Accepts,
+    Manifest,
     PrimaryArgument,
     PrimaryNode,
     SecondaryArgument,
@@ -129,3 +131,72 @@ def test_a_walk_starts_at_a_node_of_the_step_and_ends_at_named_steps():
         RelatedSelection(type="related", path=[{"type": "derived_from"}])
     with pytest.raises(ValidationError, match="not an earlier step"):
         Workflow(steps=[Step(**step, primary=dataset, secondary={"x": related()})])
+
+
+def test_a_predicate_on_the_derived_nodes_names_an_earlier_step():
+    task = TaskRef(package="p", name="t", version="1")
+    derived = {"type": "has_derived", "steps": ["check"]}
+    convert = Step(id="convert", name="c", task=task, parameters={}, primary={"type": "dataset"})
+    check = Step(**{**convert.model_dump(), "id": "check"})
+    images = {"type": "from", "steps": ["convert"], "where": [derived]}
+    segment = Step(id="segment", name="s", task=task, parameters={}, primary=images)
+    Workflow(steps=[convert, check, segment])
+    with pytest.raises(ValidationError, match="not an earlier step"):
+        Workflow(steps=[convert, segment, check])
+    # The condition of an arm follows the same rule.
+    arm = {"when": {"where": [derived]}, "skip": True}
+    with pytest.raises(ValidationError, match="not an earlier step"):
+        Workflow(steps=[convert, Step(**{**convert.model_dump(), "id": "x", "arms": [arm]})])
+    # The predicates on a derived node read attributes only.
+    with pytest.raises(ValidationError):
+        Step(
+            **{
+                **segment.model_dump(),
+                "primary": {**images, "where": [{**derived, "where": [derived]}]},
+            }
+        )
+
+
+def test_a_node_argument_accepts_a_type_and_predicates_on_attributes():
+    role = {"type": "equals", "attribute": "role", "value": "label"}
+    Accepts(type="multiscale", where=[role])
+    with pytest.raises(ValidationError):
+        Accepts(type="multiscale", where=[{"type": "has_derived", "steps": ["a"]}])
+
+
+def test_a_manifest_has_one_task_definition_for_a_name_and_a_version():
+    accepts = Accepts(type="image")
+    task = TaskDefinition(
+        name="t",
+        command="t",
+        ome_zarr_version="0.5",
+        primary=PrimaryArgument(name="image", accepts=accepts),
+        parameters={},
+    )
+    other = task.model_copy(update={"ome_zarr_version": "1.0"})
+    Manifest(package="p", version="1", tasks=[task, other])
+    with pytest.raises(ValidationError, match="two task definitions"):
+        Manifest(package="p", version="1", tasks=[task, task])
+
+
+def test_a_run_request_names_a_dataset_and_has_no_scope():
+    assert RunRequest(dataset="screen").again == ()
+    RunRequest(dataset="screen", again=["convert"])
+    with pytest.raises(ValidationError):
+        RunRequest(dataset="screen", scope={"nodes": [{"path": "plate.zarr/A/1"}]})
+
+
+def test_the_dataset_and_a_kept_node_are_never_buried():
+    task = TaskRef(package="p", name="t", version="1")
+    primary = PrimaryNode(name="image", node=NodeRef(path="a"))
+    made = {
+        "provenance": Provenance(step="s", task=task, parameters={}, primary=primary),
+        "job_mark": JobMark(run=uuid4(), job=uuid4()),
+    }
+    NodeRecord(path="a/tables/t", type="table", name="t", buried=True, **made)
+    with pytest.raises(ValidationError, match="never buried"):
+        NodeRecord(path=".", type="collection", name="dataset", buried=True)
+    with pytest.raises(ValidationError, match="never buried"):
+        NodeRecord(
+            path="a/tables/t", type="table", name="t", buried=True, kept={"reason": "x"}, **made
+        )

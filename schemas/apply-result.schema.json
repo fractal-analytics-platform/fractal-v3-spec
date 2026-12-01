@@ -157,6 +157,12 @@
           ],
           "default": null,
           "description": "The kept mark of the node."
+        },
+        "buried": {
+          "default": false,
+          "description": "True for a buried node: the node has no data on disk, and the graveyard holds this node record.",
+          "title": "Buried",
+          "type": "boolean"
         }
       },
       "required": [

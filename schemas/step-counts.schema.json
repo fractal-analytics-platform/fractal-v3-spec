@@ -25,6 +25,13 @@
       "title": "Failed",
       "type": "integer"
     },
+    "refilled": {
+      "default": 0,
+      "description": "The refills that ran for the plan of the step.",
+      "minimum": 0,
+      "title": "Refilled",
+      "type": "integer"
+    },
     "exist": {
       "description": "The jobs that the engine did not make, because their nodes exist.",
       "minimum": 0,

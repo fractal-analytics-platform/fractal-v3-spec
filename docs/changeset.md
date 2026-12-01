@@ -49,11 +49,17 @@ that did not fail. Fractal decides nothing from a warning.
 
 A task must return at least one changeset. The engine knows that a job ran only from a
 node with the provenance of the job. A job with no new node leaves nothing that the
-engine can compare.
+engine can compare. So a task that only checks its input makes a node too, for example
+a table that holds its verdict (TD2). Only a converter that runs again can return no
+changeset, see [converter](converter.md).
 
 A task that makes a node receives, as an input, the node that the new node goes inside.
 In 1.x that node is a collection. In 0.5 it is the image of a label. So the changeset
 always names that node, and the apply finds nothing itself.
+
+A task can also make that node in the same job. For example, a converter makes a plate
+and then its wells. Then the changeset of a node comes after the changeset of the node
+that holds it.
 
 One command can serve 0.x and 1.x, with one task definition for each version. The task
 reads the OME-Zarr version from an input. Then the
@@ -66,9 +72,9 @@ of the node fixes the folder. In 1.x the folder is free.
 
 The harness runs the command of the task and then reads the task output. The harness
 refuses a task output that does not hold the changesets of the OME-Zarr version of the
-job. The harness refuses a task output with no changeset. The harness also refuses a
-changeset for a node that the task did not write. A refused job fails, and has no job
-result.
+job. The harness refuses a task output with no changeset, apart from a job with
+`again: true`. The harness also refuses a changeset for a node that the task did not write. A
+refused job fails, and has no job result.
 
 For each changeset, the harness writes the Fractal trait and the provenance on the new
 node. The provenance holds four things from the job:
@@ -104,12 +110,13 @@ result.
 ### OME-Zarr 0.5
 
 A 0.x changeset has one type for each role, because 0.x lists each role in its own way.
-The types are `add_image`, `add_label` and `add_table`. The role fixes the folder of the
-new node and the node that it goes inside. A label goes inside its image, and its folder
-is `<image>/labels/<name>`.
+The types are `add_plate`, `add_well`, `add_image`, `add_label` and `add_table`. The
+role fixes the node that the new node goes inside and, below the root, its folder. The
+[apply](apply.md) chapter has the rule of each type. For example, a label goes inside
+its image, and its folder is `<image>/labels/<name>`.
 
-So in 0.5 the task receives the image only, and `inside` is that image. No other node is
-correct.
+So for a label the task receives the image only, and `inside` is that image. No other
+node is correct.
 
 ```json
 {
@@ -122,7 +129,12 @@ correct.
 
 0.x has no traits. The harness writes the Fractal block in the document of the new node,
 under the key `fractal` beside `ome`. The Fractal block holds the role, the free values,
-the provenance and the job mark. It can also hold a kept mark, see [node](node.md). The harness takes the role from the type of the changeset.
+the provenance and the job mark. It can also hold a kept mark, see [node](node.md). The
+harness takes the role from the type of the changeset.
+
+A 0.x changeset can hold free values for the new node, for example
+`"values": {"row": "A", "column": "1"}` for a well. The harness writes them in the
+Fractal block.
 
 ```json
 "fractal": {

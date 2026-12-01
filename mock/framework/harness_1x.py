@@ -103,6 +103,10 @@ def run_job(job: Job, work: str) -> JobResult1x:
         task_output = TaskOutput1x.model_validate_json(output_file.read_text())
     except (FileNotFoundError, ValidationError):
         raise InvalidResult(f"{job.task.name} gave no valid 1.x task output") from None
+    #    A task must return at least one changeset. Only the job of a converter
+    #    that runs again can return none.
+    if not task_output.changesets and not job.again:
+        raise InvalidResult(f"{job.task.name} gave no valid 1.x task output")
 
     # 4. Write three traits on each new node: the Fractal trait, which the task
     #    stated in the changeset, the provenance trait and the job mark trait.

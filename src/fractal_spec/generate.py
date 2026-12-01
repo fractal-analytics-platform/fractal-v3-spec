@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from fractal_spec.models.apply.common import ApplyResult
+from fractal_spec.models.bury.common import BuryResult, Graveyard
 from fractal_spec.models.changeset.v0x import FractalBlock0x, JobResult0x, TaskOutput0x
 from fractal_spec.models.changeset.v1x import (
     JobMarkTrait1x,
@@ -25,9 +26,11 @@ from fractal_spec.models.node.v1x import (
     KeptTrait1x,
     NodeDocument1x,
 )
-from fractal_spec.models.run.common import Plan, Preview, StepCounts
-from fractal_spec.models.run.db import JobRecord, RunRecord, StoredDelete
-from fractal_spec.models.task.common import Job, TaskDefinition, TaskInput
+from fractal_spec.models.run.common import Plan, Preview, RunRequest, StepCounts
+from fractal_spec.models.run.db import JobRecord, JobUpdate, RunRecord, StoredDelete
+from fractal_spec.models.selection.common import SelectionCounts
+from fractal_spec.models.sync.common import SyncResult
+from fractal_spec.models.task.common import Job, Manifest, TaskDefinition, TaskInput
 from fractal_spec.models.workflow.common import Workflow
 
 SCHEMAS = {
@@ -39,6 +42,7 @@ SCHEMAS = {
     "fractal-trait-1x": FractalTrait1x,
     "kept-trait-1x": KeptTrait1x,
     "task-definition": TaskDefinition,
+    "manifest": Manifest,
     "job": Job,
     "task-input": TaskInput,
     "task-output-0x": TaskOutput0x,
@@ -48,11 +52,17 @@ SCHEMAS = {
     "fractal-block-0x": FractalBlock0x,
     "apply-result": ApplyResult,
     "delete-result": DeleteResult,
+    "graveyard": Graveyard,
+    "bury-result": BuryResult,
+    "sync-result": SyncResult,
+    "selection-counts": SelectionCounts,
+    "run-request": RunRequest,
     "plan": Plan,
     "preview": Preview,
     "step-counts": StepCounts,
     "run-record": RunRecord,
     "job-record": JobRecord,
+    "job-update": JobUpdate,
     "stored-delete": StoredDelete,
     "provenance-trait-1x": ProvenanceTrait1x,
     "job-mark-trait-1x": JobMarkTrait1x,

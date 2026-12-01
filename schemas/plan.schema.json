@@ -96,6 +96,12 @@
           "description": "The values of the parameters of the task.",
           "title": "Parameters",
           "type": "object"
+        },
+        "again": {
+          "default": false,
+          "description": "True when the job is the job of a converter that runs again. Only then the task can return no changeset.",
+          "title": "Again",
+          "type": "boolean"
         }
       },
       "required": [
@@ -238,6 +244,15 @@
       "title": "Deletes",
       "type": "array"
     },
+    "refills": {
+      "default": [],
+      "description": "The jobs that make a buried node again, because a job of the plan takes the node. They run before the jobs of the plan, in this order.",
+      "items": {
+        "$ref": "#/$defs/Job"
+      },
+      "title": "Refills",
+      "type": "array"
+    },
     "jobs": {
       "default": [],
       "description": "The jobs to run.",
@@ -267,7 +282,7 @@
     },
     "skipped": {
       "default": [],
-      "description": "The primary node of each skipped job.",
+      "description": "The primary node of each skipped job: a ``skip`` arm of the step holds for the node, or a ``skip`` arm of an earlier step left the job with no input.",
       "items": {
         "$ref": "#/$defs/NodeRef"
       },

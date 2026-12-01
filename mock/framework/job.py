@@ -2,6 +2,7 @@
 
 from uuid import UUID, uuid4
 
+import jsonschema
 from pydantic import JsonValue
 
 from fractal_spec.models.node.common import NodeRef
@@ -61,6 +62,14 @@ def make_job(
             raise InvalidJob(f"{name} accepts a {argument.accepts.type}, not a {record.type}")
         else:
             secondary[name] = NodeRef(path=record.path, id=record.id)
+    # The values of the parameters must follow the schema of the task
+    # definition. The reason is the message of the schema. The engine fills no
+    # default value.
+    try:
+        jsonschema.validate(parameters or {}, definition.parameters)
+    except jsonschema.ValidationError as error:
+        raise InvalidJob(f"the parameters of {definition.name}: {error.message}") from None
+
     # The engine creates the id of the job.
     return Job(
         run=run,

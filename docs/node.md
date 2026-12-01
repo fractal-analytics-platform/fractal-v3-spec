@@ -55,9 +55,11 @@ OME-Zarr version.
 
 - A node record is what the server knows about one node: the node reference, the type,
   the name, the parent, the Fractal trait, the provenance, the job mark and the kept
-  mark. The provenance and the job mark are empty only for the dataset.
+  mark. The provenance and the job mark are empty only for the dataset. A node record
+  also says if the node is a buried node, see [bury](bury.md).
 - A dataset record is what the server knows about one dataset: the name, the absolute
-  folder and the OME-Zarr version. No other record holds an absolute folder.
+  folder and the OME-Zarr version. The name is unique in a database. No other record
+  holds an absolute folder.
 
 A record holds no OME-Zarr metadata. The metadata stays on disk, in the documents.
 
@@ -68,8 +70,9 @@ must be valid OME-Zarr without Fractal.
 ### The dataset on disk, OME-Zarr 0.5
 
 OME-Zarr 0.5 has no collection. Each kind of group has its own list: a plate lists its
-wells, a well lists its images, and an image lists its labels and its tables. The
-internal model reads each of these groups as one node that holds other nodes.
+wells, a well lists its images, and an image lists its labels. 0.5 defines no table.
+Fractal lists the tables of a node in a group `tables`, as 0.5 lists the labels of an
+image. The internal model reads each of these groups as one node that holds other nodes.
 
 ```
 on disk                        records
@@ -97,6 +100,8 @@ plate.zarr/                    plate       plate.zarr         role: plate
   [changeset](changeset.md).
 - **The id.** A 0.x node has no id, so an entry has none. 0.5 inlines nothing, so the id
   of a node reference is always empty.
+- **The other 0.x versions.** The 0.x shapes are for 0.5. A later 0.x version can take
+  them when it lists its nodes as 0.5 does. The specification does not cover 0.4.
 
 ### The dataset on disk, OME-Zarr 1.x
 
@@ -124,6 +129,9 @@ plate/collection.json          collection  plate              role: plate
 - **The traits.** A node has a list of traits, and each trait has a type. A plate is a
   collection with a `plate` trait, and a well is a collection with a `well` trait. Both
   traits are provisional.
+- **The label.** No list links a label to its image. The provenance of the label names
+  the image, and a `derived_from` selection finds the label. See
+  [selection](selection.md).
 - **The Fractal trait.** The role is free, and it is in the Fractal trait, which is one
   trait of the node. The type of the trait is a custom type, so the document names the
   Fractal extension. Only a document that holds a trait of Fractal names it.
@@ -177,6 +185,12 @@ In 1.x the kept mark is one trait of the node, beside the Fractal trait:
 
 The node record holds the kept mark. A task does not write a kept mark.
 
+A person keeps a node through the server. The server opens no file, so it starts the
+keep. The keep is a system task that writes the kept mark in the document of a node, or
+removes it. Then the server writes the kept mark in the node record. The server refuses
+the keep while a run record of the dataset is `active`. A person can also write the
+kept mark by hand, see [delete](delete.md).
+
 Data that no job made can be on disk. Fractal does not know it, and it has no node
 record.
 
@@ -184,7 +198,7 @@ record.
 
 [`mock/witnesses/node_05.py`](../mock/witnesses/node_05.py) and
 [`mock/witnesses/node_1x.py`](../mock/witnesses/node_1x.py), one script for each
-OME-Zarr version. The scripts write every document by hand, because no converter exists yet.
+OME-Zarr version. The scripts write every document by hand, because the mock has no converter.
 Each node has the provenance and the job mark that a `convert` step would leave. A test checks the example
 of the kept mark against its model.
 

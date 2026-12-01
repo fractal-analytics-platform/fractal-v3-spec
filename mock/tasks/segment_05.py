@@ -8,6 +8,7 @@ and what it returns. The body of ``segment`` is in the order of
 """
 
 import json
+import shutil
 from pathlib import Path
 
 from pydantic import validate_call
@@ -44,6 +45,20 @@ def segment(*, image: ResolvedNodeRef, parameters: SegmentParameters) -> list[Ch
     #    folder is <image>/labels/<name>. The path is relative to the dataset.
     path = f"{image.path}/labels/{name}"
     folder = Path(image.dataset) / path
+
+    # The task can find data at this folder. Then it reads the list of the
+    # image, the group <image>/labels. When the list names the label, the node
+    # exists and the task ends with an error. When the list does not name it, a
+    # job that stopped left the data, and the task replaces the data.
+    if folder.exists():
+        labels = folder.parent / "zarr.json"
+        listed = (
+            labels.exists()
+            and name in json.loads(labels.read_text())["attributes"]["ome"]["labels"]
+        )
+        if listed:
+            raise SystemExit(f"{path} is a node of the dataset already")
+        shutil.rmtree(folder)
     (folder / "0").mkdir(parents=True)
 
     # The label is a Zarr group with the 0.5 metadata of a label.

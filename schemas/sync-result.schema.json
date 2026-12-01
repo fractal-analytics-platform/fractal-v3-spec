@@ -1,0 +1,346 @@
+{
+  "$defs": {
+    "FractalTrait": {
+      "additionalProperties": false,
+      "description": "The Fractal trait: what Fractal states about a node.",
+      "properties": {
+        "role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What the node is to Fractal. In 0.x the role is one of a closed list. In 1.x the role is free.",
+          "title": "Role"
+        },
+        "values": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "Free values of the node, for example the row of a well.",
+          "title": "Values",
+          "type": "object"
+        }
+      },
+      "title": "FractalTrait",
+      "type": "object"
+    },
+    "JobMark": {
+      "additionalProperties": false,
+      "description": "The job mark of a node: the id of the run and the id of the job that made the node. Fractal compares the two ids with nothing.",
+      "properties": {
+        "run": {
+          "description": "The id of the run.",
+          "format": "uuid",
+          "title": "Run",
+          "type": "string"
+        },
+        "job": {
+          "description": "The id of the job.",
+          "format": "uuid",
+          "title": "Job",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run",
+        "job"
+      ],
+      "title": "JobMark",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "Kept": {
+      "additionalProperties": false,
+      "description": "The kept mark of a node. A person writes it, and a run does not delete the node.",
+      "properties": {
+        "reason": {
+          "description": "Why the person keeps the node, in free text.",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "title": "Kept",
+      "type": "object"
+    },
+    "NodeRecord": {
+      "additionalProperties": false,
+      "description": "A node record: what the server knows about one node.",
+      "properties": {
+        "path": {
+          "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
+          "title": "Path",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
+          "title": "Id"
+        },
+        "type": {
+          "description": "The type of the node.",
+          "title": "Type",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the node.",
+          "title": "Name",
+          "type": "string"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NodeRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The node that holds the node. It is empty for the dataset."
+        },
+        "fractal": {
+          "$ref": "#/$defs/FractalTrait",
+          "default": {
+            "role": null,
+            "values": {}
+          },
+          "description": "The Fractal trait of the node."
+        },
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Provenance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The provenance of the node. It is empty for the dataset only."
+        },
+        "job_mark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JobMark"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The job mark of the node. It is empty for the dataset only."
+        },
+        "kept": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Kept"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The kept mark of the node."
+        },
+        "buried": {
+          "default": false,
+          "description": "True for a buried node: the node has no data on disk, and the graveyard holds this node record.",
+          "title": "Buried",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "type",
+        "name"
+      ],
+      "title": "NodeRecord",
+      "type": "object"
+    },
+    "NodeRef": {
+      "additionalProperties": false,
+      "description": "A node reference: where a node is.",
+      "properties": {
+        "path": {
+          "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
+          "title": "Path",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
+          "title": "Id"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "NodeRef",
+      "type": "object"
+    },
+    "PrimaryNode": {
+      "additionalProperties": false,
+      "description": "The node of the primary node argument, in a job and in a provenance.",
+      "properties": {
+        "name": {
+          "description": "The name of the primary node argument.",
+          "title": "Name",
+          "type": "string"
+        },
+        "node": {
+          "$ref": "#/$defs/NodeRef",
+          "description": "The node."
+        }
+      },
+      "required": [
+        "name",
+        "node"
+      ],
+      "title": "PrimaryNode",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "description": "The provenance of a node: the step and the task that made the node, with its parameters and its inputs. Every new node of a job has the same provenance.",
+      "properties": {
+        "step": {
+          "description": "The id of the step that made the node.",
+          "title": "Step",
+          "type": "string"
+        },
+        "task": {
+          "$ref": "#/$defs/TaskRef",
+          "description": "The task that made the node."
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The values of the parameters of the job.",
+          "title": "Parameters",
+          "type": "object"
+        },
+        "primary": {
+          "$ref": "#/$defs/PrimaryNode",
+          "description": "The node of the primary node argument of the job."
+        },
+        "secondary": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/NodeRef"
+              },
+              {
+                "items": {
+                  "$ref": "#/$defs/NodeRef"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "The node, or the list of nodes, of each secondary node argument of the job, by name.",
+          "title": "Secondary",
+          "type": "object"
+        }
+      },
+      "required": [
+        "step",
+        "task",
+        "parameters",
+        "primary"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "TaskRef": {
+      "additionalProperties": false,
+      "description": "A task at one version of its task package.",
+      "properties": {
+        "package": {
+          "description": "The name of the task package.",
+          "title": "Package",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the task.",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the task package.",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "package",
+        "name",
+        "version"
+      ],
+      "title": "TaskRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A sync result: what one sync gives to the server.",
+  "properties": {
+    "records": {
+      "description": "One node record for each node that the disk holds, the dataset included.",
+      "items": {
+        "$ref": "#/$defs/NodeRecord"
+      },
+      "title": "Records",
+      "type": "array"
+    },
+    "missing": {
+      "default": [],
+      "description": "The nodes that a list names and that have no document on disk.",
+      "items": {
+        "$ref": "#/$defs/NodeRef"
+      },
+      "title": "Missing",
+      "type": "array"
+    },
+    "unlisted": {
+      "default": [],
+      "description": "The folders, relative to the dataset, that hold a document that no list names.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Unlisted",
+      "type": "array"
+    }
+  },
+  "required": [
+    "records"
+  ],
+  "title": "SyncResult",
+  "type": "object"
+}

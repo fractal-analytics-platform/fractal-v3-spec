@@ -58,7 +58,42 @@ class NotEquals(Predicate):
     """The value that the attribute must not have."""
 
 
-AnyPredicate = Annotated[Exists | NotExists | Equals | NotEquals, Field(discriminator="type")]
+AttributePredicate = Annotated[Exists | NotExists | Equals | NotEquals, Field(discriminator="type")]
+"""A predicate that reads one attribute of the node record."""
+
+
+class Derived(Model):
+    """What a predicate on the derived nodes has: the steps that made them, and
+    the predicates on them."""
+
+    steps: tuple[str, ...] = Field(min_length=1)
+    """The ids of the steps that made the derived nodes. Each one is an earlier
+    step of the workflow."""
+
+    where: tuple[AttributePredicate, ...] = ()
+    """The predicates on a derived node. Every predicate must hold."""
+
+
+class HasDerived(Derived):
+    """A named step made, from the node, at least one node for which every
+    predicate holds."""
+
+    type: Literal["has_derived"]
+    """The form of the predicate."""
+
+
+class HasNoDerived(Derived):
+    """No named step made, from the node, a node for which every predicate
+    holds."""
+
+    type: Literal["has_no_derived"]
+    """The form of the predicate."""
+
+
+AnyPredicate = Annotated[
+    Exists | NotExists | Equals | NotEquals | HasDerived | HasNoDerived,
+    Field(discriminator="type"),
+]
 """One predicate of a selection."""
 
 
@@ -161,3 +196,33 @@ Selection = Annotated[
     DatasetSelection | FromSelection | RelatedSelection, Field(discriminator="type")
 ]
 """A selection: how a step finds the node of one node argument."""
+
+
+class NodeCounts(Model):
+    """For how many primary nodes a selection gives no node, one node, or two or
+    more nodes."""
+
+    none: int = Field(ge=0)
+    """The primary nodes that get no node."""
+
+    one: int = Field(ge=0)
+    """The primary nodes that get one node."""
+
+    many: int = Field(ge=0)
+    """The primary nodes that get two or more nodes."""
+
+
+class SelectionCounts(Model):
+    """The selection counts of one step: what its selections give from the
+    records as they are now. The engine gives them before a run."""
+
+    step: str
+    """The id of the step."""
+
+    primary: int = Field(ge=0)
+    """The nodes that the primary selection gives."""
+
+    secondary: dict[str, tuple[NodeCounts, ...]] = Field(default_factory=dict)
+    """The counts of each secondary selection, by name. A ``related`` selection
+    has one count after each step of its path. Another selection has one
+    count."""

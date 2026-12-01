@@ -95,6 +95,10 @@ def run_job(job: Job, work: str) -> JobResult0x:
         task_output = TaskOutput0x.model_validate_json(output_file.read_text())
     except (FileNotFoundError, ValidationError):
         raise InvalidResult(f"{job.task.name} gave no valid 0.x task output") from None
+    #    A task must return at least one changeset. Only the job of a converter
+    #    that runs again can return none.
+    if not task_output.changesets and not job.again:
+        raise InvalidResult(f"{job.task.name} gave no valid 0.x task output")
 
     # 4. Write the Fractal block on each new node, under the key ``fractal``
     #    beside ``ome``. The role comes from the type of the changeset. The

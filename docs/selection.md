@@ -2,7 +2,8 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/selection/common.py) | every version and the server | `Selection`, `DatasetSelection`, `FromSelection`, `RelatedSelection`, `Exists`, `NotExists`, `Equals`, `NotEquals`, `SiblingOf`, `DescendantOf`, `AncestorOf`, `DerivedFrom` | [`workflow`](../schemas/workflow.schema.json) |
+| [`common.py`](../src/fractal_spec/models/selection/common.py) | every version and the server | `Selection`, `DatasetSelection`, `FromSelection`, `RelatedSelection`, `Exists`, `NotExists`, `Equals`, `NotEquals`, `HasDerived`, `HasNoDerived`, `SiblingOf`, `DescendantOf`, `AncestorOf`, `DerivedFrom` | [`workflow`](../schemas/workflow.schema.json) |
+| | | `SelectionCounts`, `NodeCounts` | [`selection-counts`](../schemas/selection-counts.schema.json) |
 
 The shapes are the same for every OME-Zarr version. A selection is a part of a step, so
 the schema of the workflow holds it. The step, `Step`, is a shape of the
@@ -101,8 +102,38 @@ of row B:
 }
 ```
 
-A predicate reads nothing along the provenance. A label does not get a value of the image
-that it was made from. A step of the path of a `related` selection has predicates too.
+These four forms read nothing along the provenance. A label does not get a value of the
+image that it was made from. A step of the path of a `related` selection has predicates
+too.
+
+Two more forms read the nodes that a job made from the node. A task states a verdict
+about a node only with a new node, for example a table with the free value `qc` (TD2).
+A later step takes or leaves the node by that verdict.
+
+| form | holds when |
+| --- | --- |
+| `has_derived` | a named step made, from the node, a node for which every predicate holds |
+| `has_no_derived` | no named step made such a node from the node |
+
+A job made a node from another node when the provenance has the other node as an input,
+primary or secondary. The two forms hold `steps` and `where`, and their `where` has
+only the four forms above. This selection gives the images that the step `check`
+passed:
+
+```json
+{
+  "type": "from",
+  "steps": ["convert"],
+  "where": [
+    {"type": "equals", "attribute": "role", "value": "image"},
+    {
+      "type": "has_derived",
+      "steps": ["check"],
+      "where": [{"type": "equals", "attribute": "values.qc", "value": "passed"}]
+    }
+  ]
+}
+```
 
 ### The related selection
 
@@ -185,7 +216,8 @@ anchors.
 - A secondary selection for many nodes gives every node that it finds.
 - A secondary selection can give no node. Then an optional node argument gets none, or
   an empty list. For a required node argument, the engine does not make the job. The job
-  is a blocked job.
+  is a blocked job, or a skipped job when a `skip` arm left it with no input. See
+  [workflow](workflow.md).
 - An anchor that got no node gives no node. An anchor with many nodes starts the walk at
   every one of them.
 
@@ -195,14 +227,39 @@ node that is absent must not stop the other jobs.
 
 ### The order of the steps
 
-A selection names only earlier steps of the workflow, in a `from` selection and in the
-path of a `related` selection. The workflow model refuses three things:
+A selection names only earlier steps of the workflow: in a `from` selection, in the
+path of a `related` selection, and in a predicate on the derived nodes. The condition
+of an arm follows the same rule. The workflow model refuses three things:
 
 - an id that no step has,
 - the id of the step itself,
 - the id of a later step.
 
 So a step depends on another step when one of its selections names that step.
+
+### The selection counts
+
+A user who writes a step must see what its selections give, before a run (U1). The
+engine gives the selection counts of a step, from the workflow and the node records as
+they are now. The selection counts need no run and change nothing.
+
+- For the primary selection, the selection counts give the number of nodes.
+- For each secondary selection, they give three numbers: the primary nodes that get no
+  node, one node, and two or more nodes.
+- A `related` selection has these three numbers after each step of its path.
+
+```json
+{
+  "step": "measure",
+  "primary": 3,
+  "secondary": {"label": [{"none": 2, "one": 1, "many": 0}]}
+}
+```
+
+So the user sees which step of a path gives too many nodes, or none. A node argument
+that takes one node needs one node for every primary node. The selection counts are
+zero for a step that selects from a step with no node yet. The preview gives the number
+of jobs of each step, see [run](run.md).
 
 ## Witness
 
@@ -216,7 +273,9 @@ the job of the first image is made. A selection that gives a plate for an image 
 and the job of the image is made.
 
 The examples of this chapter are witnesses too. A test checks them against the `Step`
-model, the `FromSelection` model and the `RelatedSelection` model.
+model, the `FromSelection` model, the `RelatedSelection` model and the
+`SelectionCounts` model. The mock shows no predicate on the derived nodes and no
+selection counts.
 
 ```
 uv run python -m mock.witnesses.selection_05

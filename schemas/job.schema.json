@@ -155,6 +155,12 @@
       "description": "The values of the parameters of the task.",
       "title": "Parameters",
       "type": "object"
+    },
+    "again": {
+      "default": false,
+      "description": "True when the job is the job of a converter that runs again. Only then the task can return no changeset.",
+      "title": "Again",
+      "type": "boolean"
     }
   },
   "required": [

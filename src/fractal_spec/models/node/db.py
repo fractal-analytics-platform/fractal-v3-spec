@@ -14,7 +14,7 @@ class DatasetRecord(Model):
     """A dataset record: what the server knows about one dataset."""
 
     name: str
-    """The name of the dataset."""
+    """The name of the dataset. It is unique in a database."""
 
     folder: str
     """The absolute folder of the dataset. No other record holds an absolute
@@ -48,11 +48,17 @@ class NodeRecord(NodeRef):
     kept: Kept | None = None
     """The kept mark of the node."""
 
+    buried: bool = False
+    """True for a buried node: the node has no data on disk, and the graveyard
+    holds this node record."""
+
     @model_validator(mode="after")
     def _only_the_dataset_has_no_provenance(self) -> "NodeRecord":
         is_dataset = self.path == "." and self.id is None
         if is_dataset and (self.provenance is not None or self.job_mark is not None):
             raise ValueError("the dataset has no provenance and no job mark")
+        if self.buried and (is_dataset or self.kept is not None):
+            raise ValueError("the dataset and a kept node are never buried")
         if not is_dataset and (self.provenance is None or self.job_mark is None):
             raise ValueError(
                 "a node record needs a provenance and a job mark: a node enters through a job"

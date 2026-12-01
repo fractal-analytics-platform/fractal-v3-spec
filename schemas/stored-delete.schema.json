@@ -59,6 +59,12 @@
       },
       "title": "Nodes",
       "type": "array"
+    },
+    "bury": {
+      "default": false,
+      "description": "True when the list is the list of a bury, and not of a delete.",
+      "title": "Bury",
+      "type": "boolean"
     }
   },
   "required": [

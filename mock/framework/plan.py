@@ -14,7 +14,7 @@ from fractal_spec.models.node.db import DatasetRecord, NodeRecord
 from fractal_spec.models.run.common import FrozenJob, JobNotMade, Plan
 from fractal_spec.models.task.common import TaskDefinition
 from fractal_spec.models.workflow.common import Step, Workflow
-from mock.framework.job import make_job
+from mock.framework.job import InvalidJob, make_job
 from mock.framework.selection import resolve_step
 
 
@@ -64,7 +64,13 @@ def make_plan(
     if step is not None:
         resolved, skipped, blocked, refused = resolve_step(step, definition, records)
         for nodes, parameters in resolved:
-            job = make_job(definition, step.task, run, step.id, dataset, nodes, parameters)
+            # The engine refuses a job with values of the parameters that do not
+            # follow the schema. The plan names the job with the reason.
+            try:
+                job = make_job(definition, step.task, run, step.id, dataset, nodes, parameters)
+            except InvalidJob as reason:
+                refused.append((nodes[definition.primary.name], str(reason)))
+                continue
             provenance = Provenance(
                 step=job.step,
                 task=job.task,

@@ -10,7 +10,9 @@ the middle, and the next run loses nothing:
   delete starts. The user changes the parameter back. Run 4 finishes the
   stored delete first, and then makes the three labels again.
 
-See ``docs/run-records.md``.
+- A person deletes one label outside a run. Run 5 makes only that label again.
+
+See ``docs/run-records.md`` and ``docs/delete.md``.
 
     uv run python -m mock.witnesses.run_records_05
 """
@@ -19,8 +21,10 @@ import json
 import shutil
 from pathlib import Path
 
-from fractal_spec.models.run.db import RunRecord
+from fractal_spec.models.node.common import NodeRef
+from fractal_spec.models.run.db import RunRecord, StoredDelete
 from fractal_spec.models.workflow.common import Workflow
+from mock.framework.delete_05 import delete_nodes
 from mock.framework.loop_05 import RunRefused, run_workflow
 from mock.witnesses.node_05 import build
 from mock.witnesses.run_05 import DEFINITIONS, WORKFLOW
@@ -30,7 +34,7 @@ OUT = Path(__file__).parent / "out" / "run_records_05"
 
 def run(root: str) -> tuple[dict, list[RunRecord], str]:
     """Write the dataset of the node witness in ``<root>/dataset`` and run the
-    workflow four times. Return the database, the four run records, and why the
+    workflow five times. Return the database, the five run records, and why the
     server refused a run."""
     dataset, records = build(f"{root}/dataset")
     work = f"{root}/work"
@@ -75,7 +79,24 @@ def run(root: str) -> tuple[dict, list[RunRecord], str]:
     print(f"run 4 is {fourth.state}, with {len(db['nodes'])} node records")
     print(f"  segment: {fourth.counts[1].done} done, {fourth.counts[1].exist} exist")
 
-    runs = [db["runs"][run.run] for run in [first, second, third, fourth]]
+    # 7. A person starts a delete outside a run, for the label of the first
+    #    image. No run record is active, and the label is not a kept node. No
+    #    job made a node from the label and no node is inside it, so the list
+    #    has the label only. The server writes the stored delete before the
+    #    delete starts, with no id of a run. Run 5 makes the job of the label
+    #    again, and no other job.
+    label = next(record for record in db["nodes"] if record.fractal.role == "label")
+    nodes = [NodeRef(path=label.path, id=label.id)]
+    db["delete"] = StoredDelete(dataset=dataset.name, nodes=nodes)
+    result = delete_nodes(dataset, db["nodes"], nodes)
+    db["nodes"] = [r for r in db["nodes"] if NodeRef(path=r.path, id=r.id) not in result.removed]
+    db["delete"] = None
+    print(f"a person deleted {[node.path for node in result.removed]}")
+    fifth = run_workflow(workflow, DEFINITIONS, dataset, db, work)
+    print(f"run 5 is {fifth.state}")
+    print(f"  segment: {fifth.counts[1].done} done, {fifth.counts[1].exist} exist")
+
+    runs = [db["runs"][run.run] for run in [first, second, third, fourth, fifth]]
     return db, runs, refused
 
 

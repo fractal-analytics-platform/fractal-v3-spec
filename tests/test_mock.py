@@ -6,7 +6,6 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
-from pydantic import ValidationError
 
 from fractal_spec.models.changeset.common import JobMark, Provenance
 from fractal_spec.models.changeset.v0x import FractalBlock0x, JobResult0x, TaskOutput0x
@@ -39,6 +38,7 @@ from fractal_spec.models.task.common import (
     TaskRef,
 )
 from fractal_spec.models.workflow.common import Workflow
+from mock.framework import harness_05, harness_1x
 from mock.framework.job import InvalidJob, make_job
 from mock.framework.plan import make_plan
 from mock.framework.preview import make_preview
@@ -71,6 +71,8 @@ RUN = {"0.5": run_05, "1.0": run_1x}
 RUN_RECORDS = {"0.5": run_records_05, "1.0": run_records_1x}
 SELECTION = {"0.5": selection_05, "1.0": selection_1x}
 WELL = {"0.5": "plate.zarr/A/1", "1.0": "plate/A1"}
+HARNESS = {"0.5": harness_05, "1.0": harness_1x}
+SEGMENT = {"0.5": run_05.SEGMENT, "1.0": run_1x.SEGMENT}
 
 IMAGE = {"0.5": "plate.zarr/A/1/0", "1.0": "plate/A1/0.zarr"}
 INSIDE = {"0.5": "plate.zarr/A/1/0", "1.0": "plate/A1"}  # what holds the new label
@@ -325,8 +327,8 @@ def test_delete_a_kept_mark_on_disk_stops_the_delete(tmp_path, version):
     assert first.removed == ()
     (kept,) = first.kept
     assert (kept.node, kept.kept.reason) == (NodeRef(path=label.path), "corrected by hand")
-    with pytest.raises(ValidationError, match="removes no node"):
-        DeleteResult(removed=[kept.node], kept=[kept])
+    # A delete that starts again can find a kept mark and nodes that are gone.
+    DeleteResult(removed=[kept.node], kept=[kept])
 
 
 @pytest.mark.parametrize("version", VERSIONS)
@@ -387,6 +389,37 @@ def test_run_a_later_run_makes_only_what_is_absent(tmp_path, version):
     made = sorted(file.parent.name for file in (tmp_path / "dataset").rglob("*cells*/zarr.json"))
     assert len(made) == 3
     assert not list((tmp_path / "dataset").rglob("*nuclei*/zarr.json"))
+
+
+def test_run_the_plan_refuses_a_job_with_wrong_parameters(tmp_path):
+    dataset, records = node_05.build(str(tmp_path / "dataset"))
+    wrong = json.loads(json.dumps(run_05.WORKFLOW))
+    wrong["steps"][1]["parameters"] = {"label_name": 3}
+    workflow = Workflow.model_validate(wrong)
+    plan = make_plan(workflow, workflow.steps[1], run_05.SEGMENT, uuid4(), dataset, records)
+    assert plan.jobs == () and len(plan.refused) == 3
+    assert plan.refused[0].reason == "the parameters of segment: 3 is not of type 'string'"
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_changeset_a_task_does_not_write_over_a_listed_node(tmp_path, version):
+    # The apply witness leaves one listed label. The same job runs again by
+    # hand: the task reads the list, finds the label, and ends with an error.
+    dataset, _, applied = APPLY[version].run(str(tmp_path))
+    (label,) = applied.records
+    before = (Path(dataset.folder) / label.path / "zarr.json").read_text()
+    harness = HARNESS[version]
+    job = Job(
+        run=uuid4(),
+        job=uuid4(),
+        ome_zarr_version=version,
+        dataset=dataset.folder,
+        command=SEGMENT[version].command,
+        **label.provenance.model_dump(),
+    )
+    with pytest.raises(harness.TaskFailed):
+        harness.run_job(job, str(tmp_path / "work"))
+    assert (Path(dataset.folder) / label.path / "zarr.json").read_text() == before
 
 
 @pytest.mark.parametrize("version", VERSIONS)
@@ -516,12 +549,13 @@ def test_run_the_preview_names_the_maybe_overwrite(tmp_path):
 
 @pytest.mark.parametrize("version", VERSIONS)
 def test_run_records_a_run_that_stops_loses_no_job_and_no_delete(tmp_path, version):
-    db, (first, second, third, fourth), refused = RUN_RECORDS[version].run(str(tmp_path))
+    db, (first, second, third, fourth, fifth), refused = RUN_RECORDS[version].run(str(tmp_path))
     assert refused == "a run is active for the dataset"
     assert [run.state for run in db["runs"].values()] == [
         "stopped",
         "complete",
         "stopped",
+        "complete",
         "complete",
     ]
     # Run 2 made no job: the apply read the three job results of run 1.
@@ -531,7 +565,14 @@ def test_run_records_a_run_that_stops_loses_no_job_and_no_delete(tmp_path, versi
     # Run 4 finished the stored delete of run 3, then made the three labels again.
     assert db["delete"] is None
     assert (fourth.counts[1].done, fourth.counts[1].exist) == (3, 0)
+    # A person deleted one label outside a run. Run 5 made only that label again.
+    assert (fifth.counts[1].done, fifth.counts[1].exist) == (1, 2)
     labels = [record for record in db["nodes"] if record.fractal.role == "label"]
-    assert {record.job_mark.run for record in labels} == {fourth.run}
-    for record in [first, second, third, fourth]:
+    assert sorted(str(record.job_mark.run) for record in labels) == sorted(
+        [str(fourth.run)] * 2 + [str(fifth.run)]
+    )
+    for record in [first, second, third, fourth, fifth]:
         assert RunRecord.model_validate_json(record.model_dump_json()) == record
+    # The loop writes the end of a run, and the two times of each job.
+    assert fourth.ended is not None and fourth.ended >= fourth.started
+    assert all(job.started and job.ended for job in db["jobs"].values())

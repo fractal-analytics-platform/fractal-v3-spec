@@ -1,0 +1,67 @@
+{
+  "$defs": {
+    "NodeCounts": {
+      "additionalProperties": false,
+      "description": "For how many primary nodes a selection gives no node, one node, or two or more nodes.",
+      "properties": {
+        "none": {
+          "description": "The primary nodes that get no node.",
+          "minimum": 0,
+          "title": "None",
+          "type": "integer"
+        },
+        "one": {
+          "description": "The primary nodes that get one node.",
+          "minimum": 0,
+          "title": "One",
+          "type": "integer"
+        },
+        "many": {
+          "description": "The primary nodes that get two or more nodes.",
+          "minimum": 0,
+          "title": "Many",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "none",
+        "one",
+        "many"
+      ],
+      "title": "NodeCounts",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The selection counts of one step: what its selections give from the records as they are now. The engine gives them before a run.",
+  "properties": {
+    "step": {
+      "description": "The id of the step.",
+      "title": "Step",
+      "type": "string"
+    },
+    "primary": {
+      "description": "The nodes that the primary selection gives.",
+      "minimum": 0,
+      "title": "Primary",
+      "type": "integer"
+    },
+    "secondary": {
+      "additionalProperties": {
+        "items": {
+          "$ref": "#/$defs/NodeCounts"
+        },
+        "type": "array"
+      },
+      "description": "The counts of each secondary selection, by name. A ``related`` selection has one count after each step of its path. Another selection has one count.",
+      "title": "Secondary",
+      "type": "object"
+    }
+  },
+  "required": [
+    "step",
+    "primary"
+  ],
+  "title": "SelectionCounts",
+  "type": "object"
+}
