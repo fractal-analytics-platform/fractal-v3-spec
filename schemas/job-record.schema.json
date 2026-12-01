@@ -19,7 +19,7 @@
             }
           ],
           "default": null,
-          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.5.",
           "title": "Id"
         }
       },
@@ -109,7 +109,7 @@
         }
       ],
       "default": null,
-      "description": "The time when the job ended. A job that is not over has none.",
+      "description": "The time when the job ended. A job that has not ended has none.",
       "title": "Ended"
     }
   },

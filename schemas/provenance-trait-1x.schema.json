@@ -20,7 +20,7 @@
             }
           ],
           "default": null,
-          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.5.",
           "title": "Id"
         }
       },
@@ -84,13 +84,13 @@
   "description": "The provenance, as one trait of a 1.x node.",
   "properties": {
     "step": {
-      "description": "The id of the step that made the node.",
+      "description": "The id of the step that created the node.",
       "title": "Step",
       "type": "string"
     },
     "task": {
       "$ref": "#/$defs/TaskRef",
-      "description": "The task that made the node."
+      "description": "The task that created the node."
     },
     "parameters": {
       "additionalProperties": {

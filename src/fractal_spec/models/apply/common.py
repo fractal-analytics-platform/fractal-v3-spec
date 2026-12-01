@@ -23,7 +23,7 @@ class Refusal(Model):
 
 
 class ApplyResult(Model):
-    """An apply result: what the apply gives to the server for one step."""
+    """An apply result: what the apply returns to the server for one step."""
 
     records: tuple[NodeRecord, ...]
     """One node record for each new node that the apply listed."""

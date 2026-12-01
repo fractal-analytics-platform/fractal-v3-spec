@@ -33,7 +33,7 @@
       "type": "integer"
     },
     "exist": {
-      "description": "The jobs that the engine did not make, because their nodes exist.",
+      "description": "The jobs that the engine did not create, because their nodes exist.",
       "minimum": 0,
       "title": "Exist",
       "type": "integer"
@@ -44,10 +44,10 @@
       "title": "Frozen",
       "type": "integer"
     },
-    "skipped": {
-      "description": "The skipped jobs.",
+    "excluded": {
+      "description": "The excluded jobs.",
       "minimum": 0,
-      "title": "Skipped",
+      "title": "Excluded",
       "type": "integer"
     },
     "blocked": {
@@ -76,7 +76,7 @@
     "failed",
     "exist",
     "frozen",
-    "skipped",
+    "excluded",
     "blocked",
     "refused",
     "refused_changesets"

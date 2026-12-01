@@ -1,6 +1,6 @@
 """The witness of the changeset chapter, for OME-Zarr 0.5.
 
-The ``segment`` task makes a label of the image, on the dataset of the node
+The ``segment`` task creates a label of the image, on the dataset of the node
 witness. The label goes inside the image. The script shows the changeset that
 the task returns and what the harness writes on the new node. Nothing lists
 the label yet: see the apply witness. See ``docs/changeset.md``.

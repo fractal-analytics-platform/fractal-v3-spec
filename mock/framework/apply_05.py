@@ -1,10 +1,10 @@
-"""The apply for OME-Zarr 0.5: list the new nodes of a step and make their
+"""The apply for OME-Zarr 0.5: list the new nodes of a step and create their
 node records.
 
 The apply runs once for a step, after every job of the step has ended, as one
-process. 0.x lists each role in its own way, so the apply has one function for
-each type of changeset. Each function does three things, in this order: check,
-list, record. See ``docs/apply.md``. The specification has one 0.x rule so far,
+process. 0.5 lists each role in its own way, so the apply has one function for
+each type of changeset. Each function does three steps, in this order: check,
+list, record. See ``docs/apply.md``. The specification has one 0.5 rule so far,
 for ``add_label``.
 """
 
@@ -101,7 +101,7 @@ def apply_label(
         raise Refused(f"{change.path} is not a 0.5 label")
 
     # 2. List. The list of the labels of an image is the group <image>/labels.
-    #    The apply makes the group for the first label, and adds the name of
+    #    The apply creates the group for the first label, and adds the name of
     #    the label to it. The apply adds nothing when the list has the name
     #    already, so the apply can run again.
     labels = Path(dataset.folder) / change.inside.path / "labels" / "zarr.json"
@@ -117,7 +117,7 @@ def apply_label(
         group["attributes"]["ome"]["labels"].append(change.name)
     labels.write_text(json.dumps(group, indent=2) + "\n")
 
-    # 3. Record. A 0.x changeset has no type and no Fractal trait: the role
+    # 3. Record. A 0.5 changeset has no type and no Fractal trait: the role
     #    gives both. The parent is the image.
     return NodeRecord(
         path=change.path,

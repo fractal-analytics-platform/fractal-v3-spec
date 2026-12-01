@@ -1,13 +1,13 @@
 """The witness of the delete chapter, for OME-Zarr 0.5.
 
 The dataset of the apply witness has one label with a node record. The delete
-receives a list with that label, three times:
+receives that label as the node to delete, three times:
 
-- A person wrote a kept mark in the document of the label by hand. The delete
-  finds the kept mark and removes nothing.
-- The person removed the kept mark. The delete removes the label from its list
+- A user wrote a kept mark directly in the document of the label, without
+  Fractal. The delete finds the kept mark and removes nothing.
+- The user removed the kept mark. The delete removes the label from its list
   and removes its folder.
-- The delete runs again with the same list. The disk does not change.
+- The delete runs again with the same node to delete. The disk does not change.
 
 See ``docs/delete.md``.
 
@@ -37,9 +37,9 @@ def run(root: str) -> tuple[DatasetRecord, NodeRecord, list[DeleteResult]]:
     nodes = [NodeRef(path=label.path, id=label.id)]
     file = Path(dataset.folder) / label.path / "zarr.json"
 
-    # 1. A person writes a kept mark in the document of the label by hand. The
-    #    node record does not have the kept mark. The delete finds it on disk
-    #    and removes nothing.
+    # 1. A user writes a kept mark directly in the document of the label,
+    #    without Fractal. The node record does not have the kept mark. The
+    #    delete finds it on disk and removes nothing.
     document = json.loads(file.read_text())
     document["attributes"]["fractal"]["kept"] = {"reason": "corrected by hand"}
     file.write_text(json.dumps(document, indent=2) + "\n")
@@ -47,7 +47,7 @@ def run(root: str) -> tuple[DatasetRecord, NodeRecord, list[DeleteResult]]:
     print(f"kept: {[(kept.node.path, kept.kept.reason) for kept in first.kept]}")
     print(f"removed: {[node.path for node in first.removed]}")
 
-    # 2. The person removes the kept mark. The delete removes the label.
+    # 2. The user removes the kept mark. The delete removes the label.
     document = json.loads(file.read_text())
     del document["attributes"]["fractal"]["kept"]
     file.write_text(json.dumps(document, indent=2) + "\n")
@@ -55,8 +55,8 @@ def run(root: str) -> tuple[DatasetRecord, NodeRecord, list[DeleteResult]]:
     print(f"removed: {[node.path for node in second.removed]}")
     print(f"the folder of the label exists: {file.parent.exists()}")
 
-    # 3. The delete runs again with the same list and the same records. The
-    #    label is gone already, and the disk does not change.
+    # 3. The delete runs again with the same node to delete and the same records.
+    #    The label already no longer exists, and the disk does not change.
     third = delete_nodes(dataset, records, nodes)
     print(f"removed again: {[node.path for node in third.removed]}")
 

@@ -327,7 +327,7 @@ def test_delete_a_kept_mark_on_disk_stops_the_delete(tmp_path, version):
     assert first.removed == ()
     (kept,) = first.kept
     assert (kept.node, kept.kept.reason) == (NodeRef(path=label.path), "corrected by hand")
-    # A delete that starts again can find a kept mark and nodes that are gone.
+    # A delete that starts again can find a kept mark and nodes that no longer exist.
     DeleteResult(removed=[kept.node], kept=[kept])
 
 
@@ -351,7 +351,7 @@ def test_delete_the_node_leaves_its_list_and_its_folder(tmp_path, version):
 @pytest.mark.parametrize("version", VERSIONS)
 def test_selection_the_same_step_finds_its_nodes_in_both_versions(tmp_path, version):
     assert selection_05.STEP == selection_1x.STEP
-    ((nodes, parameters),), blocked, refused, armed, skipped = SELECTION[version].run(str(tmp_path))
+    ((nodes, parameters),), blocked, refused, armed, excluded = SELECTION[version].run(str(tmp_path))
     assert nodes["image"].path == IMAGE[version]
     assert nodes["label"].path == LABEL[version]
     assert nodes["well"].path == WELL[version]
@@ -364,12 +364,12 @@ def test_selection_the_same_step_finds_its_nodes_in_both_versions(tmp_path, vers
     assert len(refused) == 2
     assert all("the selection gives the" in reason for _, reason in refused)
     # With no arm, the job takes the parameters of the step. With two arms, the job of the
-    # first image takes the parameters of the first arm, and the other two jobs are skipped.
+    # first image takes the parameters of the first arm, and the other two jobs are excluded.
     assert parameters == {}
     ((nodes, parameters),) = armed
     assert (nodes["image"].path, parameters) == (IMAGE[version], {"threshold": 0.2})
-    assert len(skipped) == 2
-    assert all(reason.startswith("a skip arm holds for") for _, reason in skipped)
+    assert len(excluded) == 2
+    assert all(reason.startswith("an exclude arm holds for") for _, reason in excluded)
 
 
 # --- run -----------------------------------------------------------------------
@@ -380,11 +380,11 @@ def test_run_a_later_run_makes_only_what_is_absent(tmp_path, version):
     runs, _, _ = RUN[version].run(str(tmp_path))
     assert [run.state for run in runs] == ["complete", "complete", "complete"]
     first, second, third = [run.counts for run in runs]
-    # Run 1: the nodes of convert exist, and segment makes three labels.
+    # Run 1: the nodes of convert exist, and segment creates three labels.
     assert [(c.step, c.done, c.exist) for c in first] == [("convert", 0, 1), ("segment", 3, 0)]
-    # Run 2: the same workflow makes no job.
+    # Run 2: the same workflow creates no job.
     assert [(c.done, c.exist, c.deleted) for c in second] == [(0, 1, 0), (0, 3, 0)]
-    # Run 3: a changed parameter deletes the three labels and makes them again.
+    # Run 3: a changed parameter deletes the three labels and creates them again.
     assert [(c.done, c.exist, c.deleted) for c in third] == [(0, 1, 0), (3, 0, 3)]
     made = sorted(file.parent.name for file in (tmp_path / "dataset").rglob("*cells*/zarr.json"))
     assert len(made) == 3
@@ -403,8 +403,8 @@ def test_run_the_plan_refuses_a_job_with_wrong_parameters(tmp_path):
 
 @pytest.mark.parametrize("version", VERSIONS)
 def test_changeset_a_task_does_not_write_over_a_listed_node(tmp_path, version):
-    # The apply witness leaves one listed label. The same job runs again by
-    # hand: the task reads the list, finds the label, and ends with an error.
+    # The apply witness leaves one listed label. The same job runs again outside
+    # a run: the task reads the list, finds the label, and ends with an error.
     dataset, _, applied = APPLY[version].run(str(tmp_path))
     (label,) = applied.records
     before = (Path(dataset.folder) / label.path / "zarr.json").read_text()
@@ -452,7 +452,7 @@ def test_run_the_delete_follows_the_records(tmp_path):
         provenance={"step": "segment", "task": task, "parameters": {}, **made_from},
         job_mark=JobMark(run=uuid4(), job=uuid4()),
     )
-    # A table that a later step made from the label.
+    # A table that a later step created from the label.
     table = label.model_copy(
         update={
             "path": f"{image.path}/tables/nuclei",
@@ -473,8 +473,8 @@ def test_run_the_delete_follows_the_records(tmp_path):
     before = make_plan(workflow, None, None, uuid4(), dataset, records)
     assert before.deletes == (NodeRef(path=table.path),)
 
-    # The label has other parameters than the step asks for. The plan of
-    # segment deletes the label, and the table that a job made from it.
+    # The label has other parameters than the step requires. The plan of
+    # segment deletes the label, and the table that a job created from it.
     plan = make_plan(workflow, workflow.steps[1], run_05.SEGMENT, uuid4(), dataset, records)
     assert plan.deletes == (NodeRef(path=label.path), NodeRef(path=table.path))
     assert len(plan.jobs) == 3
@@ -505,8 +505,8 @@ def test_run_the_preview_names_the_maybe_overwrite(tmp_path):
     workflow = Workflow.model_validate({"steps": steps})
     definitions = {**run_05.DEFINITIONS, "measure": selection_05.DEFINITION}
 
-    # The label of the first image, with the provenance that the workflow asks
-    # for. The other two images have no label: their jobs failed.
+    # The label of the first image, with the provenance that the workflow
+    # requires. The other two images have no label: their jobs failed.
     plan = make_plan(workflow, workflow.steps[1], run_05.SEGMENT, uuid4(), dataset, records)
     job = plan.jobs[0]
     image = job.primary.node
@@ -520,7 +520,7 @@ def test_run_the_preview_names_the_maybe_overwrite(tmp_path):
     )
     records = [*records, label]
 
-    # The table that measure made for the first image. The node argument
+    # The table that measure created for the first image. The node argument
     # ``labels`` takes every label under the well: one label today.
     plan = make_plan(workflow, workflow.steps[2], definitions["measure"], uuid4(), dataset, records)
     (job,) = plan.jobs
@@ -533,8 +533,8 @@ def test_run_the_preview_names_the_maybe_overwrite(tmp_path):
     )
     records = [*records, table]
 
-    # A run makes the two absent labels. Then ``labels`` gives three labels,
-    # and the table is no longer valid. The preview cannot know which labels
+    # A run creates the two absent labels. Then ``labels`` selects three labels,
+    # and the table is no longer current. The preview cannot know which labels
     # appear, so the table is a maybe overwrite.
     preview = make_preview(workflow, definitions, dataset, records)
     assert preview.steps == (
@@ -558,14 +558,14 @@ def test_run_records_a_run_that_stops_loses_no_job_and_no_delete(tmp_path, versi
         "complete",
         "complete",
     ]
-    # Run 2 made no job: the apply read the three job results of run 1.
+    # Run 2 created no job: the apply read the three job results of run 1.
     assert (second.counts[1].done, second.counts[1].exist) == (0, 3)
     of_first = [job for job in db["jobs"].values() if job.run == first.run]
     assert [(job.state, job.applied) for job in of_first] == [("done", True)] * 3
-    # Run 4 finished the stored delete of run 3, then made the three labels again.
+    # Run 4 finished the stored delete of run 3, then created the three labels again.
     assert db["delete"] is None
     assert (fourth.counts[1].done, fourth.counts[1].exist) == (3, 0)
-    # A person deleted one label outside a run. Run 5 made only that label again.
+    # A user deleted one label outside a run. Run 5 created only that label again.
     assert (fifth.counts[1].done, fifth.counts[1].exist) == (1, 2)
     labels = [record for record in db["nodes"] if record.fractal.role == "label"]
     assert sorted(str(record.job_mark.run) for record in labels) == sorted(

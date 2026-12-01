@@ -1,9 +1,9 @@
 """The witness of the task chapter, for OME-Zarr 0.5.
 
-The ``describe`` task runs on the dataset of the node witness. One job gives
-the optional secondary node argument a node. One job does not, and sets a parameter. The
-harness runs the task as a command, and then refuses the job, because the task
-made no node. Three more jobs are refused before they run, because the task
+The ``describe`` task runs on the dataset of the node witness. One job has a node for
+the optional secondary node argument. One job does not, and sets a parameter. The
+harness runs the task as a command-line program, and then refuses the job, because
+the task created no node. Three more jobs are refused before they run, because the task
 definition does not allow them. See ``docs/task.md``.
 
     uv run python -m mock.witnesses.task_05
@@ -36,7 +36,7 @@ def run(root: str) -> tuple[list[tuple[Job, dict, str]], list[str]]:
     task = TaskRef(package="example-tasks", name="describe", version="1.0.0")
     run_id = uuid4()
 
-    # 2. Two jobs, for two steps with the same task. The first gives a node to the optional secondary node
+    # 2. Two jobs, for two steps with the same task. The first has a node for the optional secondary node
     #    argument. The
     #    second does not, and sets a parameter.
     jobs = [

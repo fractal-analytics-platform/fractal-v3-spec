@@ -63,11 +63,11 @@ AttributePredicate = Annotated[Exists | NotExists | Equals | NotEquals, Field(di
 
 
 class Derived(Model):
-    """What a predicate on the derived nodes has: the steps that made them, and
+    """What a predicate on the derived nodes has: the steps that created them, and
     the predicates on them."""
 
     steps: tuple[str, ...] = Field(min_length=1)
-    """The ids of the steps that made the derived nodes. Each one is an earlier
+    """The ids of the steps that created the derived nodes. Each one is an earlier
     step of the workflow."""
 
     where: tuple[AttributePredicate, ...] = ()
@@ -75,7 +75,7 @@ class Derived(Model):
 
 
 class HasDerived(Derived):
-    """A named step made, from the node, at least one node for which every
+    """A named step created, from the node, at least one node for which every
     predicate holds."""
 
     type: Literal["has_derived"]
@@ -83,7 +83,7 @@ class HasDerived(Derived):
 
 
 class HasNoDerived(Derived):
-    """No named step made, from the node, a node for which every predicate
+    """No named step created, from the node, a node for which every predicate
     holds."""
 
     type: Literal["has_no_derived"]
@@ -98,11 +98,11 @@ AnyPredicate = Annotated[
 
 
 class Filter(Model):
-    """What every step of a path has: a filter of the set that the step gives. A
-    node stays when one of the named steps made it and every predicate holds."""
+    """What every filter of a path has: a limit on the set that the filter returns.
+    A node stays when one of the named steps created it and every predicate holds."""
 
     steps: tuple[str, ...] = Field(min_length=1)
-    """The ids of the steps that made the nodes. Each one is an earlier step of
+    """The ids of the steps that created the nodes. Each one is an earlier step of
     the workflow."""
 
     where: tuple[AnyPredicate, ...] = ()
@@ -110,50 +110,50 @@ class Filter(Model):
 
 
 class SiblingOf(Filter):
-    """One step of a path: the other nodes with the same parent."""
+    """One filter of a path: the other nodes with the same parent."""
 
     type: Literal["sibling_of"]
-    """The form of the step."""
+    """The form of the filter."""
 
 
 class DescendantOf(Filter):
-    """One step of a path: every node under the node, at every level."""
+    """One filter of a path: every node under the node, at every level."""
 
     type: Literal["descendant_of"]
-    """The form of the step."""
+    """The form of the filter."""
 
 
 class AncestorOf(Filter):
-    """One step of a path: every node above the node, at every level."""
+    """One filter of a path: every node above the node, at every level."""
 
     type: Literal["ancestor_of"]
-    """The form of the step."""
+    """The form of the filter."""
 
 
 class DerivedFrom(Filter):
-    """One step of a path: the nodes whose provenance has the node as an input,
+    """One filter of a path: the nodes whose provenance has the node as an input,
     primary or secondary."""
 
     type: Literal["derived_from"]
-    """The form of the step."""
+    """The form of the filter."""
 
 
 PathStep = Annotated[
     SiblingOf | DescendantOf | AncestorOf | DerivedFrom, Field(discriminator="type")
 ]
-"""One step of the path of a related selection."""
+"""One filter of the path of a related selection."""
 
 
 class DatasetSelection(Model):
     """The dataset itself. It is one node, so a primary node argument with this
-    selection gives one job."""
+    selection has one job."""
 
     type: Literal["dataset"]
     """The form of the selection."""
 
 
 class FromSelection(Model):
-    """The nodes that one or more steps made: the nodes whose provenance names
+    """The nodes that one or more steps created: the nodes whose provenance names
     one of the steps, and for which every predicate holds."""
 
     type: Literal["from"]
@@ -184,9 +184,9 @@ class RelatedSelection(Model):
     node of that secondary node argument of the same step."""
 
     path: tuple[PathStep, ...] = Field(min_length=1)
-    """The steps of the walk, in order. Each one maps a set of nodes to a set of
-    nodes and filters it. The selection gives the nodes that stay after the last
-    step."""
+    """The filters of the walk, in order. Each one maps a set of nodes to a set of
+    nodes and filters it. The selection selects the nodes that stay after the last
+    filter."""
 
 
 PrimarySelection = Annotated[DatasetSelection | FromSelection, Field(discriminator="type")]
@@ -199,8 +199,8 @@ Selection = Annotated[
 
 
 class NodeCounts(Model):
-    """For how many primary nodes a selection gives no node, one node, or two or
-    more nodes."""
+    """For how many primary nodes a selection selects no node, one node, or two
+    or more nodes."""
 
     none: int = Field(ge=0)
     """The primary nodes that get no node."""
@@ -213,16 +213,16 @@ class NodeCounts(Model):
 
 
 class SelectionCounts(Model):
-    """The selection counts of one step: what its selections give from the
-    records as they are now. The engine gives them before a run."""
+    """The selection counts of one step: what its selections select from the
+    records as they are now. The engine returns them before a run."""
 
     step: str
     """The id of the step."""
 
     primary: int = Field(ge=0)
-    """The nodes that the primary selection gives."""
+    """The nodes that the primary selection selects."""
 
     secondary: dict[str, tuple[NodeCounts, ...]] = Field(default_factory=dict)
     """The counts of each secondary selection, by name. A ``related`` selection
-    has one count after each step of its path. Another selection has one
+    has one count after each filter of its path. Another selection has one
     count."""

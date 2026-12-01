@@ -19,7 +19,7 @@
             }
           ],
           "default": null,
-          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.5.",
           "title": "Id"
         }
       },
@@ -31,7 +31,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "A stored delete: the list of a delete, kept from before the delete starts until its delete result.",
+  "description": "A stored delete: the nodes of a delete, stored from before the delete starts until its delete result.",
   "properties": {
     "run": {
       "anyOf": [
@@ -44,7 +44,7 @@
         }
       ],
       "default": null,
-      "description": "The id of the run that started the delete. A delete that a person starts has none.",
+      "description": "The id of the run that started the delete. A delete that a user starts has none.",
       "title": "Run"
     },
     "dataset": {
@@ -62,7 +62,7 @@
     },
     "bury": {
       "default": false,
-      "description": "True when the list is the list of a bury, and not of a delete.",
+      "description": "True when the nodes are the nodes of a bury, and not of a delete.",
       "title": "Bury",
       "type": "boolean"
     }

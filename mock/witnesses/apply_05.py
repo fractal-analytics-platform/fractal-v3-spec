@@ -3,8 +3,8 @@
 The three jobs of one step run on the dataset of the node witness, one for
 each image:
 
-- ``j1`` makes a label. The apply lists the label and makes its node record.
-- ``j2`` makes a label, and its job result says that the label goes inside a
+- ``j1`` creates a label. The apply lists the label and creates its node record.
+- ``j2`` creates a label, and its job result says that the label goes inside a
   node that the dataset does not have. The apply refuses its changeset.
 - ``j3`` fails. It leaves no job result, so the apply does not see it.
 
@@ -40,12 +40,12 @@ def run(root: str) -> tuple[DatasetRecord, list[NodeRecord], ApplyResult]:
     run_id = uuid4()
     work = f"{root}/work"
 
-    # 1. j1, the job of the first image, makes the label ``nuclei``.
+    # 1. j1, the job of the first image, creates the label ``nuclei``.
     j1 = make_job(DEFINITION, task, run_id, "segment", dataset, {"image": first})
     run_job(j1, work)
 
-    # 2. j2, the job of the second image, makes its label ``nuclei``. Then the
-    #    script changes its job result by hand, as if the task had named a node
+    # 2. j2, the job of the second image, creates its label ``nuclei``. Then the
+    #    script changes its job result directly on disk, as if the task had named a node
     #    that is not in the dataset.
     j2 = make_job(DEFINITION, task, run_id, "segment", dataset, {"image": second})
     run_job(j2, work)

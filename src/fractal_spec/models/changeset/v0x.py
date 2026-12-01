@@ -1,7 +1,7 @@
-"""The changeset shapes of a 0.x dataset only.
+"""The changeset shapes of a 0.5 dataset only.
 
-A 0.x changeset has one type for each role, because 0.x lists each role in its
-own way. The Fractal block is what the harness writes on a new 0.x node.
+A 0.5 changeset has one type for each role, because 0.5 lists each role in its
+own way. The Fractal block is what the harness writes on a new 0.5 node.
 """
 
 from typing import Literal
@@ -15,7 +15,7 @@ from fractal_spec.models.node.v0x import Role0x
 
 
 class Changeset0x(Model):
-    """A 0.x changeset: the task made one node with a 0.x role."""
+    """A 0.5 changeset: the task created one node with a 0.5 role."""
 
     type: Literal["add_plate", "add_well", "add_image", "add_label", "add_table"]
     """What the new node is. The role is the type without ``add_``."""
@@ -31,12 +31,12 @@ class Changeset0x(Model):
     plate, the plate for a well, the image for a label."""
 
     values: dict[str, JsonValue] = Field(default_factory=dict)
-    """The free values that the task gives to the Fractal trait of the node, for
-    example the row of a well."""
+    """The free values that the task provides for the Fractal trait of the node,
+    for example the row of a well."""
 
 
 class TaskOutput0x(Model):
-    """The task output of a task on a 0.x dataset: the document that the task
+    """The task output of a task on a 0.5 dataset: the document that the task
     writes for the harness."""
 
     changesets: tuple[Changeset0x, ...]
@@ -44,11 +44,11 @@ class TaskOutput0x(Model):
     again can have none."""
 
     warnings: tuple[str, ...] = ()
-    """The warnings of the task, each a text for a person."""
+    """The warnings of the task, each a text for a user."""
 
 
 class JobResult0x(Model):
-    """The job result of a job on a 0.x dataset: the job mark, the provenance
+    """The job result of a job on a 0.5 dataset: the job mark, the provenance
     and the changesets. It holds no absolute folder."""
 
     job_mark: JobMark
@@ -62,16 +62,16 @@ class JobResult0x(Model):
     again can have none."""
 
     warnings: tuple[str, ...] = ()
-    """The warnings of the task, each a text for a person."""
+    """The warnings of the task, each a text for a user."""
 
 
 class FractalBlock0x(FractalTrait):
     """The Fractal block: what the key ``fractal`` holds in the document of a
-    0.x node. It is the Fractal trait, the provenance, the job mark and the kept
+    0.5 node. It is the Fractal trait, the provenance, the job mark and the kept
     mark."""
 
     role: Role0x
-    """What the node is to Fractal. The list of 0.x roles is closed."""
+    """What the node is for the framework. The list of 0.5 roles is closed."""
 
     provenance: Provenance
     """The provenance of the node."""

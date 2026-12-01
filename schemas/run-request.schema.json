@@ -1,6 +1,6 @@
 {
   "additionalProperties": false,
-  "description": "A run request: what a person gives to the server to start a run.",
+  "description": "A run request: what a user sends to the server to start a run.",
   "properties": {
     "dataset": {
       "description": "The name of the dataset. The run uses the workflow of the dataset.",

@@ -2,7 +2,7 @@
   "$defs": {
     "FrozenJob": {
       "additionalProperties": false,
-      "description": "A frozen job: a job that the engine does not make again, because a kept node comes from its nodes.",
+      "description": "A frozen job: a job that the engine does not create again, because a kept node comes from its nodes.",
       "properties": {
         "primary": {
           "$ref": "#/$defs/NodeRef",
@@ -39,7 +39,7 @@
             }
           ],
           "default": null,
-          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.5.",
           "title": "Id"
         }
       },
@@ -74,7 +74,7 @@
         },
         "frozen": {
           "default": [],
-          "description": "The frozen jobs that the workflow asks for with another provenance.",
+          "description": "The frozen jobs that the workflow requires with another provenance.",
           "items": {
             "$ref": "#/$defs/FrozenJob"
           },
@@ -97,6 +97,15 @@
             "$ref": "#/$defs/NodeRef"
           },
           "title": "Overwrite",
+          "type": "array"
+        },
+        "buried": {
+          "default": [],
+          "description": "The nodes of a temporary step whose data a complete run removes.",
+          "items": {
+            "$ref": "#/$defs/NodeRef"
+          },
+          "title": "Buried",
           "type": "array"
         },
         "maybe_overwrite": {

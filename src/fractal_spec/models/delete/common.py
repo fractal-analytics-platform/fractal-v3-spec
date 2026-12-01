@@ -15,10 +15,10 @@ class KeptNode(Model):
 
 
 class DeleteResult(Model):
-    """A delete result: what one delete gives to the server."""
+    """A delete result: what one delete returns to the server."""
 
     removed: tuple[NodeRef, ...]
-    """The nodes of the list that are gone after the delete."""
+    """The nodes to delete that no longer exist after the delete."""
 
     kept: tuple[KeptNode, ...]
     """The kept nodes that the delete found. When the delete finds one, it

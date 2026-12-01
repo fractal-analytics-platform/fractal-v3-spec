@@ -2,7 +2,7 @@
   "$defs": {
     "Changeset0x": {
       "additionalProperties": false,
-      "description": "A 0.x changeset: the task made one node with a 0.x role.",
+      "description": "A 0.5 changeset: the task created one node with a 0.5 role.",
       "properties": {
         "type": {
           "description": "What the new node is. The role is the type without ``add_``.",
@@ -34,7 +34,7 @@
           "additionalProperties": {
             "$ref": "#/$defs/JsonValue"
           },
-          "description": "The free values that the task gives to the Fractal trait of the node, for example the row of a well.",
+          "description": "The free values that the task provides for the Fractal trait of the node, for example the row of a well.",
           "title": "Values",
           "type": "object"
         }
@@ -50,7 +50,7 @@
     },
     "JobMark": {
       "additionalProperties": false,
-      "description": "The job mark of a node: the id of the run and the id of the job that made the node. Fractal compares the two ids with nothing.",
+      "description": "The job mark of a node: the id of the run and the id of the job that created the node. The framework compares the two ids with nothing.",
       "properties": {
         "run": {
           "description": "The id of the run.",
@@ -92,7 +92,7 @@
             }
           ],
           "default": null,
-          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.5.",
           "title": "Id"
         }
       },
@@ -125,16 +125,16 @@
     },
     "Provenance": {
       "additionalProperties": false,
-      "description": "The provenance of a node: the step and the task that made the node, with its parameters and its inputs. Every new node of a job has the same provenance.",
+      "description": "The provenance of a node: the step and the task that created the node, with its parameters and its inputs. Every new node of a job has the same provenance.",
       "properties": {
         "step": {
-          "description": "The id of the step that made the node.",
+          "description": "The id of the step that created the node.",
           "title": "Step",
           "type": "string"
         },
         "task": {
           "$ref": "#/$defs/TaskRef",
-          "description": "The task that made the node."
+          "description": "The task that created the node."
         },
         "parameters": {
           "additionalProperties": {
@@ -209,7 +209,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "The job result of a job on a 0.x dataset: the job mark, the provenance and the changesets. It holds no absolute folder.",
+  "description": "The job result of a job on a 0.5 dataset: the job mark, the provenance and the changesets. It holds no absolute folder.",
   "properties": {
     "job_mark": {
       "$ref": "#/$defs/JobMark",
@@ -229,7 +229,7 @@
     },
     "warnings": {
       "default": [],
-      "description": "The warnings of the task, each a text for a person.",
+      "description": "The warnings of the task, each a text for a user.",
       "items": {
         "type": "string"
       },

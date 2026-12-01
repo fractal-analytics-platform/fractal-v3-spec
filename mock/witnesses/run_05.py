@@ -1,15 +1,15 @@
 """The witness of the run chapter, for OME-Zarr 0.5.
 
-The workflow has two steps. A ``convert`` step made the dataset of the node
-witness, and a ``segment`` step makes one label for each image. The script
-shows four things:
+The workflow has two steps. A ``convert`` step created the dataset of the node
+witness, and a ``segment`` step creates one label for each image. The script
+shows four cases:
 
-- A first run makes the three labels.
-- A second run of the same workflow makes no job, because the nodes exist.
+- A first run creates the three labels.
+- A second run of the same workflow creates no job, because the nodes exist.
 - The user changes a parameter of ``segment``. The third run deletes the three
-  labels and makes them again.
-- A person keeps one label, and the user changes the parameter back. The plan
-  deletes two labels, makes two jobs, and has one frozen job. The preview says
+  labels and creates them again.
+- A user keeps one label, and the user changes the parameter back. The plan
+  deletes two labels, creates two jobs, and has one frozen job. The preview says
   the same before a run.
 
 See ``docs/run.md``.
@@ -35,7 +35,7 @@ from mock.witnesses.node_05 import build
 
 OUT = Path(__file__).parent / "out" / "run_05"
 
-# The task of the first step. The node witness wrote its nodes by hand, so the
+# The task of the first step. The node witness wrote its nodes directly on disk, so the
 # task never runs here. The plan needs only its node arguments.
 CONVERT = TaskDefinition(
     name="convert",
@@ -86,28 +86,28 @@ def run(root: str) -> tuple[list[RunRecord], Plan, Preview]:
     db = {"nodes": records, "runs": {}, "jobs": {}, "delete": None}
     runs = []
 
-    # 1. The first run. The nodes of ``convert`` exist, so the engine makes no
-    #    job for it. The engine makes one job of ``segment`` for each image.
+    # 1. The first run. The nodes of ``convert`` exist, so the engine creates no
+    #    job for it. The engine creates one job of ``segment`` for each image.
     print("run 1")
     runs.append(run_workflow(Workflow.model_validate(WORKFLOW), DEFINITIONS, dataset, db, work))
     show(runs[-1])
 
     # 2. The second run, with the same workflow. Every node exists, so the
-    #    engine makes no job.
+    #    engine creates no job.
     print("run 2, the same workflow")
     runs.append(run_workflow(Workflow.model_validate(WORKFLOW), DEFINITIONS, dataset, db, work))
     show(runs[-1])
 
     # 3. The user changes a parameter of ``segment``. No job that the workflow
-    #    asks for gives the provenance of the three labels. The run deletes
-    #    them and makes three labels with the new name.
+    #    requires has the provenance of the three labels. The run deletes
+    #    them and creates three labels with the new name.
     changed = json.loads(json.dumps(WORKFLOW))
     changed["steps"][1]["parameters"] = {"label_name": "cells"}
     print("run 3, with label_name = cells")
     runs.append(run_workflow(Workflow.model_validate(changed), DEFINITIONS, dataset, db, work))
     show(runs[-1])
 
-    # 4. A person keeps the label of the first image. The mark is in the
+    # 4. A user keeps the label of the first image. The mark is in the
     #    document of the label and in its node record.
     records = db["nodes"]
     label = next(record for record in records if record.name == "cells")
@@ -119,9 +119,9 @@ def run(root: str) -> tuple[list[RunRecord], Plan, Preview]:
     records = [kept if record is label else record for record in records]
 
     # 5. The user changes the parameter back. The plan needs no run. The job
-    #    that made the kept label is a frozen job: the engine does not delete
-    #    its label and does not make the job again. The other two labels are
-    #    deleted and made again.
+    #    that created the kept label is a frozen job: the engine does not delete
+    #    its label and does not create the job again. The other two labels are
+    #    deleted and created again.
     workflow = Workflow.model_validate(WORKFLOW)
     plan = make_plan(workflow, workflow.steps[1], SEGMENT, uuid4(), dataset, records)
     print("the plan of segment, with one kept label and label_name = nuclei")

@@ -1,7 +1,7 @@
 """The witness of the node chapter, for OME-Zarr 0.5.
 
 One dataset with a plate, a well and three images, and the records that describe
-it. The script writes every document by hand, as if a converter and the apply
+it. The script writes every document directly on disk, as if a converter and the apply
 had run. See ``docs/node.md``.
 
     uv run python -m mock.witnesses.node_05
@@ -38,7 +38,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
         "job": "6f1c2a9e-3b0f-4a43-8c5e-2f7d9e4b1c02",
     }
 
-    # 1. The dataset. 0.5 has no document for a dataset, so Fractal writes its
+    # 1. The dataset. 0.5 has no document for a dataset, so the framework writes its
     #    own, ``fractal_dataset.json``. It lists the nodes at the root.
     dataset_document = {
         "fractal": {
@@ -57,7 +57,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
     folder.mkdir(parents=True)
     (folder / "fractal_dataset.json").write_text(json.dumps(dataset_document, indent=2) + "\n")
 
-    # 2. The plate. Below the root, 0.5 keeps its native lists: a plate lists
+    # 2. The plate. Below the root, 0.5 has its native lists: a plate lists
     #    its wells. The Fractal block is beside ``ome``.
     plate_document = {
         "zarr_format": 3,
@@ -156,7 +156,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             json.dumps(array_document, indent=2) + "\n"
         )
 
-    # 5. The records. Only the dataset record has an absolute folder. In 0.x
+    # 5. The records. Only the dataset record has an absolute folder. In 0.5
     #    the type of a node is its role. Only the dataset is a ``collection``.
     dataset = DatasetRecord(name="dataset", folder=root, ome_zarr_version="0.5")
     records = [

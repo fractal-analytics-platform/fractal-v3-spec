@@ -10,14 +10,14 @@ from fractal_spec.models.task.common import PrimaryNode, TaskRef
 
 
 class Provenance(Model):
-    """The provenance of a node: the step and the task that made the node, with
+    """The provenance of a node: the step and the task that created the node, with
     its parameters and its inputs. Every new node of a job has the same provenance."""
 
     step: str
-    """The id of the step that made the node."""
+    """The id of the step that created the node."""
 
     task: TaskRef
-    """The task that made the node."""
+    """The task that created the node."""
 
     parameters: dict[str, JsonValue]
     """The values of the parameters of the job."""
@@ -31,8 +31,8 @@ class Provenance(Model):
 
 
 class JobMark(Model):
-    """The job mark of a node: the id of the run and the id of the job that made
-    the node. Fractal compares the two ids with nothing."""
+    """The job mark of a node: the id of the run and the id of the job that created
+    the node. The framework compares the two ids with nothing."""
 
     run: UUID
     """The id of the run."""

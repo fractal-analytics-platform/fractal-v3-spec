@@ -1,7 +1,7 @@
 """The loop of the engine for OME-Zarr 1.x: one run of a workflow.
 
-The loop asks for each plan and starts the delete, the jobs and the apply, in
-the order of ``docs/run.md``. The loop keeps no state of its own. It reads and
+The loop requests each plan and starts the delete, the jobs and the apply, in
+the order of ``docs/run.md``. The loop holds no state of its own. It reads and
 writes the records of ``docs/run-records.md`` in ``db``, the database of the
 server. Here the database is one dictionary in memory:
 
@@ -89,9 +89,9 @@ def run_workflow(
         definition = definitions[step.task.name] if step else None
         plan = make_plan(workflow, step, definition, run_id, dataset, db["nodes"])
 
-        # 5. The delete. The loop stores the list before the delete starts.
+        # 5. The delete. The loop stores the nodes to delete before the delete starts.
         #    When the delete finds a kept mark on disk, it removes nothing. The
-        #    write puts the kept mark in the node record, and the engine makes
+        #    write puts the kept mark in the node record, and the engine returns
         #    the plan again.
         removed = []
         while plan.deletes:
@@ -148,7 +148,7 @@ def run_workflow(
                     failed=states.count("failed"),
                     exist=len(plan.exist),
                     frozen=len(plan.frozen),
-                    skipped=len(plan.skipped),
+                    excluded=len(plan.excluded),
                     blocked=len(plan.blocked),
                     refused=len(plan.refused),
                     refused_changesets=len(applied.refused),
@@ -156,9 +156,9 @@ def run_workflow(
             )
             db["runs"][run_id] = db["runs"][run_id].model_copy(update={"counts": tuple(counts)})
 
-    # 9. The end state and the time of the end. The run is complete when no job is failed, blocked or
-    #    refused, and the apply refused no changeset.
-    wrong = sum(c.failed + c.blocked + c.refused + c.refused_changesets for c in counts)
+    # 9. The end state and the time of the end. The run is complete when no job is failed or
+    #    refused, and the apply refused no changeset. A blocked job does not decide the end state.
+    wrong = sum(c.failed + c.refused + c.refused_changesets for c in counts)
     state = "complete" if wrong == 0 else "incomplete"
     ended = {"state": state, "ended": datetime.now(UTC)}
     db["runs"][run_id] = db["runs"][run_id].model_copy(update=ended)

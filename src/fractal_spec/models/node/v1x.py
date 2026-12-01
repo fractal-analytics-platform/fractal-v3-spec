@@ -1,7 +1,7 @@
 """The node shapes that are on a 1.x disk only.
 
 OME-Zarr 1.x has collections. The shapes follow the revision of RFC-8. A 1.x
-dataset is a collection, and Fractal adds no file.
+dataset is a collection, and the framework adds no file.
 """
 
 from typing import Literal
@@ -63,7 +63,7 @@ class Extension1x(Model):
     """The version of the extension."""
 
     name: str | None = None
-    """The name of the extension, for a person to read."""
+    """The name of the extension, for a user to read."""
 
     schemas: tuple[ExtensionSchema1x, ...] = Field(min_length=1)
     """The schemas of the custom types of the extension."""
@@ -100,7 +100,7 @@ class Entry1x(Model):
     """The id of the listed node."""
 
     name: str | None = None
-    """The name of the listed node, for a person to read."""
+    """The name of the listed node, for a user to read."""
 
     path: Path
     """Where the document of the listed node is."""
@@ -122,7 +122,7 @@ class Collection1x(Model):
     """The id of the collection."""
 
     name: str | None = None
-    """The name of the collection, for a person to read."""
+    """The name of the collection, for a user to read."""
 
     extensionManifest: tuple[Extension1x, ...] = ()
     """The extensions that the document uses."""
@@ -159,7 +159,7 @@ class Node1x(Model):
     """The id of the node."""
 
     name: str | None = None
-    """The name of the node, for a person to read."""
+    """The name of the node, for a user to read."""
 
     extensionManifest: tuple[Extension1x, ...] = ()
     """The extensions that the document uses."""

@@ -2,7 +2,7 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/workflow/common.py) | every version and the server | `Workflow`, `Step`, `Arm`, `SkipArm`, `WhenNodes`, `WhenPredicates` | [`workflow`](../schemas/workflow.schema.json) |
+| [`common.py`](../src/fractal_spec/models/workflow/common.py) | every version and the server | `Workflow`, `Step`, `Arm`, `ExcludeArm`, `WhenNodes`, `WhenPredicates` | [`workflow`](../schemas/workflow.schema.json) |
 
 The shapes are the same for every OME-Zarr version. The job, `Job`, is a shape of the
 [task](task.md) chapter. The provenance, `Provenance`, is a shape of the
@@ -11,8 +11,12 @@ The shapes are the same for every OME-Zarr version. The job, `Job`, is a shape o
 
 ## Purpose
 
-A user chains tasks into a workflow, and Fractal runs the workflow on a dataset. This
-chapter defines the workflow and the step.
+A user chains tasks into a workflow, and the framework runs the workflow on a
+dataset. This chapter defines the workflow and the step.
+
+A user, or a program that writes a workflow for a user, writes the workflow in the
+shapes of this chapter. The implementer of the engine implements the rules: the engine
+reads the steps and their arms when it creates the jobs.
 
 ## Mechanism
 
@@ -22,8 +26,8 @@ A workflow is a list of steps. A step can depend on another step: a selection of
 names the other step. A step comes after every step that it depends on. The order of the
 list means nothing else.
 
-The workflow is a JSON document. The server keeps one workflow for each dataset, see
-[server](server.md). The engine receives it with the records.
+The workflow is a JSON document. The server stores one workflow for each dataset, see
+[server](server.md). The engine receives the workflow with the records.
 
 The workflow has no OME-Zarr version. The engine takes the version from the dataset
 record.
@@ -31,7 +35,7 @@ record.
 ### The step
 
 A step is exactly one task. A converter is a step like any other. The workflow holds five
-things for a step:
+kinds of data for a step:
 
 - an id,
 - a name,
@@ -80,9 +84,10 @@ each step has an id.
 
 ### The arms
 
-A step can have an ordered list of arms. An arm gives other values of the parameters to
-the jobs of some nodes. For example, the jobs of `segment` fail on two images, and the
-user gives a lower threshold to these two images. No other step changes.
+A step can have an ordered list of arms. An arm provides other values of the parameters
+to the jobs of some nodes. For example, the jobs of `segment` fail on two images, and
+the user provides a lower threshold for these two images. The user changes only this
+step.
 
 An arm has a condition, `when`, on the primary node of the job, and its own
 `parameters`. The condition has one of two forms:
@@ -92,7 +97,7 @@ An arm has a condition, `when`, on the primary node of the job, and its own
 - `where`: a list of predicates, as in a [selection](selection.md). The condition holds
   when every predicate holds for the primary node.
 
-The engine reads the arms in order when it makes a job. The job takes the `parameters`
+The engine reads the arms in order when it creates a job. The job takes the `parameters`
 of the first arm that holds. When no arm holds, the job takes the `parameters` of the
 step.
 
@@ -101,18 +106,25 @@ are. A job of an arm takes no value from the `parameters` of the step, and the e
 merges nothing. The parameters of a task can be nested, and a merge of two nested values
 has no clear rule.
 
-A list of node references is only in an arm. It is never a part of a selection.
+A list of node references is only in an arm. A selection never holds a list of node
+references.
 
-An arm can give `skip` in place of `parameters`. When the first arm that holds is a
-`skip` arm, the engine does not make the job. The job is a skipped job.
+An arm can hold `exclude` in place of `parameters`. When the first arm that holds is a
+`exclude` arm, the engine does not create the job. The job is an excluded job.
 
-- A filter for a part of the dataset is a `skip` arm of a step. The workflow has no
-  list of nodes outside the steps, and a run request names no part of the dataset.
-- A run deletes the nodes of a skipped job.
-- A `skip` arm with predicates needs no path, for example for the images of one row.
-- A `skip` arm also has a `when`.
-- A `skip` arm is for one step. A later step with the same primary nodes needs its own
-  `skip` arm.
+A run is for the whole dataset, see [server](server.md). The arms say which part of
+the dataset a step works on.
+
+- A filter for a part of the dataset is an `exclude` arm of a step.
+- An `exclude` arm can use predicates in place of paths, for example for the images of one
+  row.
+- An `exclude` arm also has a `when`.
+- An `exclude` arm is for one step. The next section says what a later step does.
+
+The user loses the nodes that an excluded job created in an earlier run: a run deletes
+the nodes of an excluded job. A node is no longer current when an `exclude` arm holds for the
+primary node of its job. The run also deletes each node that a job created from a
+deleted node, see [run](run.md).
 
 ```json
 {
@@ -136,33 +148,48 @@ An arm can give `skip` in place of `parameters`. When the first arm that holds i
     },
     {
       "when": {"where": [{"type": "equals", "attribute": "values.row", "value": "H"}]},
-      "skip": true
+      "exclude": true
     }
   ]
 }
 ```
 
 The image `plate.zarr/C/7/1` is in row C, and the first two arms hold for it. The job
-takes the `parameters` of the first arm. The step makes no job for the images of row H.
+takes the `parameters` of the first arm. The engine creates no job for the images of row
+H.
 
-### A skip arm and the later steps
+### An exclude arm and the later steps
 
-A `skip` arm of a step leaves a later step with no input. For example, `segment` has a
-`skip` arm for row H, and `measure` takes each image and its label. The jobs of
-`measure` on row H get no label.
+An `exclude` arm is for one step. A later step has no arm from an earlier step. When an
+`exclude` arm leaves a job of a later step with no node for a required node argument,
+the job is a blocked job, as for every absent input. See [selection](selection.md).
 
-The engine reads the arms of each step that the empty selection names. When a `skip`
-arm of such a step holds for the primary node of the job, the job is a skipped job and
-not a blocked job. So the choice of a person does not make the run incomplete, and the
-later step needs no arm of its own for this case.
+A blocked job does not make a run incomplete, see [run](run.md). So the user writes one
+`exclude` arm, and the run is complete.
 
-A later step with another primary node, for example the well, gets no such help. Its
-job is a blocked job, or the step has its own `skip` arm.
+For example, `segment` of the dataset `screen` has an `exclude` arm for row H. Row H has
+12 wells and 48 images. The step `measure` takes each image and its label. The step
+`well_table` takes each well and the list of the tables of `measure` in the well, and
+the list is required.
+
+| step | jobs that run, rows A to G | row H | reason for row H |
+| --- | --- | --- | --- |
+| `segment` | 336 | 48 excluded jobs | The `exclude` arm of `segment` holds for the image. |
+| `measure` | 336 | 48 blocked jobs | The images of row H have no label. |
+| `well_table` | 84 | 12 blocked jobs | The wells of row H have no table of `measure`. |
+
+No job runs on row H in any of the three steps, and no job failed. The run is complete.
+
+- **A part of a well.** The `exclude` arm holds for one image of the well `H/1` only.
+  Then `well_table` has a job for `H/1`, and the job takes the list of three tables.
+- **A step that does not take the nodes of the excluded jobs.** A later step that takes
+  only the image has its input, and has one job for each image of row H. The user
+  writes an `exclude` arm in that step to leave row H out.
 
 ### A step on a part of the dataset
 
 A user tries the parameters of a step on one well, and then runs the step on the other
-wells (WD1). The arms serve this, and a run request names no part of the dataset.
+wells (WD1). The user does the two actions with two arms of the step.
 
 ```json
 {
@@ -187,20 +214,21 @@ wells (WD1). The arms serve this, and a run request names no part of the dataset
     },
     {
       "when": {"where": [{"type": "exists", "attribute": "role"}]},
-      "skip": true
+      "exclude": true
     }
   ]
 }
 ```
 
 - **The first tries.** The first arm holds the parameters for the well `A/1`. The second
-  arm holds for every other image and skips its job. Each new value in the first arm
-  deletes the label of `A/1` and makes it again. No other well has a job.
+  arm holds for every other image and excludes its job. Each new value in the first arm
+  deletes the label of `A/1` and creates it again. Only the images of `A/1` have a
+  job.
 - **The other wells.** The user writes the last values in the `parameters` of the step
-  and removes the two arms. The job of `A/1` gives the same provenance as before, so
-  the engine does not make it again. The engine makes the jobs of the other wells.
+  and removes the two arms. The job of `A/1` has the same provenance as before, so
+  the engine does not create it again. The engine creates the jobs of the other wells.
 - **A later try.** The other wells have labels, and the user tries a new value on
-  `A/1`. The step has only the first arm. The other wells keep their provenance, and
+  `A/1`. The step has only the first arm. The other wells retain their provenance, and
   the run changes only `A/1`.
 
 A program that writes a workflow can write the two arms for the user.
@@ -217,12 +245,11 @@ reader understands a node without the workflow.
 ## Witness
 
 The examples of this chapter are witnesses. A test checks them against the `Workflow`
-model and the `Step` model.
-The witnesses of the [changeset](changeset.md) chapter show the step: the
-provenance on the new label names the step of the job. The witnesses of the
-[selection](selection.md) chapter show the arms: two arms hold for one image, and the
-first arm gives the `parameters`. A `skip` arm holds for another image, and its job is a
-skipped job.
+model and the `Step` model. The witnesses of the [changeset](changeset.md) chapter show
+the step: the provenance on the new label names the step of the job. The witnesses of
+the [selection](selection.md) chapter show the arms: two arms hold for one image, and
+the first arm provides the `parameters`. An `exclude` arm holds for another image, and its
+job is an excluded job.
 
 ```
 uv run pytest tests/test_documents.py

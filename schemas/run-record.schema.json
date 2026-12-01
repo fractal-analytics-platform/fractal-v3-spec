@@ -2,10 +2,10 @@
   "$defs": {
     "AncestorOf": {
       "additionalProperties": false,
-      "description": "One step of a path: every node above the node, at every level.",
+      "description": "One filter of a path: every node above the node, at every level.",
       "properties": {
         "steps": {
-          "description": "The ids of the steps that made the nodes. Each one is an earlier step of the workflow.",
+          "description": "The ids of the steps that created the nodes. Each one is an earlier step of the workflow.",
           "items": {
             "type": "string"
           },
@@ -54,7 +54,7 @@
         },
         "type": {
           "const": "ancestor_of",
-          "description": "The form of the step.",
+          "description": "The form of the filter.",
           "title": "Type",
           "type": "string"
         }
@@ -100,7 +100,7 @@
     },
     "DatasetSelection": {
       "additionalProperties": false,
-      "description": "The dataset itself. It is one node, so a primary node argument with this selection gives one job.",
+      "description": "The dataset itself. It is one node, so a primary node argument with this selection has one job.",
       "properties": {
         "type": {
           "const": "dataset",
@@ -117,10 +117,10 @@
     },
     "DerivedFrom": {
       "additionalProperties": false,
-      "description": "One step of a path: the nodes whose provenance has the node as an input, primary or secondary.",
+      "description": "One filter of a path: the nodes whose provenance has the node as an input, primary or secondary.",
       "properties": {
         "steps": {
-          "description": "The ids of the steps that made the nodes. Each one is an earlier step of the workflow.",
+          "description": "The ids of the steps that created the nodes. Each one is an earlier step of the workflow.",
           "items": {
             "type": "string"
           },
@@ -169,7 +169,7 @@
         },
         "type": {
           "const": "derived_from",
-          "description": "The form of the step.",
+          "description": "The form of the filter.",
           "title": "Type",
           "type": "string"
         }
@@ -183,10 +183,10 @@
     },
     "DescendantOf": {
       "additionalProperties": false,
-      "description": "One step of a path: every node under the node, at every level.",
+      "description": "One filter of a path: every node under the node, at every level.",
       "properties": {
         "steps": {
-          "description": "The ids of the steps that made the nodes. Each one is an earlier step of the workflow.",
+          "description": "The ids of the steps that created the nodes. Each one is an earlier step of the workflow.",
           "items": {
             "type": "string"
           },
@@ -235,7 +235,7 @@
         },
         "type": {
           "const": "descendant_of",
-          "description": "The form of the step.",
+          "description": "The form of the filter.",
           "title": "Type",
           "type": "string"
         }
@@ -275,6 +275,36 @@
       "title": "Equals",
       "type": "object"
     },
+    "ExcludeArm": {
+      "additionalProperties": false,
+      "description": "An arm of a step that has ``exclude``: the engine creates no job for a primary node that the condition holds for.",
+      "properties": {
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WhenNodes"
+            },
+            {
+              "$ref": "#/$defs/WhenPredicates"
+            }
+          ],
+          "description": "The condition on the primary node of the job.",
+          "title": "When"
+        },
+        "exclude": {
+          "const": true,
+          "description": "The engine does not create the job.",
+          "title": "Exclude",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "when",
+        "exclude"
+      ],
+      "title": "ExcludeArm",
+      "type": "object"
+    },
     "Exists": {
       "additionalProperties": false,
       "description": "The attribute is present.",
@@ -300,7 +330,7 @@
     },
     "FromSelection": {
       "additionalProperties": false,
-      "description": "The nodes that one or more steps made: the nodes whose provenance names one of the steps, and for which every predicate holds.",
+      "description": "The nodes that one or more steps created: the nodes whose provenance names one of the steps, and for which every predicate holds.",
       "properties": {
         "type": {
           "const": "from",
@@ -366,10 +396,10 @@
     },
     "HasDerived": {
       "additionalProperties": false,
-      "description": "A named step made, from the node, at least one node for which every predicate holds.",
+      "description": "A named step created, from the node, at least one node for which every predicate holds.",
       "properties": {
         "steps": {
-          "description": "The ids of the steps that made the derived nodes. Each one is an earlier step of the workflow.",
+          "description": "The ids of the steps that created the derived nodes. Each one is an earlier step of the workflow.",
           "items": {
             "type": "string"
           },
@@ -424,10 +454,10 @@
     },
     "HasNoDerived": {
       "additionalProperties": false,
-      "description": "No named step made, from the node, a node for which every predicate holds.",
+      "description": "No named step created, from the node, a node for which every predicate holds.",
       "properties": {
         "steps": {
-          "description": "The ids of the steps that made the derived nodes. Each one is an earlier step of the workflow.",
+          "description": "The ids of the steps that created the derived nodes. Each one is an earlier step of the workflow.",
           "items": {
             "type": "string"
           },
@@ -500,7 +530,7 @@
             }
           ],
           "default": null,
-          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.5.",
           "title": "Id"
         }
       },
@@ -585,7 +615,7 @@
           "title": "Anchor"
         },
         "path": {
-          "description": "The steps of the walk, in order. Each one maps a set of nodes to a set of nodes and filters it. The selection gives the nodes that stay after the last step.",
+          "description": "The filters of the walk, in order. Each one maps a set of nodes to a set of nodes and filters it. The selection selects the nodes that stay after the last filter.",
           "items": {
             "discriminator": {
               "mapping": {
@@ -625,7 +655,7 @@
     },
     "RunRequest": {
       "additionalProperties": false,
-      "description": "A run request: what a person gives to the server to start a run.",
+      "description": "A run request: what a user sends to the server to start a run.",
       "properties": {
         "dataset": {
           "description": "The name of the dataset. The run uses the workflow of the dataset.",
@@ -650,10 +680,10 @@
     },
     "SiblingOf": {
       "additionalProperties": false,
-      "description": "One step of a path: the other nodes with the same parent.",
+      "description": "One filter of a path: the other nodes with the same parent.",
       "properties": {
         "steps": {
-          "description": "The ids of the steps that made the nodes. Each one is an earlier step of the workflow.",
+          "description": "The ids of the steps that created the nodes. Each one is an earlier step of the workflow.",
           "items": {
             "type": "string"
           },
@@ -702,7 +732,7 @@
         },
         "type": {
           "const": "sibling_of",
-          "description": "The form of the step.",
+          "description": "The form of the filter.",
           "title": "Type",
           "type": "string"
         }
@@ -712,36 +742,6 @@
         "type"
       ],
       "title": "SiblingOf",
-      "type": "object"
-    },
-    "SkipArm": {
-      "additionalProperties": false,
-      "description": "An arm of a step that gives ``skip``: the engine makes no job for a primary node that the condition holds for.",
-      "properties": {
-        "when": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/WhenNodes"
-            },
-            {
-              "$ref": "#/$defs/WhenPredicates"
-            }
-          ],
-          "description": "The condition on the primary node of the job.",
-          "title": "When"
-        },
-        "skip": {
-          "const": true,
-          "description": "The engine does not make the job.",
-          "title": "Skip",
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "when",
-        "skip"
-      ],
-      "title": "SkipArm",
       "type": "object"
     },
     "Step": {
@@ -771,7 +771,7 @@
           "type": "object"
         },
         "primary": {
-          "description": "The selection of the primary node argument. The step runs one job for each node that it gives.",
+          "description": "The selection of the primary node argument. The step runs one job for each node that it selects.",
           "discriminator": {
             "mapping": {
               "dataset": "#/$defs/DatasetSelection",
@@ -823,14 +823,14 @@
         },
         "arms": {
           "default": [],
-          "description": "The arms, in order. The first arm that holds gives the parameters of a job, or skips the job. When no arm holds, the job takes the parameters of the step.",
+          "description": "The arms, in order. The first arm that holds gives the parameters of a job, or excludes the job. When no arm holds, the job takes the parameters of the step.",
           "items": {
             "anyOf": [
               {
                 "$ref": "#/$defs/Arm"
               },
               {
-                "$ref": "#/$defs/SkipArm"
+                "$ref": "#/$defs/ExcludeArm"
               }
             ]
           },
@@ -883,7 +883,7 @@
           "type": "integer"
         },
         "exist": {
-          "description": "The jobs that the engine did not make, because their nodes exist.",
+          "description": "The jobs that the engine did not create, because their nodes exist.",
           "minimum": 0,
           "title": "Exist",
           "type": "integer"
@@ -894,10 +894,10 @@
           "title": "Frozen",
           "type": "integer"
         },
-        "skipped": {
-          "description": "The skipped jobs.",
+        "excluded": {
+          "description": "The excluded jobs.",
           "minimum": 0,
-          "title": "Skipped",
+          "title": "Excluded",
           "type": "integer"
         },
         "blocked": {
@@ -926,7 +926,7 @@
         "failed",
         "exist",
         "frozen",
-        "skipped",
+        "excluded",
         "blocked",
         "refused",
         "refused_changesets"
@@ -1075,7 +1075,7 @@
       "description": "The workflow as it was when the run started."
     },
     "state": {
-      "description": "``active`` while the run is not over, and then the end state.",
+      "description": "``active`` while the run has not ended, and then the end state.",
       "enum": [
         "active",
         "complete",
@@ -1111,7 +1111,7 @@
         }
       ],
       "default": null,
-      "description": "The time when the run ended. A run that is not over has none.",
+      "description": "The time when the run ended. A run that has not ended has none.",
       "title": "Ended"
     }
   },

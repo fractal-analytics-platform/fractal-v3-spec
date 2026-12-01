@@ -1,4 +1,4 @@
-"""The node shapes that the server keeps. No disk holds them.
+"""The node shapes that the server stores. No disk holds them.
 
 The records have the same shape for every OME-Zarr version.
 """

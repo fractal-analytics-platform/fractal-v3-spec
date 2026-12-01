@@ -1,17 +1,17 @@
 # Stories
 
 The team wrote the stories, for the user of a workflow, the task developer and the user
-of the UI. A story says what a person needs. The stories are the requirement of the
+of the UI. A story says what a user needs. The stories are the requirement of the
 specification from outside.
 
-This file does not say how Fractal works. The chapter documents do. For each story this
-file holds two things:
+This file does not say how Fractal works. The chapter pages do. For each story this
+file holds two parts:
 
 - the text of the team, word for word,
 - the chapters that serve the story.
 
 Not every chapter has a story. A chapter can exist because another chapter needs
-it. The [overview](overview.md) names every chapter.
+it. The [overview](README.md) names every chapter.
 
 ## Task Dev stories
 
@@ -77,7 +77,7 @@ and the image in 0.5.
 > the input nodes come from.
 
 **Served by** [task](task.md) for what a node argument accepts, and
-[selection](selection.md) for the node that a step gives to it.
+[selection](selection.md) for the node that a step selects for it.
 
 ### T9 - Handle task failure
 
@@ -134,8 +134,8 @@ and the image in 0.5.
 > now invalid. A user can manually mark the result/step as stale then re-runs the
 > measurement again.
 
-**Served by** [delete](delete.md) for the delete that a person starts, and [run](run.md)
-for the job that the next run makes again.
+**Served by** [delete](delete.md) for the delete that a user starts, and [run](run.md)
+for the job that the next run creates again.
 
 ### W8 - Mark a workflow step as "temporary"
 

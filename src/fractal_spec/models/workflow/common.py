@@ -43,15 +43,15 @@ class Arm(Model):
     takes no value from the parameters of the step."""
 
 
-class SkipArm(Model):
-    """An arm of a step that gives ``skip``: the engine makes no job for a
+class ExcludeArm(Model):
+    """An arm of a step that has ``exclude``: the engine creates no job for a
     primary node that the condition holds for."""
 
     when: WhenNodes | WhenPredicates
     """The condition on the primary node of the job."""
 
-    skip: Literal[True]
-    """The engine does not make the job."""
+    exclude: Literal[True]
+    """The engine does not create the job."""
 
 
 class Step(Model):
@@ -72,7 +72,7 @@ class Step(Model):
 
     primary: PrimarySelection
     """The selection of the primary node argument. The step runs one job for
-    each node that it gives."""
+    each node that it selects."""
 
     secondary: dict[str, Selection] = Field(default_factory=dict)
     """The selection of each secondary node argument, by name."""
@@ -81,9 +81,9 @@ class Step(Model):
     """True when the nodes of the step are only for later steps. A complete run
     buries them."""
 
-    arms: tuple[Arm | SkipArm, ...] = ()
+    arms: tuple[Arm | ExcludeArm, ...] = ()
     """The arms, in order. The first arm that holds gives the parameters of a
-    job, or skips the job. When no arm holds, the job takes the parameters of
+    job, or excludes the job. When no arm holds, the job takes the parameters of
     the step."""
 
     @model_validator(mode="after")
@@ -122,7 +122,7 @@ class Workflow(Model):
         earlier = set()
         for step in self.steps:
             # Each place of the step that names steps or holds predicates: a
-            # selection, a step of a path, and the condition of an arm.
+            # selection, a filter of a path, and the condition of an arm.
             places = [arm.when for arm in step.arms]
             for selection in [step.primary, *step.secondary.values()]:
                 places += selection.path if isinstance(selection, RelatedSelection) else [selection]

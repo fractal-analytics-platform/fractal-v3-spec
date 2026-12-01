@@ -22,7 +22,7 @@ class NodeRef(Model):
 
     id: str | None = None
     """The id of an inlined node in that document. It is empty for the node that
-    the document is about, and always empty in 0.x."""
+    the document is about, and always empty in 0.5."""
 
 
 class ResolvedNodeRef(NodeRef):
@@ -38,22 +38,22 @@ class ResolvedNodeRef(NodeRef):
 
 
 class FractalTrait(Model):
-    """The Fractal trait: what Fractal states about a node."""
+    """The Fractal trait: what the framework states about a node."""
 
     role: str | None = None
-    """What the node is to Fractal. In 0.x the role is one of a closed list. In
-    1.x the role is free."""
+    """What the node is for the framework. In 0.5 the role is one of a closed
+    list. In 1.x the role is free."""
 
     values: dict[str, JsonValue] = Field(default_factory=dict)
     """Free values of the node, for example the row of a well."""
 
 
 class Kept(Model):
-    """The kept mark of a node. A person writes it, and a run does not delete the
+    """The kept mark of a node. A user writes it, and a run does not delete the
     node."""
 
     reason: str
-    """Why the person keeps the node, in free text."""
+    """Why the user keeps the node, in free text."""
 
 
 class Path(Model):

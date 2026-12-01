@@ -4,35 +4,37 @@
 | --- | --- | --- | --- |
 | [`common.py`](../src/fractal_spec/models/sync/common.py) | every version | `SyncResult` | [`sync-result`](../schemas/sync-result.schema.json) |
 
-The sync gives the node records of the [node](node.md) chapter.
+The sync returns the node records of the [node](node.md) chapter.
 
 ## Purpose
 
 The disk is authoritative for the nodes (principle 5). The node records can be built
-again from the disk. A person can change the disk without Fractal: the person writes a
-kept mark by hand, or moves the dataset to another server.
+again from the disk. A user can change the disk without Fractal: the user writes a
+kept mark directly on disk, or moves the dataset to another server.
 
 This chapter defines the system task sync and the sync result. The sync reads the
-dataset on disk and gives the node records again.
+dataset on disk and returns the node records again.
+
+The implementer of the sync implements this chapter.
 
 ## Mechanism
 
 ### What the sync reads
 
-The sync receives the dataset record. It starts at the document of the dataset and
-follows the lists, from each node to the nodes that it lists. The sync reads the
+The sync receives the dataset record. The sync starts at the document of the dataset
+and follows the lists, from each node to the nodes that it lists. The sync reads the
 document of each listed node.
 
-- **A node with a provenance.** The sync gives its node record: the node reference, the
-  type, the name, the parent, the Fractal trait, the provenance, the job mark and the
-  kept mark.
-- **A listed node with no provenance.** No job made the node, and Fractal does not know
-  it. The sync gives no node record for it and does not read inside it. A native list
-  of 0.5 can name such a node.
-- **A listed node with no document.** A person removed the folder by hand. The sync
-  names the node as `missing`.
+- **A node with a provenance.** The sync returns its node record: the node reference,
+  the type, the name, the parent, the Fractal trait, the provenance, the job mark and
+  the kept mark.
+- **A listed node with no provenance.** No job created the node, and the framework does
+  not know it. The sync returns no node record for the node and does not read inside
+  the node. A native list of 0.5 can name such a node.
+- **A listed node with no document.** A user removed the folder without Fractal. The
+  sync names the node as `missing`.
 
-The sync also reads the graveyard, and gives the node record of each buried node, see
+The sync also reads the graveyard, and returns the node record of each buried node, see
 [bury](bury.md).
 
 The sync also searches for a document that no list names. Such data is unlisted: a job
@@ -44,11 +46,11 @@ writes while the sync reads.
 
 ### What the sync writes
 
-The sync writes one thing. When the folder has no document of the dataset, the sync
+The sync writes one document. When the folder has no document of the dataset, the sync
 writes the document, with the name and the OME-Zarr version of the dataset record. So a
 new dataset exists before any job.
 
-The sync changes no other file. It lists nothing and removes nothing.
+The sync changes no other file. The sync lists nothing and removes nothing.
 
 ### The sync result
 
@@ -65,23 +67,23 @@ data.
 
 The server replaces the node records of the dataset with the node records of the sync
 result, in one write. A node record of the server that the sync result does not have is
-a record of a node that is gone.
+a record of a node that no longer exists.
 
-The server changes nothing for a missing node and for unlisted data. A person can start
+The server changes nothing for a missing node and for unlisted data. A user can start
 a delete for them, see [delete](delete.md). The delete removes a missing node from its
 list, and removes the folder of unlisted data.
 
 ### What the sync cannot see
 
-The sync reads documents and no array. When a person changes the data of a node in
-another tool, the node keeps its provenance, and the sync finds no difference. The
-person deletes the nodes that a job made from the changed node, see
+The sync reads documents and no array. When a user changes the data of a node in
+another tool, the node retains its provenance, and the sync finds no difference. The
+user deletes the nodes that a job created from the changed node, see
 [delete](delete.md).
 
-Fractal has no operation to rename or to move a node inside a dataset. A provenance
-names its inputs by their paths. When a person moves a node by hand, each node that a
-job made from it names the old path. After a sync, the next run deletes these nodes
-and makes them again.
+A user who moves a node without Fractal loses each node that a job created from it. A
+provenance names its inputs by their paths, so each of these nodes names the old path.
+After a sync, the next run deletes these nodes and creates them again. Fractal has no
+operation to rename or to move a node inside a dataset.
 
 ### OME-Zarr 0.5
 
@@ -92,8 +94,8 @@ of the dataset for a Zarr group that `fractal_dataset.json` does not name.
 
 ### OME-Zarr 1.x
 
-In 1.x the folder of a node is free. The sync searches every folder of the dataset. It
-does not search inside a node that is not a collection.
+In 1.x the folder of a node is free. The sync searches every folder of the dataset. The
+sync does not search inside a node that is not a collection.
 
 ## Witness
 

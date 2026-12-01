@@ -144,7 +144,7 @@ def test_a_predicate_on_the_derived_nodes_names_an_earlier_step():
     with pytest.raises(ValidationError, match="not an earlier step"):
         Workflow(steps=[convert, segment, check])
     # The condition of an arm follows the same rule.
-    arm = {"when": {"where": [derived]}, "skip": True}
+    arm = {"when": {"where": [derived]}, "exclude": True}
     with pytest.raises(ValidationError, match="not an earlier step"):
         Workflow(steps=[convert, Step(**{**convert.model_dump(), "id": "x", "arms": [arm]})])
     # The predicates on a derived node read attributes only.

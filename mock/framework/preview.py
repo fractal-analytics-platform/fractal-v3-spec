@@ -1,6 +1,6 @@
 """The preview of the engine: what a run deletes and what a run leaves frozen.
 
-The preview is a function on documents, as the plan is. It asks for the plan of
+The preview is a function on documents, as the plan is. It requests the plan of
 each step on the records as they are now, with no run and no new node. The
 records have the same shape for every OME-Zarr version, so one file serves
 both. See ``docs/run.md``.
@@ -45,7 +45,7 @@ def make_preview(
             frozen.add((mate.path, mate.id))
             walk += [by_place[place] for place in above(mate)]
 
-    # ``group`` gives the group of each node that a run deletes for sure:
+    # ``group`` holds the group of each node that a run deletes for sure:
     # ``deleted`` or ``overwrite``. ``maybe`` holds the nodes of the fourth
     # group. ``makes_nodes`` holds the steps with at least one job in this run.
     group, maybe, makes_nodes, frozen_jobs = {}, set(), set(), {}

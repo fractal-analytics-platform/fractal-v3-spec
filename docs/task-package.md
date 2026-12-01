@@ -4,24 +4,25 @@
 | --- | --- | --- | --- |
 | [`common.py`](../src/fractal_spec/models/task/common.py) | every version and the server | `Manifest` | [`manifest`](../schemas/manifest.schema.json) |
 
-This document is a part of the [task](task.md) chapter. The task definition,
+This page is a part of the [task](task.md) chapter. The task definition,
 `TaskDefinition`, is a shape of that chapter.
 
 ## Purpose
 
-A task developer gives tasks to other people. The server must know each task before a
+A task developer provides tasks to other people. The server must know each task before a
 run, and the runner must start its command. A developer must be able to write a task
 without a library of Fractal (T10). A Python developer wants to write only a function.
 
-This document defines the task package, the manifest, the environment and the task
-library.
+This page defines the task package, the manifest, the environment and the task
+library. A task developer writes the manifest. The implementer of the server reads the
+manifest, and the implementer of a runner stores the environment.
 
 ## Mechanism
 
 ### The manifest
 
 A task package holds tasks. The manifest is the one JSON document that a task package
-gives about itself: its name, its version and its task definitions.
+provides about itself: its name, its version and its task definitions.
 
 ```json
 {
@@ -51,28 +52,30 @@ gives about itself: its name, its version and its task definitions.
   The manifest has at most one task definition for a name and a version.
 - Every task of the package has the version of the package. A step names the package,
   the task and this version, and each provenance holds the three.
-- So a new version of the package is a new version of each of its tasks. A run with the
-  new version deletes the nodes of the old version and makes them again.
 
-A person registers a task package at the server, with the manifest. The server reads
+A new version of the package deletes nodes. A new version of the package is a new
+version of each of its tasks. So a run with the new version deletes the nodes that the
+old version created, and creates them again.
+
+A user registers a task package at the server, with the manifest. The server reads
 the manifest as a document. The server does not import the package and runs none of its
-code. The server keeps the manifest of each registered version, and the engine takes
-the task definitions from it.
+code. The server stores the manifest of each registered version, and the engine takes
+the task definitions from the manifest.
 
 ### The environment
 
 The command of a task runs in an environment. The environment is what the command
 needs to start, for example a Python environment or a container.
 
-An environment exists at one place, so the manifest does not name it. The runner of a
-place keeps the environment of each task package at each version, see
-[runner](runner.md). The specification does not define how a person makes an
+An environment exists at one place, so the manifest does not name the environment. The
+runner of a place stores the environment of each task package at each version, see
+[runner](runner.md). The specification does not define how a user creates an
 environment.
 
 ### The task library
 
-Fractal gives a Python library for the task developer, the task library. Nothing in the
-task library binds. The contract of a task is the command and the two documents, see
+Fractal provides a Python library for the task developer, the task library. Nothing in
+the task library binds. The contract of a task is the command and the two documents, see
 [task](task.md). A task in another language reads and writes the documents itself.
 
 With the task library, a task is a Python function. The node arguments and the
@@ -84,19 +87,19 @@ def segment(*, image: ResolvedNodeRef, parameters: SegmentParameters) -> list[Ch
     ...
 ```
 
-The task library does five things for the developer:
+The task library does five actions for the developer:
 
-- It makes the command. The command reads the task input, calls the function, and
-  writes the task output.
-- It makes the task definition from the signature, with the JSON Schema of the
-  parameters.
-- It makes the manifest from the task definitions of the package.
-- It checks the values of the parameters when the task runs (T4).
-- It reads the list before the function writes at the folder of a new node, as the
-  contract asks.
+- The task library creates the command. The command reads the task input, calls the
+  function, and writes the task output.
+- The task library creates the task definition from the signature, with the JSON Schema
+  of the parameters.
+- The task library creates the manifest from the task definitions of the package.
+- The task library checks the values of the parameters when the task runs (T4).
+- The task library reads the list before the function writes at the folder of a new
+  node, as the contract requires.
 
 When the function raises an error, the command ends with an error and prints a short
-text of the error last (T9). The harness gives this text as the error text of the job.
+text of the error last (T9). The harness returns this text as the error text of the job.
 
 ## Witness
 

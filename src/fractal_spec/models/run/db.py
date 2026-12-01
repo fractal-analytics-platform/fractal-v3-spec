@@ -1,4 +1,4 @@
-"""The records of a run. The server keeps them, and no disk holds them."""
+"""The records of a run. The server stores them, and no disk holds them."""
 
 from datetime import datetime
 from typing import Literal
@@ -29,7 +29,7 @@ class RunRecord(Model):
     """The workflow as it was when the run started."""
 
     state: RunState
-    """``active`` while the run is not over, and then the end state."""
+    """``active`` while the run has not ended, and then the end state."""
 
     counts: tuple[StepCounts, ...] = ()
     """The counts of each step that the run reached."""
@@ -38,11 +38,11 @@ class RunRecord(Model):
     """The time when the run started."""
 
     ended: datetime | None = None
-    """The time when the run ended. A run that is not over has none."""
+    """The time when the run ended. A run that has not ended has none."""
 
 
 class JobUpdate(Model):
-    """A job update: what the runner gives when the state of a job changes."""
+    """A job update: what the runner returns when the state of a job changes."""
 
     job: UUID
     """The id of the job."""
@@ -85,15 +85,15 @@ class JobRecord(Model):
     """The time when the job started. A job that is ``submitted`` has none."""
 
     ended: datetime | None = None
-    """The time when the job ended. A job that is not over has none."""
+    """The time when the job ended. A job that has not ended has none."""
 
 
 class StoredDelete(Model):
-    """A stored delete: the list of a delete, kept from before the delete starts
-    until its delete result."""
+    """A stored delete: the nodes of a delete, stored from before the delete
+    starts until its delete result."""
 
     run: UUID | None = None
-    """The id of the run that started the delete. A delete that a person starts
+    """The id of the run that started the delete. A delete that a user starts
     has none."""
 
     dataset: str
@@ -103,4 +103,4 @@ class StoredDelete(Model):
     """The nodes to delete."""
 
     bury: bool = False
-    """True when the list is the list of a bury, and not of a delete."""
+    """True when the nodes are the nodes of a bury, and not of a delete."""

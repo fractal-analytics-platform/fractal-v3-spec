@@ -39,7 +39,7 @@ class InvalidResult(Exception):
 
 def run_job(job: Job, work: str) -> JobResult1x:
     """Run the task of ``job``. The task input, the task output and the log go in
-    ``<work>/jobs/<id of the job>``, because no document gives a place to these
+    ``<work>/jobs/<id of the job>``, because no page defines a place for these
     files. The job result goes in the dataset."""
 
     # 1. Write the task input: a resolved node reference for the primary node
@@ -113,7 +113,7 @@ def run_job(job: Job, work: str) -> JobResult1x:
     #    The provenance is the job, so it is the same for every new node. The
     #    three types are custom types, so the document names the Fractal
     #    extension.
-    #    Here a new node is a Zarr group. A new collection would keep its
+    #    Here a new node is a Zarr group. A new collection would have its
     #    document in ``collection.json``.
     provenance = Provenance(
         step=job.step,
@@ -165,7 +165,7 @@ def run_job(job: Job, work: str) -> JobResult1x:
         ]
         file.write_text(json.dumps(document, indent=2) + "\n")
 
-    # 5. Give the job result: the job mark, the provenance and the changesets, in
+    # 5. Return the job result: the job mark, the provenance and the changesets, in
     #    one document.
     #    The harness writes it in the dataset, in one file for each job. The id
     #    of the run and the id of the job give the place of the file:

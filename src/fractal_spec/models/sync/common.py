@@ -6,7 +6,7 @@ from fractal_spec.models.node.db import NodeRecord
 
 
 class SyncResult(Model):
-    """A sync result: what one sync gives to the server."""
+    """A sync result: what one sync returns to the server."""
 
     records: tuple[NodeRecord, ...]
     """One node record for each node that the disk holds, the dataset

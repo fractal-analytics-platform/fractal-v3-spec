@@ -15,10 +15,10 @@ class Graveyard(Model):
 
 
 class BuryResult(Model):
-    """A bury result: what one bury gives to the server."""
+    """A bury result: what one bury returns to the server."""
 
     buried: tuple[NodeRef, ...]
-    """The nodes of the list that are buried after the bury."""
+    """The nodes to bury that are buried after the bury."""
 
     kept: tuple[KeptNode, ...]
     """The kept nodes that the bury found. When the bury finds one, it buries

@@ -1,7 +1,7 @@
 """An example task for OME-Zarr 0.5: read an image and print one line of text.
 
 The task has the primary node argument, one optional secondary node argument and one
-parameter. It makes no node, so it returns no changeset, and the harness refuses
+parameter. It creates no node, so it returns no changeset, and the harness refuses
 its job. The task shows the task input only.
 
     python -m mock.tasks.describe_05 <task input> <task output>
@@ -54,7 +54,7 @@ def describe(
     ome = document["attributes"]["ome"]
     text = f"{parameters.word} {ome['multiscales'][0]['name']} is OME-Zarr {ome['version']}"
 
-    # 2. Read the well, if the job gave one. A 0.5 well has the key ``well``.
+    # 2. Read the well, if the job names one. A 0.5 well has the key ``well``.
     if well is None:
         print(f"{text}, no well given")
     else:
@@ -62,7 +62,7 @@ def describe(
         is_well = "well" in document["attributes"]["ome"]
         print(f"{text}, {'in a well' if is_well else 'not in a well'}")
 
-    # 3. The task made no node, so it returns no changeset. The harness refuses
+    # 3. The task created no node, so it returns no changeset. The harness refuses
     #    the job for this.
     return []
 

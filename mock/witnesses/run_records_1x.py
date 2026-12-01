@@ -5,12 +5,12 @@ the middle, and the next run loses nothing:
 
 - Run 1 stops after the jobs of ``segment``, before their apply. The server
   refuses a second run while run 1 is active. Then the server ends run 1 as
-  stopped. Run 2 starts the apply for the jobs of run 1, and makes no job.
+  stopped. Run 2 starts the apply for the jobs of run 1, and creates no job.
 - The user changes a parameter. Run 3 stores its delete and stops before the
   delete starts. The user changes the parameter back. Run 4 finishes the
-  stored delete first, and then makes the three labels again.
+  stored delete first, and then creates the three labels again.
 
-- A person deletes one label outside a run. Run 5 makes only that label again.
+- A user deletes one label outside a run. Run 5 creates only that label again.
 
 See ``docs/run-records.md`` and ``docs/delete.md``.
 
@@ -59,7 +59,7 @@ def run(root: str) -> tuple[dict, list[RunRecord], str]:
     db["runs"][first.run] = first.model_copy(update={"state": "stopped"})
 
     # 4. Run 2 starts the apply for the three jobs of run 1. Then the three
-    #    labels have node records, and the engine makes no job.
+    #    labels have node records, and the engine creates no job.
     second = run_workflow(workflow, DEFINITIONS, dataset, db, work)
     print(f"run 2 is {second.state}, with {len(db['nodes'])} node records")
     print(f"  segment: {second.counts[1].done} done, {second.counts[1].exist} exist")
@@ -72,18 +72,18 @@ def run(root: str) -> tuple[dict, list[RunRecord], str]:
     db["runs"][third.run] = third.model_copy(update={"state": "stopped"})
     print(f"run 3 stored a delete of {len(db['delete'].nodes)} nodes and stopped")
 
-    # 6. The user changes the parameter back, so the workflow asks for the
+    # 6. The user changes the parameter back, so the workflow requires the
     #    three labels again. A delete that started is finished: run 4 removes
-    #    the three labels first. Then the engine makes the three jobs again.
+    #    the three labels first. Then the engine creates the three jobs again.
     fourth = run_workflow(workflow, DEFINITIONS, dataset, db, work)
     print(f"run 4 is {fourth.state}, with {len(db['nodes'])} node records")
     print(f"  segment: {fourth.counts[1].done} done, {fourth.counts[1].exist} exist")
 
-    # 7. A person starts a delete outside a run, for the label of the first
+    # 7. A user starts a delete outside a run, for the label of the first
     #    image. No run record is active, and the label is not a kept node. No
-    #    job made a node from the label and no node is inside it, so the list
-    #    has the label only. The server writes the stored delete before the
-    #    delete starts, with no id of a run. Run 5 makes the job of the label
+    #    job created a node from the label and no node is inside it, so the
+    #    stored delete has the label only. The server writes the stored delete before the
+    #    delete starts, with no id of a run. Run 5 creates the job of the label
     #    again, and no other job.
     label = next(record for record in db["nodes"] if record.fractal.role == "label")
     nodes = [NodeRef(path=label.path, id=label.id)]
@@ -91,7 +91,7 @@ def run(root: str) -> tuple[dict, list[RunRecord], str]:
     result = delete_nodes(dataset, db["nodes"], nodes)
     db["nodes"] = [r for r in db["nodes"] if NodeRef(path=r.path, id=r.id) not in result.removed]
     db["delete"] = None
-    print(f"a person deleted {[node.path for node in result.removed]}")
+    print(f"a user deleted {[node.path for node in result.removed]}")
     fifth = run_workflow(workflow, DEFINITIONS, dataset, db, work)
     print(f"run 5 is {fifth.state}")
     print(f"  segment: {fifth.counts[1].done} done, {fifth.counts[1].exist} exist")

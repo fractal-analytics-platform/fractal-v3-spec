@@ -42,7 +42,7 @@ class SecondaryArgument(Model):
     """A job can leave an optional node argument without a node."""
 
     many: bool = False
-    """The node argument takes a list of nodes. A job always gives a list, and
+    """The node argument takes a list of nodes. A job always has a list, and
     the list is empty only when the node argument is optional."""
 
 
@@ -62,7 +62,7 @@ class TaskDefinition(Model):
     """The OME-Zarr version that the task definition is for."""
 
     converter: bool = False
-    """True when the task is a converter. A run can make the job of a converter
+    """True when the task is a converter. A run can create the job of a converter
     again while its nodes exist."""
 
     primary: PrimaryArgument
@@ -83,7 +83,7 @@ class TaskDefinition(Model):
 
 class Manifest(Model):
     """A manifest: what a task package declares about itself. The server reads
-    it when a person registers the task package."""
+    it when a user registers the task package."""
 
     package: str
     """The name of the task package."""
@@ -130,13 +130,13 @@ class PrimaryNode(Model):
 
 
 class Job(Model):
-    """A job: one run of a task on the nodes that the job gives it."""
+    """A job: one execution of a task on the nodes that the job names."""
 
     run: UUID
     """The id of the run of the job. The engine receives it."""
 
     job: UUID
-    """The id of the job. The engine creates it when it makes the job."""
+    """The id of the job. The engine creates it when it creates the job."""
 
     step: str
     """The id of the step that the job is for."""

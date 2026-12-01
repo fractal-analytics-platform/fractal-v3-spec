@@ -43,7 +43,7 @@ def make_plan(
     #    and is inside the node that holds it. The engine walks from each kept
     #    node to these nodes, and from them again. Two nodes with the same
     #    provenance are of one job. Every job on the walk is a frozen job.
-    #    ``frozen`` gives, for each node of a frozen job, the kept node.
+    #    ``frozen`` holds, for each node of a frozen job, the kept node.
     frozen, seen = {}, []
     for kept in [record for record in records if record.kept is not None]:
         walk = [kept]
@@ -57,12 +57,12 @@ def make_plan(
                 walk += [by_place[(used.path, used.id)] for used in inputs(mate)]
                 walk.append(by_place[(mate.parent.path, mate.parent.id)])
 
-    # 2. The jobs that the workflow asks for now. The selections give the nodes
-    #    of each job, and the arms give its parameters. A job gives one
+    # 2. The jobs that the workflow requires now. The selections select the nodes
+    #    of each job, and the arms give its parameters. A job has one
     #    provenance: the step, the task, the parameters and the inputs.
-    wanted, skipped, blocked, refused = [], [], [], []
+    wanted, excluded, blocked, refused = [], [], [], []
     if step is not None:
-        resolved, skipped, blocked, refused = resolve_step(step, definition, records)
+        resolved, excluded, blocked, refused = resolve_step(step, definition, records)
         for nodes, parameters in resolved:
             # The engine refuses a job with values of the parameters that do not
             # follow the schema. The plan names the job with the reason.
@@ -80,9 +80,9 @@ def make_plan(
             )
             wanted.append((job, provenance))
 
-    # 3. The nodes that are not valid. A node of the step is valid when a job
-    #    that the workflow asks for now gives the provenance of the node.
-    #    Before the first step, a node is not valid when the workflow no longer
+    # 3. The nodes that are not current. A node of the step is current when a job
+    #    that the workflow requires now has the provenance of the node.
+    #    Before the first step, a node is not current when the workflow no longer
     #    has its step.
     asked = [provenance for _, provenance in wanted]
     steps = [one.id for one in workflow.steps]
@@ -96,9 +96,9 @@ def make_plan(
         if of_step and record.provenance not in asked:
             not_valid.append(record)
 
-    # 4. The deletes. The engine deletes each node that is not valid, apart from
+    # 4. The deletes. The engine deletes each node that is not current, apart from
     #    the nodes of a frozen job. Then the engine follows the records: it
-    #    deletes each node that a job made from a deleted node, and each node
+    #    deletes each node that a job created from a deleted node, and each node
     #    inside a deleted node, until it finds no more.
     deletes = {(r.path, r.id) for r in not_valid if (r.path, r.id) not in frozen}
     found_more = True
@@ -112,8 +112,8 @@ def make_plan(
                 deletes.add((record.path, record.id))
                 found_more = True
 
-    # 5. The jobs. The engine makes no job while a node with the provenance of
-    #    the job exists. The engine makes no job again for the primary node of
+    # 5. The jobs. The engine creates no job while a node with the provenance of
+    #    the job exists. The engine creates no job again for the primary node of
     #    a frozen job of the step.
     held = {
         (r.provenance.primary.node.path, r.provenance.primary.node.id): frozen[(r.path, r.id)]
@@ -136,7 +136,7 @@ def make_plan(
         jobs=jobs,
         exist=exist,
         frozen=frozen_jobs,
-        skipped=[NodeRef(path=node.path, id=node.id) for node, _ in skipped],
+        excluded=[NodeRef(path=node.path, id=node.id) for node, _ in excluded],
         blocked=[
             JobNotMade(primary=NodeRef(path=node.path, id=node.id), reason=reason)
             for node, reason in blocked

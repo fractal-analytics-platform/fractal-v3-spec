@@ -27,7 +27,7 @@ exist because another chapter needs it.
 1. Take one item. Read the item in its source.
 2. Read the item again against the new requirement. Tell the user what you propose, what
    changes from the source, and which chapter the item touches. Say which principles
-   of `docs/overview.md` the item touches. If the item collides with a principle, say so
+   of `docs/README.md` the item touches. If the item collides with a principle, say so
    and ask the user: do we keep the principle, or do we change it? The user can change
    the proposal or reject the item.
 3. Wait for the user to agree.
@@ -44,7 +44,7 @@ exist because another chapter needs it.
    run, and follow the rules for the mock in `CLAUDE.md`.
 8. Run `uv run pytest` and `uv run ruff check`. Review the changed text with
    `/spec-style`.
-9. Update `docs/overview.md` if a part, a document or a principle changed.
+9. Update `docs/README.md` if a part, a document or a principle changed.
    Update the checklists in `README.md`. Commit only when the user approves.
 
 ## A new chapter
@@ -79,4 +79,4 @@ a shape or a signature clearly.
 The document starts with a table of these modules. The document does not repeat the
 fields of a model. Use `docs/node.md` as the example.
 
-Add the chapter to the tables of `docs/overview.md`.
+Add the chapter to the tables of `docs/README.md`.

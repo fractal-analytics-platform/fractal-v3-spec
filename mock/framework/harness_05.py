@@ -31,7 +31,7 @@ class InvalidResult(Exception):
 
 def run_job(job: Job, work: str) -> JobResult0x:
     """Run the task of ``job``. The task input, the task output and the log go in
-    ``<work>/jobs/<id of the job>``, because no document gives a place to these
+    ``<work>/jobs/<id of the job>``, because no page defines a place for these
     files. The job result goes in the dataset."""
 
     # 1. Write the task input: a resolved node reference for the primary node
@@ -90,7 +90,7 @@ def run_job(job: Job, work: str) -> JobResult0x:
     if done.returncode != 0:
         raise TaskFailed(f"{job.task.name} ended with the code {done.returncode}: see {log_file}")
 
-    # 3. Read the task output. It must hold 0.x changesets.
+    # 3. Read the task output. It must hold 0.5 changesets.
     try:
         task_output = TaskOutput0x.model_validate_json(output_file.read_text())
     except (FileNotFoundError, ValidationError):
@@ -124,7 +124,7 @@ def run_job(job: Job, work: str) -> JobResult0x:
         document["attributes"]["fractal"] = block.model_dump(mode="json")
         file.write_text(json.dumps(document, indent=2) + "\n")
 
-    # 5. Give the job result: the job mark, the provenance and the changesets, in
+    # 5. Return the job result: the job mark, the provenance and the changesets, in
     #    one document.
     #    The harness writes it in the dataset, in one file for each job. The id
     #    of the run and the id of the job give the place of the file:

@@ -13,7 +13,7 @@
   `docs/glossary.md`.
 - Bring in a chapter, a decision or a story with the `admit` skill, one item at a time.
   Never copy in bulk from an earlier repository.
-- `docs/overview.md` names every part and every document. Update it when a part or a
+- `docs/README.md` names every part and every document. Update it when a part or a
   document changes.
 - The mock does not shape the specification. Do not write a helper, a class or a folder
   of the mock into a document as if it were a part of Fractal. A short Python snippet is

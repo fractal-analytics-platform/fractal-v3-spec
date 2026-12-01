@@ -8,7 +8,7 @@ from fractal_spec.models.task.common import Job
 
 
 class RunRequest(Model):
-    """A run request: what a person gives to the server to start a run."""
+    """A run request: what a user sends to the server to start a run."""
 
     dataset: str
     """The name of the dataset. The run uses the workflow of the dataset."""
@@ -18,19 +18,19 @@ class RunRequest(Model):
 
 
 class JobNotMade(Model):
-    """A job that the engine does not make, with the reason: a blocked job or a
+    """A job that the engine does not create, with the reason: a blocked job or a
     refused job."""
 
     primary: NodeRef
     """The primary node of the job."""
 
     reason: str
-    """Why the engine does not make the job."""
+    """Why the engine does not create the job."""
 
 
 class FrozenJob(Model):
-    """A frozen job: a job that the engine does not make again, because a kept
-    node comes from its nodes."""
+    """A frozen job: a job that the engine does not create again, because a
+    kept node comes from its nodes."""
 
     primary: NodeRef
     """The primary node of the job."""
@@ -40,7 +40,7 @@ class FrozenJob(Model):
 
 
 class Plan(Model):
-    """A plan: what the engine gives for one step, from the workflow and the
+    """A plan: what the engine returns for one step, from the workflow and the
     records as they are now."""
 
     step: str | None = None
@@ -51,23 +51,22 @@ class Plan(Model):
     """The nodes to delete, before the jobs of the plan."""
 
     refills: tuple[Job, ...] = ()
-    """The jobs that make a buried node again, because a job of the plan takes
+    """The jobs that create a buried node again, because a job of the plan takes
     the node. They run before the jobs of the plan, in this order."""
 
     jobs: tuple[Job, ...] = ()
     """The jobs to run."""
 
     exist: tuple[NodeRef, ...] = ()
-    """The primary node of each job that the engine does not make, because a
+    """The primary node of each job that the engine does not create, because a
     node with the provenance of the job exists."""
 
     frozen: tuple[FrozenJob, ...] = ()
     """The frozen jobs."""
 
-    skipped: tuple[NodeRef, ...] = ()
-    """The primary node of each skipped job: a ``skip`` arm of the step holds
-    for the node, or a ``skip`` arm of an earlier step left the job with no
-    input."""
+    excluded: tuple[NodeRef, ...] = ()
+    """The primary node of each excluded job: an ``exclude`` arm of the step holds
+    for the node."""
 
     blocked: tuple[JobNotMade, ...] = ()
     """The blocked jobs."""
@@ -91,13 +90,16 @@ class StepPreview(Model):
     are now."""
 
     frozen: tuple[FrozenJob, ...] = ()
-    """The frozen jobs that the workflow asks for with another provenance."""
+    """The frozen jobs that the workflow requires with another provenance."""
 
     deleted: tuple[NodeRef, ...] = ()
     """The nodes that a run deletes, with no job after the delete."""
 
     overwrite: tuple[NodeRef, ...] = ()
     """The nodes that a run deletes, and whose job runs again."""
+
+    buried: tuple[NodeRef, ...] = ()
+    """The nodes of a temporary step whose data a complete run removes."""
 
     maybe_overwrite: tuple[NodeRef, ...] = ()
     """The nodes that a run can delete, when a new node changes the inputs of
@@ -131,13 +133,13 @@ class StepCounts(Model):
     """The refills that ran for the plan of the step."""
 
     exist: int = Field(ge=0)
-    """The jobs that the engine did not make, because their nodes exist."""
+    """The jobs that the engine did not create, because their nodes exist."""
 
     frozen: int = Field(ge=0)
     """The frozen jobs."""
 
-    skipped: int = Field(ge=0)
-    """The skipped jobs."""
+    excluded: int = Field(ge=0)
+    """The excluded jobs."""
 
     blocked: int = Field(ge=0)
     """The blocked jobs."""

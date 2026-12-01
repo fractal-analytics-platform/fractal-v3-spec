@@ -13,17 +13,18 @@
 
 ## Purpose
 
-A task makes new nodes, and the developer decides what each new node belongs to (T2).
+A task creates new nodes, and the developer decides what each new node belongs to (T2).
 Each new node records where it comes from (T2).
 
 This chapter defines the changeset, the task output, the job result and the provenance.
 The changeset is what a task returns for one new node. The task output is the document
 that holds the changesets of a task. The job result is the document that the harness
-gives for one job. The provenance is what the harness writes on each new node. The job
-mark states which run and which job made the node.
+writes for one job. The provenance is what the harness writes on each new node. The job
+mark states which run and which job created the node.
 
-This chapter does not list a new node and does not make a node record.
-The [apply](apply.md) does both.
+The implementer of the harness implements this chapter. A task developer follows the
+section "The task". The [apply](apply.md) reads the job result, lists each new node and
+creates its node record.
 
 ## Mechanism
 
@@ -33,8 +34,9 @@ Three parts write on disk, and each part writes in its own place.
 
 - The task writes each new node, in its folder. The task writes on no other node, so the
   jobs of one step can run at the same time.
-- The harness writes what Fractal states on each new node: the Fractal trait, the
-  provenance and the job mark. The harness has the job and the changesets, and needs nothing else.
+- The harness writes what the framework states on each new node: the Fractal trait, the
+  provenance and the job mark. The harness has the job and the changesets, and needs
+  no other input.
 - The [apply](apply.md) writes on the node that lists the new node.
 
 ### The task
@@ -42,42 +44,62 @@ Three parts write on disk, and each part writes in its own place.
 A task writes its task output, a JSON document, in the file that the harness names. The
 task output holds a list of changesets, one for each new node. A changeset says what the
 new node is, where the task wrote it, and which node the new node goes inside. Each
-path in a changeset is relative to the dataset.
+path in a changeset is relative to the dataset. This is the task output of one job of
+`segment` in 0.5:
 
-A task output can also hold warnings. A warning is a text for a person, from a task
-that did not fail. Fractal decides nothing from a warning.
+```json
+{
+  "changesets": [
+    {
+      "type": "add_label",
+      "name": "nuclei",
+      "path": "plate.zarr/A/1/0/labels/nuclei",
+      "inside": {"path": "plate.zarr/A/1/0"}
+    }
+  ],
+  "warnings": []
+}
+```
+
+A task output can also hold warnings. A warning is a text for a user, from a task
+that did not fail. The framework decides nothing from a warning.
 
 A task must return at least one changeset. The engine knows that a job ran only from a
-node with the provenance of the job. A job with no new node leaves nothing that the
-engine can compare. So a task that only checks its input makes a node too, for example
-a table that holds its verdict (TD2). Only a converter that runs again can return no
-changeset, see [converter](converter.md).
+node with the provenance of the job, and a job with no new node leaves no such node. So
+a task that only checks its input creates a node too, for example a table that holds
+its verdict (TD2).
 
-A task that makes a node receives, as an input, the node that the new node goes inside.
-In 1.x that node is a collection. In 0.5 it is the image of a label. So the changeset
-always names that node, and the apply finds nothing itself.
+Only a converter that runs again can return no changeset, see
+[converter](converter.md). The job of such a converter has `again: true`.
 
-A task can also make that node in the same job. For example, a converter makes a plate
-and then its wells. Then the changeset of a node comes after the changeset of the node
-that holds it.
+A task that creates a node receives, as an input, the node that the new node goes
+inside. In 1.x that node is a collection. In 0.5 that node is, for example, the image of
+a label. The changeset names that node in `inside`, and the apply reads it there.
 
-One command can serve 0.x and 1.x, with one task definition for each version. The task
-reads the OME-Zarr version from an input. Then the
-task writes each new node, and its changeset, in that version.
+A task can also create that node in the same job. For example, a converter creates a
+plate and then its wells. Then the changeset of a node comes after the changeset of the
+node that holds it.
 
-The task chooses the folder of each new node, by the rule of the version. In 0.x the role
+One command can serve 0.5 and 1.x, with one task definition for each version. The task
+reads the OME-Zarr version from an input. Then the task writes each new node, and its
+changeset, in that version.
+
+The task chooses the folder of each new node, by the rule of the version. In 0.5 the role
 of the node fixes the folder. In 1.x the folder is free.
 
 ### The harness
 
 The harness runs the command of the task and then reads the task output. The harness
-refuses a task output that does not hold the changesets of the OME-Zarr version of the
-job. The harness refuses a task output with no changeset, apart from a job with
-`again: true`. The harness also refuses a changeset for a node that the task did not write. A
-refused job fails, and has no job result.
+refuses the task output in three cases:
+
+- the task output does not hold the changesets of the OME-Zarr version of the job,
+- the task output has no changeset, and the job does not have `again: true`,
+- a changeset names a node that the task did not write.
+
+A refused job fails, and has no job result.
 
 For each changeset, the harness writes the Fractal trait and the provenance on the new
-node. The provenance holds four things from the job:
+node. The provenance holds four kinds of data from the job:
 
 - the id of the step,
 - the task and the version of its task package,
@@ -86,19 +108,44 @@ node. The provenance holds four things from the job:
   of each secondary node argument, by name.
 
 Every new node of a job has the same provenance, because the provenance is the job. The
-task states nothing about it.
+harness takes the provenance from the job, and the task output holds no provenance.
 
 The harness also writes the job mark on each new node: the id of the run and the id of
 the job. The job mark is apart from the provenance, because the engine compares a
 provenance and compares no id of a run or of a job.
 
-Then the harness gives the job result: the job mark, the provenance, the changesets and
-the warnings of the task, in one JSON document. The job result holds no absolute folder,
-as the provenance holds none. So the job result of a job stays the same when a person
-moves the dataset.
+Then the harness returns the job result: the job mark, the provenance, the changesets
+and the warnings of the task, in one JSON document. The job result holds no absolute
+folder, as the provenance holds none. So the job result of a job stays the same when a
+user moves the dataset. This is the job result of the same job of `segment`:
+
+```json
+{
+  "job_mark": {
+    "run": "0b0d3f6e-5a57-4a7c-9d53-0d6d2b1c8a11",
+    "job": "6f1c2a9e-3b0f-4a43-8c5e-2f7d9e4b1c02"
+  },
+  "provenance": {
+    "step": "segment",
+    "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
+    "parameters": {},
+    "primary": {"name": "image", "node": {"path": "plate.zarr/A/1/0"}},
+    "secondary": {}
+  },
+  "changesets": [
+    {
+      "type": "add_label",
+      "name": "nuclei",
+      "path": "plate.zarr/A/1/0/labels/nuclei",
+      "inside": {"path": "plate.zarr/A/1/0"}
+    }
+  ],
+  "warnings": []
+}
+```
 
 The harness writes the job result in the dataset, in one file for each job. The id of
-the run and the id of the job give the place of the file:
+the run and the id of the job fix the place of the file:
 
 ```
 fractal/job-results/<id of the run>/<id of the job>.json
@@ -109,14 +156,13 @@ result.
 
 ### OME-Zarr 0.5
 
-A 0.x changeset has one type for each role, because 0.x lists each role in its own way.
+A 0.5 changeset has one type for each role, because 0.5 lists each role in its own way.
 The types are `add_plate`, `add_well`, `add_image`, `add_label` and `add_table`. The
 role fixes the node that the new node goes inside and, below the root, its folder. The
 [apply](apply.md) chapter has the rule of each type. For example, a label goes inside
 its image, and its folder is `<image>/labels/<name>`.
 
-So for a label the task receives the image only, and `inside` is that image. No other
-node is correct.
+So for a label the task receives the image only, and `inside` must be that image.
 
 ```json
 {
@@ -127,12 +173,12 @@ node is correct.
 }
 ```
 
-0.x has no traits. The harness writes the Fractal block in the document of the new node,
+0.5 has no traits. The harness writes the Fractal block in the document of the new node,
 under the key `fractal` beside `ome`. The Fractal block holds the role, the free values,
-the provenance and the job mark. It can also hold a kept mark, see [node](node.md). The
-harness takes the role from the type of the changeset.
+the provenance and the job mark. The Fractal block can also hold a kept mark, see
+[node](node.md). The harness takes the role from the type of the changeset.
 
-A 0.x changeset can hold free values for the new node, for example
+A 0.5 changeset can hold free values for the new node, for example
 `"values": {"row": "A", "column": "1"}` for a well. The harness writes them in the
 Fractal block.
 
@@ -174,8 +220,8 @@ example, a label can go inside the well of its image.
 }
 ```
 
-The folder of a 1.x node is free. The task creates the id of the new node,
-because the task writes the document of the node and the document holds the id.
+The folder of a 1.x node is free. The task creates the id of the new node, because the
+task writes the document of the node and the document holds the id.
 
 The harness writes three traits in the document of the new node:
 

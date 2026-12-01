@@ -2,7 +2,7 @@
   "$defs": {
     "NodeCounts": {
       "additionalProperties": false,
-      "description": "For how many primary nodes a selection gives no node, one node, or two or more nodes.",
+      "description": "For how many primary nodes a selection selects no node, one node, or two or more nodes.",
       "properties": {
         "none": {
           "description": "The primary nodes that get no node.",
@@ -33,7 +33,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "The selection counts of one step: what its selections give from the records as they are now. The engine gives them before a run.",
+  "description": "The selection counts of one step: what its selections select from the records as they are now. The engine returns them before a run.",
   "properties": {
     "step": {
       "description": "The id of the step.",
@@ -41,7 +41,7 @@
       "type": "string"
     },
     "primary": {
-      "description": "The nodes that the primary selection gives.",
+      "description": "The nodes that the primary selection selects.",
       "minimum": 0,
       "title": "Primary",
       "type": "integer"
@@ -53,7 +53,7 @@
         },
         "type": "array"
       },
-      "description": "The counts of each secondary selection, by name. A ``related`` selection has one count after each step of its path. Another selection has one count.",
+      "description": "The counts of each secondary selection, by name. A ``related`` selection has one count after each filter of its path. Another selection has one count.",
       "title": "Secondary",
       "type": "object"
     }

@@ -1,9 +1,9 @@
-"""The apply for OME-Zarr 1.x: list the new nodes of a step and make their
+"""The apply for OME-Zarr 1.x: list the new nodes of a step and create their
 node records.
 
 The apply runs once for a step, after every job of the step has ended, as one
 process. 1.x lists every node in the same way, so the apply has one function
-for every changeset. The function does three things, in this order: check,
+for every changeset. The function does three steps, in this order: check,
 list, record. See ``docs/apply.md``.
 """
 

@@ -1,4 +1,4 @@
-"""An example task for OME-Zarr 0.5: make a label of an image.
+"""An example task for OME-Zarr 0.5: create a label of an image.
 
 The task computes nothing. It shows what a task receives, what it writes on disk,
 and what it returns. The body of ``segment`` is in the order of

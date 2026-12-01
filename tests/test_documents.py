@@ -1,4 +1,4 @@
-"""The examples in the documents follow the models."""
+"""The examples in the pages follow the models."""
 
 import json
 import re

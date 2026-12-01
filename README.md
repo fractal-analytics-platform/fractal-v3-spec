@@ -7,7 +7,7 @@ This repository is a blueprint. The specification is the documents, the pydantic
 and the JSON Schemas. The implementation is in other repositories. The folder `mock/`
 holds a small mock, and nothing in it binds.
 
-Start with [docs/overview.md](docs/overview.md). It names every component, every concept
+Start with [docs/README.md](docs/README.md). It names every component, every concept
 and every document.
 
 | folder | binds | content |

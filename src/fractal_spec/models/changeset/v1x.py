@@ -36,11 +36,11 @@ class CreatedNode1x(Model):
     """The folder where the task wrote the node, relative to the dataset."""
 
     fractal: FractalTrait = FractalTrait()
-    """The Fractal trait that the task gives to the node."""
+    """The Fractal trait that the task provides for the node."""
 
 
 class Changeset1x(Model):
-    """A 1.x changeset: the task made one node of any type."""
+    """A 1.x changeset: the task created one node of any type."""
 
     type: Literal["add_node"]
     """The one type of 1.x changeset."""
@@ -61,7 +61,7 @@ class TaskOutput1x(Model):
     again can have none."""
 
     warnings: tuple[str, ...] = ()
-    """The warnings of the task, each a text for a person."""
+    """The warnings of the task, each a text for a user."""
 
 
 class JobResult1x(Model):
@@ -79,7 +79,7 @@ class JobResult1x(Model):
     again can have none."""
 
     warnings: tuple[str, ...] = ()
-    """The warnings of the task, each a text for a person."""
+    """The warnings of the task, each a text for a user."""
 
 
 class ProvenanceTrait1x(Provenance):

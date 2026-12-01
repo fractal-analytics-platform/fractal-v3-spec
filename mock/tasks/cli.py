@@ -15,7 +15,7 @@ from fractal_spec.models.task.common import TaskInput
 
 
 def run_task(function: Callable) -> None:
-    """Run ``function`` as the command of a task. The last two arguments of the
+    """Run ``function`` as the command-line program of a task. The last two arguments of the
     command are the file of the task input and the file of the task output."""
     input_file, output_file = sys.argv[-2:]
     task_input = TaskInput.model_validate_json(Path(input_file).read_text())

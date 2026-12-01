@@ -11,19 +11,26 @@ The records are shapes of the [node](node.md) chapter and of the
 
 ## Purpose
 
-A person works with Fractal through the server: the person registers a dataset, writes
-its workflow and starts a run. The server keeps what must stay between two runs. The
-server holds no logic of a run, so one engine serves the Fractal server and an
-application on one machine.
+The server is the service that a user works with. A user registers a dataset,
+writes the workflow of the dataset and starts a run, each with a request to the server.
+The server stores in its database what must stay from one run to the next.
 
-This chapter defines what the server keeps, the requests and the run request. It does
-not define the transport of a request, the users or the rights of a user.
+The server holds no logic of a run. The engine decides which jobs run, which nodes a
+run deletes and how a run ends, see [run](run.md). With this split, the same engine
+works with the Fractal server and with an application on one machine.
+
+The implementer of the server, or of an application, implements this chapter. This
+chapter defines what the server stores, the requests and the run request. This chapter
+does not define the transport of a request, the accounts or the rights of a user.
 
 ## Mechanism
 
-### What the server keeps
+### What the server receives and what the server stores
 
-The server keeps five things in its database:
+The server receives requests from a user. For a request, the server writes in its
+database, requests a result from the engine, or starts a process through a runner.
+
+The server stores five kinds of data in its database:
 
 - one dataset record for each dataset,
 - one workflow for each dataset,
@@ -31,60 +38,73 @@ The server keeps five things in its database:
 - the node records,
 - the records of a run.
 
-A dataset has one workflow, and a workflow is for one dataset (principle 1). So a
-request names a dataset and never a workflow.
+A dataset has one workflow, and a workflow is for one dataset. So a request names a
+dataset, and the server finds the workflow from the dataset.
 
-The server opens no file of the dataset (principle 6). Each operation that needs the
-disk is a system task. The server starts it through the runner of the place of the
-dataset, see [runner](runner.md).
+### How the server reaches the disk
 
-### The registration of a dataset
+The server opens no file of the dataset. Only a process at the place of the dataset
+opens a file, and the server can be at another place.
 
-A person gives a name, a folder and an OME-Zarr version. The name of a dataset is
-unique in a database, because the records of a run name a dataset by its name. The
-server makes the dataset record and a workflow with no step, and starts a
-[sync](sync.md). The folder is in one of three states.
-
-- **The folder has no document of the dataset.** The sync writes the document. The
-  dataset is empty, and the first step of the workflow is a converter (W1).
-- **The folder has a dataset of Fractal.** The sync gives the node records. The person
-  gives the workflow that made the nodes. With another workflow, the next run deletes
-  the nodes that the workflow does not ask for, and the preview names them.
-- **The folder has OME-Zarr data that no job made.** Fractal does not know the data,
-  and the data is not a node (principle 8).
+Each operation that needs the disk is a system task. A dataset is at one place, and
+each place has one runner. The server starts a system task through that runner, see
+[runner](runner.md).
 
 ### The requests
 
 | request | what the server does |
 | --- | --- |
-| register a dataset | See above. |
-| register a task package | Keeps the manifest. |
-| write the workflow | Keeps the workflow, when the `Workflow` model accepts it. |
-| preview, selection counts | Asks the engine, and changes nothing. See [run](run.md) and [selection](selection.md). |
-| start a run | See below. |
+| register a dataset | Creates the dataset record and starts a sync. See "Register a dataset". |
+| register a task package | Stores the manifest. |
+| write the workflow | Stores the workflow, when the `Workflow` model accepts it. |
+| preview, selection counts | Requests the result from the engine, and changes nothing. See [run](run.md) and [selection](selection.md). |
+| start a run | Creates the run record and starts the loop. See "Start a run". |
 | stop a run | Tells the loop to cancel. See [runner](runner.md). |
-| delete nodes | See [delete](delete.md). |
+| delete nodes | Starts the delete. See [delete](delete.md). |
 | keep a node, remove a kept mark | Starts the keep. See [node](node.md). |
 | sync | Starts the sync. See [sync](sync.md). |
 
 The last three requests change the disk outside a run. The server refuses each of them
-while a run record of the dataset is `active`.
+while a run record of the dataset is `active`. So no job writes while one of these
+system tasks reads or writes the dataset.
 
-The server never refuses a new workflow because a run is active. A new workflow changes
-nothing on disk. Only a run changes the dataset.
+The server accepts a new workflow while a run is active. The workflow is only in the
+database, and the active run uses its own copy, see "Start a run".
 
-### The run request
+### Register a dataset
 
-A run request names the dataset. A run request can also name the converter steps that
-run again, see [converter](converter.md).
+A user sends a name, a folder and an OME-Zarr version. The name of a dataset is
+unique in a database, because the records of a run name a dataset by its name.
+
+The server does three actions.
+
+1. The server creates the dataset record.
+2. The server creates a workflow with no step.
+3. The server starts a [sync](sync.md).
+
+What the sync finds depends on the folder. The folder is in one of three states.
+
+- **The folder has no document of the dataset.** The sync writes the document. The
+  dataset is empty, and the first step of the workflow is a converter (W1).
+- **The folder has a dataset of Fractal.** The sync returns the node records.
+- **The folder has OME-Zarr data that no job created.** A node enters the database only
+  through a job. So the framework does not know the data, and the data is not a node.
+
+With another workflow, the next run deletes each node that the workflow does not
+require. So the user provides the workflow that created the nodes. The preview names the
+nodes that a run deletes, see [run](run.md).
+
+### Start a run
+
+A run request names the dataset. In `again`, a run request can also name the converter
+steps that run again, see [converter](converter.md).
 
 ```json
 {"dataset": "screen", "again": []}
 ```
 
-A run request names no part of the dataset. A run is always for the whole dataset, and
-the workflow says which nodes a step works on, with its selections and its arms. See
-[workflow](workflow.md).
+A run is always for the whole dataset. The workflow says which nodes a step works on,
+with its selections and its arms, see [workflow](workflow.md).
 
 The server refuses a run request in three cases:
 
@@ -93,15 +113,29 @@ The server refuses a run request in three cases:
   dataset,
 - `again` names a step that is not a converter step of the workflow.
 
-Then the server makes the run record and starts the loop. The run record holds the run
-request and a copy of the workflow. The run uses the copy, so a new workflow changes
-nothing for a run that started. The copy stays in the run record. So a person can read
-later which steps and which parameters a run had.
+When the server accepts the run request, the server does two actions.
+
+1. The server creates the run record. The run record holds the run request and a copy of
+   the workflow.
+2. The server starts the loop.
+
+The run uses the copy of the workflow from its start to its end, also when a user
+writes a new workflow in that time.
+
+The copy stays in the run record. So a user can read later which steps and which
+parameters a run had.
+
+### The server fails during a run
+
+The records of a run are in the database, and the engine holds no state of its own.
+When the server starts again, no loop holds the active run. The server ends that run as
+`stopped` when each of its jobs has ended. The next run continues the work, see
+[records of a run](run-records.md).
 
 ## Witness
 
 The example of the run request is the witness. A test checks it against the
-`RunRequest` model. The mock has no server: the loop of the mock keeps the records in
+`RunRequest` model. The mock has no server: the loop of the mock stores the records in
 memory.
 
 ```

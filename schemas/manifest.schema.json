@@ -187,7 +187,7 @@
         },
         "many": {
           "default": false,
-          "description": "The node argument takes a list of nodes. A job always gives a list, and the list is empty only when the node argument is optional.",
+          "description": "The node argument takes a list of nodes. A job always has a list, and the list is empty only when the node argument is optional.",
           "title": "Many",
           "type": "boolean"
         }
@@ -223,7 +223,7 @@
         },
         "converter": {
           "default": false,
-          "description": "True when the task is a converter. A run can make the job of a converter again while its nodes exist.",
+          "description": "True when the task is a converter. A run can create the job of a converter again while its nodes exist.",
           "title": "Converter",
           "type": "boolean"
         },
@@ -260,7 +260,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "A manifest: what a task package declares about itself. The server reads it when a person registers the task package.",
+  "description": "A manifest: what a task package declares about itself. The server reads it when a user registers the task package.",
   "properties": {
     "package": {
       "description": "The name of the task package.",

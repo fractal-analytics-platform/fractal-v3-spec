@@ -1,7 +1,7 @@
 """The witness of the node chapter, for OME-Zarr 1.x.
 
 One dataset with a plate, a well and three images, and the records that describe
-it. The script writes every document by hand, as if a converter and the apply
+it. The script writes every document directly on disk, as if a converter and the apply
 had run. The id of a node is its name here, which RFC-8 advises against. See
 ``docs/node.md``.
 

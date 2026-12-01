@@ -1,6 +1,6 @@
 {
   "additionalProperties": false,
-  "description": "A job update: what the runner gives when the state of a job changes.",
+  "description": "A job update: what the runner returns when the state of a job changes.",
   "properties": {
     "job": {
       "description": "The id of the job.",

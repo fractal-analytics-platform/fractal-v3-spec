@@ -2,7 +2,7 @@
   "$defs": {
     "FractalTrait": {
       "additionalProperties": false,
-      "description": "The Fractal trait: what Fractal states about a node.",
+      "description": "The Fractal trait: what the framework states about a node.",
       "properties": {
         "role": {
           "anyOf": [
@@ -14,7 +14,7 @@
             }
           ],
           "default": null,
-          "description": "What the node is to Fractal. In 0.x the role is one of a closed list. In 1.x the role is free.",
+          "description": "What the node is for the framework. In 0.5 the role is one of a closed list. In 1.x the role is free.",
           "title": "Role"
         },
         "values": {
@@ -31,7 +31,7 @@
     },
     "JobMark": {
       "additionalProperties": false,
-      "description": "The job mark of a node: the id of the run and the id of the job that made the node. Fractal compares the two ids with nothing.",
+      "description": "The job mark of a node: the id of the run and the id of the job that created the node. The framework compares the two ids with nothing.",
       "properties": {
         "run": {
           "description": "The id of the run.",
@@ -56,10 +56,10 @@
     "JsonValue": {},
     "Kept": {
       "additionalProperties": false,
-      "description": "The kept mark of a node. A person writes it, and a run does not delete the node.",
+      "description": "The kept mark of a node. A user writes it, and a run does not delete the node.",
       "properties": {
         "reason": {
-          "description": "Why the person keeps the node, in free text.",
+          "description": "Why the user keeps the node, in free text.",
           "title": "Reason",
           "type": "string"
         }
@@ -89,7 +89,7 @@
             }
           ],
           "default": null,
-          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.5.",
           "title": "Id"
         },
         "type": {
@@ -192,7 +192,7 @@
             }
           ],
           "default": null,
-          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.5.",
           "title": "Id"
         }
       },
@@ -225,16 +225,16 @@
     },
     "Provenance": {
       "additionalProperties": false,
-      "description": "The provenance of a node: the step and the task that made the node, with its parameters and its inputs. Every new node of a job has the same provenance.",
+      "description": "The provenance of a node: the step and the task that created the node, with its parameters and its inputs. Every new node of a job has the same provenance.",
       "properties": {
         "step": {
-          "description": "The id of the step that made the node.",
+          "description": "The id of the step that created the node.",
           "title": "Step",
           "type": "string"
         },
         "task": {
           "$ref": "#/$defs/TaskRef",
-          "description": "The task that made the node."
+          "description": "The task that created the node."
         },
         "parameters": {
           "additionalProperties": {
@@ -342,7 +342,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "An apply result: what the apply gives to the server for one step.",
+  "description": "An apply result: what the apply returns to the server for one step.",
   "properties": {
     "records": {
       "description": "One node record for each new node that the apply listed.",

@@ -2,7 +2,7 @@
   "$defs": {
     "Changeset1x": {
       "additionalProperties": false,
-      "description": "A 1.x changeset: the task made one node of any type.",
+      "description": "A 1.x changeset: the task created one node of any type.",
       "properties": {
         "type": {
           "const": "add_node",
@@ -65,7 +65,7 @@
             "role": null,
             "values": {}
           },
-          "description": "The Fractal trait that the task gives to the node."
+          "description": "The Fractal trait that the task provides for the node."
         }
       },
       "required": [
@@ -78,7 +78,7 @@
     },
     "FractalTrait": {
       "additionalProperties": false,
-      "description": "The Fractal trait: what Fractal states about a node.",
+      "description": "The Fractal trait: what the framework states about a node.",
       "properties": {
         "role": {
           "anyOf": [
@@ -90,7 +90,7 @@
             }
           ],
           "default": null,
-          "description": "What the node is to Fractal. In 0.x the role is one of a closed list. In 1.x the role is free.",
+          "description": "What the node is for the framework. In 0.5 the role is one of a closed list. In 1.x the role is free.",
           "title": "Role"
         },
         "values": {
@@ -107,7 +107,7 @@
     },
     "JobMark": {
       "additionalProperties": false,
-      "description": "The job mark of a node: the id of the run and the id of the job that made the node. Fractal compares the two ids with nothing.",
+      "description": "The job mark of a node: the id of the run and the id of the job that created the node. The framework compares the two ids with nothing.",
       "properties": {
         "run": {
           "description": "The id of the run.",
@@ -149,7 +149,7 @@
             }
           ],
           "default": null,
-          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.5.",
           "title": "Id"
         }
       },
@@ -182,16 +182,16 @@
     },
     "Provenance": {
       "additionalProperties": false,
-      "description": "The provenance of a node: the step and the task that made the node, with its parameters and its inputs. Every new node of a job has the same provenance.",
+      "description": "The provenance of a node: the step and the task that created the node, with its parameters and its inputs. Every new node of a job has the same provenance.",
       "properties": {
         "step": {
-          "description": "The id of the step that made the node.",
+          "description": "The id of the step that created the node.",
           "title": "Step",
           "type": "string"
         },
         "task": {
           "$ref": "#/$defs/TaskRef",
-          "description": "The task that made the node."
+          "description": "The task that created the node."
         },
         "parameters": {
           "additionalProperties": {
@@ -286,7 +286,7 @@
     },
     "warnings": {
       "default": [],
-      "description": "The warnings of the task, each a text for a person.",
+      "description": "The warnings of the task, each a text for a user.",
       "items": {
         "type": "string"
       },

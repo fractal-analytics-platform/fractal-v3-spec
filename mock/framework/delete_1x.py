@@ -1,7 +1,7 @@
-"""The delete for OME-Zarr 1.x: remove the nodes of a list from the dataset.
+"""The delete for OME-Zarr 1.x: remove the nodes to delete from the dataset.
 
 The delete runs when no job and no apply runs on the dataset, as one process.
-First it reads the kept marks on disk. Then, for each node, it does two things,
+First it reads the kept marks on disk. Then, for each node, it does two steps,
 in this order: list, folder. See ``docs/delete.md``. 1.x lists every node in
 the same way, so the delete has one rule for every node.
 """
@@ -26,9 +26,9 @@ def delete_nodes(
     doomed = [record for record in records if NodeRef(path=record.path, id=record.id) in nodes]
     doomed.sort(key=lambda record: (record.path, record.id or ""))
 
-    # 1. The kept nodes. The delete reads the document of each node of the list
+    # 1. The kept nodes. The delete reads the document of each node to delete
     #    and of each node inside it. The node records name the nodes inside. In
-    #    1.x the kept mark is one trait of the node. Here a node of the list is
+    #    1.x the kept mark is one trait of the node. Here a node to delete is
     #    a Zarr group.
     kept = []
     for record in records:
@@ -47,8 +47,8 @@ def delete_nodes(
                     )
                 )
 
-    #    When the delete finds a kept mark, it removes no node of the list. The
-    #    delete result still names each node of the list that is gone already,
+    #    When the delete finds a kept mark, it removes none of these nodes. The
+    #    delete result still names each node that already no longer exists,
     #    from a delete that stopped.
     if kept:
         gone = [
@@ -63,8 +63,8 @@ def delete_nodes(
         # 2. List. The delete removes the entry that names the node from the
         #    ``nodes`` of the collection that holds it. The path of an entry is
         #    relative to the folder of the collection. The delete writes
-        #    nothing when the entry is gone already, so the delete can run
-        #    again.
+        #    nothing when the entry already no longer exists, so the delete
+        #    can run again.
         collection = Path(dataset.folder) / record.parent.path / "collection.json"
         href = posixpath.relpath(record.path, record.parent.path)
         listing = json.loads(collection.read_text())
@@ -73,8 +73,8 @@ def delete_nodes(
             listing["ome"]["nodes"] = entries
             collection.write_text(json.dumps(listing, indent=2) + "\n")
 
-        # 3. Folder. The delete removes the folder of the node. A folder that is
-        #    gone already needs nothing.
+        # 3. Folder. The delete removes the folder of the node. A folder that
+        #    already no longer exists needs nothing.
         shutil.rmtree(Path(dataset.folder) / record.path, ignore_errors=True)
         removed.append(NodeRef(path=record.path, id=record.id))
 

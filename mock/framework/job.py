@@ -1,4 +1,4 @@
-"""Make a job from a task definition and records."""
+"""Create a job from a task definition and records."""
 
 from uuid import UUID, uuid4
 

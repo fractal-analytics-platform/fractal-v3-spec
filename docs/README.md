@@ -1,0 +1,290 @@
+# Overview
+
+Fractal is a framework to process bioimaging data at scale in the OME-Zarr format. A user
+chains tasks into a workflow, and Fractal runs the workflow on a dataset, on a local
+machine or on a cluster.
+
+This specification describes Fractal v3 for the developers who implement it. In v3 a
+dataset has one OME-Zarr version, 0.5 or 1.x. A task writes new nodes and returns what
+it created. The framework lists the new nodes in the dataset.
+
+Read this page first, and then the [glossary](glossary.md). This page shows one run, and
+names each component, each concept, each document and each page.
+
+## The dataset
+
+A dataset is a folder on disk that holds OME-Zarr data. A dataset is a tree of nodes. A
+node is one element of the dataset that has a type and a name, for example a plate, a
+well, an image, a label or a table. A node lists the nodes that it holds: the plate
+lists its wells, and a well lists its images.
+
+Each node that a task created states its provenance on disk: the step, the task, the
+values of the parameters and the inputs that created the node. The server stores one
+node record for each node in its database. The engine reads the node records, and opens
+no file of the dataset.
+
+## One run, from start to end
+
+The pages use one example. The dataset `screen` has one plate with 96 wells, and each
+well has 4 images. The user writes a workflow with four steps.
+
+| step | jobs | what the jobs create |
+| --- | --- | --- |
+| `convert` | 1 | the plate, the 96 wells and the 384 images |
+| `segment` | 384 | one label for each image |
+| `measure` | 384 | one table for each image and its label |
+| `well_table` | 96 | one table for each well, from the tables of `measure` of its images |
+
+A step names one task, its selections and its parameters. A selection says which nodes
+the task takes: `segment` takes each image that `convert` created. A step has one job
+for each node of its primary selection.
+
+### The first run
+
+Five components take part: the server, the engine, the runner, the harness and the
+system tasks. See "The components".
+
+The user sends a run request to the server. The server creates a run record with the
+state `active` and starts the loop of the engine. For each step, in the order of the
+workflow, five actions happen. See [run](run.md).
+
+1. **Plan.** The engine reads the workflow, the task definitions and the records. The
+   engine returns the plan of the step: the nodes to delete, the refills and the jobs
+   to run. Each job has the provenance that its new nodes state. The engine creates a
+   job when no node has this provenance.
+2. **Delete.** The delete removes the nodes of the plan from the disk. The server
+   removes their node records.
+3. **Refill.** The harness runs each refill of the plan, and the apply runs on their
+   job results. A refill creates a buried node again. See "A temporary step".
+4. **Jobs.** The runner starts one process of the harness for each job, where the
+   dataset is. The harness runs the task. The task writes each new node in the folder
+   of the node and returns one changeset for each new node. The harness writes the
+   provenance on each new node, and writes one job result.
+5. **Apply.** The apply reads the job results. For each new node, the apply lists the
+   node in the node that holds it and creates its node record. The server adds the new
+   node records.
+
+The next plan reads the new records. So after the apply of `convert`, the plan of
+`segment` has 384 jobs.
+
+A run ends in one of three states: complete, incomplete or stopped. While a run record
+is `active`, the server refuses a second run for the dataset.
+
+### A later run
+
+A run creates only what is absent. When the user starts the same workflow again, each
+job has a node with its provenance, and the engine creates no job.
+
+- **A job fails.** `segment` fails on 2 images. The run continues, and the 2 jobs of
+  `measure` that need the absent labels are blocked jobs. The run ends as incomplete.
+  The next run creates the jobs that have no node. A table of `well_table` that took
+  fewer tables is then no longer current, and the run creates it again.
+- **The user changes a parameter.** A node is current when a job of the workflow has
+  the provenance of the node. The user changes a parameter of `segment`. The provenance
+  holds the values of the parameters, so the 384 labels are no longer current. The run
+  deletes the labels, and each node that a job created from a
+  deleted node: the 384 tables of `measure` and the 96 tables of `well_table`. Then the
+  run creates them again.
+
+Before a run, the engine can return the preview: the number of jobs of each step, the
+frozen jobs, and the nodes that a run deletes or can delete. The preview changes
+nothing.
+
+### A kept node
+
+A user can keep a node, for example a label that the user corrected. The user writes a
+kept mark on the node. A run does not delete a kept node.
+
+A kept node comes from other nodes: the nodes that its job took, and the node that
+holds it. The engine walks from the kept node to the nodes that it comes from, and from
+these nodes again. Each job on the walk is a frozen job, and the job that created the
+kept node is a frozen job too. The engine does not delete the nodes of a frozen job, and does not create a frozen
+job again. See [run](run.md).
+
+### A temporary step
+
+A user can mark a step as temporary, when its nodes are only for later steps. For
+example, the tables of `measure` are only for `well_table`. At the end of a complete
+run, the bury removes the data of these 384 tables and stores their node records in the
+graveyard, a file of the dataset. Each of these nodes is a buried node: a record with
+no data.
+
+A node exists and is current by its record. So a buried node is current, and the engine
+creates no job for it. A job that takes a buried node needs the data. Then the engine
+first creates the job of the buried node again. Such a job is a refill, and it is a job
+like any other. See [bury](bury.md).
+
+### Outside a run
+
+Three requests change the disk outside a run: a delete that a user starts, the keep, and
+the sync. The sync reads the dataset on disk and returns the node records again. The
+server refuses each of the three while a run record of the dataset is `active`.
+
+## The components
+
+A component is a modular part of the Fractal framework. The Fractal developers write it.
+Each component is independent of the others, and it exchanges only JSON documents with
+them. A component can have more than one implementation, for example a runner for the
+local machine and a runner for Slurm.
+
+| component | what it does | where it runs | page |
+| --- | --- | --- | --- |
+| **Server** | The service. Stores the database, receives the requests and holds no logic of a run. | the server | [server](server.md) |
+| **Engine** | The logic of a run. The plan names the deletes and the jobs from the workflow, the task definitions and the records. The loop orders the run. | in the server, or in another place | [task](task.md), [run](run.md) |
+| **Runner** | Starts each process where the dataset is, for a job or a system task, and reports the state of each job. One runner for each place. | in the server, or in another place | [runner](runner.md) |
+| **Harness** | Runs the task of one job as a command-line program, then writes what the framework states on each new node. | one process for each job, where the dataset is | [task](task.md), [changeset](changeset.md) |
+| **System task** | A job of the framework that runs where the dataset is. | one process, where the dataset is | [apply](apply.md), [delete](delete.md), [bury](bury.md), [sync](sync.md), [node](node.md) |
+
+The specification describes the server as the part that stores the database and
+receives the requests. A local application can take this part, with its own database.
+The chapters say "the server" for both.
+
+### The system tasks
+
+The specification describes five system tasks. The pages name the first one the
+apply, for short.
+
+| system task | what it does | when it runs |
+| --- | --- | --- |
+| **Apply changesets** | Lists each new node in the node that holds it, and creates its node record. See [apply](apply.md). | after the jobs that it applies, one apply at a time for a dataset |
+| **Delete** | Removes each node of a list from the node that holds it, and removes its folder. Removes nothing when it finds a kept mark. See [delete](delete.md). | when no job and no apply runs on the dataset |
+| **Bury** | Removes the data of each node of a list, and stores its node record in the graveyard. See [bury](bury.md). | at the end of a complete run |
+| **Sync** | Reads the dataset on disk and returns the node records again. See [sync](sync.md). | when no run is active for the dataset |
+| **Keep** | Writes or removes the kept mark of a node on disk. See [node](node.md). | when no run is active for the dataset |
+
+## The external components
+
+A task developer writes an external component, and not the Fractal developers. The
+framework runs it as it is. See the contract of a task in [task](task.md).
+
+| external component | what it does | page |
+| --- | --- | --- |
+| **Task** | A command-line program, in any language. Writes new nodes and returns one changeset for each. | [task](task.md), [changeset](changeset.md) |
+| **Task package** | A package of tasks, with a manifest that declares them. | [task package](task-package.md) |
+
+## The concepts
+
+A concept is an object that the components handle. Each concept has a schema. A concept
+is an abstraction, and it is also an interface between components.
+
+| concept | what it is | page |
+| --- | --- | --- |
+| **Dataset** | The nodes on disk, as valid OME-Zarr, plus additional side car files (auxiliary nodes, logs and others). The user owns it. | [node](node.md) |
+| **Database** | The records that the server stores: one for the dataset, one for each node, and the records of a run. | [node](node.md), [run records](run-records.md) |
+| **Task definition** | What a task package declares about one task, for one OME-Zarr version. | [task](task.md) |
+| **Converter** | A task that creates nodes from data outside the dataset. It can run again when the data grows. | [converter](converter.md) |
+| **Job** | One run of a task on the nodes that the job names. | [task](task.md) |
+| **Changeset** | What a task returns for one new node. | [changeset](changeset.md) |
+| **Provenance** | Where a node comes from. The harness writes it on each new node. | [changeset](changeset.md) |
+| **Kept node** | A node that a user marks. A run does not delete it, and freezes the jobs that it comes from. | [node](node.md), [run](run.md) |
+| **Buried node** | A node of a temporary step with a node record and no data. A later job that takes it creates it again. | [bury](bury.md) |
+| **Workflow** | An ordered list of steps. A user writes it. | [workflow](workflow.md) |
+| **Step** | One task, its selections and its parameters. | [workflow](workflow.md) |
+| **Selection** | How a step finds the node of one node argument, from the node records. | [selection](selection.md) |
+| **Plan** | The nodes to delete and the jobs to run, for one step, from the records as they are now. | [run](run.md) |
+| **Run** | One execution of the workflow on a dataset. It creates only what is absent. | [run](run.md) |
+
+## The documents of a run
+
+Nineteen documents move between the components and the task. Each one is JSON and has a
+model.
+
+| document | from | to | model |
+| --- | --- | --- | --- |
+| manifest | task package | server | `Manifest` |
+| task definition | server | engine | `TaskDefinition` |
+| workflow | a user | server | `Workflow` |
+| run request | a user | server | `RunRequest` |
+| selection counts | engine | server | `SelectionCounts` |
+| records | server | engine, apply, delete | `DatasetRecord`, `NodeRecord` |
+| records of a run | engine | server | `RunRecord`, `JobRecord`, `StoredDelete` |
+| plan | engine | server | `Plan` |
+| preview | engine | server | `Preview` |
+| job | engine | harness | `Job` |
+| task input | harness | task | `TaskInput` |
+| task output | task | harness | `TaskOutput0x`, `TaskOutput1x` |
+| job result | harness | apply | `JobResult0x`, `JobResult1x` |
+| job update | runner | engine | `JobUpdate` |
+| apply result | apply | server | `ApplyResult` |
+| delete result | delete | server | `DeleteResult` |
+| bury result | bury | server | `BuryResult` |
+| graveyard | bury, apply, delete | sync | `Graveyard` |
+| sync result | sync | server | `SyncResult` |
+
+## The principles
+
+A principle is what the design stays true to. Each principle has its reason below. The
+principles 1, 2 and 4 are quoted word for word from the Fractal developers.
+
+1. **One-to-one relationship between workflow and dataset.** A dataset has one
+   workflow, and a workflow is for one dataset. So a request names a dataset, and the server finds the
+   workflow from the dataset.
+2. **Adopting "provenance" from the beginning helps us to avoid some antipatterns in how
+   things can/cannot run.** Each node states what created it. So the engine decides
+   what to run and what to delete from the node records, and from no list of the jobs
+   that ran.
+3. **At the end of a run, no node has a provenance that the workflow does not require.**
+   A kept node and the nodes of a frozen job are exempt. See [run](run.md).
+4. **Interfaces between Fractal components (application, runner, task harness, task
+   execution) are never in Python, and always based on data (typically JSON documents
+   with a corresponding JSON Schema).** This does not make any assumption about the
+   transport channel (files, SSH, HTTP, ..). So a component can have more than one
+   implementation.
+5. **The disk is authoritative for the nodes.** The node records can be built again from
+   the disk, and the disk is never built from the records. The data must be valid
+   OME-Zarr without Fractal.
+6. **The server and the engine open no file of the dataset.** Only a process where the
+   dataset is opens a file: the task, the harness or a system task. The server and the
+   engine can be at another place.
+7. **A task only creates nodes.** A task does not change a node and does not delete a
+   node. Only the framework deletes a node: in a run, or when a user starts a delete.
+   This is a contract for the task developer. See [task](task.md).
+8. **A node enters the database only through a job.** Data without provenance can be on
+   disk, and the framework does not know it.
+9. **Of the identifiers on disk, the framework compares only the four of a provenance.**
+   A provenance holds four identifiers: the id of a step, the task with its package and
+   its version, the name of a node argument, and a node reference. A node also holds the
+   id of the run and the id of the job that created the node. The two ids state which
+   run and which job created the node, and the framework compares them with nothing. A
+   record has no identifier on disk. With the same workflow and the same task packages,
+   a second server can then work on the dataset. The two servers must not work on the
+   dataset at the same time.
+10. **A node is a record and its data.** The record states what the node is and what
+    created it. The data is the folder of the node on disk. A node exists and is current
+    by its record. A job needs the data only of the nodes that it takes. So the
+    framework can remove the data of a node and leave the record, see [bury](bury.md).
+
+## The pages
+
+| group | page | content |
+| --- | --- | --- |
+| reference | [glossary](glossary.md) | The technical words. A word has one meaning. |
+| | [stories](stories.md) | The stories of the Fractal developers that the specification serves. |
+| the dataset on disk | [node](node.md) | The internal model, the records and the dataset documents. |
+| | [changeset](changeset.md) | What a task returns, the provenance and the job result. |
+| | [apply](apply.md) | How a new node becomes part of the dataset. |
+| | [delete](delete.md) | How the delete removes a node, and the kept mark on disk. |
+| | [bury](bury.md) | The temporary step, the buried node, the graveyard and the refill. |
+| | [sync](sync.md) | How the node records are built again from the disk. |
+| the task | [task](task.md) | What a task declares, the job, and what a task receives. |
+| | [converter](converter.md) | The converter, and the converter that runs again. |
+| | [task package](task-package.md) | The manifest, the environment and the task library. |
+| the workflow and the run | [workflow](workflow.md) | The workflow and its steps. |
+| | [selection](selection.md) | How a step finds its nodes. |
+| | [run](run.md) | The plan, the current node, the order of a run, the preview and its end. |
+| | [run records](run-records.md) | What the server stores for a run, and a run that stops. |
+| the services | [runner](runner.md) | How a job starts, the job update, the cancel, and a job whose process no longer exists. |
+| | [server](server.md) | What the server stores, the requests and the run request. |
+
+Read this page and the glossary before a chapter. A chapter names a concept of another
+chapter with a link. The pages converter and task package are a part of the task
+chapter, and the page run records is a part of the run chapter.
+
+A chapter cites a story by its id, for example (W1). The stories say why a chapter
+exists.
+
+The specification has three parts: the pages, the models and the schemas. The models
+are the source of every shape. The mock in `mock/` only shows that the shapes fit
+together. Nothing in the mock binds an implementation, and a rule of a page holds also
+when the mock does not show it. Each chapter names its witness: a script of the mock that
+shows the chapter at work, or an example that a test checks against its model.
