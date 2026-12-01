@@ -451,7 +451,7 @@ def test_run_the_delete_follows_the_records(tmp_path):
     preview = make_preview(workflow, run_05.DEFINITIONS, dataset, records)
     assert preview.steps == (
         StepPreview(step="measure", deleted=[NodeRef(path=table.path)]),
-        StepPreview(step="segment", made_again=[NodeRef(path=label.path)]),
+        StepPreview(step="segment", overwrite=[NodeRef(path=label.path)]),
     )
 
 
@@ -462,11 +462,11 @@ def test_run_the_preview_names_the_frozen_job(tmp_path, version):
     (part,) = preview.steps
     assert part.step == "segment"
     assert part.frozen == plan.frozen
-    assert part.made_again == plan.deletes
-    assert part.deleted == () and part.at_most == ()
+    assert part.overwrite == plan.deletes
+    assert part.deleted == () and part.maybe_overwrite == ()
 
 
-def test_run_the_preview_names_the_deletes_at_most(tmp_path):
+def test_run_the_preview_names_the_maybe_overwrite(tmp_path):
     dataset, records = node_05.build(str(tmp_path / "dataset"))
     steps = [*run_05.WORKFLOW["steps"], selection_05.STEP]
     workflow = Workflow.model_validate({"steps": steps})
@@ -502,9 +502,11 @@ def test_run_the_preview_names_the_deletes_at_most(tmp_path):
 
     # A run makes the two absent labels. Then ``labels`` gives three labels,
     # and the table is no longer valid. The preview cannot know which labels
-    # appear, so the table is a delete at most.
+    # appear, so the table is a maybe overwrite.
     preview = make_preview(workflow, definitions, dataset, records)
-    assert preview.steps == (StepPreview(step="measure", at_most=[NodeRef(path=table.path)]),)
+    assert preview.steps == (
+        StepPreview(step="measure", maybe_overwrite=[NodeRef(path=table.path)]),
+    )
 
     # A kept table is in no group: the run does not delete it.
     kept = table.model_copy(update={"kept": Kept(reason="checked by hand")})

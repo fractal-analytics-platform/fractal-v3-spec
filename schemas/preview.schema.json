@@ -76,22 +76,22 @@
           "title": "Deleted",
           "type": "array"
         },
-        "made_again": {
+        "overwrite": {
           "default": [],
           "description": "The nodes that a run deletes, and whose job runs again.",
           "items": {
             "$ref": "#/$defs/NodeRef"
           },
-          "title": "Made Again",
+          "title": "Overwrite",
           "type": "array"
         },
-        "at_most": {
+        "maybe_overwrite": {
           "default": [],
           "description": "The nodes that a run can delete, when a new node changes the inputs of their job. The job then runs again.",
           "items": {
             "$ref": "#/$defs/NodeRef"
           },
-          "title": "At Most",
+          "title": "Maybe Overwrite",
           "type": "array"
         }
       },

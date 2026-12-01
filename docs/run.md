@@ -141,9 +141,9 @@ needs no run and changes nothing. For each step, it names four groups.
   one names its primary node and its kept node.
 - **Deleted.** The nodes that a run deletes, with no job after the delete. The workflow
   no longer has the step, or it asks for no job on the primary node.
-- **Made again.** The nodes that a run deletes, and whose job runs again. The workflow
+- **Overwrite.** The nodes that a run deletes, and whose job runs again. The workflow
   asks for a job of the same step on the same primary node.
-- **At most.** The nodes that a run can delete, and whose job then runs again.
+- **Maybe overwrite.** The nodes that a run can delete, and whose job then runs again.
 
 The engine follows the records, as a run does. A node that the engine finds this way
 takes the group of the node that it comes from. A node of a frozen job is in no group.
@@ -160,7 +160,7 @@ blocked job.
 The preview does not bind a run. A run plans from the records as they are when the run
 starts. The server can show the preview to the user before a run. For example, a person
 keeps the label of image `0`, and the user changes a parameter of `segment`. The preview
-names one frozen job, and two labels in the group "made again". The user removes the
+names one frozen job, and two labels in the group "overwrite". The user removes the
 kept mark, or starts the run for the other two images.
 
 ### What does not stop a run

@@ -72,10 +72,10 @@ class StepPreview(Model):
     deleted: tuple[NodeRef, ...] = ()
     """The nodes that a run deletes, with no job after the delete."""
 
-    made_again: tuple[NodeRef, ...] = ()
+    overwrite: tuple[NodeRef, ...] = ()
     """The nodes that a run deletes, and whose job runs again."""
 
-    at_most: tuple[NodeRef, ...] = ()
+    maybe_overwrite: tuple[NodeRef, ...] = ()
     """The nodes that a run can delete, when a new node changes the inputs of
     their job. The job then runs again."""
 

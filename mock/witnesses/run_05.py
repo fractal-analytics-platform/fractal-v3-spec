@@ -139,8 +139,8 @@ def run(root: str) -> tuple[list[RunRecord], Plan, Preview]:
             f"  {part.step}, frozen: {[(job.primary.path, job.kept.path) for job in part.frozen]}"
         )
         print(f"  {part.step}, deleted: {[node.path for node in part.deleted]}")
-        print(f"  {part.step}, made again: {[node.path for node in part.made_again]}")
-        print(f"  {part.step}, at most: {[node.path for node in part.at_most]}")
+        print(f"  {part.step}, overwrite: {[node.path for node in part.overwrite]}")
+        print(f"  {part.step}, maybe overwrite: {[node.path for node in part.maybe_overwrite]}")
 
     return runs, plan, preview
 

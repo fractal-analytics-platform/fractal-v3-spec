@@ -46,7 +46,7 @@ def make_preview(
             walk += [by_place[place] for place in above(mate)]
 
     # ``group`` gives the group of each node that a run deletes for sure:
-    # ``deleted`` or ``made_again``. ``maybe`` holds the nodes of the fourth
+    # ``deleted`` or ``overwrite``. ``maybe`` holds the nodes of the fourth
     # group. ``makes_nodes`` holds the steps with at least one job in this run.
     group, maybe, makes_nodes, frozen_jobs = {}, set(), set(), {}
 
@@ -62,7 +62,7 @@ def make_preview(
         if plan.frozen:
             frozen_jobs[step.id] = plan.frozen
 
-        # 3. The sure deletes. A node of the step is made again when the plan
+        # 3. The sure deletes. A node of the step is an overwrite when the plan
         #    has a job for its primary node. A node that the engine found
         #    through the records takes the group of the node that it comes
         #    from. A node of a step that the workflow no longer has is deleted.
@@ -81,11 +81,11 @@ def make_preview(
                     todo.append(record)  # its nodes above come later in the list
                     continue
                 made = "deleted" not in groups
-            group[(record.path, record.id)] = "made_again" if made else "deleted"
+            group[(record.path, record.id)] = "overwrite" if made else "deleted"
             if made:
                 makes_nodes.add(of)
 
-        # 4. The deletes at most. A new node can change the inputs of a job
+        # 4. The group maybe overwrite. A new node can change the inputs of a job
         #    only through a node argument that takes a list of nodes or that is
         #    optional. The nodes of the step are in the group when such a node
         #    argument reads a step that has jobs in this run.
@@ -134,9 +134,9 @@ def make_preview(
             step=step_id,
             frozen=frozen_jobs.get(step_id, ()),
             deleted=nodes_of(step_id, [p for p, g in group.items() if g == "deleted"]),
-            made_again=nodes_of(step_id, [p for p, g in group.items() if g == "made_again"]),
-            at_most=nodes_of(step_id, maybe),
+            overwrite=nodes_of(step_id, [p for p, g in group.items() if g == "overwrite"]),
+            maybe_overwrite=nodes_of(step_id, maybe),
         )
-        if part.frozen or part.deleted or part.made_again or part.at_most:
+        if part.frozen or part.deleted or part.overwrite or part.maybe_overwrite:
             parts.append(part)
     return Preview(steps=parts)
