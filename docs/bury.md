@@ -152,7 +152,7 @@ A refill has its provenance in the buried node record, and its inputs come from 
 that have ended in this run. So a run never returns to the plan of an earlier step.
 
 - A refill that fails is a failed job. The node stays buried, a job that takes the node
-  is a blocked job, and the run is incomplete.
+  has a blocked candidate, and the run is incomplete.
 - A refill creates every node of its job again, also the nodes that no job of the plan
   takes.
 - The next complete run buries the nodes again.

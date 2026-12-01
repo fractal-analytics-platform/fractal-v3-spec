@@ -18,14 +18,14 @@ class RunRequest(Model):
 
 
 class JobNotMade(Model):
-    """A job that the engine does not create, with the reason: a blocked job or a
-    refused job."""
+    """A candidate that has no job, with the reason: an input is absent, or the
+    engine refuses the job."""
 
     primary: NodeRef
-    """The primary node of the job."""
+    """The candidate: the primary node that has no job."""
 
     reason: str
-    """Why the engine does not create the job."""
+    """Why the candidate has no job."""
 
 
 class FrozenJob(Model):
@@ -64,15 +64,11 @@ class Plan(Model):
     frozen: tuple[FrozenJob, ...] = ()
     """The frozen jobs."""
 
-    excluded: tuple[NodeRef, ...] = ()
-    """The primary node of each excluded job: an ``exclude`` arm of the step holds
-    for the node."""
-
     blocked: tuple[JobNotMade, ...] = ()
-    """The blocked jobs."""
+    """The blocked candidates: a required node argument gets no node."""
 
     refused: tuple[JobNotMade, ...] = ()
-    """The jobs that the engine refuses."""
+    """The refused candidates: the engine refuses the job."""
 
 
 class StepPreview(Model):
@@ -138,14 +134,11 @@ class StepCounts(Model):
     frozen: int = Field(ge=0)
     """The frozen jobs."""
 
-    excluded: int = Field(ge=0)
-    """The excluded jobs."""
-
     blocked: int = Field(ge=0)
-    """The blocked jobs."""
+    """The blocked candidates."""
 
     refused: int = Field(ge=0)
-    """The jobs that the engine refused."""
+    """The refused candidates."""
 
     refused_changesets: int = Field(ge=0)
     """The changesets that the apply refused."""

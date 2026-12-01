@@ -220,7 +220,11 @@ class SelectionCounts(Model):
     """The id of the step."""
 
     primary: int = Field(ge=0)
-    """The nodes that the primary selection selects."""
+    """The candidates: the nodes that the primary selection selects, without the
+    nodes that the ``exclude`` of the step takes out."""
+
+    excluded: int = Field(default=0, ge=0)
+    """The nodes that the ``exclude`` of the step takes out."""
 
     secondary: dict[str, tuple[NodeCounts, ...]] = Field(default_factory=dict)
     """The counts of each secondary selection, by name. A ``related`` selection

@@ -148,7 +148,6 @@ def run_workflow(
                     failed=states.count("failed"),
                     exist=len(plan.exist),
                     frozen=len(plan.frozen),
-                    excluded=len(plan.excluded),
                     blocked=len(plan.blocked),
                     refused=len(plan.refused),
                     refused_changesets=len(applied.refused),
@@ -157,7 +156,7 @@ def run_workflow(
             db["runs"][run_id] = db["runs"][run_id].model_copy(update={"counts": tuple(counts)})
 
     # 9. The end state and the time of the end. The run is complete when no job is failed or
-    #    refused, and the apply refused no changeset. A blocked job does not decide the end state.
+    #    refused, and the apply refused no changeset. A blocked candidate does not decide the end state.
     wrong = sum(c.failed + c.refused + c.refused_changesets for c in counts)
     state = "complete" if wrong == 0 else "incomplete"
     ended = {"state": state, "ended": datetime.now(UTC)}

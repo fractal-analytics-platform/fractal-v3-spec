@@ -64,14 +64,17 @@ absent, and the later run creates its job again.
 A run request can name a converter step that runs again. Then the engine creates its job
 also when a node with the provenance exists, see [converter](converter.md).
 
-The engine does not create a job in five cases. The plan names each one.
+A candidate of a step is a node that the primary selection selects and that the
+`exclude` of the step does not take out, see [workflow](workflow.md). For each
+candidate, the step has a job, or the plan names the reason for no job. The plan has
+four reasons:
 
-- A node with the provenance of the job exists.
-- The job is a frozen job. See below.
-- The job is an excluded job: an `exclude` arm holds for its primary node. See
-  [workflow](workflow.md).
-- The job is a blocked job. See [selection](selection.md).
-- The engine refuses the job. See [selection](selection.md).
+- **The node exists.** A node with the provenance of the job exists.
+- **Frozen.** The job is a frozen job. See below.
+- **Blocked.** A required node argument gets no node. See [selection](selection.md).
+- **Refused.** The engine refuses the job. See [selection](selection.md).
+
+A node that is not a candidate has no job and no reason.
 
 ### The current node
 
@@ -81,7 +84,7 @@ of the node. A node is no longer current in five cases:
 - the user changes a parameter or the version of the task,
 - the primary selection no longer selects the primary node of the job,
 - a selection selects other inputs, for example one more label in a list,
-- an `exclude` arm now holds for the primary node,
+- the `exclude` of the step now holds for the primary node,
 - the workflow no longer has the step.
 
 A run deletes each node that is not current. Then the engine follows the records. The
@@ -187,8 +190,8 @@ the example above, the table of `well_table` is in this group before run 2. A pr
 on the derived nodes can also read a step with jobs in this run. Then the group holds
 the nodes of the step of the predicate.
 
-"The job runs again" does not promise a new node. The job can fail, and it can be a
-blocked job.
+"The job runs again" does not promise a new node. The job can fail, and its candidate
+can be a blocked candidate.
 
 The preview does not bind a run. A run plans from the records as they are when the run
 starts. The server can show the preview to the user before a run. For example, a user
@@ -228,18 +231,17 @@ A run ends in one of three states.
 - **Stopped.** The framework failed, or a user stopped the run. See
   [runner](runner.md) for the cancel.
 
-An excluded job and a frozen job do not make a run incomplete. An `exclude` arm and a
-kept mark are choices of a user.
+A frozen job does not make a run incomplete. A kept mark is a choice of a user.
 
-A blocked job does not make a run incomplete. The input of a blocked job is absent for
-a reason in an earlier step:
+A blocked candidate does not make a run incomplete. The input of a blocked candidate is
+absent for a reason in an earlier step:
 
 - An earlier job failed, or the engine or the apply refused it. Then the run is
   incomplete because of that job.
-- An `exclude` arm holds for an earlier job, or a selection selects no node. Then a
-  second run does the same, and the run is complete.
+- An earlier step excludes the node, or a selection selects no node. Then a second run
+  does the same, and the run is complete.
 
-The counts of a step state the blocked jobs in both cases.
+The counts of a step state the blocked candidates in both cases.
 
 A run reports the counts of each step:
 
@@ -248,11 +250,11 @@ A run reports the counts of each step:
 - the jobs that ended with a job result,
 - the failed jobs,
 - the jobs that the engine did not create, because their nodes exist,
-- the frozen jobs, the excluded jobs, the blocked jobs and the refused jobs,
+- the frozen jobs, the blocked candidates and the refused candidates,
 - the changesets that the apply refused.
 
-The engine reports facts. A blocked job names its primary node and the node argument
-that got no node. The engine does not say if a failed job or a mistake in the workflow
+The engine reports facts. A blocked candidate names its primary node and the node
+argument that got no node. The engine does not say if a failed job or a mistake in the workflow
 is the cause, because the engine cannot know what a failed job would create.
 
 ## Witness

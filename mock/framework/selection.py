@@ -8,7 +8,7 @@ from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.db import NodeRecord
 from fractal_spec.models.selection.common import DatasetSelection, RelatedSelection
 from fractal_spec.models.task.common import TaskDefinition
-from fractal_spec.models.workflow.common import ExcludeArm, Step, WhenNodes
+from fractal_spec.models.workflow.common import Step, WhenNodes
 
 
 def resolve_step(
@@ -17,8 +17,8 @@ def resolve_step(
     """The jobs of ``step``: for each node that the primary selection selects, the
     nodes and the parameters of the job. The nodes are one dictionary, with one
     node for each node argument, by name, and a list for a node argument that
-    takes many nodes. Then the excluded jobs, the blocked jobs and the refused
-    jobs: for each one, its primary node and one reason."""
+    takes many nodes. Then the excluded nodes, the blocked candidates and the
+    refused candidates: for each one, its primary node and one reason."""
     by_place = {(record.path, record.id): record for record in records}
 
     def ancestors(node):
@@ -110,6 +110,17 @@ def resolve_step(
     #    The engine refuses the job of another node, and not the run.
     jobs, excluded, blocked, refused = [], [], [], []
     for primary in gives(step.primary):
+        # The exclude of the step. A node is not a candidate when one of the
+        # conditions holds for it.
+        out = False
+        for condition in step.exclude:
+            if isinstance(condition, WhenNodes):
+                out = out or NodeRef(path=primary.path, id=primary.id) in condition.nodes
+            else:
+                out = out or all(holds(predicate, primary) for predicate in condition.where)
+        if out:
+            excluded.append((primary, f"the step excludes {primary.path}"))
+            continue
         if primary.type != definition.primary.accepts.type:
             accepted = definition.primary.accepts.type
             reason = f"{definition.primary.name} accepts a {accepted}, "
@@ -119,28 +130,22 @@ def resolve_step(
         nodes = {definition.primary.name: primary}
 
         # 2. The arms, in order. The first arm that holds gives the parameters
-        #    of the job, or excludes the job. When no arm holds, the job takes the
-        #    parameters of the step.
-        parameters, exclude = step.parameters, False
+        #    of the job. When no arm holds, the job takes the parameters of the
+        #    step.
+        parameters = step.parameters
         for arm in step.arms:
             if isinstance(arm.when, WhenNodes):
                 arm_holds = NodeRef(path=primary.path, id=primary.id) in arm.when.nodes
             else:
                 arm_holds = all(holds(predicate, primary) for predicate in arm.when.where)
             if arm_holds:
-                if isinstance(arm, ExcludeArm):
-                    exclude = True
-                else:
-                    parameters = arm.parameters
+                parameters = arm.parameters
                 break
-        if exclude:
-            excluded.append((primary, f"an exclude arm holds for {primary.path}"))
-            continue
 
         # 3. Each secondary selection selects exactly one node for the job, or a
         #    list for a node argument that takes many nodes. A selection with
         #    an anchor waits for the node of its anchor. A required node
-        #    argument with no node gives a blocked job.
+        #    argument with no node gives a blocked candidate.
         why_blocked, why_refused = None, None
         waiting = list(step.secondary)
         while waiting and not why_blocked and not why_refused:
@@ -168,7 +173,7 @@ def resolve_step(
             else:
                 nodes[name] = found[0] if found else None
 
-        # 4. The engine creates the job, or the job is a blocked job, or the
+        # 4. The engine creates the job, or the candidate is blocked, or the
         #    engine refuses the job. The other jobs of the step do not change.
         if why_refused:
             refused.append((primary, why_refused))

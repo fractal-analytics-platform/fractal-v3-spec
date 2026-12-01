@@ -90,8 +90,11 @@ page before a text uses it.
 - **Job**: one execution of a task on the nodes that the job names.
 - **UUID**: an identifier of 128 bits that is unique with no registry, as RFC 9562
   defines it. The id of a run and the id of a job are UUIDs.
-- **Blocked job**: a job that the engine does not create, because a required node argument
-  got no node.
+- **Candidate**: a node that a step works on: the primary selection selects the node,
+  and the `exclude` of the step does not take it out. A step has a job for each
+  candidate, or a reason for no job.
+- **Blocked candidate**: a candidate with no job, because a required node argument got
+  no node.
 - **Converter**: a task that creates nodes from data outside the dataset. A run request
   can make a converter run again while its nodes exist.
 - **Changeset**: what a task returns for one new node: what the node is, where the task
@@ -107,10 +110,9 @@ page before a text uses it.
 - **Workflow**: an ordered list of steps.
 - **Step**: one entry of a workflow: a task, its selections and its parameters. A user
   writes the step.
-- **Arm**: a condition on the primary node of a job, with values of the parameters or
-  `exclude`. A step can have an ordered list of arms.
-- **Excluded job**: a job that the engine does not create, because an `exclude` arm
-  holds for its primary node.
+- **Arm**: a condition on the primary node of a job, with values of the parameters. A
+  step can have an ordered list of arms.
+- **Exclude**: the conditions of a step that take nodes out of its primary selection.
 - **Selection**: how a step finds the node of one node argument.
 - **Attribute**: a field of the node record that a predicate reads: the type, the name,
   the role or a free value.

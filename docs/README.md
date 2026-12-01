@@ -76,7 +76,8 @@ A run creates only what is absent. When the user starts the same workflow again,
 job has a node with its provenance, and the engine creates no job.
 
 - **A job fails.** `segment` fails on 2 images. The run continues, and the 2 jobs of
-  `measure` that need the absent labels are blocked jobs. The run ends as incomplete.
+  `measure` that need the absent labels have no input. Each of the 2 images is a blocked
+  candidate of `measure`. The run ends as incomplete.
   The next run creates the jobs that have no node. A table of `well_table` that took
   fewer tables is then no longer current, and the run creates it again.
 - **The user changes a parameter.** A node is current when a job of the workflow has

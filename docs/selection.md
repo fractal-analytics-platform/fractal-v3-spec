@@ -222,12 +222,12 @@ anchors.
 - A secondary selection for many nodes selects every node that it finds.
 - A secondary selection can select no node. Then an optional node argument gets none, or
   an empty list. For a required node argument, the engine does not create the job. The
-  job is a blocked job.
+  candidate is a blocked candidate.
 - With an anchor that got no node, the selection selects no node. An anchor with many
   nodes starts the walk at every one of them.
 
 The engine refuses one job and not the run. The engine creates the other jobs of the
-step. A blocked job is not an error of the run, and does not make the run incomplete,
+step. A blocked candidate is not an error of the run, and does not make the run incomplete,
 see [run](run.md). A step can have thousands of jobs, and one node that is absent must
 not stop the other jobs.
 
@@ -249,9 +249,10 @@ A user who writes a step must see what its selections select, before a run (U1).
 engine returns the selection counts of a step, from the workflow and the node records as
 they are now. The selection counts change nothing.
 
-- For the primary selection, the selection counts hold the number of nodes.
-- For each secondary selection, the selection counts hold three numbers: the primary
-  nodes that get no node, one node, and two or more nodes.
+- For the primary selection, the selection counts hold the number of candidates, and
+  the number of nodes that the `exclude` of the step takes out.
+- For each secondary selection, the selection counts hold three numbers: the
+  candidates that get no node, one node, and two or more nodes.
 - A `related` selection has these three numbers after each filter of its path.
 
 ```json
@@ -276,7 +277,7 @@ each OME-Zarr version. One step, with the same selections in both versions, find
 nodes from the node records, with a `from` selection and five `related` selections: the
 images of row A, the label that was created from each image, the well above it, and the
 list of the labels under that well. An optional node argument gets no node. The second
-image and the third image have no label, so their jobs are blocked jobs, and the job of
+image and the third image have no label, so they are blocked candidates, and the job of
 the first image is created. A selection that selects a plate for an image refuses the
 job of the plate, and the job of the image is created.
 

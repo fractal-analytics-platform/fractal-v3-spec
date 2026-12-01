@@ -275,36 +275,6 @@
       "title": "Equals",
       "type": "object"
     },
-    "ExcludeArm": {
-      "additionalProperties": false,
-      "description": "An arm of a step that has ``exclude``: the engine creates no job for a primary node that the condition holds for.",
-      "properties": {
-        "when": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/WhenNodes"
-            },
-            {
-              "$ref": "#/$defs/WhenPredicates"
-            }
-          ],
-          "description": "The condition on the primary node of the job.",
-          "title": "When"
-        },
-        "exclude": {
-          "const": true,
-          "description": "The engine does not create the job.",
-          "title": "Exclude",
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "when",
-        "exclude"
-      ],
-      "title": "ExcludeArm",
-      "type": "object"
-    },
     "Exists": {
       "additionalProperties": false,
       "description": "The attribute is present.",
@@ -764,6 +734,22 @@
           ],
           "title": "Primary"
         },
+        "exclude": {
+          "default": [],
+          "description": "The conditions that take nodes out of the primary selection. A node is not a candidate of the step when one of the conditions holds for it.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/WhenNodes"
+              },
+              {
+                "$ref": "#/$defs/WhenPredicates"
+              }
+            ]
+          },
+          "title": "Exclude",
+          "type": "array"
+        },
         "secondary": {
           "additionalProperties": {
             "discriminator": {
@@ -798,16 +784,9 @@
         },
         "arms": {
           "default": [],
-          "description": "The arms, in order. The first arm that holds gives the parameters of a job, or excludes the job. When no arm holds, the job takes the parameters of the step.",
+          "description": "The arms, in order. The first arm that holds gives the parameters of a job. When no arm holds, the job takes the parameters of the step.",
           "items": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/Arm"
-              },
-              {
-                "$ref": "#/$defs/ExcludeArm"
-              }
-            ]
+            "$ref": "#/$defs/Arm"
           },
           "title": "Arms",
           "type": "array"
@@ -853,10 +832,10 @@
     },
     "WhenNodes": {
       "additionalProperties": false,
-      "description": "The condition of an arm, as a list of node references.",
+      "description": "A condition on a primary node, as a list of node references. An arm and the ``exclude`` of a step use it.",
       "properties": {
         "nodes": {
-          "description": "The node references. The condition holds when the primary node of the job is one of them.",
+          "description": "The node references. The condition holds when the primary node is one of them.",
           "items": {
             "$ref": "#/$defs/NodeRef"
           },
@@ -873,10 +852,10 @@
     },
     "WhenPredicates": {
       "additionalProperties": false,
-      "description": "The condition of an arm, as a list of predicates.",
+      "description": "A condition on a primary node, as a list of predicates. An arm and the ``exclude`` of a step use it.",
       "properties": {
         "where": {
-          "description": "The predicates. The condition holds when every predicate holds for the primary node of the job.",
+          "description": "The predicates. The condition holds when every predicate holds for the primary node.",
           "items": {
             "discriminator": {
               "mapping": {

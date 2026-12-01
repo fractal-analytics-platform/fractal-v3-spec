@@ -60,9 +60,9 @@ def make_plan(
     # 2. The jobs that the workflow requires now. The selections select the nodes
     #    of each job, and the arms give its parameters. A job has one
     #    provenance: the step, the task, the parameters and the inputs.
-    wanted, excluded, blocked, refused = [], [], [], []
+    wanted, blocked, refused = [], [], []
     if step is not None:
-        resolved, excluded, blocked, refused = resolve_step(step, definition, records)
+        resolved, _, blocked, refused = resolve_step(step, definition, records)
         for nodes, parameters in resolved:
             # The engine refuses a job with values of the parameters that do not
             # follow the schema. The plan names the job with the reason.
@@ -136,7 +136,6 @@ def make_plan(
         jobs=jobs,
         exist=exist,
         frozen=frozen_jobs,
-        excluded=[NodeRef(path=node.path, id=node.id) for node, _ in excluded],
         blocked=[
             JobNotMade(primary=NodeRef(path=node.path, id=node.id), reason=reason)
             for node, reason in blocked

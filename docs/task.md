@@ -124,12 +124,12 @@ The engine refuses the job in five cases:
   does not hold,
 - the values of the parameters do not follow the schema of the task definition.
 
-The plan names each refused job with its reason, and a plan needs no run. So a user
+The plan names each refused candidate with its reason, and a plan needs no run. So a user
 can see a wrong value before a run starts. For a wrong value, the reason is the message
 of the schema.
 
 A node argument that is not optional can have no record. Then the engine does not create
-the job, and the job is a blocked job. See [selection](selection.md).
+the job, and the candidate is a blocked candidate. See [selection](selection.md).
 
 The job holds a node reference for each node, not the record. The job holds the node of
 the primary node argument apart from the nodes of the secondary node arguments, as the

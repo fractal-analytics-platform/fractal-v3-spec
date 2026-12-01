@@ -120,14 +120,14 @@
     },
     "JobNotMade": {
       "additionalProperties": false,
-      "description": "A job that the engine does not create, with the reason: a blocked job or a refused job.",
+      "description": "A candidate that has no job, with the reason: an input is absent, or the engine refuses the job.",
       "properties": {
         "primary": {
           "$ref": "#/$defs/NodeRef",
-          "description": "The primary node of the job."
+          "description": "The candidate: the primary node that has no job."
         },
         "reason": {
-          "description": "Why the engine does not create the job.",
+          "description": "Why the candidate has no job.",
           "title": "Reason",
           "type": "string"
         }
@@ -280,18 +280,9 @@
       "title": "Frozen",
       "type": "array"
     },
-    "excluded": {
-      "default": [],
-      "description": "The primary node of each excluded job: an ``exclude`` arm of the step holds for the node.",
-      "items": {
-        "$ref": "#/$defs/NodeRef"
-      },
-      "title": "Excluded",
-      "type": "array"
-    },
     "blocked": {
       "default": [],
-      "description": "The blocked jobs.",
+      "description": "The blocked candidates: a required node argument gets no node.",
       "items": {
         "$ref": "#/$defs/JobNotMade"
       },
@@ -300,7 +291,7 @@
     },
     "refused": {
       "default": [],
-      "description": "The jobs that the engine refuses.",
+      "description": "The refused candidates: the engine refuses the job.",
       "items": {
         "$ref": "#/$defs/JobNotMade"
       },

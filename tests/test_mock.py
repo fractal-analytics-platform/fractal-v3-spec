@@ -358,18 +358,18 @@ def test_selection_the_same_step_finds_its_nodes_in_both_versions(tmp_path, vers
     assert [label.path for label in nodes["labels"]] == [LABEL[version]]
     assert nodes["reference"] is None
     assert nodes["label_again"].path == LABEL[version]
-    # Two blocked jobs, for the images with no label. Two refused jobs, for the plate and the well.
+    # Two blocked candidates, the images with no label. Two refused ones, the plate and the well.
     assert len(blocked) == 2
     assert all(reason.startswith("label gets no node for") for _, reason in blocked)
     assert len(refused) == 2
     assert all("the selection gives the" in reason for _, reason in refused)
-    # With no arm, the job takes the parameters of the step. With two arms, the job of the
-    # first image takes the parameters of the first arm, and the other two jobs are excluded.
+    # With no arm, the job takes the parameters of the step. With one arm and an exclude, the
+    # job of the first image takes the parameters of the arm, and the step excludes the other two.
     assert parameters == {}
     ((nodes, parameters),) = armed
     assert (nodes["image"].path, parameters) == (IMAGE[version], {"threshold": 0.2})
     assert len(excluded) == 2
-    assert all(reason.startswith("an exclude arm holds for") for _, reason in excluded)
+    assert all(reason.startswith("the step excludes") for _, reason in excluded)
 
 
 # --- run -----------------------------------------------------------------------

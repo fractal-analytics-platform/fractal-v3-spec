@@ -44,20 +44,14 @@
       "title": "Frozen",
       "type": "integer"
     },
-    "excluded": {
-      "description": "The excluded jobs.",
-      "minimum": 0,
-      "title": "Excluded",
-      "type": "integer"
-    },
     "blocked": {
-      "description": "The blocked jobs.",
+      "description": "The blocked candidates.",
       "minimum": 0,
       "title": "Blocked",
       "type": "integer"
     },
     "refused": {
-      "description": "The jobs that the engine refused.",
+      "description": "The refused candidates.",
       "minimum": 0,
       "title": "Refused",
       "type": "integer"
@@ -76,7 +70,6 @@
     "failed",
     "exist",
     "frozen",
-    "excluded",
     "blocked",
     "refused",
     "refused_changesets"

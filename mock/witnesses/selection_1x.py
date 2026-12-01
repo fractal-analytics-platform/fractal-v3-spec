@@ -116,8 +116,9 @@ STEP = {
 
 def run(root: str) -> tuple[list, list[str], list[str], list, list[str]]:
     """Run the apply witness in ``root``, then resolve the step. Return the
-    jobs, the blocked jobs of the images with no label, the refused jobs
-    of a wider step, and the jobs and the excluded jobs of the step with arms."""
+    jobs, the blocked candidates (the images with no label), the refused
+    candidates of a wider step, and the jobs and the excluded nodes of the step
+    with an arm and an exclude."""
 
     # 1. The node records after the two steps: the records of the node witness
     #    and the record of the new label.
@@ -146,19 +147,16 @@ def run(root: str) -> tuple[list, list[str], list[str], list, list[str]]:
     print(f"created: {[nodes['image'].path for nodes, _ in made]}")
     print(f"refused: {[reason for _, reason in refused]}")
 
-    # 4. The step with two arms. Both arms hold for the first image, and its
-    #    job takes the parameters of the first arm. Only the ``exclude`` arm holds
-    #    for the other two images. Their jobs are excluded jobs, so they are not
-    #    blocked jobs any more.
+    # 4. The step with one arm and an exclude. The arm holds for the first image,
+    #    and its job takes the parameters of the arm. The exclude names the other
+    #    two images. They are not candidates of the step, so they are not blocked
+    #    candidates any more.
     first = jobs[0][0]["image"]
-    arms = [
-        {"when": {"nodes": [{"path": first.path}]}, "parameters": {"threshold": 0.2}},
-        {
-            "when": {"where": [{"type": "equals", "attribute": "role", "value": "image"}]},
-            "exclude": True,
-        },
-    ]
-    with_arms = Step.model_validate({**STEP, "parameters": {"threshold": 0.5}, "arms": arms})
+    arms = [{"when": {"nodes": [{"path": first.path}]}, "parameters": {"threshold": 0.2}}]
+    exclude = [{"nodes": [{"path": node.path} for node, _ in blocked]}]
+    with_arms = Step.model_validate(
+        {**STEP, "parameters": {"threshold": 0.5}, "arms": arms, "exclude": exclude}
+    )
     armed, excluded, _, _ = resolve_step(with_arms, DEFINITION, records)
     print(f"created: {[(nodes['image'].path, parameters) for nodes, parameters in armed]}")
     print(f"excluded: {[reason for _, reason in excluded]}")

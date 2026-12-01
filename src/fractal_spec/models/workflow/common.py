@@ -1,7 +1,5 @@
 """The workflow shapes that every version and the server share."""
 
-from typing import Literal
-
 from pydantic import Field, JsonValue, model_validator
 
 from fractal_spec.models.base import Model
@@ -16,19 +14,21 @@ from fractal_spec.models.task.common import TaskRef
 
 
 class WhenNodes(Model):
-    """The condition of an arm, as a list of node references."""
+    """A condition on a primary node, as a list of node references. An arm and
+    the ``exclude`` of a step use it."""
 
     nodes: tuple[NodeRef, ...] = Field(min_length=1)
-    """The node references. The condition holds when the primary node of the job
-    is one of them."""
+    """The node references. The condition holds when the primary node is one of
+    them."""
 
 
 class WhenPredicates(Model):
-    """The condition of an arm, as a list of predicates."""
+    """A condition on a primary node, as a list of predicates. An arm and the
+    ``exclude`` of a step use it."""
 
     where: tuple[AnyPredicate, ...] = Field(min_length=1)
     """The predicates. The condition holds when every predicate holds for the
-    primary node of the job."""
+    primary node."""
 
 
 class Arm(Model):
@@ -41,17 +41,6 @@ class Arm(Model):
     parameters: dict[str, JsonValue]
     """The values of the parameters of the task, for a job of this arm. The arm
     takes no value from the parameters of the step."""
-
-
-class ExcludeArm(Model):
-    """An arm of a step that has ``exclude``: the engine creates no job for a
-    primary node that the condition holds for."""
-
-    when: WhenNodes | WhenPredicates
-    """The condition on the primary node of the job."""
-
-    exclude: Literal[True]
-    """The engine does not create the job."""
 
 
 class Step(Model):
@@ -74,6 +63,10 @@ class Step(Model):
     """The selection of the primary node argument. The step runs one job for
     each node that it selects."""
 
+    exclude: tuple[WhenNodes | WhenPredicates, ...] = ()
+    """The conditions that take nodes out of the primary selection. A node is not
+    a candidate of the step when one of the conditions holds for it."""
+
     secondary: dict[str, Selection] = Field(default_factory=dict)
     """The selection of each secondary node argument, by name."""
 
@@ -81,10 +74,9 @@ class Step(Model):
     """True when the nodes of the step are only for later steps. A complete run
     buries them."""
 
-    arms: tuple[Arm | ExcludeArm, ...] = ()
+    arms: tuple[Arm, ...] = ()
     """The arms, in order. The first arm that holds gives the parameters of a
-    job, or excludes the job. When no arm holds, the job takes the parameters of
-    the step."""
+    job. When no arm holds, the job takes the parameters of the step."""
 
     @model_validator(mode="after")
     def _a_walk_starts_at_a_node_of_the_step(self):
@@ -122,8 +114,9 @@ class Workflow(Model):
         earlier = set()
         for step in self.steps:
             # Each place of the step that names steps or holds predicates: a
-            # selection, a filter of a path, and the condition of an arm.
-            places = [arm.when for arm in step.arms]
+            # selection, a filter of a path, a condition of the exclude, and the
+            # condition of an arm.
+            places = [*step.exclude, *(arm.when for arm in step.arms)]
             for selection in [step.primary, *step.secondary.values()]:
                 places += selection.path if isinstance(selection, RelatedSelection) else [selection]
             named = []

@@ -41,9 +41,16 @@
       "type": "string"
     },
     "primary": {
-      "description": "The nodes that the primary selection selects.",
+      "description": "The candidates: the nodes that the primary selection selects, without the nodes that the ``exclude`` of the step takes out.",
       "minimum": 0,
       "title": "Primary",
+      "type": "integer"
+    },
+    "excluded": {
+      "default": 0,
+      "description": "The nodes that the ``exclude`` of the step takes out.",
+      "minimum": 0,
+      "title": "Excluded",
       "type": "integer"
     },
     "secondary": {
