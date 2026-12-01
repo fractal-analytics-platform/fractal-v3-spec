@@ -18,7 +18,7 @@ each node of a list from the node that holds it, and removes its folder. The del
 result is what one delete gives to the server.
 
 This chapter does not say which nodes a run deletes. The engine gives the list, see
-[run](run.md).
+[run](run.md). A person can also start a delete, see below.
 
 ## Mechanism
 
@@ -33,6 +33,28 @@ apply runs on the dataset. So only one writer changes the lists.
 
 The delete opens files, so the delete runs where the dataset is, not in the server. The
 server receives the delete result.
+
+### A delete that a person starts
+
+A person can start a delete outside a run. The person names nodes, and the engine gives
+the list. The list has these nodes, each node that a job made from them, and each node
+inside them. The engine follows the records as a run does, see [run](run.md).
+
+The server refuses this delete in two cases: a run record of the dataset is `active`, or
+the list names a kept node. The server writes the stored delete before the delete
+starts, as the loop does. This stored delete has no id of a run.
+
+```json
+{
+  "dataset": "screen",
+  "nodes": [{"path": "plate.zarr/A/1/1/labels/nuclei"}]
+}
+```
+
+The next run makes the job of each removed node again, because the node is absent. So
+this delete is the way to make a result again. For example, a person corrects the label
+of image `0` by hand, and deletes the table that `measure` made from the label. The
+label stays, and the next run makes the table from the corrected label.
 
 ### The kept nodes
 

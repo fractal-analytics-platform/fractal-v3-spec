@@ -51,6 +51,9 @@ So a later run of the same workflow makes only the jobs that have no node. A job
 failed has no node, and the later run makes it again. Fractal needs no command to try a
 job again.
 
+A person can delete a node outside a run, see [delete](delete.md). Then the node is
+absent, and the later run makes its job again.
+
 The engine does not make a job in five cases. The plan names each one.
 
 - A node with the provenance of the job exists.

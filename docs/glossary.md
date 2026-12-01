@@ -66,7 +66,7 @@ file before a text uses it.
 - **Harness**: the process that runs the task of one job, with the command of the task.
 - **Task input**: the JSON document that the harness writes for the task of one job.
 - **Task output**: the JSON document that a task writes for the harness. It holds the
-  changesets, at least one.
+  changesets, at least one, and the warnings of the task.
 - **Parameter**: one named input of a task that is not a node.
 - **Contract**: what a task must do so that Fractal can keep the dataset correct.
 - **Job**: one run of a task on the nodes that the job gives it.
@@ -84,7 +84,7 @@ file before a text uses it.
 - **Fractal block**: the key `fractal` in the document of a 0.x node. The Fractal block
   holds the Fractal trait, the provenance, the job mark and the kept mark.
 - **Job result**: the document that the harness gives for one job: the job mark, the
-  provenance and the changesets.
+  provenance, the changesets and the warnings of the task.
 - **Workflow**: an ordered list of steps.
 - **Step**: one entry of a workflow: a task, its selections and its parameters. A user
   writes the step.
@@ -112,12 +112,12 @@ file before a text uses it.
 - **Preview**: what the engine gives for a workflow and a dataset before a run: the
   frozen jobs and the nodes that a run deletes. The preview changes nothing.
 - **End state**: how a run ends: complete, incomplete or stopped.
-- **Run record**: what the server knows about one run: its id, its state and the counts
-  of each step.
-- **Job record**: what the server knows about one job of a run: its ids, its state, and
-  if an apply read its job result.
-- **Stored delete**: the list of a delete, which the loop writes in the database before
-  the delete starts.
+- **Run record**: what the server knows about one run: its id, its dataset, its state,
+  its times and the counts of each step.
+- **Job record**: what the server knows about one job of a run: its ids, its state, its
+  times, and if an apply read its job result.
+- **Stored delete**: the list of a delete, which the loop or the server writes in the
+  database before the delete starts.
 - **Kept node**: a node that a person marks, with a reason in free text.
 - **Kept mark**: what a person writes on a node to keep it. The kept mark holds the reason.
 - **System task**: a job of Fractal itself that runs where the dataset is. The apply and the

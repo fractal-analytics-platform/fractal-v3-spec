@@ -61,6 +61,9 @@ class TaskOutput1x(Model):
     changesets: tuple[Changeset1x, ...] = Field(min_length=1)
     """One changeset for each new node, and at least one."""
 
+    warnings: tuple[str, ...] = ()
+    """The warnings of the task, each a text for a person."""
+
 
 class JobResult1x(Model):
     """The job result of a job on a 1.x dataset: the job mark, the provenance
@@ -74,6 +77,9 @@ class JobResult1x(Model):
 
     changesets: tuple[Changeset1x, ...] = Field(min_length=1)
     """One changeset for each new node, and at least one."""
+
+    warnings: tuple[str, ...] = ()
+    """The warnings of the task, each a text for a person."""
 
 
 class ProvenanceTrait1x(Provenance):

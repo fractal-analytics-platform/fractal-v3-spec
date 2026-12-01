@@ -101,12 +101,16 @@ not hold. So a workflow that writes a default and a workflow that leaves it out 
 different jobs. A program that writes a workflow must write the defaults in the same way
 each time.
 
-The engine refuses the job in four cases:
+The engine refuses the job in five cases:
 
 - the task definition is not for the OME-Zarr version of the dataset,
 - a record is given for a name that is not a node argument,
 - a node argument that takes one node has two or more records,
-- the type of a record is not the type that the node argument accepts.
+- the type of a record is not the type that the node argument accepts,
+- the values of the parameters do not follow the schema of the task definition.
+
+The plan names each refused job with its reason, and the preview needs no run. So a
+person sees a wrong value before a run starts. The reason is the message of the schema.
 
 A node argument that is not optional can have no record. Then the engine does not make
 the job, and the job is a blocked job. See [selection](selection.md).
@@ -163,7 +167,10 @@ reads the version there, and writes each new node in that version. The input of 
 converter is the dataset, and the document of the dataset has the version also when the
 dataset is empty.
 
-A task that ends with an error fails its job.
+A task that ends with an error fails its job. The harness gives the error text of the
+failed job: the end of the error output of the command. A task that fails writes no
+task output, so the error text has no other source. For a job that the harness refuses,
+the error text is the reason of the harness.
 
 The contract of a task is the command and the two documents. A developer can run a task
 with no framework: write a task input by hand and run the command.
@@ -180,14 +187,25 @@ A task must do eight things:
 - create nodes only, and not change or delete a node that exists,
 - write each new node in the OME-Zarr version of its input, in the folder that the rule
   of the version gives,
-- replace the data that it finds at the folder of a new node,
+- replace the data that it finds at the folder of a new node, when no list names the
+  node,
 - write one changeset for each new node, and no changeset for another node,
 - write each path of a changeset relative to the dataset, and inside the dataset,
 - write no node in the folder `fractal` of the dataset,
 - write nothing else in the dataset.
 
-A job that stops in the middle can leave data that no document names. The next job for
-the same node finds the data at the folder of the new node, and the task replaces it.
+A task can find data at the folder of a new node. Then the task reads the list of the
+node that the new node goes inside. The [apply](apply.md) chapter says where the list is
+in each OME-Zarr version.
+
+- **The list does not name the new node.** A job that stopped in the middle left the
+  data, and no document names it. The task replaces the data.
+- **The list names the new node.** The node exists, and another job made it. The task
+  ends with an error and changes nothing.
+
+Only the apply writes a node in a list, and the delete removes a node from its list
+before its folder. So a list names every node that exists, and names no data that a job
+left. No list changes while a job runs.
 
 The folder `fractal` of the dataset holds the files of Fractal, for example the job
 results. See [changeset](changeset.md).

@@ -1,5 +1,6 @@
 """The records of a run. The server keeps them, and no disk holds them."""
 
+from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
@@ -17,11 +18,20 @@ class RunRecord(Model):
     run: UUID
     """The id of the run."""
 
+    dataset: str
+    """The name of the dataset of the run, as in the dataset record."""
+
     state: RunState
     """``active`` while the run is not over, and then the end state."""
 
     counts: tuple[StepCounts, ...] = ()
     """The counts of each step that the run reached."""
+
+    started: datetime
+    """The time when the run started."""
+
+    ended: datetime | None = None
+    """The time when the run ended. A run that is not over has none."""
 
 
 class JobRecord(Model):
@@ -48,13 +58,23 @@ class JobRecord(Model):
     applied: bool = False
     """True when an apply read the job result of the job."""
 
+    started: datetime | None = None
+    """The time when the job started. A job that is ``submitted`` has none."""
+
+    ended: datetime | None = None
+    """The time when the job ended. A job that is not over has none."""
+
 
 class StoredDelete(Model):
     """A stored delete: the list of a delete, kept from before the delete starts
     until its delete result."""
 
-    run: UUID
-    """The id of the run that started the delete."""
+    run: UUID | None = None
+    """The id of the run that started the delete. A delete that a person starts
+    has none."""
+
+    dataset: str
+    """The name of the dataset of the delete, as in the dataset record."""
 
     nodes: tuple[NodeRef, ...]
     """The nodes to delete."""

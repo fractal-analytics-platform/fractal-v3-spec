@@ -147,6 +147,15 @@
       "minItems": 1,
       "title": "Changesets",
       "type": "array"
+    },
+    "warnings": {
+      "default": [],
+      "description": "The warnings of the task, each a text for a person.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
     }
   },
   "required": [

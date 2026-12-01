@@ -22,14 +22,18 @@ the server keeps in the database, and what the loop reads and writes.
 
 ### The three records
 
-- **The run record.** It has the id of the run, the state of the run, and the counts of
-  each step that the run reached. The state is `active` while the run is not over. Then
-  it is the end state: `complete`, `incomplete` or `stopped`.
+- **The run record.** It has the id of the run, the name of the dataset, the state of
+  the run, and the counts of each step that the run reached. The state is `active` while
+  the run is not over. Then it is the end state: `complete`, `incomplete` or `stopped`.
 - **The job record.** It has the id of the run, the id of the job, the step, the primary
   node, and the state of the job. The state is `submitted`, `running`, `done` or
   `failed`. A failed job has a short text of its error. The job record also states if
   an apply read the job result of the job.
-- **The stored delete.** It has the id of the run and the list of the nodes to delete.
+- **The times.** A run record and a job record each have two times: the start and the
+  end. The times are for a person. The engine compares no time (principle 9).
+- **The stored delete.** It has the name of the dataset and the list of the nodes to
+  delete. The stored delete of a run has the id of the run. A delete that a person
+  starts has none, see [delete](delete.md).
 
 The engine decides nothing from a job record. The engine makes a job from the node
 records and their provenance only, see [run](run.md). A job record states what a job
@@ -45,16 +49,18 @@ node records, the stored delete, and the job records that are `done` with no app
 Each write is one whole operation of the database, because the engine opens no
 transaction. The loop has eight writes.
 
-1. **Start a run.** The server makes the run record, with the state `active`.
+1. **Start a run.** The server makes the run record, with the state `active` and the
+   time of the start.
 2. **Store a delete.** The loop writes the stored delete before the delete starts.
 3. **End a delete.** One write removes the node record of each removed node, writes each
    kept mark that the delete found, and removes the stored delete.
 4. **Add the jobs.** The loop writes one job record for each job of a plan.
-5. **Change the state of a job.** A failed job gets the text of its error.
+5. **Change the state of a job.** The loop writes the time when the job starts and the
+   time when the job ends. A failed job gets the text of its error.
 6. **End an apply.** One write adds the new node records and marks each job record that
    the apply read.
 7. **Write the counts of a step.**
-8. **End the run.** The loop writes the end state.
+8. **End the run.** The loop writes the end state and the time of the end.
 
 Without the third write as one operation, a node record can stay for a node that is
 gone. Without the sixth, an apply can read a job result twice.

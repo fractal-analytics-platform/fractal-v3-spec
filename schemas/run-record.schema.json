@@ -89,6 +89,11 @@
       "title": "Run",
       "type": "string"
     },
+    "dataset": {
+      "description": "The name of the dataset of the run, as in the dataset record.",
+      "title": "Dataset",
+      "type": "string"
+    },
     "state": {
       "description": "``active`` while the run is not over, and then the end state.",
       "enum": [
@@ -108,11 +113,33 @@
       },
       "title": "Counts",
       "type": "array"
+    },
+    "started": {
+      "description": "The time when the run started.",
+      "format": "date-time",
+      "title": "Started",
+      "type": "string"
+    },
+    "ended": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The time when the run ended. A run that is not over has none.",
+      "title": "Ended"
     }
   },
   "required": [
     "run",
-    "state"
+    "dataset",
+    "state",
+    "started"
   ],
   "title": "RunRecord",
   "type": "object"

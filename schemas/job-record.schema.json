@@ -83,6 +83,34 @@
       "description": "True when an apply read the job result of the job.",
       "title": "Applied",
       "type": "boolean"
+    },
+    "started": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The time when the job started. A job that is ``submitted`` has none.",
+      "title": "Started"
+    },
+    "ended": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The time when the job ended. A job that is not over has none.",
+      "title": "Ended"
     }
   },
   "required": [

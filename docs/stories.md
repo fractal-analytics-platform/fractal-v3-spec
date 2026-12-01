@@ -37,3 +37,43 @@ node.
 
 **Served by** [changeset](changeset.md) for what the task returns, and [apply](apply.md)
 for what the framework does with it.
+
+### T4 - Declare parameters with a schema
+
+> A task dev needs to declare the task's parameters with a schema so that invalid values
+> are refused before anything runs, with the schema's own message.
+> The task must still validate its parameters when it runs.
+> Note: We may be validating the same JSON payload three times (runtime via Pydantic
+> model, submission time via jsonschema in Python, UI via ajv in JavaScript). The
+> intermediate one is the least relevant - if we need to drop one.
+
+**Served by** [task](task.md) for the schema and for the job that the engine refuses.
+
+### T9 - Handle task failure
+
+> A typical task dev needs to use Fractal tooling that converts failure into a message a
+> runner can understand.
+> More advanced usage may include a successful outcome augmented with additional
+> information (that is, a structured version of what in V2 are the highlighted WARNING
+> logs).
+> Anything the task wrote before failing must not count as a result, and nothing is
+> retried on the task's behalf.
+
+**Served by** [task](task.md) for the error text of a failed job, and
+[changeset](changeset.md) for the warnings.
+
+## Fractal User stories
+
+### W4 - Continue after a change Fractal cannot see
+
+> A Fractal User needs to keep working after something changed that no run recorded: a
+> result edited in another tool, a file a step reads replaced in place, an acquisition
+> that grew.
+> The user tells the next run which results are stale (invalidate); everything computed
+> from them is redone, and nothing is deleted.
+> An example of this story is that a user manually proofreads a label, measurements are
+> now invalid. A user can manually mark the result/step as stale then re-runs the
+> measurement again.
+
+**Served by** [delete](delete.md) for the delete that a person starts, and [run](run.md)
+for the job that the next run makes again.

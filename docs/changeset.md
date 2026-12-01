@@ -44,6 +44,9 @@ task output holds a list of changesets, one for each new node. A changeset says 
 new node is, where the task wrote it, and which node the new node goes inside. Each
 path in a changeset is relative to the dataset.
 
+A task output can also hold warnings. A warning is a text for a person, from a task
+that did not fail. Fractal decides nothing from a warning.
+
 A task must return at least one changeset. The engine knows that a job ran only from a
 node with the provenance of the job. A job with no new node leaves nothing that the
 engine can compare.
@@ -83,9 +86,10 @@ The harness also writes the job mark on each new node: the id of the run and the
 the job. The job mark is apart from the provenance, because the engine compares a
 provenance and compares no id of a run or of a job.
 
-Then the harness gives the job result: the job mark, the provenance and the changesets,
-in one JSON document. The job result holds no absolute folder, as the provenance holds none. So the
-job result of a job stays the same when a person moves the dataset.
+Then the harness gives the job result: the job mark, the provenance, the changesets and
+the warnings of the task, in one JSON document. The job result holds no absolute folder,
+as the provenance holds none. So the job result of a job stays the same when a person
+moves the dataset.
 
 The harness writes the job result in the dataset, in one file for each job. The id of
 the run and the id of the job give the place of the file:

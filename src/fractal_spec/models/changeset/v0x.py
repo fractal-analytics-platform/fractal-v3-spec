@@ -38,6 +38,9 @@ class TaskOutput0x(Model):
     changesets: tuple[Changeset0x, ...] = Field(min_length=1)
     """One changeset for each new node, and at least one."""
 
+    warnings: tuple[str, ...] = ()
+    """The warnings of the task, each a text for a person."""
+
 
 class JobResult0x(Model):
     """The job result of a job on a 0.x dataset: the job mark, the provenance
@@ -51,6 +54,9 @@ class JobResult0x(Model):
 
     changesets: tuple[Changeset0x, ...] = Field(min_length=1)
     """One changeset for each new node, and at least one."""
+
+    warnings: tuple[str, ...] = ()
+    """The warnings of the task, each a text for a person."""
 
 
 class FractalBlock0x(FractalTrait):

@@ -11,6 +11,7 @@ server. Here the database is one dictionary in memory:
 - ``delete``: the stored delete, or nothing.
 """
 
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from fractal_spec.models.node.common import NodeRef
@@ -46,7 +47,9 @@ def run_workflow(
     if any(run.state == "active" for run in db["runs"].values()):
         raise RunRefused("a run is active for the dataset")
     run_id = uuid4()
-    db["runs"][run_id] = RunRecord(run=run_id, state="active")
+    db["runs"][run_id] = RunRecord(
+        run=run_id, dataset=dataset.name, state="active", started=datetime.now(UTC)
+    )
 
     # 2. A stored delete of an earlier run comes first, before any plan. A
     #    delete that started is finished. One write removes the node records,
@@ -87,7 +90,7 @@ def run_workflow(
         #    the plan again.
         removed = []
         while plan.deletes:
-            db["delete"] = StoredDelete(run=run_id, nodes=plan.deletes)
+            db["delete"] = StoredDelete(run=run_id, dataset=dataset.name, nodes=plan.deletes)
             if stop == "delete":
                 return db["runs"][run_id]
             result = delete_nodes(dataset, db["nodes"], list(plan.deletes))

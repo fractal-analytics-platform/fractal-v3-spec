@@ -34,9 +34,22 @@
   "description": "A stored delete: the list of a delete, kept from before the delete starts until its delete result.",
   "properties": {
     "run": {
-      "description": "The id of the run that started the delete.",
-      "format": "uuid",
-      "title": "Run",
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The id of the run that started the delete. A delete that a person starts has none.",
+      "title": "Run"
+    },
+    "dataset": {
+      "description": "The name of the dataset of the delete, as in the dataset record.",
+      "title": "Dataset",
       "type": "string"
     },
     "nodes": {
@@ -49,7 +62,7 @@
     }
   },
   "required": [
-    "run",
+    "dataset",
     "nodes"
   ],
   "title": "StoredDelete",
