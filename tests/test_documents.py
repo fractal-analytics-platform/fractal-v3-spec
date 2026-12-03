@@ -95,6 +95,7 @@ EXPECTED = {
     "server.md": ["RunRequest"],
     "sync.md": ["SyncResult"],
     "bury.md": ["Graveyard"],
+    "ledger.md": ["LedgerLine", "LedgerLine", "LedgerLine", "LedgerLine"],
 }
 
 

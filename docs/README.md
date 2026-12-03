@@ -211,6 +211,7 @@ model.
 | delete result | delete | server | `DeleteResult` |
 | bury result | bury | server | `BuryResult` |
 | graveyard | bury, apply, delete | sync | `Graveyard` |
+| ledger line | apply, delete | sync, engine | `LedgerLine` |
 | sync result | sync | server | `SyncResult` |
 
 ## The principles
@@ -267,6 +268,7 @@ principles 1, 2 and 4 are quoted word for word from the Fractal developers.
 | | [apply](apply.md) | How a new node becomes part of the dataset. |
 | | [delete](delete.md) | How the delete removes a node, and the kept mark on disk. |
 | | [bury](bury.md) | The temporary step, the buried node, the graveyard and the refill. |
+| | [ledger](ledger.md) | The ledger, the ledger line and the states of a ledger entry. |
 | | [sync](sync.md) | How the node records are built again from the disk. |
 | the task | [task](task.md) | What a task declares, the job, and what a task receives. |
 | | [output](output.md) | The outputs of a task, the template and the predictor. |
