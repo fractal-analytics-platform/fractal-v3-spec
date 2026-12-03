@@ -428,6 +428,15 @@ def test_a_template_reads_a_node_argument_or_a_required_parameter():
     # A parameter that the schema does not require can be absent in a step.
     parameters = {**SEGMENT["parameters"], "required": []}
     refused("reads label_name", parameters=parameters)
+    # A part of the schema with the wrong JSON type counts as absent.
+    properties = SEGMENT["parameters"]["properties"]
+    for wrong in [
+        {"required": None},
+        {"properties": None},
+        {"properties": []},
+        {"properties": {**properties, "label_name": "string"}},
+    ]:
+        refused("reads label_name", parameters={**SEGMENT["parameters"], **wrong})
 
 
 def test_a_default_is_one_relation_from_the_primary_node():

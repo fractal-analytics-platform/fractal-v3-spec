@@ -257,9 +257,12 @@ class TaskBase(Model):
 def _refuse_a_template(outputs, parameters: ParameterSchema, nodes: set[str], known: str):
     """Raise an error when a template of an exact output has a wrong brace, or
     reads a name that is not in ``nodes`` and not a required parameter that is a
-    string or an integer."""
-    properties = parameters.get("properties", {})
-    required = parameters.get("required", [])
+    string or an integer. A part of the schema that has the wrong JSON type
+    counts as absent."""
+    properties = parameters.get("properties")
+    properties = properties if isinstance(properties, dict) else {}
+    required = parameters.get("required")
+    required = required if isinstance(required, list) else []
     for name, output in outputs.items():
         if not isinstance(output, ExactBase):
             continue
@@ -269,7 +272,8 @@ def _refuse_a_template(outputs, parameters: ParameterSchema, nodes: set[str], kn
             for read in re.findall(r"\{(.*?)\}", template):
                 if read in nodes:
                     continue
-                kind = properties.get(read, {}).get("type")
+                declared = properties.get(read)
+                kind = declared.get("type") if isinstance(declared, dict) else None
                 if read not in required or kind not in ("string", "integer"):
                     raise ValueError(f"the output {name} reads {read}, which is not {known}")
 
