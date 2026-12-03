@@ -18,6 +18,8 @@ from fractal_spec.models.task.common import (
     Accepts,
     Manifest,
     PrimaryArgument,
+    ScanInput,
+    ScanTask,
     SecondaryArgument,
     TaskDefinition,
     TaskRef,
@@ -382,22 +384,64 @@ def test_a_default_is_one_relation_from_the_primary_node():
     refused("many nodes", secondary={"container": {**container, "many": True}})
 
 
-def test_an_auxiliary_node_has_no_path_and_a_hash_from_the_node_is_for_the_dataset():
-    unit = {"promise": "maybe", "type": "auxiliary", "role": "unit", "in": "dataset"}
-    init = {
-        **SEGMENT,
-        "primary": {"name": "dataset", "accepts": {"type": "collection"}, "writable": True},
-        "secondary": {},
-        "outputs": {"unit": {**unit, "hash_from": "node"}},
-    }
-    TaskDefinition.model_validate(init)
-    exact = {**unit, "promise": "exact", "name": "one"}
-    TaskDefinition.model_validate({**init, "outputs": {"unit": exact}})
-    for wrong in [{**exact, "path": "one.json"}, {**unit, "foreign": True}]:
+def test_an_auxiliary_node_has_no_path_and_no_output_states_where_its_hash_comes_from():
+    region = {"promise": "maybe", "type": "auxiliary", "role": "region", "in": "container"}
+    TaskDefinition.model_validate({**SEGMENT, "outputs": {"region": region}})
+    exact = {**region, "promise": "exact", "name": "one"}
+    TaskDefinition.model_validate({**SEGMENT, "outputs": {"region": exact}})
+    for wrong in [{**exact, "path": "one.json"}, {**region, "foreign": True}]:
         with pytest.raises(ValidationError):
-            TaskDefinition.model_validate({**init, "outputs": {"unit": wrong}})
-    part = {**SEGMENT["outputs"]["part"], "hash_from": "node"}
-    refused("does not accept the dataset", outputs={"part": part})
+            TaskDefinition.model_validate({**SEGMENT, "outputs": {"region": wrong}})
+    refused("hash_from", outputs={"region": {**region, "hash_from": "node"}})
+
+
+CONVERT_INIT = {
+    "name": "convert_init",
+    "command": "convert_init",
+    "ome_zarr_version": "1.0",
+    "parameters": {
+        "type": "object",
+        "required": ["raw_path", "plate_name"],
+        "properties": {"raw_path": {"type": "string"}, "plate_name": {"type": "string"}},
+    },
+    "outputs": {
+        "plate": {
+            "promise": "exact",
+            "type": "collection",
+            "role": "plate",
+            "name": "{plate_name}",
+            "path": "{plate_name}.zarr",
+        },
+        "well": {"promise": "maybe", "type": "collection", "role": "well"},
+        "unit": {"promise": "maybe", "type": "auxiliary", "role": "unit"},
+    },
+    "other_outputs": False,
+}
+
+
+def test_a_scan_task_has_no_node_argument_and_its_outputs_have_no_in():
+    ScanTask.model_validate(CONVERT_INIT)
+    plate, well = CONVERT_INIT["outputs"]["plate"], CONVERT_INIT["outputs"]["well"]
+
+    def refused(match: str, **changed):
+        with pytest.raises(ValidationError, match=match):
+            ScanTask.model_validate({**CONVERT_INIT, **changed})
+
+    # A scan task takes no node, and no output names a node argument.
+    refused("primary", primary=SEGMENT["primary"])
+    refused("in", outputs={"well": {**well, "in": "dataset"}})
+    # A template reads only a required parameter that is a string or an integer.
+    refused("reads dataset.name", outputs={"plate": {**plate, "name": "{dataset.name}"}})
+    parameters = {**CONVERT_INIT["parameters"], "required": ["raw_path"]}
+    refused("reads plate_name", parameters=parameters)
+    # An output of a scan task can be foreign, and an auxiliary node cannot.
+    ScanTask.model_validate({**CONVERT_INIT, "outputs": {"well": {**well, "foreign": True}}})
+    unit = CONVERT_INIT["outputs"]["unit"]
+    refused("not foreign", outputs={"unit": {**unit, "foreign": True}})
+    # The scan input holds the folder of the dataset and the parameters, and no node.
+    ScanInput(dataset="/data/screen", parameters={"raw_path": "/raw/screen"})
+    with pytest.raises(ValidationError):
+        ScanInput(dataset="/data/screen", parameters={}, primary={"name": "dataset"})
 
 
 def test_a_manifest_has_one_task_definition_for_a_name_and_a_version():
@@ -414,6 +458,20 @@ def test_a_manifest_has_one_task_definition_for_a_name_and_a_version():
     Manifest(package="p", version="1", tasks=[task, other])
     with pytest.raises(ValidationError, match="two task definitions"):
         Manifest(package="p", version="1", tasks=[task, task])
+    # The scan tasks are a second list, with the same rule and other names.
+    scan = ScanTask.model_validate(CONVERT_INIT)
+    older = scan.model_copy(update={"ome_zarr_version": "0.5"})
+    assert Manifest(package="p", version="1", tasks=[task]).scan_tasks == ()
+    Manifest(package="p", version="1", tasks=[task], scan_tasks=[scan, older])
+    with pytest.raises(ValidationError, match="two definitions"):
+        Manifest(package="p", version="1", tasks=[task], scan_tasks=[scan, scan])
+    with pytest.raises(ValidationError, match="a task and a scan task"):
+        Manifest(
+            package="p",
+            version="1",
+            tasks=[task],
+            scan_tasks=[scan.model_copy(update={"name": "t"})],
+        )
 
 
 def test_a_run_request_names_a_dataset_and_has_no_scope():

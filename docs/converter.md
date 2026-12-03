@@ -37,18 +37,14 @@ role `unit`: a small JSON value that says what one job of the second task conver
   "name": "convert_init",
   "command": "convert_init",
   "ome_zarr_version": "1.0",
-  "primary": {"name": "dataset", "accepts": {"type": "collection"}, "writable": true},
   "parameters": {"type": "object", "required": ["raw_path", "plate_name"],
                  "properties": {"raw_path": {"type": "string"},
                                 "plate_name": {"type": "string"}}},
   "outputs": {
     "plate": {"promise": "exact", "type": "collection", "role": "plate",
-              "in": "dataset", "hash_from": "node",
               "name": "{plate_name}", "path": "{plate_name}"},
-    "well": {"promise": "maybe", "type": "collection", "role": "well",
-             "in": "dataset", "hash_from": "node"},
-    "unit": {"promise": "maybe", "type": "auxiliary", "role": "unit",
-             "in": "dataset", "hash_from": "node"}
+    "well": {"promise": "maybe", "type": "collection", "role": "well"},
+    "unit": {"promise": "maybe", "type": "auxiliary", "role": "unit"}
   },
   "other_outputs": false
 }

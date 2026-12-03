@@ -303,16 +303,6 @@
           "title": "Foreign",
           "type": "boolean"
         },
-        "hash_from": {
-          "default": "job",
-          "description": "Where the hash of the node comes from. ``job``: from the job that created the node. ``node``: from the node itself, which is its type, its role, its name, its path and, for an auxiliary node, its value.",
-          "enum": [
-            "job",
-            "node"
-          ],
-          "title": "Hash From",
-          "type": "string"
-        },
         "promise": {
           "const": "exact",
           "description": "The form of the output.",
@@ -470,16 +460,6 @@
           "description": "True when the task does not write the data of the node. The apply checks that the data is there.",
           "title": "Foreign",
           "type": "boolean"
-        },
-        "hash_from": {
-          "default": "job",
-          "description": "Where the hash of the node comes from. ``job``: from the job that created the node. ``node``: from the node itself, which is its type, its role, its name, its path and, for an auxiliary node, its value.",
-          "enum": [
-            "job",
-            "node"
-          ],
-          "title": "Hash From",
-          "type": "string"
         },
         "promise": {
           "const": "maybe",

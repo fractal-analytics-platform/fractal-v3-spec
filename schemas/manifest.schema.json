@@ -303,16 +303,6 @@
           "title": "Foreign",
           "type": "boolean"
         },
-        "hash_from": {
-          "default": "job",
-          "description": "Where the hash of the node comes from. ``job``: from the job that created the node. ``node``: from the node itself, which is its type, its role, its name, its path and, for an auxiliary node, its value.",
-          "enum": [
-            "job",
-            "node"
-          ],
-          "title": "Hash From",
-          "type": "string"
-        },
         "promise": {
           "const": "exact",
           "description": "The form of the output.",
@@ -410,16 +400,6 @@
           "title": "Foreign",
           "type": "boolean"
         },
-        "hash_from": {
-          "default": "job",
-          "description": "Where the hash of the node comes from. ``job``: from the job that created the node. ``node``: from the node itself, which is its type, its role, its name, its path and, for an auxiliary node, its value.",
-          "enum": [
-            "job",
-            "node"
-          ],
-          "title": "Hash From",
-          "type": "string"
-        },
         "promise": {
           "const": "maybe",
           "description": "The form of the output.",
@@ -514,6 +494,228 @@
         }
       },
       "title": "Resources",
+      "type": "object"
+    },
+    "ScanExactOutput": {
+      "additionalProperties": false,
+      "description": "An exact output of a scan task: each probe returns exactly one node with this name and this path.",
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A text for a user.",
+          "title": "Description"
+        },
+        "type": {
+          "description": "The type of the node. ``auxiliary`` is a node that is a small JSON value and has no folder.",
+          "title": "Type",
+          "type": "string"
+        },
+        "role": {
+          "description": "The role of the node.",
+          "title": "Role",
+          "type": "string"
+        },
+        "foreign": {
+          "default": false,
+          "description": "True when the scan task does not write the data of the node. The apply checks that the data is there.",
+          "title": "Foreign",
+          "type": "boolean"
+        },
+        "promise": {
+          "const": "exact",
+          "description": "The form of the output.",
+          "title": "Promise",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the node, a template.",
+          "title": "Name",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The folder of the node, relative to the dataset, a template. Only an auxiliary node has none.",
+          "title": "Path"
+        }
+      },
+      "required": [
+        "type",
+        "role",
+        "promise",
+        "name"
+      ],
+      "title": "ScanExactOutput",
+      "type": "object"
+    },
+    "ScanMaybeOutput": {
+      "additionalProperties": false,
+      "description": "A maybe output of a scan task: a probe returns no node, one node or many nodes of this type and role.",
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A text for a user.",
+          "title": "Description"
+        },
+        "type": {
+          "description": "The type of the node. ``auxiliary`` is a node that is a small JSON value and has no folder.",
+          "title": "Type",
+          "type": "string"
+        },
+        "role": {
+          "description": "The role of the node.",
+          "title": "Role",
+          "type": "string"
+        },
+        "foreign": {
+          "default": false,
+          "description": "True when the scan task does not write the data of the node. The apply checks that the data is there.",
+          "title": "Foreign",
+          "type": "boolean"
+        },
+        "promise": {
+          "const": "maybe",
+          "description": "The form of the output.",
+          "title": "Promise",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "role",
+        "promise"
+      ],
+      "title": "ScanMaybeOutput",
+      "type": "object"
+    },
+    "ScanTask": {
+      "additionalProperties": false,
+      "description": "A scan task: a task that looks at the outside of the dataset and takes no node. It has one definition for each OME-Zarr version that it writes.",
+      "properties": {
+        "name": {
+          "description": "The name of the scan task in its task package.",
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A short text for a user.",
+          "title": "Description"
+        },
+        "docs_info": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A longer text for a user, in Markdown.",
+          "title": "Docs Info"
+        },
+        "command": {
+          "description": "The command that runs the scan task. The harness adds two arguments: the file of the scan input and the file of the task output.",
+          "title": "Command",
+          "type": "string"
+        },
+        "ome_zarr_version": {
+          "description": "The OME-Zarr version that the definition is for.",
+          "enum": [
+            "0.5",
+            "1.0"
+          ],
+          "title": "Ome Zarr Version",
+          "type": "string"
+        },
+        "resources": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Resources"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What one probe needs."
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The JSON Schema of the parameters of the scan task.",
+          "title": "Parameters",
+          "type": "object"
+        },
+        "outputs": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "exact": "#/$defs/ScanExactOutput",
+                "maybe": "#/$defs/ScanMaybeOutput"
+              },
+              "propertyName": "promise"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ScanExactOutput"
+              },
+              {
+                "$ref": "#/$defs/ScanMaybeOutput"
+              }
+            ]
+          },
+          "description": "The outputs of the scan task, by name.",
+          "title": "Outputs",
+          "type": "object"
+        },
+        "other_outputs": {
+          "description": "True when the scan task can return a node that ``outputs`` does not declare.",
+          "title": "Other Outputs",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "command",
+        "ome_zarr_version",
+        "parameters",
+        "other_outputs"
+      ],
+      "title": "ScanTask",
       "type": "object"
     },
     "SecondaryArgument": {
@@ -704,7 +906,7 @@
       "type": "string"
     },
     "version": {
-      "description": "The version of the task package. Every task of the package has it.",
+      "description": "The version of the task package. Every task and every scan task of the package has it.",
       "title": "Version",
       "type": "string"
     },
@@ -714,6 +916,15 @@
         "$ref": "#/$defs/TaskDefinition"
       },
       "title": "Tasks",
+      "type": "array"
+    },
+    "scan_tasks": {
+      "default": [],
+      "description": "The scan tasks. A scan task has one definition for each OME-Zarr version that it writes.",
+      "items": {
+        "$ref": "#/$defs/ScanTask"
+      },
+      "title": "Scan Tasks",
       "type": "array"
     }
   },

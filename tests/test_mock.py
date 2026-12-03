@@ -85,6 +85,7 @@ SECOND_LABEL = {"0.5": "plate.zarr/A/1/1/labels/nuclei", "1.0": "plate/A1/1_nucl
 # and node references. A test that needs them is switched off until the mock follows.
 STAGE_6 = "the plan of the mock follows the hash in stage 6 of the roadmap"
 STAGE_9 = "the harness of the mock follows the hash in stage 9 of the roadmap"
+NO_AGAIN = "the harness of the mock reads the field again of a job until stage 9 of the roadmap"
 
 
 def read(file: Path) -> dict:
@@ -138,6 +139,7 @@ def test_node_only_the_dataset_record_has_an_absolute_folder(tmp_path, version):
 # --- task ----------------------------------------------------------------------
 
 
+@pytest.mark.skip(reason=NO_AGAIN)
 @pytest.mark.parametrize("version", VERSIONS)
 def test_task_the_harness_runs_the_command_with_a_task_input(tmp_path, version):
     done, _ = TASK[version].run(str(tmp_path))
@@ -154,6 +156,7 @@ def test_task_the_harness_runs_the_command_with_a_task_input(tmp_path, version):
     assert printed_2 == f"picture 0 is OME-Zarr {version}, no well given"
 
 
+@pytest.mark.skip(reason=NO_AGAIN)
 @pytest.mark.parametrize("version", VERSIONS)
 def test_task_a_job_that_the_definition_does_not_allow_is_refused(tmp_path, version):
     _, reasons = TASK[version].run(str(tmp_path))

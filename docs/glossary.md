@@ -117,6 +117,14 @@ page before a text uses it.
   task says what to convert, and the second task converts one unit in each job.
 - **Unit**: an auxiliary node of a converter. Its value says what one job of the second
   task converts.
+- **Scan task**: a task that looks at the outside of the dataset and takes no node. A
+  manifest holds the scan tasks in `scan_tasks`.
+- **Scan**: one use of a scan task in a workflow, with an id and the values of the
+  parameters. A workflow holds the scans in `scans`, beside the steps.
+- **Probe**: one execution of a scan task for a scan. A scan probes only when a user
+  requests it.
+- **Scan input**: the JSON document that the harness writes for the scan task of one
+  probe: the folder of the dataset and the values of the parameters.
 - **Changeset**: what a task returns for one new node: what the node is, where the task
   wrote it, and which node the new node goes inside.
 - **Provenance**: where a node comes from: the task that created it, with the values of

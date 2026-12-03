@@ -137,11 +137,6 @@ class Output(Model):
     """True when the task does not write the data of the node. The apply checks
     that the data is there."""
 
-    hash_from: Literal["job", "node"] = "job"
-    """Where the hash of the node comes from. ``job``: from the job that created
-    the node. ``node``: from the node itself, which is its type, its role, its name,
-    its path and, for an auxiliary node, its value."""
-
     @model_validator(mode="after")
     def _an_auxiliary_node_has_no_data(self):
         if self.type == "auxiliary" and self.foreign:
@@ -262,17 +257,6 @@ class TaskDefinition(Model):
         return self
 
     @model_validator(mode="after")
-    def _a_hash_from_the_node_is_for_a_task_on_the_dataset(self):
-        on_a_collection = self.primary.accepts.type == "collection"
-        for name, output in self.outputs.items():
-            if output.hash_from == "node" and not on_a_collection:
-                raise ValueError(
-                    f"the output {name} has its hash from the node, and the primary node "
-                    "argument does not accept the dataset"
-                )
-        return self
-
-    @model_validator(mode="after")
     def _a_template_reads_what_the_engine_knows(self):
         # A template reads the name of a node argument that always has one node,
         # or a parameter that the schema requires as a string or an integer.
@@ -300,6 +284,118 @@ class TaskDefinition(Model):
         return self
 
 
+class ScanOutput(Model):
+    """What an exact output and a maybe output of a scan task share. The output
+    names no node argument: the changeset of a node names the node that it goes
+    inside."""
+
+    description: str | None = None
+    """A text for a user."""
+
+    type: NodeType
+    """The type of the node. ``auxiliary`` is a node that is a small JSON value
+    and has no folder."""
+
+    role: str
+    """The role of the node."""
+
+    foreign: bool = False
+    """True when the scan task does not write the data of the node. The apply
+    checks that the data is there."""
+
+    @model_validator(mode="after")
+    def _an_auxiliary_node_has_no_data(self):
+        if self.type == "auxiliary" and self.foreign:
+            raise ValueError("an auxiliary node has no data, so it is not foreign")
+        return self
+
+
+class ScanExactOutput(ScanOutput):
+    """An exact output of a scan task: each probe returns exactly one node with
+    this name and this path."""
+
+    promise: Literal["exact"]
+    """The form of the output."""
+
+    name: str
+    """The name of the node, a template."""
+
+    path: str | None = None
+    """The folder of the node, relative to the dataset, a template. Only an
+    auxiliary node has none."""
+
+    @model_validator(mode="after")
+    def _only_an_auxiliary_node_has_no_path(self):
+        if (self.type == "auxiliary") != (self.path is None):
+            raise ValueError("an exact output has a path, and an auxiliary node has none")
+        return self
+
+
+class ScanMaybeOutput(ScanOutput):
+    """A maybe output of a scan task: a probe returns no node, one node or many
+    nodes of this type and role."""
+
+    promise: Literal["maybe"]
+    """The form of the output."""
+
+
+class ScanTask(Model):
+    """A scan task: a task that looks at the outside of the dataset and takes no
+    node. It has one definition for each OME-Zarr version that it writes."""
+
+    name: str
+    """The name of the scan task in its task package."""
+
+    description: str | None = None
+    """A short text for a user."""
+
+    docs_info: str | None = None
+    """A longer text for a user, in Markdown."""
+
+    command: str
+    """The command that runs the scan task. The harness adds two arguments: the
+    file of the scan input and the file of the task output."""
+
+    ome_zarr_version: OmeZarrVersion
+    """The OME-Zarr version that the definition is for."""
+
+    resources: Resources | None = None
+    """What one probe needs."""
+
+    parameters: dict[str, JsonValue]
+    """The JSON Schema of the parameters of the scan task."""
+
+    outputs: dict[
+        str, Annotated[ScanExactOutput | ScanMaybeOutput, Field(discriminator="promise")]
+    ] = Field(default_factory=dict)
+    """The outputs of the scan task, by name."""
+
+    other_outputs: bool
+    """True when the scan task can return a node that ``outputs`` does not
+    declare."""
+
+    @model_validator(mode="after")
+    def _a_template_reads_a_required_parameter(self):
+        # A scan task has no node argument, so a template reads only a parameter
+        # that the schema requires as a string or an integer.
+        properties = self.parameters.get("properties", {})
+        required = self.parameters.get("required", [])
+        for name, output in self.outputs.items():
+            if not isinstance(output, ScanExactOutput):
+                continue
+            for template in (output.name, output.path or ""):
+                if not TEMPLATE.fullmatch(template):
+                    raise ValueError(f"the output {name} has a template with a wrong brace")
+                for read in re.findall(r"\{(.*?)\}", template):
+                    kind = properties.get(read, {}).get("type")
+                    if read not in required or kind not in ("string", "integer"):
+                        raise ValueError(
+                            f"the output {name} reads {read}, which is not a required "
+                            "parameter that is a string or an integer"
+                        )
+        return self
+
+
 class Manifest(Model):
     """A manifest: what a task package declares about itself. The server reads
     it when a user registers the task package."""
@@ -308,17 +404,32 @@ class Manifest(Model):
     """The name of the task package."""
 
     version: str
-    """The version of the task package. Every task of the package has it."""
+    """The version of the task package. Every task and every scan task of the
+    package has it."""
 
     tasks: tuple[TaskDefinition, ...]
     """The task definitions. A task has one for each OME-Zarr version that it
     writes."""
+
+    scan_tasks: tuple[ScanTask, ...] = ()
+    """The scan tasks. A scan task has one definition for each OME-Zarr version
+    that it writes."""
 
     @model_validator(mode="after")
     def _a_task_has_one_definition_for_a_version(self):
         seen = [(task.name, task.ome_zarr_version) for task in self.tasks]
         if len(set(seen)) != len(seen):
             raise ValueError("a task has two task definitions for one OME-Zarr version")
+        seen = [(task.name, task.ome_zarr_version) for task in self.scan_tasks]
+        if len(set(seen)) != len(seen):
+            raise ValueError("a scan task has two definitions for one OME-Zarr version")
+        return self
+
+    @model_validator(mode="after")
+    def _a_name_is_a_task_or_a_scan_task(self):
+        both = {task.name for task in self.tasks} & {task.name for task in self.scan_tasks}
+        if both:
+            raise ValueError(f"{min(both)} is a task and a scan task")
         return self
 
 
@@ -383,10 +494,6 @@ class Job(Model):
     parameters: dict[str, JsonValue]
     """The values of the parameters of the task."""
 
-    again: bool = False
-    """True when the job is the job of a converter that runs again. Only then
-    the task can return no changeset."""
-
 
 # --- what a task receives ----------------------------------------------------
 
@@ -417,6 +524,17 @@ class TaskInput(Model):
 
     parameters: dict[str, JsonValue]
     """The values of the parameters of the task."""
+
+
+class ScanInput(Model):
+    """A scan input: the document that the harness writes for the scan task of
+    one probe. It holds no node."""
+
+    dataset: str
+    """The absolute folder of the dataset."""
+
+    parameters: dict[str, JsonValue]
+    """The values of the parameters of the scan task."""
 
 
 # --- what the predictor reads and returns ------------------------------------
