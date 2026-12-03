@@ -150,6 +150,22 @@ A selection that names a filter or a source names their steps. So each step of a
 filter or of a source must be earlier than the step of the selection, see
 [selection](selection.md).
 
+### The checks when a user saves a workflow
+
+The workflow model holds no task definition. The server has the task definitions, and
+checks two more things when a user saves a workflow:
+
+- Each entry of `from` with an `output` names an output that the task of the step
+  declares, see [selection](selection.md).
+- The `parameters` of each step follow the schema of the task definition.
+
+The server refuses a workflow that fails a check. So a step with no candidate also
+reports a wrong value.
+
+A parameter value that a template of an output reads can itself be a template, see
+[output](output.md). The predictor fills such a value for each job. So the engine
+checks the filled value for each job, and the server does not check it.
+
 ### Other parameters for some nodes
 
 A step has one set of parameters. A user who needs other values for some nodes writes
