@@ -225,7 +225,7 @@
         }
       ],
       "default": null,
-      "description": "The path of the node, when the output declares no path.",
+      "description": "The path of the node, when the output declares no path. For an auxiliary node, the key of its changeset.",
       "title": "Key"
     },
     "provenance": {

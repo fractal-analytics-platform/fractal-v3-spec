@@ -25,8 +25,8 @@ class AddValue(Model):
     """The name of the output of the node, in the task definition."""
 
     key: str
-    """The key of the node. It is unique in one job among the nodes of one output,
-    and it is the name of the node."""
+    """The key of the node. It is unique among the nodes of one output with the
+    same parent, and it is the name of the node."""
 
     parent: NodeRef
     """The node that the new node goes inside."""

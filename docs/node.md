@@ -85,7 +85,9 @@ The [dataset](glossary.md#dataset), a [job](glossary.md#job) and a node have a h
   parameters are not in this hash. See [scan](scan.md).
 
 The path key is the path of the node, relative to the dataset, when the output
-declares no path. For every other output, the path key is `null`.
+declares no path. For every other output, the path key is `null`. The path key of an
+auxiliary node is the folder of its parent with its id, for example
+`plate/A1/0.zarr/region/t0`.
 
 `scheme` is the version of these rules. This specification defines the version `1`.
 

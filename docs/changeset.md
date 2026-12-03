@@ -113,8 +113,8 @@ folder, so the task writes nothing on disk for it. The task returns the value in
 
 - The value is a JSON object. Its canonical form has at most 16 KiB. A task writes a
   larger list in a file, and the value holds the path of the file.
-- The key is unique in one [job](glossary.md#job) among the nodes of one [output](glossary.md#output). The key is the name of the
-  node.
+- The key is unique among the nodes of one [output](glossary.md#output) with the same parent. The key is the
+  name of the node.
 - The [node reference](glossary.md#node-reference) of the node is the path of `parent` and the id `<output>/<key>`,
   here `region/t0`.
 - The `parent` can be any node, here an image. No document lists an auxiliary node.

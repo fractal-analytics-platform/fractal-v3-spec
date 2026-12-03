@@ -74,7 +74,8 @@ class NodeHashBase(Model):
     a node that no output declares."""
 
     key: str | None = None
-    """The path of the node, when the output declares no path."""
+    """The path of the node, when the output declares no path. For an auxiliary
+    node, the key of its changeset."""
 
 
 class FractalTrait(Model):

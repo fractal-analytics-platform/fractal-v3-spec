@@ -77,7 +77,7 @@
           "type": "string"
         },
         "key": {
-          "description": "The key of the node. It is unique in one job among the nodes of one output, and it is the name of the node.",
+          "description": "The key of the node. It is unique among the nodes of one output with the same parent, and it is the name of the node.",
           "title": "Key",
           "type": "string"
         },
