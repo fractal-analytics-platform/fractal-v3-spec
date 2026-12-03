@@ -107,6 +107,7 @@ nodes exists and each answer of its selections is final. So one plan can hold a 
       "dataset": "/data/screen",
       "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
       "command": "segment",
+      "exact": ["label"],
       "primary": {
         "name": "image",
         "node": {

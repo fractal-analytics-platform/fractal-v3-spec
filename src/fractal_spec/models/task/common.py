@@ -497,6 +497,10 @@ class Job(Model):
     command: str
     """The command that runs the task, from the task definition."""
 
+    exact: tuple[str, ...] = ()
+    """The names of the exact outputs of the task. The harness writes no path key
+    for a node of one of them."""
+
     primary: PrimaryNode
     """The node of the primary node argument."""
 
@@ -536,6 +540,10 @@ class ProbeJob(Model):
 
     command: str
     """The command that runs the scan task, from the scan task."""
+
+    exact: tuple[str, ...] = ()
+    """The names of the exact outputs of the scan task. The harness writes no path
+    key for a node of one of them."""
 
     parameters: dict[str, JsonValue]
     """The values of the parameters of the scan task."""

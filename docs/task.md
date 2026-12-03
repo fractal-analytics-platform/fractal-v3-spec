@@ -183,7 +183,8 @@ the job, and the candidate is a blocked candidate. See [selection](selection.md)
 The job holds three kinds of data for each node, and not the record: the node reference,
 the hash and, for an auxiliary node, the value. The harness writes the hashes in the
 provenance and the value in the task input, so the harness reads no record. The job
-holds the node of
+also names the exact outputs of the task in `exact`. The harness writes no path key for
+a node of an exact output, see [node](node.md). The job holds the node of
 the primary node argument apart from the nodes of the secondary node arguments, as the
 task definition does. An optional node argument without a node is empty in the job. A
 node argument that takes many nodes has a list in the job.

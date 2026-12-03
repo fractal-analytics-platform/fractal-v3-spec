@@ -708,6 +708,9 @@ def test_a_plan_holds_the_jobs_of_every_step_and_names_no_step():
         Job(**{**segment, "primary": {"name": "image", "node": {"path": "a"}}})
     unit = {"path": "b", "id": "unit/0", "hash": HASH, "value": {"files": "/raw/b"}}
     assert Job(**{**segment, "primary": {"name": "unit", "node": unit}}).primary.node.value
+    # A job names the exact outputs of its task, for the path key.
+    assert Job(**segment).exact == ()
+    assert Job(**segment, exact=["label"]).exact == ("label",)
     with pytest.raises(ValidationError):
         Plan(blocked=[{"primary": {"path": "d"}, "reason": "label gets no node"}])
     assert plan.clears == ()

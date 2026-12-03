@@ -79,6 +79,15 @@
       "title": "Command",
       "type": "string"
     },
+    "exact": {
+      "default": [],
+      "description": "The names of the exact outputs of the scan task. The harness writes no path key for a node of one of them.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Exact",
+      "type": "array"
+    },
     "parameters": {
       "additionalProperties": {
         "$ref": "#/$defs/JsonValue"

@@ -186,6 +186,7 @@ probe names its scan, and has no step and no node:
   "dataset": "/data/screen",
   "task": {"package": "example-tasks", "name": "convert_init", "version": "1.0.0"},
   "command": "convert_init",
+  "exact": ["plate"],
   "parameters": {"raw_path": "/raw/screen", "plate_name": "screen"}
 }
 ```
