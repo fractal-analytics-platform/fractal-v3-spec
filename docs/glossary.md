@@ -113,6 +113,7 @@ page before a text uses it.
   A step has a job for each candidate, or a reason for no job.
 - **Blocked candidate**: a candidate with no job, because a required node argument got
   no node.
+- **Refused candidate**: a candidate with no job, because the engine refuses the job.
 - **Converter**: a scan and a step that create nodes from data outside the dataset. The
   scan says what to convert, and the step converts one unit in each job.
 - **Unit**: an auxiliary node of a scan, with the role `unit`. Its value says what one
@@ -190,25 +191,37 @@ page before a text uses it.
   nodes to a set of nodes.
 - **Run**: one execution of the workflow on a dataset.
 - **Run request**: what a user sends to the server to start a run: the dataset.
-- **Plan**: what the engine returns for one step, from the records as they are now: the
-  nodes to delete, the refills and the jobs to run. The engine runs a plan, and a user
-  writes a step.
+- **Plan**: what the engine returns for one round, from the records as they are now:
+  the nodes to delete and the jobs to run, for every step, and the state of each step.
+- **Round**: one part of a run: a plan, the delete of its nodes, its jobs and the apply
+  of their job results.
 - **Loop**: the part of the engine that orders a run. The loop requests each plan and
-  starts the delete, the refills, the jobs and the apply. After the last step, the loop
-  starts the bury.
-- **Current node**: a node with a provenance that a job of the workflow has now. A run
-  deletes a node that is not current.
+  starts the delete, the jobs and the apply.
+- **Applied job**: a job whose job result the apply accepted. An applied job has a job
+  line in the ledger.
+- **Ready job**: a job that can run now: each of its nodes exists, and each answer of
+  its selections is final.
+- **Waiting candidate**: a candidate with no job, because an answer of a selection of
+  its job is not final.
+- **Closed step**: a step that gets no new job in the run. Each step that its
+  selections name is closed, and each of its candidates has an applied job or a final
+  reason for no job.
+- **State of a step**: the numbers of one step in a plan or in a preview: the ready
+  jobs, the applied jobs, the waiting, blocked and refused candidates, and if the step
+  is closed.
+- **Current node**: a node of a job that the workflow requires now, or a node of a scan
+  that the workflow holds. A run deletes a node that is not current.
 - **Failed job**: a job that ended with an error, that the harness refused, or whose
   process no longer exists. A failed job has no job result.
-- **Frozen job**: a job that the engine does not create again and whose nodes the engine
-  does not delete, because a kept node comes from its nodes.
 - **Preview**: what the engine returns for a workflow and a dataset before a run: the
-  frozen jobs and the nodes that a run deletes. The preview changes nothing.
+  state of each step and the nodes that a run deletes. The preview changes nothing.
 - **End state**: how a run ends: complete, incomplete or stopped.
 - **Run record**: what the server knows about one run: its id, its dataset, its run
   request, a copy of the workflow, its state, its times and the counts of each step.
-- **Job record**: what the server knows about one job of a run: its ids, its state, its
-  times, and if an apply read its job result.
+- **Job record**: what the server knows about one job of a run: its ids, its hash, its
+  state, its times, and if an apply read its job result.
+- **Probe record**: what the server knows about one probe: its ids, a copy of the scan,
+  its state, its times and its scan result.
 - **Stored delete**: the nodes of a delete or of a bury, which the loop or the server
   writes in the database before the delete or the bury starts.
 - **Kept node**: a node that a user marks, with a reason in free text.

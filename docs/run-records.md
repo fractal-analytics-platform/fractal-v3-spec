@@ -4,10 +4,12 @@
 | --- | --- | --- | --- |
 | [`db.py`](../src/fractal_spec/models/run/db.py) | the server only | `RunRecord` | [`run-record`](../schemas/run-record.schema.json) |
 | | | `JobRecord` | [`job-record`](../schemas/job-record.schema.json) |
+| | | `ProbeRecord` | [`probe-record`](../schemas/probe-record.schema.json) |
 | | | `StoredDelete` | [`stored-delete`](../schemas/stored-delete.schema.json) |
 
 This page is a part of the [run](run.md) chapter. The counts of a step, `StepCounts`,
-are a shape of that chapter.
+are a shape of that chapter. The job line, `JobLine`, is a shape of the
+[ledger](ledger.md) chapter.
 
 ## Purpose
 
@@ -17,47 +19,54 @@ must lose no job that ended, and must leave no delete half done.
 The engine holds no state of its own. So the loop of the engine can run in the server,
 in another place, or in a test.
 
-This page defines the three records of a run that the server stores in the database,
-and what the loop reads and writes. The implementer of the server and the implementer
-of the loop of the engine implement this page.
+This page defines the records that the server stores in the database for a run and for
+a probe, and what the loop reads and writes. The implementer of the server and the
+implementer of the loop of the engine implement this page.
 
 ## Mechanism
 
-### The three records
+### The records
 
 - **The run record.** The run record has the id of the run, the name of the dataset,
   the run request and a copy of the workflow. The run record also has the state of the
-  run, and the counts of each step that the run reached. The copy of the workflow says
-  which parameters the run had, also after the user changes the workflow. The state is
-  `active` while the run has not ended. Then the state is the end state: `complete`,
-  `incomplete` or `stopped`.
-- **The job record.** The job record has the id of the run, the id of the job, the
-  step, the primary node, and the state of the job. The state is `submitted`,
-  `running`, `done` or `failed`. A failed job has its error text. The job record also
-  states if an apply read the job result of the job.
+  run, the number of nodes that the delete removed, and the counts of each step. The
+  copy of the workflow says which parameters the run had, also after the user changes
+  the workflow. The state is `active` while the run has not ended. Then the state is
+  the end state: `complete`, `incomplete` or `stopped`.
+- **The job record.** The job record has the id of the run, the id of the job, the hash
+  of the job, the step, the primary node, and the state of the job. The state is
+  `submitted`, `running`, `done` or `failed`. A failed job has its error text. The job
+  record also states if an apply read the job result of the job.
+- **The probe record.** The probe record is the record of one probe. See "The records
+  of a probe".
 - **The stored delete.** The stored delete has the name of the dataset and the nodes to
   delete. The stored delete of a run has the id of the run. A delete that a user
   starts has none, see [delete](delete.md). The nodes to bury are a stored delete with
   `bury: true`, see [bury](bury.md).
 
-A run record and a job record each have two times: the start and the end. The times are
-for a user. The engine compares no time, because the framework compares only the four
-identifiers of a provenance (principle 9).
+The server also stores the job line of each applied job, as the ledger holds it. The
+job line holds the hash of the job and the hash of each node that the job created. A
+job that created no node has only this record.
 
-The engine creates a job from the node records and their provenance only, see
-[run](run.md). A job record states what a job does now, for a user, and names the job
-results that wait for an apply.
+A run record and a job record each have two times: the start and the end. The times are
+for a user. The engine compares no time, because the framework compares only hashes
+(principle 9).
+
+The engine creates a job from the node records and the applied jobs only, see
+[run](run.md). A job record states what a job does now, for a user. The job records
+also name the jobs that the run started, and the job results that wait for an apply.
 
 ### What the loop reads
 
-The loop reads six kinds of data:
+The loop reads seven kinds of data:
 
 - the workflow,
 - the task definitions,
 - the dataset record,
 - the node records,
+- the hash of each applied job whose nodes all exist,
 - the stored delete,
-- the job records that are `done` with no apply.
+- the job records of the run.
 
 ### What the loop writes
 
@@ -68,31 +77,78 @@ transaction. The loop has eight writes.
    time of the start.
 2. **Store a delete.** The loop writes the stored delete before the delete starts.
 3. **End a delete.** One write removes the node record of each removed node, writes each
-   kept mark that the delete found, and removes the stored delete.
-4. **Add the jobs.** The loop writes one job record for each job of a plan.
+   kept mark that the delete found, and removes the stored delete. The same write adds
+   the number of removed nodes to the run record.
+4. **Add the jobs.** The loop writes one job record for each job of a plan that the
+   loop starts.
 5. **Change the state of a job.** The loop writes each job update of the runner: the
    state and the time. A failed job gets its error text. See [runner](runner.md).
-6. **End an apply.** One write adds the new node records and marks each job record that
-   the apply read.
-7. **Write the counts of a step.**
+6. **End an apply.** One write adds the new node records and the job line of each
+   applied job, and marks each job record that the apply read.
+7. **Write the counts.** After each round, the loop writes the counts of every step.
 8. **End the run.** The loop writes the end state and the time of the end.
 
 Without the third write as one operation, a node record can stay for a node that no
 longer exists. Without the sixth, an apply can read a job result twice.
 
-### One run at a time
+A plan can hold a job that the run already started, because the plan reads no state of
+the run. Before the fourth write, the loop removes each job whose hash a job record of
+the run has. So a failed job runs one time in a run.
+
+### The records of a probe
+
+The server gives each scan request an id, as it gives one to a run. For each scan of
+the scan request, the server creates one job and one probe record. See
+[scan](scan.md).
+
+```json
+{
+  "run": "5e0c7d1a-2b3f-4c8e-9a6d-7f1e2d3c4b5a",
+  "job": "a4c1e8b2-6d7f-4e0a-8b9c-3d2e1f0a9b8c",
+  "hash": "d6db314eb38272855f3910db234c58c11a7b912d7c345ff2532abb17d1c512e5",
+  "dataset": "screen",
+  "scan": {
+    "id": "convert_init",
+    "task": {"package": "example-tasks", "name": "convert_init", "version": "1.0.0"},
+    "parameters": {"raw_path": "/raw/screen", "plate_name": "screen"}
+  },
+  "state": "done",
+  "applied": true,
+  "result": {"scan": "convert_init", "new": [], "changed": [], "same": 370,
+             "not_seen": []},
+  "started": "2026-12-01T10:12:00Z",
+  "ended": "2026-12-01T10:13:00Z"
+}
+```
+
+- `run` is the id of the scan request. The job and the job mark of the probe hold the
+  same id.
+- `scan` is a copy of the scan, as the workflow held it when the server accepted the
+  scan request.
+- `state`, `error`, `applied` and the two times are the fields of a job record. The
+  server writes each job update of the runner in the probe record.
+- `result` is the scan result. The server writes it with the node records, when the
+  apply of the probe ends.
+
+A scan has probed when the copy of the scan in its last applied probe record is equal
+to the scan of the workflow. The server refuses a run request while a scan of the
+workflow has not probed.
+
+### One writer at a time
 
 The server refuses a run for a dataset while a run record of the dataset is `active`.
-So two loops never write the lists of one dataset.
+The server also refuses a run and a scan request while a probe of the dataset has not
+ended, or has a job result that waits for its apply. So two processes never write the
+lists of one dataset.
 
 A run has ended only when each of its job records is `done` or `failed`. A job can still
 run after the loop no longer exists. The server starts a new run only after that job
 ends. The runner always returns an end state for such a job, also when its process no
 longer exists. See [runner](runner.md).
 
-The active run record is the only lock of a dataset, and it is in one database. So two
-servers must not work on one dataset at the same time. The framework does not check
-this rule.
+The active run record and the probe records are the only lock of a dataset, and they
+are in one database. So two servers must not work on one dataset at the same time. The
+framework does not check this rule.
 
 ### A run that stops
 
@@ -105,30 +161,26 @@ The next run follows two rules before its first plan.
 1. **The stored delete.** The loop starts the delete again with the stored nodes, or the
    bury for the stored nodes of a bury. The delete can run again on a node that no
    longer exists, see [delete](delete.md). When this delete finds a new kept mark, the
-   delete removes no other node. The delete result names the nodes that already no
-   longer exist, and the server removes their node records.
+   delete removes no other node. The delete result names the nodes that
+   already no longer exist, and the server removes their node records.
 2. **The job results with no apply.** The loop starts the apply with the id of the run
    that stopped and the ids of these jobs, see [apply](apply.md).
 
 A delete that started is finished. The next run removes each node of the stored delete,
 also when the user changed the workflow after the delete started. A delete that stops
-in the middle
-leaves folders that no list names, and node records for nodes that no longer exist.
-Only the end of the same delete removes both. With the first rule, the disk and the
-records stay in agreement.
+in the middle leaves folders that no list names, and node records for nodes that no
+longer exist. Only the end of the same delete removes both. With the first rule, the
+disk and the records stay in agreement.
 
 The second rule only saves work. Without the job records, for example on another
 server, the nodes of these jobs are on disk and no list names them. The engine creates
-the jobs again, and each task replaces the data.
+the jobs again.
 
 ## Witness
 
-[`mock/witnesses/run_records_05.py`](../mock/witnesses/run_records_05.py) and
-[`mock/witnesses/run_records_1x.py`](../mock/witnesses/run_records_1x.py), one script for
-each OME-Zarr version. The loop of the mock stores the records in memory, and writes
-the times of each run and of each job.
+The example of the probe record is the witness. A test checks it against the
+`ProbeRecord` model.
 
 ```
-uv run python -m mock.witnesses.run_records_05
-uv run python -m mock.witnesses.run_records_1x
+uv run pytest tests/test_documents.py
 ```
