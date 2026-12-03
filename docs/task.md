@@ -163,8 +163,8 @@ The engine refuses the job in five cases:
   does not hold,
 - the values of the parameters do not follow the schema of the task definition.
 
-The [plan](glossary.md#plan) names each [refused candidate](glossary.md#refused-candidate) with its reason, and a plan needs no run. So a [user](glossary.md#user)
-can see a wrong value before a run starts. For a wrong value, the reason is the message
+The [plan](glossary.md#plan) names each [refused candidate](glossary.md#refused-candidate) with its reason. The preview states the number of
+refused candidates of each step. So a [user](glossary.md#user) can see before a run that a value is wrong. For a wrong value, the reason is the message
 of the schema.
 
 A node argument that is not optional can have no record. Then the engine does not create

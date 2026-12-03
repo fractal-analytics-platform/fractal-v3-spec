@@ -63,7 +63,7 @@ text](glossary.md#error-text). The [loop](glossary.md#loop) writes each job upda
 | `submitted` | the runner has the job, and the process did not start |
 | `running` | the process started |
 | `done` | the [harness](glossary.md#harness) ended with no error, and the [job result](glossary.md#job-result) exists |
-| `failed` | the process ended in another way |
+| `failed` | the process ended in another way, or did not start |
 
 With `done`, the [apply](glossary.md#apply) can find the job result from the id of the [run](glossary.md#run) and the id of the
 job. Where the job result is until its apply is for the implementation, see

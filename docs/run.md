@@ -28,18 +28,20 @@ chapter. This chapter does not define how the engine finds the jobs that are [re
 
 The [engine](glossary.md#engine) has two parts: the [plan](glossary.md#plan) and the [loop](glossary.md#loop).
 
-The plan is a function on [documents](glossary.md#document). The plan takes six kinds of data:
+The plan is a function on [documents](glossary.md#document). The plan takes seven kinds of data:
 
 - the [workflow](glossary.md#workflow),
 - the [task definitions](glossary.md#task-definition),
 - the [dataset record](glossary.md#dataset-record),
 - the [node records](glossary.md#node-record),
 - the [hash](glossary.md#hash) of each [applied job](glossary.md#applied-job),
-- the [list](glossary.md#list-of-a-scan) of each [scan](glossary.md#scan).
+- the [list](glossary.md#list-of-a-scan) of each [scan](glossary.md#scan),
+- the id of the run.
 
 The plan returns the [nodes](glossary.md#node) to delete, the nodes to clear and the [jobs](glossary.md#job) to run, for every
-[step](glossary.md#step) of the workflow. The plan opens no file and reads no state of a [run](glossary.md#run). So the [server](glossary.md#server) can show a
-plan with no run. The plan reads only records, so it is the same in 0.5 and in [1.x](glossary.md#1x).
+[step](glossary.md#step) of the workflow. The plan opens no file and reads no state of a [run](glossary.md#run). Each job of a plan holds the
+id of the run, and a new id of its own that the plan creates. Before a run, the [server](glossary.md#server)
+shows the preview. The plan reads only records, so it is the same in 0.5 and in [1.x](glossary.md#1x).
 
 The loop orders a run. The loop requests a plan, starts the [delete](glossary.md#delete), the [clear](glossary.md#clear), the
 jobs and the [apply](glossary.md#apply), and then requests the next plan with the new [records](glossary.md#record).
@@ -256,8 +258,10 @@ only.
   that the run deletes. The run removes its data, and no job creates that data again.
   See [delete](delete.md).
 
-A node that a job created from a node of a group is in the same group. "The job runs
-again" does not promise a new node, because the job can fail.
+A node that a job created from a node of a group is in the same group. When the nodes of
+that job are in more than one group, the node is in the first of these groups: deleted,
+not seen, overwrite, maybe overwrite. "The job runs again" does not promise a new node,
+because the job can fail.
 
 The preview does not bind a run. A run plans from the records as they are when the run
 starts.
@@ -277,8 +281,9 @@ For example, `segment` fails on 2 of the 384 images, and both images are in the 
 | `measure` | 382 | 0 | 2 | no |
 | `well_table` | 95 | 0 | 1 | no |
 
-Only a failure of the [framework](glossary.md#framework) stops a run: a [system task](glossary.md#system-task) fails, or a process cannot
-start. A run has no limit for the number of failed jobs.
+Only a failure of the [framework](glossary.md#framework) stops a run: a [system task](glossary.md#system-task) fails or cannot
+start, or the loop cannot reach the runner. A job that cannot start is a failed job. A
+run has no limit for the number of failed jobs.
 
 ### The end of a run
 
