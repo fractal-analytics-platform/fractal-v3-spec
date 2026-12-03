@@ -98,7 +98,8 @@ EXPECTED = {
     "server.md": ["RunRequest"],
     "apply.md": ["ApplyInput", "ApplyResult", "Entry1x"],
     "sync.md": ["SyncResult"],
-    "bury.md": ["Graveyard"],
+    "delete.md": ["DeleteInput", "DeleteResult", "StoredDelete"],
+    "clear.md": ["Plan", "ClearInput", "LedgerLine", "ClearResult"],
     "ledger.md": ["LedgerLine"] * 5,
 }
 
