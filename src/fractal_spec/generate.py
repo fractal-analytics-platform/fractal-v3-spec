@@ -34,7 +34,13 @@ from fractal_spec.models.run.common import (
     ScanResult,
     StepCounts,
 )
-from fractal_spec.models.run.db import JobRecord, JobUpdate, RunRecord, StoredDelete
+from fractal_spec.models.run.db import (
+    JobRecord,
+    JobUpdate,
+    ProbeRecord,
+    RunRecord,
+    StoredDelete,
+)
 from fractal_spec.models.selection.common import SelectionCounts
 from fractal_spec.models.sync.common import SyncResult
 from fractal_spec.models.task.common import (
@@ -43,6 +49,7 @@ from fractal_spec.models.task.common import (
     Prediction,
     PredictRefusal,
     PredictRequest,
+    ProbeJob,
     ScanInput,
     ScanTask,
     TaskDefinition,
@@ -61,6 +68,7 @@ SCHEMAS = {
     "scan-task": ScanTask,
     "manifest": Manifest,
     "job": Job,
+    "probe-job": ProbeJob,
     "task-input": TaskInput,
     "scan-input": ScanInput,
     "predict-request": PredictRequest,
@@ -86,6 +94,7 @@ SCHEMAS = {
     "step-counts": StepCounts,
     "run-record": RunRecord,
     "job-record": JobRecord,
+    "probe-record": ProbeRecord,
     "job-update": JobUpdate,
     "stored-delete": StoredDelete,
     "provenance-trait-1x": ProvenanceTrait1x,

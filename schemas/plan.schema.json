@@ -1,25 +1,5 @@
 {
   "$defs": {
-    "FrozenJob": {
-      "additionalProperties": false,
-      "description": "A frozen job: a job that the engine does not create again, because a kept node comes from its nodes.",
-      "properties": {
-        "primary": {
-          "$ref": "#/$defs/NodeRef",
-          "description": "The primary node of the job."
-        },
-        "kept": {
-          "$ref": "#/$defs/NodeRef",
-          "description": "A kept node that comes from the nodes of the job."
-        }
-      },
-      "required": [
-        "primary",
-        "kept"
-      ],
-      "title": "FrozenJob",
-      "type": "object"
-    },
     "Job": {
       "additionalProperties": false,
       "description": "A job: one execution of a task on the nodes that the job names.",
@@ -34,6 +14,12 @@
           "description": "The id of the job. The engine creates it when it creates the job.",
           "format": "uuid",
           "title": "Job",
+          "type": "string"
+        },
+        "hash": {
+          "description": "The hash of the job: the hash of the provenance of its nodes.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Hash",
           "type": "string"
         },
         "step": {
@@ -101,6 +87,7 @@
       "required": [
         "run",
         "job",
+        "hash",
         "step",
         "ome_zarr_version",
         "dataset",
@@ -116,6 +103,11 @@
       "additionalProperties": false,
       "description": "A candidate that has no job, with the reason: an input is absent, or the engine refuses the job.",
       "properties": {
+        "step": {
+          "description": "The id of the step of the candidate.",
+          "title": "Step",
+          "type": "string"
+        },
         "primary": {
           "$ref": "#/$defs/NodeRef",
           "description": "The candidate: the primary node that has no job."
@@ -127,6 +119,7 @@
         }
       },
       "required": [
+        "step",
         "primary",
         "reason"
       ],
@@ -184,6 +177,63 @@
       "title": "PrimaryNode",
       "type": "object"
     },
+    "StepState": {
+      "additionalProperties": false,
+      "description": "The state of one step, as numbers, from the workflow and the records as they are now. A plan and a preview hold one for each step.",
+      "properties": {
+        "step": {
+          "description": "The id of the step.",
+          "title": "Step",
+          "type": "string"
+        },
+        "jobs": {
+          "description": "The jobs of the step that are ready now.",
+          "minimum": 0,
+          "title": "Jobs",
+          "type": "integer"
+        },
+        "exist": {
+          "description": "The jobs that the engine does not create, because an applied job with the same hash exists.",
+          "minimum": 0,
+          "title": "Exist",
+          "type": "integer"
+        },
+        "waiting": {
+          "description": "The candidates that have no job, because an answer of a selection is not final.",
+          "minimum": 0,
+          "title": "Waiting",
+          "type": "integer"
+        },
+        "blocked": {
+          "description": "The blocked candidates.",
+          "minimum": 0,
+          "title": "Blocked",
+          "type": "integer"
+        },
+        "refused": {
+          "description": "The refused candidates.",
+          "minimum": 0,
+          "title": "Refused",
+          "type": "integer"
+        },
+        "closed": {
+          "description": "True when the step is closed: no later apply can add a job to the step.",
+          "title": "Closed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "step",
+        "jobs",
+        "exist",
+        "waiting",
+        "blocked",
+        "refused",
+        "closed"
+      ],
+      "title": "StepState",
+      "type": "object"
+    },
     "TaskRef": {
       "additionalProperties": false,
       "description": "A task at one version of its task package.",
@@ -214,21 +264,8 @@
     }
   },
   "additionalProperties": false,
-  "description": "A plan: what the engine returns for one step, from the workflow and the records as they are now.",
+  "description": "A plan: what the engine returns for one round, from the workflow and the records as they are now. It holds the work of every step that is ready.",
   "properties": {
-    "step": {
-      "anyOf": [
-        {
-          "type": "string"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "default": null,
-      "description": "The id of the step. It is empty for the plan before the first step, which holds only deletes.",
-      "title": "Step"
-    },
     "deletes": {
       "default": [],
       "description": "The nodes to delete, before the jobs of the plan.",
@@ -238,40 +275,13 @@
       "title": "Deletes",
       "type": "array"
     },
-    "refills": {
-      "default": [],
-      "description": "The jobs that create a buried node again, because a job of the plan takes the node. They run before the jobs of the plan, in this order.",
-      "items": {
-        "$ref": "#/$defs/Job"
-      },
-      "title": "Refills",
-      "type": "array"
-    },
     "jobs": {
       "default": [],
-      "description": "The jobs to run.",
+      "description": "The jobs to run. Each node of a job exists, and each answer of the selections of the job is final.",
       "items": {
         "$ref": "#/$defs/Job"
       },
       "title": "Jobs",
-      "type": "array"
-    },
-    "exist": {
-      "default": [],
-      "description": "The primary node of each job that the engine does not create, because a node with the provenance of the job exists.",
-      "items": {
-        "$ref": "#/$defs/NodeRef"
-      },
-      "title": "Exist",
-      "type": "array"
-    },
-    "frozen": {
-      "default": [],
-      "description": "The frozen jobs.",
-      "items": {
-        "$ref": "#/$defs/FrozenJob"
-      },
-      "title": "Frozen",
       "type": "array"
     },
     "blocked": {
@@ -290,6 +300,15 @@
         "$ref": "#/$defs/JobNotMade"
       },
       "title": "Refused",
+      "type": "array"
+    },
+    "steps": {
+      "default": [],
+      "description": "The state of each step of the workflow, in the order of the workflow.",
+      "items": {
+        "$ref": "#/$defs/StepState"
+      },
+      "title": "Steps",
       "type": "array"
     }
   },

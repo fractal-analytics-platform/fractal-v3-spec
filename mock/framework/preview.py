@@ -10,7 +10,7 @@ from uuid import uuid4
 
 from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
-from fractal_spec.models.run.common import Preview, StepPreview
+from fractal_spec.models.run.common import Preview
 from fractal_spec.models.task.common import TaskDefinition
 from fractal_spec.models.workflow.common import Workflow
 from mock.framework.plan import make_plan
@@ -121,22 +121,12 @@ def make_preview(
                 maybe.add(place)
                 found_more = True
 
-    # 6. One part for each step with at least one node in a group. A step that
-    #    the workflow no longer has comes first.
-    def nodes_of(step_id, places):
-        chosen = [place for place in places if by_place[place].provenance.step == step_id]
-        return [NodeRef(path=path, id=id) for path, id in sorted(chosen, key=str)]
+    # 6. The groups of the preview. A node is in one group only.
+    def nodes_of(places):
+        return [NodeRef(path=path, id=id) for path, id in sorted(places, key=str)]
 
-    gone = sorted({by_place[p].provenance.step for p in group} - set(in_workflow))
-    parts = []
-    for step_id in [*gone, *in_workflow]:
-        part = StepPreview(
-            step=step_id,
-            frozen=frozen_jobs.get(step_id, ()),
-            deleted=nodes_of(step_id, [p for p, g in group.items() if g == "deleted"]),
-            overwrite=nodes_of(step_id, [p for p, g in group.items() if g == "overwrite"]),
-            maybe_overwrite=nodes_of(step_id, maybe),
-        )
-        if part.frozen or part.deleted or part.overwrite or part.maybe_overwrite:
-            parts.append(part)
-    return Preview(steps=parts)
+    return Preview(
+        deleted=nodes_of([p for p, g in group.items() if g == "deleted"]),
+        overwrite=nodes_of([p for p, g in group.items() if g == "overwrite"]),
+        maybe_overwrite=nodes_of(maybe),
+    )

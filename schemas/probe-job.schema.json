@@ -1,0 +1,104 @@
+{
+  "$defs": {
+    "JsonValue": {},
+    "TaskRef": {
+      "additionalProperties": false,
+      "description": "A task at one version of its task package.",
+      "properties": {
+        "package": {
+          "description": "The name of the task package.",
+          "title": "Package",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the task.",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the task package.",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "package",
+        "name",
+        "version"
+      ],
+      "title": "TaskRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The job of a probe: one execution of a scan task for a scan. It names no step and no node.",
+  "properties": {
+    "run": {
+      "description": "The id of the scan request that started the probe.",
+      "format": "uuid",
+      "title": "Run",
+      "type": "string"
+    },
+    "job": {
+      "description": "The id of the job. The server creates it when it accepts the scan request.",
+      "format": "uuid",
+      "title": "Job",
+      "type": "string"
+    },
+    "hash": {
+      "description": "The hash of the job: the hash of the provenance of the probe.",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Hash",
+      "type": "string"
+    },
+    "scan": {
+      "description": "The id of the scan that the job is for.",
+      "title": "Scan",
+      "type": "string"
+    },
+    "ome_zarr_version": {
+      "description": "The OME-Zarr version of the dataset. The scan task does not receive it.",
+      "enum": [
+        "0.5",
+        "1.0"
+      ],
+      "title": "Ome Zarr Version",
+      "type": "string"
+    },
+    "dataset": {
+      "description": "The folder of the dataset.",
+      "title": "Dataset",
+      "type": "string"
+    },
+    "task": {
+      "$ref": "#/$defs/TaskRef",
+      "description": "The scan task that the job runs."
+    },
+    "command": {
+      "description": "The command that runs the scan task, from the scan task.",
+      "title": "Command",
+      "type": "string"
+    },
+    "parameters": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "description": "The values of the parameters of the scan task.",
+      "title": "Parameters",
+      "type": "object"
+    }
+  },
+  "required": [
+    "run",
+    "job",
+    "hash",
+    "scan",
+    "ome_zarr_version",
+    "dataset",
+    "task",
+    "command",
+    "parameters"
+  ],
+  "title": "ProbeJob",
+  "type": "object"
+}

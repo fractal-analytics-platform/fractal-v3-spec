@@ -3,7 +3,7 @@
   "description": "The job mark, as one trait of a 1.x node.",
   "properties": {
     "run": {
-      "description": "The id of the run.",
+      "description": "The id of the run. For a node of a probe, the id of the scan request.",
       "format": "uuid",
       "title": "Run",
       "type": "string"

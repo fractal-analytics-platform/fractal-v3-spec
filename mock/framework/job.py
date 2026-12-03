@@ -1,5 +1,7 @@
 """Create a job from a task definition and records."""
 
+import hashlib
+import json
 from uuid import UUID, uuid4
 
 import jsonschema
@@ -70,10 +72,30 @@ def make_job(
     except jsonschema.ValidationError as error:
         raise InvalidJob(f"the parameters of {definition.name}: {error.message}") from None
 
+    # The hash of the job is the hash of the provenance of its nodes: the task,
+    # the parameters and the hash of each node. See ``docs/node.md``.
+    hashes: dict[str, str | list[str] | None] = {}
+    for name in secondary:
+        record = records.get(name)
+        if isinstance(record, list):
+            given = sorted(record, key=lambda one: (one.path, one.id or ""))
+            hashes[name] = [one.hash for one in given]
+        else:
+            hashes[name] = record.hash if record else None
+    provenance = {
+        "scheme": 1,
+        "task": task.model_dump(),
+        "parameters": parameters or {},
+        "primary": {"name": primary.name, "node": records[primary.name].hash},
+        "secondary": hashes,
+    }
+    text = json.dumps(provenance, sort_keys=True, separators=(",", ":"))
+
     # The engine creates the id of the job.
     return Job(
         run=run,
         job=uuid4(),
+        hash=hashlib.sha256(text.encode()).hexdigest(),
         step=step,
         ome_zarr_version=version,
         dataset=dataset.folder,

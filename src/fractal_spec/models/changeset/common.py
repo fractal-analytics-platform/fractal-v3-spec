@@ -100,7 +100,7 @@ class JobMark(Model):
     the node. The framework compares the two ids with nothing."""
 
     run: UUID
-    """The id of the run."""
+    """The id of the run. For a node of a probe, the id of the scan request."""
 
     job: UUID
     """The id of the job."""

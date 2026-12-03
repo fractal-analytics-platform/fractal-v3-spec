@@ -1063,48 +1063,41 @@
     },
     "StepCounts": {
       "additionalProperties": false,
-      "description": "The counts of one step in one run.",
+      "description": "The counts of one step in one run: what the jobs of the run did, and the state of the step in the last plan of the run.",
       "properties": {
         "step": {
           "description": "The id of the step.",
           "title": "Step",
           "type": "string"
         },
-        "deleted": {
-          "description": "The nodes that the delete removed for the plan of the step.",
-          "minimum": 0,
-          "title": "Deleted",
-          "type": "integer"
-        },
         "done": {
-          "description": "The jobs that ran and have a job result.",
+          "description": "The jobs of the run that ended with a job result.",
           "minimum": 0,
           "title": "Done",
           "type": "integer"
         },
         "failed": {
-          "description": "The failed jobs.",
+          "description": "The failed jobs of the run.",
           "minimum": 0,
           "title": "Failed",
           "type": "integer"
         },
-        "refilled": {
-          "default": 0,
-          "description": "The refills that ran for the plan of the step.",
+        "refused_changesets": {
+          "description": "The changesets that the apply refused.",
           "minimum": 0,
-          "title": "Refilled",
+          "title": "Refused Changesets",
           "type": "integer"
         },
         "exist": {
-          "description": "The jobs that the engine did not create, because their nodes exist.",
+          "description": "The jobs of the step that are applied, in this run or before it.",
           "minimum": 0,
           "title": "Exist",
           "type": "integer"
         },
-        "frozen": {
-          "description": "The frozen jobs.",
+        "waiting": {
+          "description": "The candidates that have no job, because an answer of a selection is not final.",
           "minimum": 0,
-          "title": "Frozen",
+          "title": "Waiting",
           "type": "integer"
         },
         "blocked": {
@@ -1119,23 +1112,22 @@
           "title": "Refused",
           "type": "integer"
         },
-        "refused_changesets": {
-          "description": "The changesets that the apply refused.",
-          "minimum": 0,
-          "title": "Refused Changesets",
-          "type": "integer"
+        "closed": {
+          "description": "True when the step is closed in the last plan.",
+          "title": "Closed",
+          "type": "boolean"
         }
       },
       "required": [
         "step",
-        "deleted",
         "done",
         "failed",
+        "refused_changesets",
         "exist",
-        "frozen",
+        "waiting",
         "blocked",
         "refused",
-        "refused_changesets"
+        "closed"
       ],
       "title": "StepCounts",
       "type": "object"
@@ -1328,9 +1320,16 @@
       "title": "State",
       "type": "string"
     },
+    "deleted": {
+      "default": 0,
+      "description": "The nodes that the delete removed in the run.",
+      "minimum": 0,
+      "title": "Deleted",
+      "type": "integer"
+    },
     "counts": {
       "default": [],
-      "description": "The counts of each step that the run reached.",
+      "description": "The counts of each step of the workflow, after the last round.",
       "items": {
         "$ref": "#/$defs/StepCounts"
       },

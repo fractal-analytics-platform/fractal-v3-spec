@@ -95,6 +95,12 @@
       "title": "Job",
       "type": "string"
     },
+    "hash": {
+      "description": "The hash of the job: the hash of the provenance of its nodes.",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Hash",
+      "type": "string"
+    },
     "step": {
       "description": "The id of the step that the job is for.",
       "title": "Step",
@@ -160,6 +166,7 @@
   "required": [
     "run",
     "job",
+    "hash",
     "step",
     "ome_zarr_version",
     "dataset",

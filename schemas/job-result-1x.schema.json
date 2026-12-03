@@ -166,7 +166,7 @@
       "description": "The job mark of a node: the id of the run and the id of the job that created the node. The framework compares the two ids with nothing.",
       "properties": {
         "run": {
-          "description": "The id of the run.",
+          "description": "The id of the run. For a node of a probe, the id of the scan request.",
           "format": "uuid",
           "title": "Run",
           "type": "string"

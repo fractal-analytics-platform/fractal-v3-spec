@@ -468,6 +468,9 @@ class Job(Model):
     job: UUID
     """The id of the job. The engine creates it when it creates the job."""
 
+    hash: Hash
+    """The hash of the job: the hash of the provenance of its nodes."""
+
     step: str
     """The id of the step that the job is for."""
 
@@ -493,6 +496,38 @@ class Job(Model):
 
     parameters: dict[str, JsonValue]
     """The values of the parameters of the task."""
+
+
+class ProbeJob(Model):
+    """The job of a probe: one execution of a scan task for a scan. It names no
+    step and no node."""
+
+    run: UUID
+    """The id of the scan request that started the probe."""
+
+    job: UUID
+    """The id of the job. The server creates it when it accepts the scan request."""
+
+    hash: Hash
+    """The hash of the job: the hash of the provenance of the probe."""
+
+    scan: str
+    """The id of the scan that the job is for."""
+
+    ome_zarr_version: OmeZarrVersion
+    """The OME-Zarr version of the dataset. The scan task does not receive it."""
+
+    dataset: str
+    """The folder of the dataset."""
+
+    task: TaskRef
+    """The scan task that the job runs."""
+
+    command: str
+    """The command that runs the scan task, from the scan task."""
+
+    parameters: dict[str, JsonValue]
+    """The values of the parameters of the scan task."""
 
 
 # --- what a task receives ----------------------------------------------------

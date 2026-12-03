@@ -18,12 +18,23 @@ from fractal_spec.models.ledger.common import JobLine, LedgerLine, NodeLine, Sta
 from fractal_spec.models.node.db import NodeRecord
 from fractal_spec.models.node.v0x import Entry0x
 from fractal_spec.models.node.v1x import Entry1x, Node1x
-from fractal_spec.models.run.common import RunRequest, ScanRequest, ScanResult
+from fractal_spec.models.run.common import (
+    Plan,
+    Preview,
+    RunRequest,
+    ScanRequest,
+    ScanResult,
+    StepCounts,
+    StepState,
+)
+from fractal_spec.models.run.db import JobRecord, ProbeRecord
 from fractal_spec.models.selection.common import Equals, FromSelection, RelatedSelection
 from fractal_spec.models.task.common import (
     Accepts,
+    Job,
     Manifest,
     PrimaryArgument,
+    ProbeJob,
     ScanInput,
     ScanTask,
     SecondaryArgument,
@@ -580,6 +591,94 @@ def test_the_dataset_is_never_buried():
     NodeRecord(path="a/tables/t", type="table", name="t", buried=True, **made)
     with pytest.raises(ValidationError, match="never buried"):
         NodeRecord(path=".", type="collection", name="dataset", hash=HASH, buried=True)
+
+
+JOB = {
+    "run": str(uuid4()),
+    "job": str(uuid4()),
+    "hash": HASH,
+    "ome_zarr_version": "1.0",
+    "dataset": "/data/screen",
+    "command": "segment",
+    "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
+    "parameters": {},
+}
+
+
+def test_a_plan_holds_the_jobs_of_every_step_and_names_no_step():
+    segment = {**JOB, "step": "segment", "primary": {"name": "image", "node": {"path": "a"}}}
+    measure = {**JOB, "step": "measure", "primary": {"name": "image", "node": {"path": "b"}}}
+    state = {"jobs": 1, "exist": 0, "waiting": 0, "blocked": 0, "refused": 0, "closed": False}
+    plan = Plan(
+        deletes=[{"path": "c"}],
+        jobs=[segment, measure],
+        blocked=[{"step": "measure", "primary": {"path": "d"}, "reason": "label gets no node"}],
+        steps=[{"step": "segment", **state}, {"step": "measure", **state, "blocked": 1}],
+    )
+    assert [job.step for job in plan.jobs] == ["segment", "measure"]
+    # A job has its hash, and a candidate with no job names its step.
+    with pytest.raises(ValidationError):
+        Job(**{key: value for key, value in segment.items() if key != "hash"})
+    with pytest.raises(ValidationError):
+        Plan(blocked=[{"primary": {"path": "d"}, "reason": "label gets no node"}])
+    # The old fields of a plan for one step are gone.
+    for field in ["step", "refills", "exist", "frozen"]:
+        with pytest.raises(ValidationError):
+            Plan(**{field: None})
+
+
+def test_the_state_of_a_step_is_numbers_and_closed():
+    state = {"jobs": 0, "exist": 382, "waiting": 2, "blocked": 0, "refused": 0, "closed": False}
+    StepState(step="measure", **state)
+    with pytest.raises(ValidationError):
+        StepState(step="measure", **{**state, "waiting": -1})
+    with pytest.raises(ValidationError):
+        StepState(step="measure", **{key: value for key, value in state.items() if key != "closed"})
+
+
+def test_a_preview_has_its_groups_at_the_top_and_no_frozen_job():
+    preview = Preview(deleted=[{"path": "a"}], not_seen=[{"path": "b"}])
+    assert preview.overwrite == () and preview.maybe_overwrite == ()
+    with pytest.raises(ValidationError):
+        Preview(frozen=[])
+    with pytest.raises(ValidationError):
+        Preview(scans=[])
+
+
+def test_the_counts_of_a_step_hold_the_run_and_the_last_plan():
+    counts = {"done": 382, "failed": 2, "refused_changesets": 0}
+    state = {"exist": 382, "waiting": 0, "blocked": 0, "refused": 0, "closed": False}
+    StepCounts(step="segment", **counts, **state)
+    for field in ["deleted", "refilled", "frozen"]:
+        with pytest.raises(ValidationError):
+            StepCounts(step="segment", **counts, **state, **{field: 0})
+
+
+def test_the_job_of_a_probe_names_a_scan_and_no_step_and_no_node():
+    probe = ProbeJob(**JOB, scan="convert_init")
+    assert probe.scan == "convert_init"
+    with pytest.raises(ValidationError):
+        ProbeJob(**JOB, scan="convert_init", step="convert")
+    with pytest.raises(ValidationError):
+        ProbeJob(**JOB, scan="convert_init", primary={"name": "image", "node": {"path": "a"}})
+    with pytest.raises(ValidationError):
+        ProbeJob(**JOB)
+
+
+def test_a_probe_record_holds_a_copy_of_the_scan_and_the_scan_result():
+    scan = {"id": "convert_init", "task": JOB["task"], "parameters": {"raw_path": "/raw"}}
+    record = {"run": JOB["run"], "job": JOB["job"], "hash": HASH, "dataset": "screen", "scan": scan}
+    # A probe that is not applied has no scan result.
+    assert ProbeRecord(**record, state="running").result is None
+    done = ProbeRecord(
+        **record, state="done", applied=True, result={"scan": "convert_init", "same": 370}
+    )
+    assert done.result.same == 370 and done.scan.parameters == {"raw_path": "/raw"}
+    # A job record of a run has a step and a primary node, and also the hash.
+    with pytest.raises(ValidationError):
+        JobRecord(**record, state="running")
+    job = {key: value for key, value in record.items() if key not in ("dataset", "scan")}
+    JobRecord(**job, step="segment", primary={"path": "a"}, state="running")
 
 
 def test_a_ledger_line_is_a_job_a_node_or_a_state():

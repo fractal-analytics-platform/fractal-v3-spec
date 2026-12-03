@@ -11,7 +11,7 @@ from uuid import UUID
 from fractal_spec.models.changeset.common import Provenance
 from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
-from fractal_spec.models.run.common import FrozenJob, JobNotMade, Plan
+from fractal_spec.models.run.common import JobNotMade, Plan
 from fractal_spec.models.task.common import TaskDefinition
 from fractal_spec.models.workflow.common import Step, Workflow
 from mock.framework.job import InvalidJob, make_job
@@ -126,7 +126,7 @@ def make_plan(
             exist.append(job.primary.node)
         elif (job.primary.node.path, job.primary.node.id) in held:
             kept_node = held[(job.primary.node.path, job.primary.node.id)]
-            frozen_jobs.append(FrozenJob(primary=job.primary.node, kept=kept_node))
+            frozen_jobs.append((job.primary.node, kept_node))
         else:
             jobs.append(job)
 

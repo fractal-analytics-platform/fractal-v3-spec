@@ -4,10 +4,12 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
+from pydantic import Field
+
 from fractal_spec.models.base import Model
-from fractal_spec.models.node.common import NodeRef
-from fractal_spec.models.run.common import RunRequest, StepCounts
-from fractal_spec.models.workflow.common import Workflow
+from fractal_spec.models.node.common import Hash, NodeRef
+from fractal_spec.models.run.common import RunRequest, ScanResult, StepCounts
+from fractal_spec.models.workflow.common import Scan, Workflow
 
 RunState = Literal["active", "complete", "incomplete", "stopped"]
 JobState = Literal["submitted", "running", "done", "failed"]
@@ -31,8 +33,11 @@ class RunRecord(Model):
     state: RunState
     """``active`` while the run has not ended, and then the end state."""
 
+    deleted: int = Field(default=0, ge=0)
+    """The nodes that the delete removed in the run."""
+
     counts: tuple[StepCounts, ...] = ()
-    """The counts of each step that the run reached."""
+    """The counts of each step of the workflow, after the last round."""
 
     started: datetime
     """The time when the run started."""
@@ -66,6 +71,9 @@ class JobRecord(Model):
     job: UUID
     """The id of the job."""
 
+    hash: Hash
+    """The hash of the job. The loop starts one hash only one time in a run."""
+
     step: str
     """The id of the step of the job."""
 
@@ -86,6 +94,44 @@ class JobRecord(Model):
 
     ended: datetime | None = None
     """The time when the job ended. A job that has not ended has none."""
+
+
+class ProbeRecord(Model):
+    """A probe record: what the server knows about one probe. It holds the scan
+    result of the probe."""
+
+    run: UUID
+    """The id of the scan request that started the probe."""
+
+    job: UUID
+    """The id of the job of the probe."""
+
+    hash: Hash
+    """The hash of the job of the probe."""
+
+    dataset: str
+    """The name of the dataset of the probe, as in the dataset record."""
+
+    scan: Scan
+    """The scan as it was when the server accepted the scan request."""
+
+    state: JobState
+    """The state of the job of the probe."""
+
+    error: str | None = None
+    """A short text of the error of a failed probe."""
+
+    applied: bool = False
+    """True when an apply read the job result of the probe."""
+
+    result: ScanResult | None = None
+    """The scan result. A probe that is not applied has none."""
+
+    started: datetime | None = None
+    """The time when the probe started. A probe that is ``submitted`` has none."""
+
+    ended: datetime | None = None
+    """The time when the probe ended. A probe that has not ended has none."""
 
 
 class StoredDelete(Model):

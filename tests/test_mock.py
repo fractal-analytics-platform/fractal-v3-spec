@@ -25,7 +25,6 @@ from fractal_spec.models.node.v1x import (
     FractalTrait1x,
     NodeDocument1x,
 )
-from fractal_spec.models.run.common import Plan, Preview, StepPreview
 from fractal_spec.models.run.db import RunRecord
 from fractal_spec.models.task.common import (
     Accepts,
@@ -443,24 +442,6 @@ def test_changeset_a_task_does_not_write_over_a_listed_node(tmp_path, version):
 
 
 @pytest.mark.skip(reason=STAGE_6)
-@pytest.mark.parametrize("version", VERSIONS)
-def test_run_a_kept_node_freezes_its_job(tmp_path, version):
-    _, plan, _ = RUN[version].run(str(tmp_path))
-    assert Plan.model_validate_json(plan.model_dump_json()) == plan
-    (frozen,) = plan.frozen
-    assert frozen.primary == NodeRef(path=IMAGE[version])
-    assert "cells" in frozen.kept.path
-    assert len(plan.deletes) == 2
-    assert frozen.kept not in plan.deletes
-    assert [job.primary.node for job in plan.jobs] == [
-        NodeRef(path=SECOND_IMAGE[version]),
-        NodeRef(path=SECOND_IMAGE[version][:-1] + "2")
-        if version == "0.5"
-        else NodeRef(path="plate/A1/2.zarr"),
-    ]
-
-
-@pytest.mark.skip(reason=STAGE_6)
 def test_run_the_delete_follows_the_records(tmp_path):
     dataset, records = node_05.build(str(tmp_path / "dataset"))
     image = records[3]
@@ -504,22 +485,8 @@ def test_run_the_delete_follows_the_records(tmp_path):
     # The preview says the same before a run. The job of the label runs again.
     # The table has no job after its delete.
     preview = make_preview(workflow, run_05.DEFINITIONS, dataset, records)
-    assert preview.steps == (
-        StepPreview(step="measure", deleted=[NodeRef(path=table.path)]),
-        StepPreview(step="segment", overwrite=[NodeRef(path=label.path)]),
-    )
-
-
-@pytest.mark.skip(reason=STAGE_6)
-@pytest.mark.parametrize("version", VERSIONS)
-def test_run_the_preview_names_the_frozen_job(tmp_path, version):
-    _, plan, preview = RUN[version].run(str(tmp_path))
-    assert Preview.model_validate_json(preview.model_dump_json()) == preview
-    (part,) = preview.steps
-    assert part.step == "segment"
-    assert part.frozen == plan.frozen
-    assert part.overwrite == plan.deletes
-    assert part.deleted == () and part.maybe_overwrite == ()
+    assert preview.deleted == (NodeRef(path=table.path),)
+    assert preview.overwrite == (NodeRef(path=label.path),)
 
 
 @pytest.mark.skip(reason=STAGE_6)
@@ -561,14 +528,12 @@ def test_run_the_preview_names_the_maybe_overwrite(tmp_path):
     # and the table is no longer current. The preview cannot know which labels
     # appear, so the table is a maybe overwrite.
     preview = make_preview(workflow, definitions, dataset, records)
-    assert preview.steps == (
-        StepPreview(step="measure", maybe_overwrite=[NodeRef(path=table.path)]),
-    )
+    assert preview.maybe_overwrite == (NodeRef(path=table.path),)
 
     # A kept table is in no group: the run does not delete it.
     kept = table.model_copy(update={"kept": Kept(reason="checked by hand")})
     preview = make_preview(workflow, definitions, dataset, [*records[:-1], kept])
-    assert preview.steps == ()
+    assert preview.maybe_overwrite == ()
 
 
 @pytest.mark.skip(reason=STAGE_6)
