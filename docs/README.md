@@ -26,11 +26,13 @@ no file of the dataset.
 ## One run, from start to end
 
 The pages use one example. The dataset `screen` has one plate with 96 wells, and each
-well has 4 images. The user writes a workflow with four steps.
+well has 4 images. The user writes a workflow with one scan and four steps. The scan
+`convert_init` looks at the raw data. Its probe returns the plate, the 96 wells and 384
+units, one for each image to convert.
 
 | step | jobs | what the jobs create |
 | --- | --- | --- |
-| `convert` | 1 | the plate, the 96 wells and the 384 images |
+| `convert` | 384 | one image for each unit of the scan |
 | `segment` | 384 | one label for each image |
 | `measure` | 384 | one table for each image and its label |
 | `well_table` | 96 | one table for each well, from the tables of `measure` of its images |
@@ -44,7 +46,8 @@ for each node of its primary selection.
 Five components take part: the server, the engine, the runner, the harness and the
 system tasks. See "The components".
 
-The user sends a run request to the server. The server creates a run record with the
+The user sends a scan request to the server, and the scan probes. Then the user sends
+a run request. The server creates a run record with the
 state `active` and starts the loop of the engine. For each step, in the order of the
 workflow, five actions happen. See [run](run.md).
 
@@ -162,7 +165,8 @@ framework runs it as it is. See the contract of a task in [task](task.md).
 | external component | what it does | page |
 | --- | --- | --- |
 | **Task** | A command-line program, in any language. Writes new nodes and returns one changeset for each. | [task](task.md), [changeset](changeset.md) |
-| **Task package** | A package of tasks, with a manifest that declares them. | [task package](task-package.md) |
+| **Scan task** | A task that takes no node. Looks at the outside of the dataset and returns one changeset for each node that it sees. | [scan](scan.md) |
+| **Task package** | A package of tasks and scan tasks, with a manifest that declares them. | [task package](task-package.md) |
 
 ## The concepts
 
@@ -174,13 +178,14 @@ is an abstraction, and it is also an interface between components.
 | **Dataset** | The nodes on disk, as valid OME-Zarr, plus additional side car files (auxiliary nodes, logs and others). The user owns it. | [node](node.md) |
 | **Database** | The records that the server stores: one for the dataset, one for each node, and the records of a run. | [node](node.md), [run records](run-records.md) |
 | **Task definition** | What a task package declares about one task, for one OME-Zarr version. | [task](task.md) |
-| **Converter** | Two tasks that create nodes from data outside the dataset. The first task can run again when the data grows. | [converter](converter.md) |
+| **Scan** | One use of a scan task in a workflow. It probes only when a user sends a scan request, and it has a list of nodes. | [scan](scan.md) |
+| **Converter** | A scan and a step that create nodes from data outside the dataset. | [converter](converter.md) |
 | **Job** | One run of a task on the nodes that the job names. | [task](task.md) |
 | **Changeset** | What a task returns for one new node. | [changeset](changeset.md) |
 | **Provenance** | Where a node comes from. The harness writes it on each new node. | [changeset](changeset.md) |
 | **Kept node** | A node that a user marks. A run does not delete it, and freezes the jobs that it comes from. | [run](run.md) |
 | **Buried node** | A node of a temporary step with a node record and no data. A later job that takes it creates it again. | [bury](bury.md) |
-| **Workflow** | An ordered list of steps. A user writes it. | [workflow](workflow.md) |
+| **Workflow** | An ordered list of steps, with its scans. A user writes it. | [workflow](workflow.md) |
 | **Step** | One task, its selections and its parameters. | [workflow](workflow.md) |
 | **Selection** | How a step finds the node of one node argument, from the node records. | [selection](selection.md) |
 | **Plan** | The nodes to delete and the jobs to run, for one step, from the records as they are now. | [run](run.md) |
@@ -188,7 +193,7 @@ is an abstraction, and it is also an interface between components.
 
 ## The documents of a run
 
-Nineteen documents move between the components and the task. Each one is JSON and has a
+Twenty-three documents move between the components and the task. Each one is JSON and has a
 model.
 
 | document | from | to | model |
@@ -197,6 +202,8 @@ model.
 | task definition | server | engine | `TaskDefinition` |
 | workflow | a user | server | `Workflow` |
 | run request | a user | server | `RunRequest` |
+| scan request | a user | server | `ScanRequest` |
+| scan result | server | a user | `ScanResult` |
 | selection counts | engine | server | `SelectionCounts` |
 | records | server | engine, apply, delete | `DatasetRecord`, `NodeRecord` |
 | records of a run | engine | server | `RunRecord`, `JobRecord`, `StoredDelete` |
@@ -204,6 +211,7 @@ model.
 | preview | engine | server | `Preview` |
 | job | engine | harness | `Job` |
 | task input | harness | task | `TaskInput` |
+| scan input | harness | scan task | `ScanInput` |
 | task output | task | harness | `TaskOutput0x`, `TaskOutput1x` |
 | job result | harness | apply | `JobResult0x`, `JobResult1x` |
 | job update | runner | engine | `JobUpdate` |
@@ -227,7 +235,8 @@ principles 1, 2 and 4 are quoted word for word from the Fractal developers.
    what to run and what to delete from the node records, and from no list of the jobs
    that ran.
 3. **At the end of a run, no node has a provenance that the workflow does not require.**
-   A kept node and the nodes of a frozen job are exempt. See [run](run.md).
+   A kept node and the nodes of a frozen job are exempt. The workflow requires a node
+   of a scan while it holds the scan. See [run](run.md) and [scan](scan.md).
 4. **Interfaces between Fractal components (application, runner, task harness, task
    execution) are never in Python, and always based on data (typically JSON documents
    with a corresponding JSON Schema).** This does not make any assumption about the
@@ -241,14 +250,16 @@ principles 1, 2 and 4 are quoted word for word from the Fractal developers.
    engine can be at another place.
 7. **A task only creates nodes.** A task does not change a node and does not delete a
    node. Only the framework deletes a node: in a run, or when a user starts a delete.
-   This is a contract for the task developer. See [task](task.md).
+   This is a contract for the task developer. See [task](task.md). A scan task also
+   returns a node that exists, and leaves its folder as it is. See [scan](scan.md).
 8. **A node enters the database only through a job.** Data without provenance can be on
    disk, and the framework does not know it.
 9. **Of the identifiers on disk, the framework compares only the four of a provenance.**
    A provenance holds four identifiers: the id of a step, the task with its package and
    its version, the name of a node argument, and a node reference. A node also holds the
    id of the run and the id of the job that created the node. The two ids state which
-   run and which job created the node, and the framework compares them with nothing. A
+   run and which job created the node, and the framework compares them with nothing.
+   The provenance of a probe holds the id of its scan, and the framework compares it. A
    record has no identifier on disk. With the same workflow and the same task packages,
    a second server can then work on the dataset. The two servers must not work on the
    dataset at the same time.
@@ -272,6 +283,7 @@ principles 1, 2 and 4 are quoted word for word from the Fractal developers.
 | | [sync](sync.md) | How the node records are built again from the disk. |
 | the task | [task](task.md) | What a task declares, the job, and what a task receives. |
 | | [output](output.md) | The outputs of a task, the template and the predictor. |
+| | [scan](scan.md) | The scan task, the scan, the probe, the list of a scan and the scan request. |
 | | [converter](converter.md) | The converter, the unit and the import. |
 | | [task package](task-package.md) | The manifest, the environment and the task library. |
 | the workflow and the run | [workflow](workflow.md) | The workflow and its steps. |
@@ -282,7 +294,7 @@ principles 1, 2 and 4 are quoted word for word from the Fractal developers.
 | | [server](server.md) | What the server stores, the requests and the run request. |
 
 Read this page and the glossary before a chapter. A chapter names a concept of another
-chapter with a link. The pages converter and task package are a part of the task
+chapter with a link. The pages output, scan, converter and task package are a part of the task
 chapter, and the page run records is a part of the run chapter.
 
 A chapter cites a story by its id, for example (W1). The stories say why a chapter
