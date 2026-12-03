@@ -80,6 +80,17 @@ page before a text uses it.
   step runs one job for each of its nodes. It is never optional.
 - **Secondary node argument**: a node argument that is not the primary node argument. It
   can be optional, and it can take many nodes.
+- **Writable**: the mark of a node argument whose node can get a new node inside.
+- **Promise**: one output that a task definition declares before a job runs: the type,
+  the role, the name and the path of the node. The apply refuses a task output that
+  differs from the promise.
+- **Promise task**: a task that declares each of its outputs fully in a promise. The
+  plan continues through a promise task before its job runs.
+- **Barrier task**: a task with an output that no promise fully declares. The plan
+  stops at a barrier task until the apply of its job.
+- **Foreign node**: a node whose data the task did not write, for example a label that
+  a person made. A promise declares a foreign node with the mark `foreign`.
+- **Auxiliary node**: a node that is a small JSON value and has no folder.
 - **Harness**: the process that runs the task of one job, with the command of the task.
 - **Task input**: the JSON document that the harness writes for the task of one job.
 - **Task output**: the JSON document that a task writes for the harness. It holds the
@@ -101,6 +112,10 @@ page before a text uses it.
   wrote it, and which node the new node goes inside.
 - **Provenance**: where a node comes from: the step and the task that created it, with the
   values of the parameters and the inputs of the job.
+- **Hash**: the identity of a node. The engine computes the hash from the task, the
+  parameters, the nodes of the job and the promise, and not from the data.
+- **Ledger**: the text files of a dataset that hold one entry, with its hash, for each
+  node that a job of the dataset created.
 - **Job mark**: the id of the run and the id of the job that created a node. The harness
   writes it on each new node, apart from the provenance.
 - **Fractal block**: the key `fractal` in the document of a 0.5 node. The Fractal block
@@ -110,6 +125,9 @@ page before a text uses it.
 - **Workflow**: an ordered list of steps.
 - **Step**: one entry of a workflow: a task, its selections and its parameters. A user
   writes the step.
+- **Set**: a named condition on nodes. A workflow declares the set one time, and a
+  selection names the set.
+- **Block**: several steps that a workflow uses as one step.
 - **Arm**: a condition on the primary node of a job, with values of the parameters. A
   step can have an ordered list of arms.
 - **Exclude**: the conditions of a step that take nodes out of its primary selection.
