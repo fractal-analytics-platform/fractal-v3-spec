@@ -54,8 +54,8 @@ entries. An entry has one of four forms:
 | `{"source": "labels"}` | the nodes of every entry of a source of the [workflow](workflow.md) |
 
 A node record holds the name of its output. The model refuses one entry twice in a
-selection. The server has the task definitions. When a user saves a workflow, the
-server refuses an entry whose output the task of the step does not declare.
+selection. The server has the task definitions. The server refuses a run request when
+an entry names an output that the task of the step does not declare.
 
 The step `convert` of the [workflow](workflow.md) chapter has the dataset as its
 primary selection, so it has one job. The step `segment` has this primary selection:
