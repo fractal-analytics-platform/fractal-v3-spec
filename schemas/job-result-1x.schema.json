@@ -249,7 +249,7 @@
           "type": "integer"
         },
         "scan": {
-          "description": "The id of the scan in the workflow. The list of the scan is the nodes whose provenance names the scan.",
+          "description": "The id of the scan in the workflow.",
           "title": "Scan",
           "type": "string"
         },

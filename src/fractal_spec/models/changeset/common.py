@@ -82,8 +82,7 @@ class ProbeProvenance(Model):
     """The version of the rules of the hash."""
 
     scan: str
-    """The id of the scan in the workflow. The list of the scan is the nodes whose
-    provenance names the scan."""
+    """The id of the scan in the workflow."""
 
     task: TaskRef
     """The scan task of the probe."""

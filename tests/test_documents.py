@@ -9,7 +9,7 @@ import pytest
 from pydantic import ValidationError
 
 from fractal_spec.generate import SCHEMAS
-from fractal_spec.models.changeset.common import AddValue, Provenance
+from fractal_spec.models.changeset.common import AddValue, ProbeProvenance, Provenance
 from fractal_spec.models.changeset.v0x import Changeset0x
 from fractal_spec.models.changeset.v1x import Changeset1x
 from fractal_spec.models.node.v1x import Entry1x
@@ -24,6 +24,7 @@ MODELS = [
     Changeset1x,
     Entry1x,
     Provenance,
+    ProbeProvenance,
     AddValue,
     ExactOutput,
     MaybeOutput,
@@ -97,6 +98,23 @@ EXPECTED = {
     "bury.md": ["Graveyard"],
     "ledger.md": ["LedgerLine", "LedgerLine", "LedgerLine", "LedgerLine"],
 }
+
+
+def test_the_examples_of_the_scan_page_follow_the_models_of_the_scan():
+    blocks = [json.loads(block) for name, block in EXAMPLES if name == "scan.md"]
+    task, given, plate, unit, workflow, request, provenance, result = blocks
+    SCHEMAS["scan-task"].model_validate(task)
+    SCHEMAS["scan-input"].model_validate(given)
+    Changeset1x.model_validate(plate)
+    AddValue.model_validate(unit)
+    SCHEMAS["workflow"].model_validate(workflow)
+    SCHEMAS["scan-request"].model_validate(request)
+    ProbeProvenance.model_validate(provenance)
+    SCHEMAS["scan-result"].model_validate(result)
+    # The scan and its probe name the same scan task and the same parameters.
+    (scan,) = workflow["scans"]
+    assert (provenance["scan"], provenance["task"]) == (scan["id"], scan["task"])
+    assert provenance["parameters"] == scan["parameters"] == given["parameters"]
 
 
 @pytest.mark.parametrize("document", EXPECTED)
