@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 from pydantic import Field, RootModel, model_validator
 
 from fractal_spec.models.base import Model
-from fractal_spec.models.changeset.common import AnyProvenance, JobMark
+from fractal_spec.models.changeset.common import JobMark, Provenance
 from fractal_spec.models.node.common import Hash, NodeRecordBase, NodeRef, NodeState
 
 EntryState = NodeState | Literal["gone"]
@@ -26,7 +26,7 @@ class JobLine(Model):
     job_mark: JobMark
     """The id of the run and the id of the job."""
 
-    provenance: AnyProvenance
+    provenance: Provenance
     """The provenance of the job. Every node of the job has this provenance."""
 
     nodes: tuple[Hash, ...]

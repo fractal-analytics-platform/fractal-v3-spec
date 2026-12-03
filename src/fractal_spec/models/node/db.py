@@ -6,7 +6,7 @@ The records have the same shape for every OME-Zarr version.
 from pydantic import model_validator
 
 from fractal_spec.models.base import AbsoluteFolder, DatasetName, Model
-from fractal_spec.models.changeset.common import AnyProvenance, JobMark
+from fractal_spec.models.changeset.common import JobMark, Provenance
 from fractal_spec.models.node.common import NodeRecordBase, NodeRef, NodeState, OmeZarrVersion
 
 
@@ -30,7 +30,7 @@ class NodeRecord(NodeRecordBase):
     parent: NodeRef | None = None
     """The node that holds the node. It is empty for the dataset."""
 
-    provenance: AnyProvenance | None = None
+    provenance: Provenance | None = None
     """The provenance of the node. It is empty for the dataset only."""
 
     job_mark: JobMark | None = None

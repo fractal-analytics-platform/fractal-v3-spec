@@ -1,5 +1,45 @@
 {
   "$defs": {
+    "AddNode1x": {
+      "additionalProperties": false,
+      "description": "A 1.x changeset: the task created one node of any type.",
+      "properties": {
+        "type": {
+          "const": "add_node",
+          "description": "The type of the changeset of a node that has a folder.",
+          "title": "Type",
+          "type": "string"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of the output of the node, in the task definition. It is empty for a node that no output declares.",
+          "title": "Output"
+        },
+        "node": {
+          "$ref": "#/$defs/CreatedNode1x",
+          "description": "The new node."
+        },
+        "inside": {
+          "$ref": "#/$defs/NodeRef",
+          "description": "The collection that the new node goes inside."
+        }
+      },
+      "required": [
+        "type",
+        "node",
+        "inside"
+      ],
+      "title": "AddNode1x",
+      "type": "object"
+    },
     "AddValue": {
       "additionalProperties": false,
       "description": "The changeset of an auxiliary node: the task created a small JSON value, and no folder. It is the same in every OME-Zarr version.",
@@ -49,46 +89,6 @@
         "value"
       ],
       "title": "AddValue",
-      "type": "object"
-    },
-    "Changeset1x": {
-      "additionalProperties": false,
-      "description": "A 1.x changeset: the task created one node of any type.",
-      "properties": {
-        "type": {
-          "const": "add_node",
-          "description": "The type of the changeset of a node that has a folder.",
-          "title": "Type",
-          "type": "string"
-        },
-        "output": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "The name of the output of the node, in the task definition. It is empty for a node that no output declares.",
-          "title": "Output"
-        },
-        "node": {
-          "$ref": "#/$defs/CreatedNode1x",
-          "description": "The new node."
-        },
-        "inside": {
-          "$ref": "#/$defs/NodeRef",
-          "description": "The collection that the new node goes inside."
-        }
-      },
-      "required": [
-        "type",
-        "node",
-        "inside"
-      ],
-      "title": "Changeset1x",
       "type": "object"
     },
     "CreatedNode1x": {
@@ -193,6 +193,65 @@
       "title": "JobMark",
       "type": "object"
     },
+    "JobProvenance": {
+      "additionalProperties": false,
+      "description": "The provenance of a node: the task that created the node, with its parameters and the hashes of its inputs. Every new node of a job has the same provenance.",
+      "properties": {
+        "scheme": {
+          "const": 1,
+          "description": "The version of the rules of the hash.",
+          "title": "Scheme",
+          "type": "integer"
+        },
+        "task": {
+          "$ref": "#/$defs/TaskRef",
+          "description": "The task that created the node. For a probe, the scan task."
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The values of the parameters of the job, or of the probe.",
+          "title": "Parameters",
+          "type": "object"
+        },
+        "primary": {
+          "$ref": "#/$defs/PrimaryHash",
+          "description": "The node of the primary node argument of the job."
+        },
+        "secondary": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "items": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "The hash, or the list of hashes, of the node of each secondary node argument of the job, by name. A list has the order of the task input.",
+          "title": "Secondary",
+          "type": "object"
+        }
+      },
+      "required": [
+        "scheme",
+        "task",
+        "parameters",
+        "primary"
+      ],
+      "title": "JobProvenance",
+      "type": "object"
+    },
     "JsonValue": {},
     "NodeRef": {
       "additionalProperties": false,
@@ -283,65 +342,6 @@
       "title": "ProbeProvenance",
       "type": "object"
     },
-    "Provenance": {
-      "additionalProperties": false,
-      "description": "The provenance of a node: the task that created the node, with its parameters and the hashes of its inputs. Every new node of a job has the same provenance.",
-      "properties": {
-        "scheme": {
-          "const": 1,
-          "description": "The version of the rules of the hash.",
-          "title": "Scheme",
-          "type": "integer"
-        },
-        "task": {
-          "$ref": "#/$defs/TaskRef",
-          "description": "The task that created the node. For a probe, the scan task."
-        },
-        "parameters": {
-          "additionalProperties": {
-            "$ref": "#/$defs/JsonValue"
-          },
-          "description": "The values of the parameters of the job, or of the probe.",
-          "title": "Parameters",
-          "type": "object"
-        },
-        "primary": {
-          "$ref": "#/$defs/PrimaryHash",
-          "description": "The node of the primary node argument of the job."
-        },
-        "secondary": {
-          "additionalProperties": {
-            "anyOf": [
-              {
-                "pattern": "^[0-9a-f]{64}$",
-                "type": "string"
-              },
-              {
-                "items": {
-                  "pattern": "^[0-9a-f]{64}$",
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "description": "The hash, or the list of hashes, of the node of each secondary node argument of the job, by name. A list has the order of the task input.",
-          "title": "Secondary",
-          "type": "object"
-        }
-      },
-      "required": [
-        "scheme",
-        "task",
-        "parameters",
-        "primary"
-      ],
-      "title": "Provenance",
-      "type": "object"
-    },
     "TaskRef": {
       "additionalProperties": false,
       "description": "A task at one version of its task package.",
@@ -379,14 +379,14 @@
       "items": {
         "discriminator": {
           "mapping": {
-            "add_node": "#/$defs/Changeset1x",
+            "add_node": "#/$defs/AddNode1x",
             "add_value": "#/$defs/AddValue"
           },
           "propertyName": "type"
         },
         "oneOf": [
           {
-            "$ref": "#/$defs/Changeset1x"
+            "$ref": "#/$defs/AddNode1x"
           },
           {
             "$ref": "#/$defs/AddValue"
@@ -412,7 +412,7 @@
     "provenance": {
       "anyOf": [
         {
-          "$ref": "#/$defs/Provenance"
+          "$ref": "#/$defs/JobProvenance"
         },
         {
           "$ref": "#/$defs/ProbeProvenance"

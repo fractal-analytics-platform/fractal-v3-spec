@@ -9,9 +9,9 @@ import pytest
 from pydantic import ValidationError
 
 from fractal_spec.generate import SCHEMAS
-from fractal_spec.models.changeset.common import AddValue, ProbeProvenance, Provenance
-from fractal_spec.models.changeset.v0x import Changeset0x
-from fractal_spec.models.changeset.v1x import Changeset1x
+from fractal_spec.models.changeset.common import AddValue, JobProvenance, ProbeProvenance
+from fractal_spec.models.changeset.v0x import AddNode0x
+from fractal_spec.models.changeset.v1x import AddNode1x
 from fractal_spec.models.node.v1x import Entry1x
 from fractal_spec.models.selection.common import FromSelection, RelatedSelection
 from fractal_spec.models.task.common import ExactOutput, MaybeOutput
@@ -20,10 +20,10 @@ from fractal_spec.models.workflow.common import Step
 DOCS = Path(__file__).parent.parent / "docs"
 MODELS = [
     *SCHEMAS.values(),
-    Changeset0x,
-    Changeset1x,
+    AddNode0x,
+    AddNode1x,
     Entry1x,
-    Provenance,
+    JobProvenance,
     ProbeProvenance,
     AddValue,
     ExactOutput,
@@ -129,7 +129,7 @@ def test_the_examples_of_the_scan_page_follow_the_models_of_the_scan():
     task, given, plate, unit, workflow, request, job, provenance, result = blocks
     SCHEMAS["scan-task"].model_validate(task)
     SCHEMAS["scan-input"].model_validate(given)
-    Changeset1x.model_validate(plate)
+    AddNode1x.model_validate(plate)
     AddValue.model_validate(unit)
     SCHEMAS["workflow"].model_validate(workflow)
     SCHEMAS["scan-request"].model_validate(request)

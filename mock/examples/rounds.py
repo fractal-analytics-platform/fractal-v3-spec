@@ -27,7 +27,12 @@ import hashlib
 import json
 from uuid import uuid4
 
-from fractal_spec.models.changeset.common import JobMark, PrimaryHash, ProbeProvenance, Provenance
+from fractal_spec.models.changeset.common import (
+    JobMark,
+    JobProvenance,
+    PrimaryHash,
+    ProbeProvenance,
+)
 from fractal_spec.models.node.common import FractalTrait, NodeRef
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
 from fractal_spec.models.run.common import Plan, StepCounts
@@ -275,7 +280,7 @@ def run() -> list[dict]:
                         fractal=FractalTrait(role=declared.role),
                         hash=hash_of({"job": job.hash, "output": output, "key": None}),
                         output=output,
-                        provenance=Provenance(
+                        provenance=JobProvenance(
                             scheme=1,
                             task=job.task,
                             parameters=job.parameters,

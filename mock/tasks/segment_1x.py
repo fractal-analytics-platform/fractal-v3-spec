@@ -15,7 +15,7 @@ from pathlib import Path, PurePosixPath
 from pydantic import validate_call
 
 from fractal_spec.models.base import Model
-from fractal_spec.models.changeset.v1x import Changeset1x, CreatedNode1x
+from fractal_spec.models.changeset.v1x import AddNode1x, CreatedNode1x
 from fractal_spec.models.node.common import FractalTrait, NodeRef, ResolvedNodeRef
 from fractal_spec.models.task.common import (
     Accepts,
@@ -62,7 +62,7 @@ DEFINITION = TaskDefinition(
 @validate_call
 def segment(
     *, image: ResolvedNodeRef, container: ResolvedNodeRef, parameters: SegmentParameters
-) -> list[Changeset1x]:
+) -> list[AddNode1x]:
     label_name = parameters.label_name
 
     # 1. Write the new node. The label goes inside ``container``. In 1.x the
@@ -108,7 +108,7 @@ def segment(
 
     # 2. Return one changeset for the one new node.
     return [
-        Changeset1x(
+        AddNode1x(
             type="add_node",
             output="label",
             node=CreatedNode1x(

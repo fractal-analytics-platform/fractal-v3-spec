@@ -122,7 +122,7 @@ parameters are in the signature of the function, and the function returns the
 changesets.
 
 ```python
-def segment(*, image: ResolvedNodeRef, parameters: SegmentParameters) -> list[Changeset0x]:
+def segment(*, image: ResolvedNodeRef, parameters: SegmentParameters) -> list[AddNode0x]:
     ...
 ```
 

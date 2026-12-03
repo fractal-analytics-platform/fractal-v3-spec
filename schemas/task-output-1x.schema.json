@@ -1,5 +1,45 @@
 {
   "$defs": {
+    "AddNode1x": {
+      "additionalProperties": false,
+      "description": "A 1.x changeset: the task created one node of any type.",
+      "properties": {
+        "type": {
+          "const": "add_node",
+          "description": "The type of the changeset of a node that has a folder.",
+          "title": "Type",
+          "type": "string"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of the output of the node, in the task definition. It is empty for a node that no output declares.",
+          "title": "Output"
+        },
+        "node": {
+          "$ref": "#/$defs/CreatedNode1x",
+          "description": "The new node."
+        },
+        "inside": {
+          "$ref": "#/$defs/NodeRef",
+          "description": "The collection that the new node goes inside."
+        }
+      },
+      "required": [
+        "type",
+        "node",
+        "inside"
+      ],
+      "title": "AddNode1x",
+      "type": "object"
+    },
     "AddValue": {
       "additionalProperties": false,
       "description": "The changeset of an auxiliary node: the task created a small JSON value, and no folder. It is the same in every OME-Zarr version.",
@@ -49,46 +89,6 @@
         "value"
       ],
       "title": "AddValue",
-      "type": "object"
-    },
-    "Changeset1x": {
-      "additionalProperties": false,
-      "description": "A 1.x changeset: the task created one node of any type.",
-      "properties": {
-        "type": {
-          "const": "add_node",
-          "description": "The type of the changeset of a node that has a folder.",
-          "title": "Type",
-          "type": "string"
-        },
-        "output": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "The name of the output of the node, in the task definition. It is empty for a node that no output declares.",
-          "title": "Output"
-        },
-        "node": {
-          "$ref": "#/$defs/CreatedNode1x",
-          "description": "The new node."
-        },
-        "inside": {
-          "$ref": "#/$defs/NodeRef",
-          "description": "The collection that the new node goes inside."
-        }
-      },
-      "required": [
-        "type",
-        "node",
-        "inside"
-      ],
-      "title": "Changeset1x",
       "type": "object"
     },
     "CreatedNode1x": {
@@ -208,14 +208,14 @@
       "items": {
         "discriminator": {
           "mapping": {
-            "add_node": "#/$defs/Changeset1x",
+            "add_node": "#/$defs/AddNode1x",
             "add_value": "#/$defs/AddValue"
           },
           "propertyName": "type"
         },
         "oneOf": [
           {
-            "$ref": "#/$defs/Changeset1x"
+            "$ref": "#/$defs/AddNode1x"
           },
           {
             "$ref": "#/$defs/AddValue"

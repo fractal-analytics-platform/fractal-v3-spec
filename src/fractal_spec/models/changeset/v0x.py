@@ -9,12 +9,12 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from fractal_spec.models.base import Model, OutputName
-from fractal_spec.models.changeset.common import AddValue, AnyProvenance, JobMark
+from fractal_spec.models.changeset.common import AddValue, JobMark, Provenance
 from fractal_spec.models.node.common import FractalTrait, NodeHashBase, NodeRef, Values
 from fractal_spec.models.node.v0x import Role0x
 
 
-class Changeset0x(Model):
+class AddNode0x(Model):
     """A 0.5 changeset: the task created one node with a 0.5 role."""
 
     type: Literal["add_plate", "add_well", "add_image", "add_label", "add_table"]
@@ -39,7 +39,7 @@ class Changeset0x(Model):
     for example the row of a well."""
 
 
-AnyChangeset0x = Annotated[Changeset0x | AddValue, Field(discriminator="type")]
+Changeset0x = Annotated[AddNode0x | AddValue, Field(discriminator="type")]
 """A changeset of a task on a 0.5 dataset. The field ``type`` says which changeset
 it is."""
 
@@ -48,7 +48,7 @@ class TaskOutput0x(Model):
     """The task output of a task on a 0.5 dataset: the document that the task
     writes for the harness."""
 
-    changesets: tuple[AnyChangeset0x, ...]
+    changesets: tuple[Changeset0x, ...]
     """One changeset for each new node. A probe and a job of a task with no exact output
     can have none."""
 
@@ -63,7 +63,7 @@ class JobResult0x(TaskOutput0x):
     job_mark: JobMark
     """The job mark that the harness wrote on each new node of the job."""
 
-    provenance: AnyProvenance
+    provenance: Provenance
     """The provenance that the harness wrote on each new node of the job."""
 
 
@@ -75,7 +75,7 @@ class FractalBlock0x(NodeHashBase, FractalTrait):
     role: Role0x
     """What the node is for the framework. The list of 0.5 roles is closed."""
 
-    provenance: AnyProvenance
+    provenance: Provenance
     """The provenance of the node."""
 
     job_mark: JobMark

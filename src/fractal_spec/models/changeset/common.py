@@ -68,7 +68,7 @@ class ProvenanceBase(Model):
     """The values of the parameters of the job, or of the probe."""
 
 
-class Provenance(ProvenanceBase):
+class JobProvenance(ProvenanceBase):
     """The provenance of a node: the task that created the node, with its
     parameters and the hashes of its inputs. Every new node of a job has the same
     provenance."""
@@ -89,7 +89,7 @@ class ProbeProvenance(ProvenanceBase):
     """The id of the scan in the workflow."""
 
 
-AnyProvenance = Provenance | ProbeProvenance
+Provenance = JobProvenance | ProbeProvenance
 """The provenance of a node: of a job, or of a probe for a node of a scan."""
 
 

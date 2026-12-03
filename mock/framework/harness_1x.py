@@ -18,9 +18,9 @@ from pydantic import ValidationError
 
 from fractal_spec.models.changeset.common import (
     JobMark,
+    JobProvenance,
     PrimaryHash,
     ProbeProvenance,
-    Provenance,
 )
 from fractal_spec.models.changeset.v1x import (
     FRACTAL_JOB_MARK,
@@ -140,7 +140,7 @@ def run_job(job: Job, work: str) -> JobResult1x:
             hashes[name] = [one.hash for one in node]
         else:
             hashes[name] = node.hash
-    provenance = Provenance(
+    provenance = JobProvenance(
         scheme=1,
         task=job.task,
         parameters=job.parameters,

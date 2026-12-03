@@ -52,7 +52,7 @@
         "provenance": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Provenance"
+              "$ref": "#/$defs/JobProvenance"
             },
             {
               "$ref": "#/$defs/ProbeProvenance"
@@ -103,6 +103,65 @@
         "job"
       ],
       "title": "JobMark",
+      "type": "object"
+    },
+    "JobProvenance": {
+      "additionalProperties": false,
+      "description": "The provenance of a node: the task that created the node, with its parameters and the hashes of its inputs. Every new node of a job has the same provenance.",
+      "properties": {
+        "scheme": {
+          "const": 1,
+          "description": "The version of the rules of the hash.",
+          "title": "Scheme",
+          "type": "integer"
+        },
+        "task": {
+          "$ref": "#/$defs/TaskRef",
+          "description": "The task that created the node. For a probe, the scan task."
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The values of the parameters of the job, or of the probe.",
+          "title": "Parameters",
+          "type": "object"
+        },
+        "primary": {
+          "$ref": "#/$defs/PrimaryHash",
+          "description": "The node of the primary node argument of the job."
+        },
+        "secondary": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "items": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "The hash, or the list of hashes, of the node of each secondary node argument of the job, by name. A list has the order of the task input.",
+          "title": "Secondary",
+          "type": "object"
+        }
+      },
+      "required": [
+        "scheme",
+        "task",
+        "parameters",
+        "primary"
+      ],
+      "title": "JobProvenance",
       "type": "object"
     },
     "JsonValue": {},
@@ -326,65 +385,6 @@
         "scan"
       ],
       "title": "ProbeProvenance",
-      "type": "object"
-    },
-    "Provenance": {
-      "additionalProperties": false,
-      "description": "The provenance of a node: the task that created the node, with its parameters and the hashes of its inputs. Every new node of a job has the same provenance.",
-      "properties": {
-        "scheme": {
-          "const": 1,
-          "description": "The version of the rules of the hash.",
-          "title": "Scheme",
-          "type": "integer"
-        },
-        "task": {
-          "$ref": "#/$defs/TaskRef",
-          "description": "The task that created the node. For a probe, the scan task."
-        },
-        "parameters": {
-          "additionalProperties": {
-            "$ref": "#/$defs/JsonValue"
-          },
-          "description": "The values of the parameters of the job, or of the probe.",
-          "title": "Parameters",
-          "type": "object"
-        },
-        "primary": {
-          "$ref": "#/$defs/PrimaryHash",
-          "description": "The node of the primary node argument of the job."
-        },
-        "secondary": {
-          "additionalProperties": {
-            "anyOf": [
-              {
-                "pattern": "^[0-9a-f]{64}$",
-                "type": "string"
-              },
-              {
-                "items": {
-                  "pattern": "^[0-9a-f]{64}$",
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "description": "The hash, or the list of hashes, of the node of each secondary node argument of the job, by name. A list has the order of the task input.",
-          "title": "Secondary",
-          "type": "object"
-        }
-      },
-      "required": [
-        "scheme",
-        "task",
-        "parameters",
-        "primary"
-      ],
-      "title": "Provenance",
       "type": "object"
     },
     "StateLine": {

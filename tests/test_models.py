@@ -9,12 +9,12 @@ from fractal_spec.models.apply.common import ApplyInput, ApplyResult, Refusal
 from fractal_spec.models.changeset.common import (
     AddValue,
     JobMark,
+    JobProvenance,
     PrimaryHash,
     ProbeProvenance,
-    Provenance,
 )
 from fractal_spec.models.changeset.v0x import FractalBlock0x
-from fractal_spec.models.changeset.v1x import Changeset1x, CreatedNode1x
+from fractal_spec.models.changeset.v1x import AddNode1x, CreatedNode1x
 from fractal_spec.models.clear.common import ClearInput, ClearResult
 from fractal_spec.models.delete.common import DeleteInput, DeleteResult
 from fractal_spec.models.ledger.common import JobLine, LedgerLine, NodeLine, StateLine
@@ -147,7 +147,7 @@ def test_a_workflow_has_scans_and_a_from_names_a_scan():
 def test_a_1x_changeset_always_names_the_collection():
     node = CreatedNode1x(type="multiscale", id="a", path="x.zarr")
     with pytest.raises(ValidationError):
-        Changeset1x(type="add_node", node=node)
+        AddNode1x(type="add_node", node=node)
 
 
 def test_the_0x_roles_are_a_closed_list():
@@ -156,7 +156,7 @@ def test_the_0x_roles_are_a_closed_list():
     made = {
         "hash": HASH,
         "output": "label",
-        "provenance": Provenance(scheme=1, task=task, parameters={}, primary=primary),
+        "provenance": JobProvenance(scheme=1, task=task, parameters={}, primary=primary),
         "job_mark": JobMark(run=uuid4(), job=uuid4()),
     }
     FractalBlock0x(role="label", **made)
@@ -185,7 +185,7 @@ def test_an_auxiliary_node_is_a_small_value_with_no_folder():
     task = TaskRef(package="p", name="t", version="1")
     made = {
         "hash": HASH,
-        "provenance": Provenance(
+        "provenance": JobProvenance(
             scheme=1, task=task, parameters={}, primary=PrimaryHash(name="image", node=HASH)
         ),
         "job_mark": JobMark(run=uuid4(), job=uuid4()),
@@ -198,11 +198,11 @@ def test_an_auxiliary_node_is_a_small_value_with_no_folder():
 def test_a_provenance_names_a_node_by_its_hash_and_has_no_step():
     task = TaskRef(package="p", name="t", version="1")
     primary = PrimaryHash(name="image", node=HASH)
-    Provenance(scheme=1, task=task, parameters={}, primary=primary, secondary={"many": [HASH]})
+    JobProvenance(scheme=1, task=task, parameters={}, primary=primary, secondary={"many": [HASH]})
     with pytest.raises(ValidationError):
-        Provenance(scheme=1, task=task, parameters={}, primary=primary, step="segment")
+        JobProvenance(scheme=1, task=task, parameters={}, primary=primary, step="segment")
     with pytest.raises(ValidationError):
-        Provenance(scheme=1, task=task, parameters={}, primary={"name": "image", "node": "a"})
+        JobProvenance(scheme=1, task=task, parameters={}, primary={"name": "image", "node": "a"})
 
 
 def test_a_1x_node_document_allows_other_fields_and_is_not_a_collection():
@@ -566,7 +566,7 @@ def test_the_provenance_of_a_probe_names_its_scan_and_no_node():
     with pytest.raises(ValidationError):
         ProbeProvenance.model_validate({**probe, "primary": {"name": "dataset", "node": HASH}})
     with pytest.raises(ValidationError):
-        Provenance.model_validate(probe)
+        JobProvenance.model_validate(probe)
     # A job line and a node record hold the provenance of a job or of a probe.
     mark = {"run": str(uuid4()), "job": str(uuid4())}
     line = {"line": "job", "hash": HASH, "job_mark": mark, "provenance": probe, "nodes": []}
@@ -591,7 +591,7 @@ def test_a_node_record_has_a_state_and_the_mark_foreign():
     made = {
         "hash": HASH,
         "output": "table",
-        "provenance": Provenance(scheme=1, task=task, parameters={}, primary=primary),
+        "provenance": JobProvenance(scheme=1, task=task, parameters={}, primary=primary),
         "job_mark": JobMark(run=uuid4(), job=uuid4()),
     }
     record = NodeRecord(path="a/tables/t", type="table", name="t", **made)
@@ -788,7 +788,9 @@ def test_a_ledger_line_is_a_job_a_node_or_a_state():
         "line": "job",
         "hash": HASH,
         "job_mark": {"run": str(uuid4()), "job": str(uuid4())},
-        "provenance": Provenance(scheme=1, task=task, parameters={}, primary=primary).model_dump(),
+        "provenance": JobProvenance(
+            scheme=1, task=task, parameters={}, primary=primary
+        ).model_dump(),
         "nodes": [HASH],
     }
     node = {

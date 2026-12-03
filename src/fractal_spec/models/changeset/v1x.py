@@ -10,7 +10,7 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from fractal_spec.models.base import Model, OutputName
-from fractal_spec.models.changeset.common import AddValue, AnyProvenance, JobMark
+from fractal_spec.models.changeset.common import AddValue, JobMark, Provenance
 from fractal_spec.models.node.common import FractalTrait, NodeHashBase, NodeRef, NodeType
 from fractal_spec.models.node.v1x import FRACTAL_EXTENSION
 
@@ -41,7 +41,7 @@ class CreatedNode1x(Model):
     """The Fractal trait that the task provides for the node."""
 
 
-class Changeset1x(Model):
+class AddNode1x(Model):
     """A 1.x changeset: the task created one node of any type."""
 
     type: Literal["add_node"]
@@ -58,7 +58,7 @@ class Changeset1x(Model):
     """The collection that the new node goes inside."""
 
 
-AnyChangeset1x = Annotated[Changeset1x | AddValue, Field(discriminator="type")]
+Changeset1x = Annotated[AddNode1x | AddValue, Field(discriminator="type")]
 """A changeset of a task on a 1.x dataset. The field ``type`` says which changeset
 it is."""
 
@@ -67,7 +67,7 @@ class TaskOutput1x(Model):
     """The task output of a task on a 1.x dataset: the document that the task
     writes for the harness."""
 
-    changesets: tuple[AnyChangeset1x, ...]
+    changesets: tuple[Changeset1x, ...]
     """One changeset for each new node. A probe and a job of a task with no exact output
     can have none."""
 
@@ -82,7 +82,7 @@ class JobResult1x(TaskOutput1x):
     job_mark: JobMark
     """The job mark that the harness wrote on each new node of the job."""
 
-    provenance: AnyProvenance
+    provenance: Provenance
     """The provenance that the harness wrote on each new node of the job."""
 
 
@@ -93,7 +93,7 @@ class ProvenanceTrait1x(NodeHashBase):
     type: Literal["https://fractal.example.org/v3/provenance"]
     """The type of the trait."""
 
-    provenance: AnyProvenance
+    provenance: Provenance
     """The provenance of the node."""
 
 

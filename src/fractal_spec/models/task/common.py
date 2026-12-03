@@ -205,6 +205,13 @@ class ScanMaybeOutput(MaybeBase):
     nodes of this type and role."""
 
 
+Output = Annotated[ExactOutput | MaybeOutput, Field(discriminator="promise")]
+"""An output of a task. The field ``promise`` says which form it has."""
+
+ScanOutput = Annotated[ScanExactOutput | ScanMaybeOutput, Field(discriminator="promise")]
+"""An output of a scan task. The field ``promise`` says which form it has."""
+
+
 class Resources(Model):
     """What one job of a task needs, for the runner."""
 
@@ -278,9 +285,7 @@ class TaskDefinition(TaskBase):
     secondary: dict[str, SecondaryArgument] = Field(default_factory=dict)
     """The secondary node arguments of the task, by name."""
 
-    outputs: dict[str, Annotated[ExactOutput | MaybeOutput, Field(discriminator="promise")]] = (
-        Field(default_factory=dict)
-    )
+    outputs: dict[OutputName, Output] = Field(default_factory=dict)
     """The outputs of the task, by name."""
 
     @model_validator(mode="after")
@@ -337,9 +342,7 @@ class ScanTask(TaskBase):
     """A scan task: a task that looks at the outside of the dataset and takes no
     node. It has one definition for each OME-Zarr version that it writes."""
 
-    outputs: dict[
-        str, Annotated[ScanExactOutput | ScanMaybeOutput, Field(discriminator="promise")]
-    ] = Field(default_factory=dict)
+    outputs: dict[OutputName, ScanOutput] = Field(default_factory=dict)
     """The outputs of the scan task, by name."""
 
     @model_validator(mode="after")

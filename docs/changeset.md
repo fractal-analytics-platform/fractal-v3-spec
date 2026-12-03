@@ -2,11 +2,11 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/changeset/common.py) | every version | `Provenance`, `ProbeProvenance`, `JobMark`, `AddValue` | |
-| [`v0x.py`](../src/fractal_spec/models/changeset/v0x.py) | a 0.x dataset only | `Changeset0x`, `TaskOutput0x` | [`task-output-0x`](../schemas/task-output-0x.schema.json) |
+| [`common.py`](../src/fractal_spec/models/changeset/common.py) | every version | `Provenance`, `JobProvenance`, `ProbeProvenance`, `JobMark`, `AddValue` | |
+| [`v0x.py`](../src/fractal_spec/models/changeset/v0x.py) | a 0.x dataset only | `Changeset0x`, `AddNode0x`, `TaskOutput0x` | [`task-output-0x`](../schemas/task-output-0x.schema.json) |
 | | | `JobResult0x` | [`job-result-0x`](../schemas/job-result-0x.schema.json) |
 | | | `FractalBlock0x` | [`fractal-block-0x`](../schemas/fractal-block-0x.schema.json) |
-| [`v1x.py`](../src/fractal_spec/models/changeset/v1x.py) | a 1.x dataset only | `Changeset1x`, `CreatedNode1x`, `TaskOutput1x` | [`task-output-1x`](../schemas/task-output-1x.schema.json) |
+| [`v1x.py`](../src/fractal_spec/models/changeset/v1x.py) | a 1.x dataset only | `Changeset1x`, `AddNode1x`, `CreatedNode1x`, `TaskOutput1x` | [`task-output-1x`](../schemas/task-output-1x.schema.json) |
 | | | `JobResult1x` | [`job-result-1x`](../schemas/job-result-1x.schema.json) |
 | | | `ProvenanceTrait1x` | [`provenance-trait-1x`](../schemas/provenance-trait-1x.schema.json) |
 | | | `JobMarkTrait1x` | [`job-mark-trait-1x`](../schemas/job-mark-trait-1x.schema.json) |

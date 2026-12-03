@@ -59,7 +59,7 @@ FromEntry = StepEntry | ScanEntry | DatasetEntry | SourceEntry
 # --- the predicates on an attribute --------------------------------------------
 
 
-class Predicate(Model):
+class AttributePredicateBase(Model):
     """What every predicate on an attribute has: the attribute that it reads in
     the node record."""
 
@@ -77,14 +77,14 @@ class Predicate(Model):
         return attribute
 
 
-class Exists(Predicate):
+class Exists(AttributePredicateBase):
     """The attribute is present."""
 
     type: Literal["exists"]
     """The form of the predicate."""
 
 
-class Equals(Predicate):
+class Equals(AttributePredicateBase):
     """The attribute has this value, or one of the values of a list."""
 
     type: Literal["equals"]
@@ -189,7 +189,7 @@ must hold."""
 # --- the relations of a related selection ----------------------------------------
 
 
-class Relation(Model):
+class RelationBase(Model):
     """What every relation has: a limit on the set that the relation returns. A node
     stays when ``from`` gives it and the condition holds."""
 
@@ -200,28 +200,28 @@ class Relation(Model):
     """The condition on a node."""
 
 
-class SiblingOf(Relation):
+class SiblingOf(RelationBase):
     """One relation: the other nodes with the same parent."""
 
     type: Literal["sibling_of"]
     """The form of the relation."""
 
 
-class DescendantOf(Relation):
+class DescendantOf(RelationBase):
     """One relation: every node under the node, at every level."""
 
     type: Literal["descendant_of"]
     """The form of the relation."""
 
 
-class AncestorOf(Relation):
+class AncestorOf(RelationBase):
     """One relation: every node above the node, at every level."""
 
     type: Literal["ancestor_of"]
     """The form of the relation."""
 
 
-class DerivedFrom(Relation):
+class DerivedFrom(RelationBase):
     """One relation: the nodes whose provenance has the node as an input, primary
     or secondary."""
 
@@ -229,7 +229,7 @@ class DerivedFrom(Relation):
     """The form of the relation."""
 
 
-AnyRelation = Annotated[
+Relation = Annotated[
     SiblingOf | DescendantOf | AncestorOf | DerivedFrom, Field(discriminator="type")
 ]
 """One relation of a related selection."""
@@ -259,7 +259,7 @@ class RelatedSelection(Model):
     """The nodes that a walk reaches from a node of the job. Only a secondary
     node argument has this selection."""
 
-    related: tuple[AnyRelation, ...] = Field(min_length=1)
+    related: tuple[Relation, ...] = Field(min_length=1)
     """The relations of the walk, in order. Each one maps a set of nodes to a set of
     nodes and limits it. The selection selects the nodes that stay after the last
     relation."""
