@@ -145,7 +145,7 @@ def test_a_workflow_has_scans_and_a_from_names_a_scan():
 
 
 def test_a_1x_changeset_always_names_the_collection():
-    node = CreatedNode1x(type="multiscale", id="a", path="x.zarr")
+    node = CreatedNode1x(type="multiscale", id="a", name="x", path="x.zarr")
     with pytest.raises(ValidationError):
         AddNode1x(type="add_node", node=node)
 

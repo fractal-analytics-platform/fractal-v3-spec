@@ -40,7 +40,8 @@ reads.
 The [sync](glossary.md#sync) starts at the [document](glossary.md#document) of the [dataset](glossary.md#dataset) and follows the [lists](glossary.md#list), from each [node](glossary.md#node) to
 the nodes that it lists. The sync reads the document of each listed node.
 
-- **A node with a provenance.** The sync returns its [node record](glossary.md#node-record), from the document.
+- **A node with a provenance.** The sync returns its [node record](glossary.md#node-record), from the document. The
+  document holds the mark `foreign` of a foreign node.
   For such a node, the document is right and the [ledger](glossary.md#ledger) is not read.
 - **A listed node with no provenance.** No [job](glossary.md#job) created the node, and the [framework](glossary.md#framework) does
   not know it. The sync returns no node record for the node and does not read inside

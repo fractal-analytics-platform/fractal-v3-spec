@@ -106,17 +106,9 @@
           "type": "string"
         },
         "name": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "The name of the node.",
-          "title": "Name"
+          "description": "The name of the node. The task writes the same name in the document of the node.",
+          "title": "Name",
+          "type": "string"
         },
         "path": {
           "description": "The folder where the task wrote the node, relative to the dataset.",
@@ -135,6 +127,7 @@
       "required": [
         "type",
         "id",
+        "name",
         "path"
       ],
       "title": "CreatedNode1x",

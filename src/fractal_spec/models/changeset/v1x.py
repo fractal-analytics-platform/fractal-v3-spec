@@ -31,8 +31,9 @@ class CreatedNode1x(Model):
     id: str
     """The id of the node. The task creates the id."""
 
-    name: str | None = None
-    """The name of the node."""
+    name: str
+    """The name of the node. The task writes the same name in the document of the
+    node."""
 
     path: str
     """The folder where the task wrote the node, relative to the dataset."""
@@ -95,6 +96,9 @@ class ProvenanceTrait1x(NodeHashBase):
 
     provenance: Provenance
     """The provenance of the node."""
+
+    foreign: bool = False
+    """True for a foreign node: the task did not write the data of the node."""
 
 
 class JobMarkTrait1x(JobMark):

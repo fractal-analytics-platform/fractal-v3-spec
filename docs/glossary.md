@@ -165,8 +165,8 @@ page before a text uses it.
 - <a id="job-mark"></a>**Job mark**: the id of the run and the id of the job that created a node. The harness
   writes it on each new node, apart from the provenance.
 - <a id="fractal-block"></a>**Fractal block**: the key `fractal` in the document of a 0.5 node. The Fractal block
-  holds the Fractal trait, the hash, the output, the path key, the provenance and the
-  job mark.
+  holds the Fractal trait, the hash, the output, the path key, the provenance, the job
+  mark and the mark `foreign`.
 - <a id="job-result"></a>**Job result**: the document that the harness gives to the apply for one job: the
   job mark, the provenance, the changesets and the warnings of the task.
 - <a id="workflow"></a>**Workflow**: an ordered list of steps, with the scans, the filters and the sources

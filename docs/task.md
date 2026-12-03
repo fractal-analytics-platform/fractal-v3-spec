@@ -245,7 +245,7 @@ A [task](glossary.md#task) is the code of a task developer, and the [harness](gl
 [contract](glossary.md#contract), checks what is cheap to check, and promises nothing for a task that breaks
 the contract.
 
-A task must follow ten rules:
+A task must follow eleven rules:
 
 - create the [node](glossary.md#node) of each [exact output](glossary.md#exact-output), with the name and at the folder that the [output](glossary.md#output)
   states,
@@ -260,6 +260,7 @@ A task must follow ten rules:
 - write one [changeset](glossary.md#changeset) for each new node, and no changeset for another node,
 - write each path of a changeset relative to the [dataset](glossary.md#dataset), and inside the dataset,
 - write no node in the folder `fractal` of the dataset,
+- write the name of each new 1.x node in its document, as in its changeset,
 - write nothing else in the dataset.
 
 A [scan task](glossary.md#scan-task) follows another rule for the third point: it returns a node that

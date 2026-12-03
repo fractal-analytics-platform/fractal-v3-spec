@@ -80,3 +80,6 @@ class FractalBlock0x(NodeHashBase, FractalTrait):
 
     job_mark: JobMark
     """The job mark of the node."""
+
+    foreign: bool = False
+    """True for a foreign node: the task did not write the data of the node."""

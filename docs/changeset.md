@@ -224,8 +224,8 @@ So for a label the [task](glossary.md#task) receives the image only, and `parent
 
 0.5 has no [traits](glossary.md#trait). The [harness](glossary.md#harness) writes the [Fractal block](glossary.md#fractal-block) in the [document](glossary.md#document) of the new node,
 under the key `fractal` beside `ome`. The Fractal block holds the role, the free values,
-the [hash](glossary.md#hash), the [output](glossary.md#output), the [path key](glossary.md#path-key), the [provenance](glossary.md#provenance) and the [job mark](glossary.md#job-mark). The harness takes
-the role from the type of the changeset.
+the hash, the output, the path key, the provenance, the job mark and, for a foreign node,
+`foreign: true`. The harness takes the role from the type of the changeset.
 
 A 0.5 changeset can hold free values for the new node, for example
 `"values": {"row": "A", "column": "1"}` for a well. The harness writes them in the
@@ -283,8 +283,8 @@ The [harness](glossary.md#harness) writes three [traits](glossary.md#trait) in t
 
 - the [Fractal trait](glossary.md#fractal-trait),
 - the [provenance](glossary.md#provenance) trait, with the type `https://fractal.example.org/v3/provenance`. It holds
-  the [hash](glossary.md#hash), the [output](glossary.md#output) and the [path key](glossary.md#path-key) of the node, and the provenance under the key
-  `provenance`,
+  the [hash](glossary.md#hash), the [output](glossary.md#output) and the [path key](glossary.md#path-key) of the node, the provenance under the key
+  `provenance` and, for a foreign node, `foreign: true`,
 - the [job mark](glossary.md#job-mark) trait, with the type `https://fractal.example.org/v3/job-mark`.
 
 The harness also names the Fractal [extension](glossary.md#extension) in the `extensionManifest` of the document.

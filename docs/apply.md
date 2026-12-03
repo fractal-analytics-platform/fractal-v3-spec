@@ -135,11 +135,17 @@ The [user](glossary.md#user) loses every node of a job when the apply refuses on
 job is not applied: the apply [lists](glossary.md#list) no node of the job and writes no line for it. A
 later [run](glossary.md#run) creates the job again. After a refusal, the apply continues with the next job.
 
-Two rules make a node that exists pass the check `path_exists`:
+The apply tests that a node exists with the ledger: a ledger entry with the state `data`
+or `no_data` has the node reference. The dataset always exists.
+
+Three rules make a node that exists pass the check `path_exists`:
 
 - **A node with no data.** The [ledger entry](glossary.md#ledger-entry) of the node has the same hash and the state
   `no_data`. The job made the data again, see [clear](clear.md). The apply lists the
   node again, and writes a [state line](glossary.md#state-line) with `data` in place of the [node line](glossary.md#node-line).
+- **An auxiliary node.** The ledger entry of the node has the same hash. A job that
+  makes the data of its other nodes again returns the node again. The apply writes
+  nothing for the node.
 - **A node of a probe.** See "The apply of a [probe](glossary.md#probe)".
 
 ### A foreign node
@@ -150,7 +156,8 @@ changes no document that holds one. See [output](output.md).
 
 The [apply](glossary.md#apply) checks that the node is on disk. The apply also reads the hash in the
 document. A document with another hash belongs to another node, and the apply refuses
-the [changeset](glossary.md#changeset). The [node record](glossary.md#node-record) and the [node line](glossary.md#node-line) of a [foreign node](glossary.md#foreign-node) have `foreign: true`.
+the [changeset](glossary.md#changeset). The [node record](glossary.md#node-record) and the [node line](glossary.md#node-line) of a [foreign node](glossary.md#foreign-node) have `foreign: true`. The
+harness writes the same mark in the document of the node, see [changeset](changeset.md).
 
 ### The apply of a probe
 
