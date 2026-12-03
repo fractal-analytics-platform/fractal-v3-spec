@@ -58,7 +58,7 @@ each place has one runner. The server starts a system task through that runner, 
 | --- | --- |
 | register a dataset | Creates the dataset record and starts a sync. See "Register a dataset". |
 | register a task package | Stores the manifest. |
-| write the workflow | Stores the workflow, when the `Workflow` model accepts it. |
+| write the workflow | Stores the workflow as the user sends it. The server checks it at a run request. |
 | preview, selection counts | Requests the result from the engine, and changes nothing. See [run](run.md) and [selection](selection.md). |
 | scan | Gives the scan request an id, starts a probe of each scan that it names, and returns the scan results. See [scan](scan.md). |
 | start a run | Creates the run record and starts the loop. See "Start a run". |
@@ -66,14 +66,12 @@ each place has one runner. The server starts a system task through that runner, 
 | delete nodes | Starts the delete. See [delete](delete.md). |
 | sync | Starts the sync. See [sync](sync.md). |
 
-The last two requests start a system task outside a run. The server refuses each of them
-while a run record of the dataset is `active`. So no job writes while one of these
-system tasks reads or writes the dataset.
-
-A probe changes the dataset too. The server refuses a scan request while a run record
-of the dataset is `active`, or while a system task runs on the dataset. The server
-refuses these system tasks and a run request while a probe runs. The probe record says
-if a probe runs, see [records of a run](run-records.md).
+Four requests change a dataset: a run, a scan, a delete that a user starts and a sync.
+Only one of them works on a dataset at one time. The server refuses each of the four
+while a run record of the dataset is `active`, while a probe runs, or while a delete or
+a sync runs that a user started. How the server guards this rule is for the implementer
+of the server. The probe record says if a probe runs, see
+[records of a run](run-records.md).
 
 The server accepts a new workflow while a run is active. The workflow is only in the
 database, and the active run uses its own copy, see "Start a run".
@@ -111,16 +109,22 @@ A run request names the dataset.
 ```
 
 A run is always for the whole dataset. The workflow says which nodes a step works on,
-with its selections and its arms, see [workflow](workflow.md).
+with its selections, see [workflow](workflow.md).
 
-The server refuses a run request in four cases:
+The server refuses a run request in six cases:
 
-- a run record of the dataset is `active`,
-- a probe runs on the dataset,
+- another request changes the dataset, see "The requests",
+- the `Workflow` model does not accept the workflow,
 - a step names a task that no registered manifest has for the OME-Zarr version of the
   dataset,
+- an entry of `from` names an output that its task or its scan task does not declare,
+  see [selection](selection.md),
+- a parameter value of a step does not follow the JSON Schema of its task (T4),
 - a scan of the workflow has not probed since its id, its scan task, the version or
   its parameters changed, see [scan](scan.md).
+
+The engine checks a parameter value that is filled as a template for each job, see
+[task](task.md).
 
 A run starts no probe. So the user sends a scan request after each change of a scan,
 and then the run request.
@@ -147,8 +151,7 @@ When the server starts again, no loop holds the active run. The server ends that
 ## Witness
 
 The example of the run request is the witness. A test checks it against the
-`RunRequest` model. The mock has no server: the loop of the mock stores the records in
-memory.
+`RunRequest` model.
 
 ```
 uv run pytest tests/test_documents.py

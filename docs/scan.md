@@ -166,7 +166,7 @@ A scan request names the dataset and the scans that probe:
 
 The server refuses a scan request in four cases:
 
-- a run record of the dataset is `active`, or a system task runs on the dataset,
+- another request changes the dataset, see [server](server.md),
 - an id is not the id of a scan of the workflow,
 - a scan names a scan task that no registered manifest has for the OME-Zarr version of
   the dataset,
