@@ -97,7 +97,7 @@ EXPECTED = {
     "run-records.md": ["ProbeRecord"],
     "server.md": ["RunRequest"],
     "apply.md": ["ApplyInput", "ApplyResult", "Entry1x"],
-    "sync.md": ["SyncResult"],
+    "sync.md": ["SyncInput", "SyncResult"],
     "delete.md": ["DeleteInput", "DeleteResult", "StoredDelete"],
     "clear.md": ["Plan", "ClearInput", "LedgerLine", "ClearResult"],
     "ledger.md": ["LedgerLine"] * 5,
