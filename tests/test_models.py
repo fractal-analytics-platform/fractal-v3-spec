@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from fractal_spec.models.changeset.common import AddValue, JobMark, PrimaryHash, Provenance
 from fractal_spec.models.changeset.v0x import FractalBlock0x
 from fractal_spec.models.changeset.v1x import Changeset1x, CreatedNode1x
+from fractal_spec.models.ledger.common import JobLine, LedgerLine, NodeLine, StateLine
 from fractal_spec.models.node.db import NodeRecord
 from fractal_spec.models.node.v0x import Entry0x
 from fractal_spec.models.node.v1x import Entry1x, Node1x
@@ -434,3 +435,49 @@ def test_the_dataset_is_never_buried():
     NodeRecord(path="a/tables/t", type="table", name="t", buried=True, **made)
     with pytest.raises(ValidationError, match="never buried"):
         NodeRecord(path=".", type="collection", name="dataset", hash=HASH, buried=True)
+
+
+def test_a_ledger_line_is_a_job_a_node_or_a_state():
+    task = TaskRef(package="p", name="t", version="1")
+    primary = PrimaryHash(name="image", node=HASH)
+    job = {
+        "line": "job",
+        "hash": HASH,
+        "job_mark": {"run": str(uuid4()), "job": str(uuid4())},
+        "provenance": Provenance(scheme=1, task=task, parameters={}, primary=primary).model_dump(),
+        "nodes": [HASH],
+    }
+    node = {
+        "line": "node",
+        "hash": HASH,
+        "state": "data",
+        "job": HASH,
+        "output": "label",
+        "path": "plate/A1/0_nuclei.zarr",
+        "type": "multiscale",
+        "name": "0_nuclei",
+        "parent": {"path": "plate/A1"},
+    }
+    state = {"line": "state", "hash": HASH, "state": "gone"}
+    # The field ``line`` selects the model.
+    assert isinstance(LedgerLine.model_validate(job).root, JobLine)
+    assert isinstance(LedgerLine.model_validate(node).root, NodeLine)
+    assert isinstance(LedgerLine.model_validate(state).root, StateLine)
+    with pytest.raises(ValidationError):
+        LedgerLine.model_validate({**state, "line": "entry"})
+    # The provenance is in the job line only.
+    with pytest.raises(ValidationError):
+        LedgerLine.model_validate({**node, "provenance": job["provenance"]})
+    # An entry starts with a node line, so a node line is never gone.
+    NodeLine(**{**node, "state": "no_data"})
+    with pytest.raises(ValidationError, match="an entry starts with it"):
+        NodeLine(**{**node, "state": "gone"})
+    # An auxiliary node has a value, and always has the state data.
+    unit = {**node, "path": "plate/A1", "id": "unit/A1_0", "type": "auxiliary", "name": "A1_0"}
+    NodeLine(**unit, value={"raw": "/raw/A1_0.tif"})
+    with pytest.raises(ValidationError, match="has a value"):
+        NodeLine(**unit)
+    with pytest.raises(ValidationError, match="has a value"):
+        NodeLine(**node, value={"t": 0})
+    with pytest.raises(ValidationError, match="always has the state data"):
+        NodeLine(**{**unit, "state": "no_data"}, value={"raw": "/raw/A1_0.tif"})

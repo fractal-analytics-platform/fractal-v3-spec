@@ -18,6 +18,7 @@ from fractal_spec.models.changeset.v1x import (
     TaskOutput1x,
 )
 from fractal_spec.models.delete.common import DeleteResult
+from fractal_spec.models.ledger.common import LedgerLine
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
 from fractal_spec.models.node.v0x import DatasetDocument0x
 from fractal_spec.models.node.v1x import (
@@ -63,6 +64,7 @@ SCHEMAS = {
     "delete-result": DeleteResult,
     "graveyard": Graveyard,
     "bury-result": BuryResult,
+    "ledger-line": LedgerLine,
     "sync-result": SyncResult,
     "selection-counts": SelectionCounts,
     "run-request": RunRequest,
