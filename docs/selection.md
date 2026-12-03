@@ -2,7 +2,7 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/selection/common.py) | every version and the server | `Selection`, `DatasetSelection`, `FromSelection`, `RelatedSelection`, `Exists`, `NotExists`, `Equals`, `NotEquals`, `HasDerived`, `HasNoDerived`, `SiblingOf`, `DescendantOf`, `AncestorOf`, `DerivedFrom` | [`workflow`](../schemas/workflow.schema.json) |
+| [`common.py`](../src/fractal_spec/models/selection/common.py) | every version and the server | `Selection`, `FromSelection`, `RelatedSelection`, `StepEntry`, `DatasetEntry`, `AllOf`, `AnyOf`, `Not`, `Exists`, `Equals`, `HasDerived`, `SiblingOf`, `DescendantOf`, `AncestorOf`, `DerivedFrom` | [`workflow`](../schemas/workflow.schema.json) |
 | | | `SelectionCounts`, `NodeCounts` | [`selection-counts`](../schemas/selection-counts.schema.json) |
 
 The shapes are the same for every OME-Zarr version. A selection is a part of a step, so
@@ -33,109 +33,116 @@ argument, by name.
 The engine resolves a selection from the node records. The engine opens no file of the
 dataset, because the engine can be at another place than the dataset (principle 6).
 
-### The three forms
+### The two forms
 
-A selection has one of three forms. The field `type` names the form.
+A selection has one of two forms. The key `from` or the key `related` names the form.
 
-- **`dataset`**: the dataset itself. The dataset is one node, so a step with this
-  primary selection has one job. A converter has this primary selection.
-- **`from`**: the nodes that one or more steps created. The selection holds the ids of
-  the steps. A node belongs to a step when its provenance names the step. With several
-  steps, the selection selects the nodes of all of them.
+- **`from`**: the nodes that a list of entries gives, with a condition on them, `where`.
 - **`related`**: the nodes that a walk reaches from a node of the job. Only a secondary
   selection has this form.
 
-The example of the [workflow](workflow.md) chapter has these two steps:
+### The entries of `from`
+
+The field `from` is a list of entries. The selection takes the nodes of all the
+entries. An entry has one of three forms:
+
+| entry | gives |
+| --- | --- |
+| `{"step": "convert"}` | every node that the step created |
+| `{"step": "segment", "output": "label"}` | the nodes of one [output](output.md) of the task of the step |
+| `{"dataset": true}` | the dataset itself, which is one node |
+
+A node record holds the name of its output. The model refuses one entry twice in a
+selection. The server has the task definitions. When a user saves a workflow, the
+server refuses an entry whose output the task of the step does not declare.
+
+The step `convert` of the [workflow](workflow.md) chapter has the dataset as its
+primary selection, so it has one job. The step `segment` has this primary selection:
 
 ```json
 {
-  "id": "convert",
-  "name": "Convert the plate",
-  "task": {"package": "example-tasks", "name": "convert", "version": "1.0.0"},
-  "parameters": {"source": "/raw/screen"},
-  "primary": {"from": [{"dataset": true}]}
+  "from": [{"step": "convert"}],
+  "where": {"type": "equals", "attribute": "role", "value": "image"}
 }
 ```
 
-```json
-{
-  "id": "segment",
-  "name": "Segment the nuclei",
-  "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
-  "parameters": {"label_name": "nuclei"},
-  "primary": {
-    "from": [{"step": "convert"}],
-    "where": [{"type": "equals", "attribute": "role", "value": "image"}]
-  }
-}
-```
+The same list `from` is in three places: in a selection, in a filter of a `related`
+selection and in the predicate `has_derived`. Only a selection takes the entry of the
+dataset.
+
+### The condition
+
+The step `convert` created the plate, the wells and the images. The `where` of a
+selection is a condition that says which of these nodes the selection selects. The
+example above selects only the images.
+
+A condition is a tree. A part of the tree has one of four forms:
+
+| form | holds when |
+| --- | --- |
+| `{"all": [...]}` | every condition of the list holds |
+| `{"any": [...]}` | at least one condition of the list holds |
+| `{"not": {...}}` | the condition inside does not hold |
+| a predicate | see below |
+
+A `where` can also be a list of conditions. Then every condition of the list must
+hold, as for `all`. A selection with no `where` selects every node that its entries
+give.
 
 ### The predicates
 
-The step `convert` created the plate, the well and the image. A `from` selection has a
-list of predicates, `where`, that says which of these nodes it selects. Every predicate
-must hold for a node. The second example above selects only the images.
-
-A selection can have any number of predicates, also several on one attribute. A predicate
-reads one attribute of the node record. A predicate has one of four forms:
+A predicate has one of three forms. The field `type` names the form.
 
 | form | holds when |
 | --- | --- |
 | `exists` | the attribute is present |
-| `not_exists` | the attribute is absent |
-| `equals` | the attribute has the value |
-| `not_equals` | the attribute has another value, or is absent |
+| `equals` | the attribute has the value, or one of the values of a list |
+| `has_derived` | a job created, from the node, a node that `from` gives and for which `where` holds |
 
-A predicate can read four attributes:
+The predicates `exists` and `equals` read one attribute of the node record:
 
-- `type`, `name` and `role`. The predicate reads them on the node itself.
+- `type`, `name`, `role` and `path`. The predicate reads them on the node itself.
 - `values.<key>`, a free value of the Fractal trait. The predicate reads it on the node,
-  or on the nearest ancestor that has the key.
+  or on the nearest ancestor that has the key. So a predicate on an image can read a
+  value of its well.
 
-So a predicate on an image can read a value of its well. This selection selects the
-images of row B:
+When the `value` of `equals` is a list, the predicate holds for each value of the list.
+So `equals` cannot compare a free value that is itself a list. The two predicates read
+nothing along the provenance: a label does not get a value of the image that it was
+created from.
 
-```json
-{
-  "from": [{"step": "convert"}],
-  "where": [
-    {"type": "equals", "attribute": "role", "value": "image"},
-    {"type": "equals", "attribute": "values.row", "value": "B"}
-  ]
-}
-```
+The predicate `has_derived` reads the nodes that a job created from the node. A job
+created a node from another node when the provenance has the other node as an input,
+primary or secondary. A task states a verdict about a node only with a new node, for
+example a table with the free value `qc` (TD2). A later step takes or leaves the node
+by that verdict. The `where` of `has_derived` is a condition with `exists` and `equals`
+only.
 
-These four forms read nothing along the provenance. A label does not get a value of the
-image that it was created from. A filter of the path of a `related` selection has
-predicates too.
-
-Two more forms read the nodes that a job created from the node. A task states a verdict
-about a node only with a new node, for example a table with the free value `qc` (TD2).
-A later step takes or leaves the node by that verdict.
-
-| form | holds when |
-| --- | --- |
-| `has_derived` | a named step created, from the node, a node for which every predicate holds |
-| `has_no_derived` | no named step created such a node from the node |
-
-A job created a node from another node when the provenance has the other node as an
-input, primary or secondary. The two forms hold `steps` and `where`, and their `where`
-has only the four forms above. This selection selects the images that the step `check`
-passed:
+This selection selects the images of the rows B and C, and one more image by its path.
+It leaves the images that the step `check` did not pass:
 
 ```json
 {
   "from": [{"step": "convert"}],
-  "where": [
-    {"type": "equals", "attribute": "role", "value": "image"},
-    {
-      "type": "has_derived",
-      "from": [{"step": "check"}],
-      "where": [{"type": "equals", "attribute": "values.qc", "value": "passed"}]
-    }
-  ]
+  "where": {
+    "all": [
+      {"type": "equals", "attribute": "role", "value": "image"},
+      {"any": [
+        {"type": "equals", "attribute": "values.row", "value": ["B", "C"]},
+        {"type": "equals", "attribute": "path", "value": "plate/D4/0.zarr"}
+      ]},
+      {"not": {
+        "type": "has_derived",
+        "from": [{"step": "check", "output": "verdict"}],
+        "where": {"type": "equals", "attribute": "values.qc", "value": "failed"}
+      }}
+    ]
+  }
 }
 ```
+
+A node argument of a task definition also has a `where`, with `exists` and `equals`
+only. See [task](task.md).
 
 ### The related selection
 
@@ -145,13 +152,13 @@ selection cannot select this node, because a `from` selection does not read the 
 node of the job. A `related` selection can, because a `related` selection is a walk
 from a node of the job.
 
-A `related` selection has an anchor and a path.
+A `related` selection has a list of filters, `related`, and can have an anchor.
 
 - The anchor is where the walk starts. With no anchor, the walk starts at the primary
   node of the job. An anchor can also be the name of another secondary node argument of
   the step. Then the engine resolves that argument first, and the walk starts at its
   node.
-- The path is a list of filters. Each filter maps a set of nodes to a set of nodes.
+- Each filter maps a set of nodes to a set of nodes.
 
 | filter | returns |
 | --- | --- |
@@ -160,29 +167,25 @@ A `related` selection has an anchor and a path.
 | `ancestor_of` | every node above the node, at every level |
 | `derived_from` | the nodes whose provenance has the node as an input, primary or secondary |
 
-Each filter has `steps` and can have `where`. The two fields limit the set that the
-filter returns: a node stays when one of the named steps created it and every predicate holds.
+Each filter has `from` and can have `where`. The two fields limit the set that the
+filter returns: a node stays when an entry of `from` gives it and the condition holds.
 The next filter starts from the nodes that stay. The selection selects the nodes that
-stay after the last filter. Every filter of a path names its steps, so a step of the
-workflow depends only on steps that its selections name.
+stay after the last filter. Every filter names its steps, so a step of the workflow
+depends only on steps that its selections name.
 
-This selection selects the label `nuclei` that the step `segment` created from the image
-of the job. The selection is the same in 0.5 and in 1.x, because `derived_from` does
-not read the tree:
+This selection selects the label that the step `segment` created from the image of the
+job. The selection is the same in 0.5 and in 1.x, because `derived_from` does not read
+the tree:
 
 ```json
 {
   "related": [
-    {
-      "type": "derived_from",
-      "from": [{"step": "segment"}],
-      "where": [{"type": "equals", "attribute": "name", "value": "nuclei"}]
-    }
+    {"type": "derived_from", "from": [{"step": "segment", "output": "label"}]}
   ]
 }
 ```
 
-A filter in the middle of a path says which node the walk goes through. This selection
+A filter in the middle of a walk says which node the walk goes through. This selection
 selects the table that the step `measure` created from the image with acquisition 0 in
 the well of the job:
 
@@ -191,11 +194,8 @@ the well of the job:
   "related": [
     {
       "type": "sibling_of",
-      "from": [{"step": "convert"}],
-      "where": [
-        {"type": "equals", "attribute": "role", "value": "image"},
-        {"type": "equals", "attribute": "values.acquisition", "value": 0}
-      ]
+      "from": [{"step": "convert", "output": "image"}],
+      "where": {"type": "equals", "attribute": "values.acquisition", "value": 0}
     },
     {"type": "derived_from", "from": [{"step": "measure"}]}
   ]
@@ -226,11 +226,33 @@ step. A blocked candidate is not an error of the run, and does not make the run 
 see [run](run.md). A step can have thousands of jobs, and one node that is absent must
 not stop the other jobs.
 
+### The three answers
+
+A selection gives one of three answers for a node: yes, no, or not final. A final
+answer is a yes or a no that no later apply can change. A job that is not applied can
+still create nodes and set free values. So an answer is not final in three cases, while
+such a job is not applied:
+
+- An entry gives the nodes of a maybe output. The task gives the number of the nodes,
+  and each name and each path, when it runs.
+- An entry gives the nodes of a step whose task has `"other_outputs": true`. No output
+  declares these nodes.
+- A predicate reads a free value. A task sets the free values of a new node when it
+  runs.
+
+An exact output is one node, and the task definition states its type, its role, its
+name and its path. The [predictor](output.md) gives them before the job runs. So a
+condition that reads only these four attributes can have a final answer for the node of
+an exact output before its job runs.
+
+The engine creates a job only when every answer of its selections is final. See
+[run](run.md).
+
 ### The order of the steps
 
-A selection names only earlier steps of the workflow: in a `from` selection, in the
-path of a `related` selection, and in a predicate on the derived nodes. The condition
-of an arm follows the same rule. The workflow model refuses three ids:
+A selection names only earlier steps of the workflow: in the entries of a `from`
+selection, of a filter and of a `has_derived`. The condition of an arm follows the same
+rule. The workflow model refuses three ids:
 
 - an id that no step has,
 - the id of the step itself,
@@ -248,42 +270,31 @@ they are now. The selection counts change nothing.
   the number of nodes that the `exclude` of the step takes out.
 - For each secondary selection, the selection counts hold three numbers: the
   candidates that get no node, one node, and two or more nodes.
-- A `related` selection has these three numbers after each filter of its path.
+- A `related` selection has these three numbers after each filter of its walk.
+- The field `final` is true when every answer of the selections of the step is final.
+  When it is false, a later apply can change a count.
 
 ```json
 {
   "step": "measure",
   "primary": 3,
-  "final": true,
+  "final": false,
   "secondary": {"label": [{"none": 2, "one": 1, "many": 0}]}
 }
 ```
 
-With the numbers after each filter, the user sees which filter of a path returns too
+With the numbers after each filter, the user sees which filter of a walk returns too
 many nodes, or none. A node argument that takes one node needs one node for every
-primary node. The selection counts are
-zero for a step that selects from a step with no node yet. The preview holds the number
-of jobs of each step, see [run](run.md).
+primary node. The selection counts are zero for a step that selects from a step with no
+node. The preview holds the number of jobs of each step, see [run](run.md).
 
 ## Witness
 
-[`mock/witnesses/selection_05.py`](../mock/witnesses/selection_05.py) and
-[`mock/witnesses/selection_1x.py`](../mock/witnesses/selection_1x.py), one script for
-each OME-Zarr version. One step, with the same selections in both versions, finds its
-nodes from the node records, with a `from` selection and five `related` selections: the
-images of row A, the label that was created from each image, the well above it, and the
-list of the labels under that well. An optional node argument gets no node. The second
-image and the third image have no label, so they are blocked candidates, and the job of
-the first image is created. A selection that selects a plate for an image refuses the
-job of the plate, and the job of the image is created.
-
-The examples of this chapter are witnesses too. A test checks them against the `Step`
+The examples of this chapter are the witness. A test checks them against the `Step`
 model, the `FromSelection` model, the `RelatedSelection` model and the
-`SelectionCounts` model. The mock shows no predicate on the derived nodes and no
-selection counts.
+`SelectionCounts` model. Other tests check the tree of a condition, the entries of
+`from` and the order of the steps.
 
 ```
-uv run python -m mock.witnesses.selection_05
-uv run python -m mock.witnesses.selection_1x
-uv run pytest tests/test_documents.py
+uv run pytest tests/test_documents.py tests/test_models.py
 ```
