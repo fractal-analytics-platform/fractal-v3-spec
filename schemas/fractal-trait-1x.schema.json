@@ -15,7 +15,7 @@
         }
       ],
       "default": null,
-      "description": "What the node is to Fractal. In 0.x the role is one of a closed list. In 1.x the role is free.",
+      "description": "What the node is for the framework. In 0.5 the role is one of a closed list. In 1.x the role is free.",
       "title": "Role"
     },
     "values": {

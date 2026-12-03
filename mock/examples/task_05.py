@@ -1,24 +1,26 @@
-"""The witness of the task chapter, for OME-Zarr 1.x.
+"""The example script of the task chapter, for OME-Zarr 0.5.
 
-The ``describe`` task runs on the dataset of the node witness. One job gives
-the optional node argument a node. One job does not, and sets a parameter. The
-harness runs the task as a command. Three more jobs are refused, because the
-task definition does not allow them. See ``docs/task.md``.
+The ``describe`` task runs on the dataset of the node example. One job has a node for
+the optional secondary node argument. One job does not, and sets a parameter. The
+harness runs the task as a command-line program. The task creates no node and has no
+exact output, so each job result is valid and holds no changeset. Three more jobs are
+refused before they run, because the task definition does not allow them. See ``docs/task.md``.
 
-    uv run python -m mock.witnesses.task_1x
+    uv run python -m mock.examples.task_05
 """
 
 import json
 import shutil
 from pathlib import Path
+from uuid import uuid4
 
 from fractal_spec.models.task.common import Job, TaskRef
-from mock.framework.harness_1x import run_job
+from mock.examples.node_05 import build
+from mock.framework.harness_05 import run_job
 from mock.framework.job import InvalidJob, make_job
-from mock.tasks.describe_1x import DEFINITION
-from mock.witnesses.node_1x import build
+from mock.tasks.describe_05 import DEFINITION
 
-OUT = Path(__file__).parent / "out" / "task_1x"
+OUT = Path(__file__).parent / "out" / "task_05"
 
 
 def run(root: str) -> tuple[list[tuple[Job, dict, str]], list[str]]:
@@ -32,33 +34,39 @@ def run(root: str) -> tuple[list[tuple[Job, dict, str]], list[str]]:
     image = next(record for record in records if record.fractal.role == "image")
     well = next(record for record in records if record.fractal.role == "well")
     task = TaskRef(package="example-tasks", name="describe", version="1.0.0")
+    run_id = uuid4()
 
-    # 2. Two jobs. The first gives a node to the optional node argument. The
+    # 2. Two jobs, for two steps with the same task. The first has a node for the optional secondary node
+    #    argument. The
     #    second does not, and sets a parameter.
     jobs = [
-        make_job(DEFINITION, task, "j1", dataset, {"image": image, "well": well}),
-        make_job(DEFINITION, task, "j2", dataset, {"image": image}, {"word": "picture"}),
+        make_job(DEFINITION, task, run_id, "describe", dataset, {"image": image, "well": well}),
+        make_job(
+            DEFINITION, task, run_id, "describe-2", dataset, {"image": image}, {"word": "picture"}
+        ),
     ]
 
     # 3. The harness runs each job. It leaves the task input and the log in the
-    #    folder of the job.
+    #    folder of the job. The task returns no changeset, and the job result
+    #    holds none.
     done = []
-    for job in jobs:
-        run_job(job, work=f"{root}/work")
+    for name, job in zip(["j1", "j2"], jobs, strict=True):
+        job_result = run_job(job, f"{root}/work")
         task_input = json.loads(Path(f"{root}/work/jobs/{job.job}/input.json").read_text())
         printed = Path(f"{root}/work/jobs/{job.job}/log.txt").read_text().strip()
-        print(f"{job.job}: {job.command} <task input> <task output>")
+        print(f"{name}: {job.command} <task input> <task output>")
         print(f"  task input: {json.dumps(task_input)}")
         print(f"  the task printed: {printed}")
+        print(f"  changesets in the job result: {len(job_result.changesets)}")
         done.append((job, task_input, printed))
 
-    # 4. Three jobs that the task definition does not allow: no node for a
-    #    required node argument, a node of the wrong type, and a name that is
+    # 4. Three jobs that the task definition does not allow: no node for the
+    #    primary node argument, a node of the wrong type, and a name that is
     #    not a node argument.
     reasons = []
     for nodes in [{"well": well}, {"image": well}, {"image": image, "plate": well}]:
         try:
-            make_job(DEFINITION, task, "j3", dataset, nodes)
+            make_job(DEFINITION, task, run_id, "describe", dataset, nodes)
         except InvalidJob as error:
             print(f"refused: {error}")
             reasons.append(str(error))

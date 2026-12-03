@@ -13,7 +13,7 @@
   `docs/glossary.md`.
 - Bring in a chapter, a decision or a story with the `admit` skill, one item at a time.
   Never copy in bulk from an earlier repository.
-- `docs/overview.md` names every part and every document. Update it when a part or a
+- `docs/README.md` names every part and every document. Update it when a part or a
   document changes.
 - The mock does not shape the specification. Do not write a helper, a class or a folder
   of the mock into a document as if it were a part of Fractal. A short Python snippet is
@@ -21,11 +21,16 @@
 
 ## The size of the text
 
-The user must be able to read every change. Keep the text small.
+The user must be able to read every change. Write dry and short text.
 
-- A chapter has at most about 1,500 words. The overview has at most about 1,800 words.
+- A chapter has about 1,500 words and the overview has about 1,800 words. The two
+  numbers are a guide and not a limit. Do not drop a rule to stay under a number, and do
+  not make a sentence ambiguous.
 - A chapter has no Rejected section and no Open section. Do not write a list of rejected
   alternatives or a list of open questions in a document.
+- The overview has one section for the design goals outside the specification. An entry
+  names a part that the developers want, in at most four sentences. It holds no shape
+  and no open question. Add an entry only when the user decides it.
 - A change adds text only for what the user decided. A short answer of the user does not
   become a new section.
 - Show the user the diff or the changed text of a change, not only a summary.

@@ -6,7 +6,11 @@ requires-python = ">=3.12"
 dependencies = ["pydantic>=2.7"]
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff"]
+dev = [
+    "jsonschema>=4.26.0",
+    "pytest>=8",
+    "ruff",
+]
 
 [build-system]
 requires = ["hatchling"]

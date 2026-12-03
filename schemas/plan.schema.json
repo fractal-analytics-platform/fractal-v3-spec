@@ -1,0 +1,387 @@
+{
+  "$defs": {
+    "Job": {
+      "additionalProperties": false,
+      "description": "A job: one execution of a task on the nodes that the job names.",
+      "properties": {
+        "run": {
+          "description": "The id of the run of the job. The engine receives it. For a probe, it is the id of the scan request that started the probe.",
+          "format": "uuid",
+          "title": "Run",
+          "type": "string"
+        },
+        "job": {
+          "description": "The id of the job. The engine creates it when it creates the job. For a probe, the server creates it when it accepts the scan request.",
+          "format": "uuid",
+          "title": "Job",
+          "type": "string"
+        },
+        "hash": {
+          "description": "The hash of the job: the hash of the provenance that its nodes get.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Hash",
+          "type": "string"
+        },
+        "ome_zarr_version": {
+          "description": "The OME-Zarr version of the dataset. The task does not receive it.",
+          "enum": [
+            "0.5",
+            "1.0"
+          ],
+          "title": "Ome Zarr Version",
+          "type": "string"
+        },
+        "dataset_folder": {
+          "description": "The folder of the dataset. Each node reference is relative to it.",
+          "title": "Dataset Folder",
+          "type": "string"
+        },
+        "task": {
+          "$ref": "#/$defs/TaskRef",
+          "description": "The task that the job runs. For a probe, the scan task."
+        },
+        "command": {
+          "description": "The command that runs the task, from the definition of the task.",
+          "title": "Command",
+          "type": "string"
+        },
+        "exact": {
+          "default": [],
+          "description": "The names of the exact outputs of the task. The harness writes no path key for a node of one of them.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Exact",
+          "type": "array"
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The values of the parameters of the task.",
+          "title": "Parameters",
+          "type": "object"
+        },
+        "step": {
+          "description": "The id of the step that the job is for.",
+          "title": "Step",
+          "type": "string"
+        },
+        "primary": {
+          "$ref": "#/$defs/PrimaryNode",
+          "description": "The node of the primary node argument."
+        },
+        "secondary": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/JobNode"
+              },
+              {
+                "items": {
+                  "$ref": "#/$defs/JobNode"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "The node of each secondary node argument, by name. An optional node argument without a node is empty. A node argument that takes many nodes has a list, in the order of the paths and then of the ids.",
+          "title": "Secondary",
+          "type": "object"
+        }
+      },
+      "required": [
+        "run",
+        "job",
+        "hash",
+        "ome_zarr_version",
+        "dataset_folder",
+        "task",
+        "command",
+        "parameters",
+        "step",
+        "primary"
+      ],
+      "title": "Job",
+      "type": "object"
+    },
+    "JobNode": {
+      "additionalProperties": false,
+      "description": "One node of a job: its node reference, with what the harness needs of its node record.",
+      "properties": {
+        "path": {
+          "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
+          "title": "Path",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about. For an auxiliary node, ``path`` is the folder of its parent and the id is ``<output>/<key>``. In 0.5 only an auxiliary node has an id.",
+          "title": "Id"
+        },
+        "hash": {
+          "description": "The hash of the node. The harness writes it in the provenance.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Hash",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The value of an auxiliary node. It is empty for every other node.",
+          "title": "Value"
+        }
+      },
+      "required": [
+        "path",
+        "hash"
+      ],
+      "title": "JobNode",
+      "type": "object"
+    },
+    "JobNotMade": {
+      "additionalProperties": false,
+      "description": "A candidate that has no job, with the reason: an input is absent, or the engine refuses the job.",
+      "properties": {
+        "step": {
+          "description": "The id of the step of the candidate.",
+          "title": "Step",
+          "type": "string"
+        },
+        "primary": {
+          "$ref": "#/$defs/NodeRef",
+          "description": "The candidate: the primary node that has no job."
+        },
+        "text": {
+          "description": "Why the candidate has no job, as a text for a user. For a blocked candidate, the text names the node argument that got no node.",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "step",
+        "primary",
+        "text"
+      ],
+      "title": "JobNotMade",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "NodeRef": {
+      "additionalProperties": false,
+      "description": "A node reference: where a node is.",
+      "properties": {
+        "path": {
+          "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
+          "title": "Path",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about. For an auxiliary node, ``path`` is the folder of its parent and the id is ``<output>/<key>``. In 0.5 only an auxiliary node has an id.",
+          "title": "Id"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "NodeRef",
+      "type": "object"
+    },
+    "PrimaryNode": {
+      "additionalProperties": false,
+      "description": "The node of the primary node argument, in a job.",
+      "properties": {
+        "name": {
+          "description": "The name of the primary node argument.",
+          "title": "Name",
+          "type": "string"
+        },
+        "node": {
+          "$ref": "#/$defs/JobNode",
+          "description": "The node."
+        }
+      },
+      "required": [
+        "name",
+        "node"
+      ],
+      "title": "PrimaryNode",
+      "type": "object"
+    },
+    "StepState": {
+      "additionalProperties": false,
+      "description": "The state of one step, as numbers, from the workflow and the records as they are now. A plan and a preview hold one for each step.",
+      "properties": {
+        "step": {
+          "description": "The id of the step.",
+          "title": "Step",
+          "type": "string"
+        },
+        "jobs": {
+          "description": "The jobs of the step that are ready now.",
+          "minimum": 0,
+          "title": "Jobs",
+          "type": "integer"
+        },
+        "exist": {
+          "description": "The jobs that the engine does not create, because an applied job with the same hash exists.",
+          "minimum": 0,
+          "title": "Exist",
+          "type": "integer"
+        },
+        "waiting": {
+          "description": "The candidates that have no job, because an answer of a selection is not final, or because a node of the job has no data.",
+          "minimum": 0,
+          "title": "Waiting",
+          "type": "integer"
+        },
+        "blocked": {
+          "description": "The blocked candidates.",
+          "minimum": 0,
+          "title": "Blocked",
+          "type": "integer"
+        },
+        "refused": {
+          "description": "The refused candidates.",
+          "minimum": 0,
+          "title": "Refused",
+          "type": "integer"
+        },
+        "closed": {
+          "description": "True when the step is closed: no later apply can add a job to the step.",
+          "title": "Closed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "step",
+        "jobs",
+        "exist",
+        "waiting",
+        "blocked",
+        "refused",
+        "closed"
+      ],
+      "title": "StepState",
+      "type": "object"
+    },
+    "TaskRef": {
+      "additionalProperties": false,
+      "description": "A task at one version of its task package.",
+      "properties": {
+        "package": {
+          "description": "The name of the task package.",
+          "title": "Package",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the task.",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the task package.",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "package",
+        "name",
+        "version"
+      ],
+      "title": "TaskRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A plan: what the engine returns for one round, from the workflow and the records as they are now. It holds the work of every step that is ready.",
+  "properties": {
+    "deletes": {
+      "default": [],
+      "description": "The nodes to delete, before the jobs of the plan.",
+      "items": {
+        "$ref": "#/$defs/NodeRef"
+      },
+      "title": "Deletes",
+      "type": "array"
+    },
+    "clears": {
+      "default": [],
+      "description": "The nodes of a temporary step whose data the clear removes, before the jobs of the plan.",
+      "items": {
+        "$ref": "#/$defs/NodeRef"
+      },
+      "title": "Clears",
+      "type": "array"
+    },
+    "jobs": {
+      "default": [],
+      "description": "The jobs to run. Each node of a job exists and has its data, and each answer of the selections of the job is final.",
+      "items": {
+        "$ref": "#/$defs/Job"
+      },
+      "title": "Jobs",
+      "type": "array"
+    },
+    "blocked": {
+      "default": [],
+      "description": "The blocked candidates: a required node argument gets no node.",
+      "items": {
+        "$ref": "#/$defs/JobNotMade"
+      },
+      "title": "Blocked",
+      "type": "array"
+    },
+    "refused": {
+      "default": [],
+      "description": "The refused candidates: the engine refuses the job.",
+      "items": {
+        "$ref": "#/$defs/JobNotMade"
+      },
+      "title": "Refused",
+      "type": "array"
+    },
+    "steps": {
+      "default": [],
+      "description": "The state of each step of the workflow, in the order of the workflow.",
+      "items": {
+        "$ref": "#/$defs/StepState"
+      },
+      "title": "Steps",
+      "type": "array"
+    }
+  },
+  "title": "Plan",
+  "type": "object"
+}

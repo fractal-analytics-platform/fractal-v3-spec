@@ -1,0 +1,49 @@
+{
+  "additionalProperties": false,
+  "description": "A job update: what the runner returns when the state of a job changes.",
+  "properties": {
+    "job": {
+      "description": "The id of the job.",
+      "format": "uuid",
+      "title": "Job",
+      "type": "string"
+    },
+    "state": {
+      "description": "The new state of the job.",
+      "enum": [
+        "submitted",
+        "running",
+        "done",
+        "failed"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "time": {
+      "description": "The time of the change.",
+      "format": "date-time",
+      "title": "Time",
+      "type": "string"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The error text of a failed job.",
+      "title": "Error"
+    }
+  },
+  "required": [
+    "job",
+    "state",
+    "time"
+  ],
+  "title": "JobUpdate",
+  "type": "object"
+}

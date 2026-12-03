@@ -1,23 +1,24 @@
-"""The witness of the changeset chapter, for OME-Zarr 1.x.
+"""The example script of the changeset chapter, for OME-Zarr 1.x.
 
-The ``segment`` task makes a label of the image, on the dataset of the node
-witness. The label goes inside the well. The script shows the changeset that
+The ``segment`` task creates a label of the image, on the dataset of the node
+example. The label goes inside the well. The script shows the changeset that
 the task returns and what the harness writes on the new node. Nothing lists
-the label yet: see the apply witness. See ``docs/changeset.md``.
+the label yet: see the apply example. See ``docs/changeset.md``.
 
-    uv run python -m mock.witnesses.changeset_1x
+    uv run python -m mock.examples.changeset_1x
 """
 
 import json
 import shutil
 from pathlib import Path
+from uuid import uuid4
 
 from fractal_spec.models.changeset.v1x import JobResult1x
 from fractal_spec.models.task.common import TaskRef
+from mock.examples.node_1x import build
 from mock.framework.harness_1x import run_job
 from mock.framework.job import make_job
 from mock.tasks.segment_1x import DEFINITION
-from mock.witnesses.node_1x import build
 
 OUT = Path(__file__).parent / "out" / "changeset_1x"
 
@@ -32,11 +33,21 @@ def run(root: str) -> JobResult1x:
     image = next(record for record in records if record.fractal.role == "image")
     well = next(record for record in records if record.fractal.role == "well")
     task = TaskRef(package="example-tasks", name="segment", version="1.0.0")
-    job = make_job(DEFINITION, task, "j1", dataset, {"image": image, "container": well})
+    run_id = uuid4()
+    job = make_job(
+        DEFINITION,
+        task,
+        run_id,
+        "segment",
+        dataset,
+        {"image": image, "container": well},
+        {"label_name": "nuclei"},
+    )
 
     # 2. The harness runs the job. The task writes the label and returns one
-    #    changeset. The harness writes two traits on the label.
-    job_result = run_job(job, work=f"{root}/work")
+    #    changeset. The harness writes three traits on the label. The provenance trait
+    #    holds its hash.
+    job_result = run_job(job, f"{root}/work")
     changeset = job_result.changesets[0]
     print("the changeset:")
     print(changeset.model_dump_json(indent=2, exclude_defaults=True))
@@ -47,7 +58,7 @@ def run(root: str) -> JobResult1x:
     for trait in document["attributes"]["ome"]["traits"]:
         if trait["type"].startswith("https://fractal.example.org/v3/"):
             print(json.dumps(trait, indent=2))
-    print(f"the job result is in work/results/{job.job}.json")
+    print(f"the job result is in work/results/{job.run}/{job.job}.json")
 
     return job_result
 

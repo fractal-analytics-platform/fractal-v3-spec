@@ -1,0 +1,113 @@
+{
+  "$defs": {
+    "JsonValue": {},
+    "TaskRef": {
+      "additionalProperties": false,
+      "description": "A task at one version of its task package.",
+      "properties": {
+        "package": {
+          "description": "The name of the task package.",
+          "title": "Package",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the task.",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the task package.",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "package",
+        "name",
+        "version"
+      ],
+      "title": "TaskRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The job of a probe: one execution of a scan task for a scan. It names no step and no node.",
+  "properties": {
+    "run": {
+      "description": "The id of the run of the job. The engine receives it. For a probe, it is the id of the scan request that started the probe.",
+      "format": "uuid",
+      "title": "Run",
+      "type": "string"
+    },
+    "job": {
+      "description": "The id of the job. The engine creates it when it creates the job. For a probe, the server creates it when it accepts the scan request.",
+      "format": "uuid",
+      "title": "Job",
+      "type": "string"
+    },
+    "hash": {
+      "description": "The hash of the job: the hash of the provenance that its nodes get.",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Hash",
+      "type": "string"
+    },
+    "ome_zarr_version": {
+      "description": "The OME-Zarr version of the dataset. The task does not receive it.",
+      "enum": [
+        "0.5",
+        "1.0"
+      ],
+      "title": "Ome Zarr Version",
+      "type": "string"
+    },
+    "dataset_folder": {
+      "description": "The folder of the dataset. Each node reference is relative to it.",
+      "title": "Dataset Folder",
+      "type": "string"
+    },
+    "task": {
+      "$ref": "#/$defs/TaskRef",
+      "description": "The task that the job runs. For a probe, the scan task."
+    },
+    "command": {
+      "description": "The command that runs the task, from the definition of the task.",
+      "title": "Command",
+      "type": "string"
+    },
+    "exact": {
+      "default": [],
+      "description": "The names of the exact outputs of the task. The harness writes no path key for a node of one of them.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Exact",
+      "type": "array"
+    },
+    "parameters": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "description": "The values of the parameters of the task.",
+      "title": "Parameters",
+      "type": "object"
+    },
+    "scan": {
+      "description": "The id of the scan that the job is for.",
+      "title": "Scan",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run",
+    "job",
+    "hash",
+    "ome_zarr_version",
+    "dataset_folder",
+    "task",
+    "command",
+    "parameters",
+    "scan"
+  ],
+  "title": "ProbeJob",
+  "type": "object"
+}

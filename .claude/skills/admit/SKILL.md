@@ -27,7 +27,7 @@ exist because another chapter needs it.
 1. Take one item. Read the item in its source.
 2. Read the item again against the new requirement. Tell the user what you propose, what
    changes from the source, and which chapter the item touches. Say which principles
-   of `docs/overview.md` the item touches. If the item collides with a principle, say so
+   of `docs/README.md` the item touches. If the item collides with a principle, say so
    and ask the user: do we keep the principle, or do we change it? The user can change
    the proposal or reject the item.
 3. Wait for the user to agree.
@@ -44,7 +44,7 @@ exist because another chapter needs it.
    run, and follow the rules for the mock in `CLAUDE.md`.
 8. Run `uv run pytest` and `uv run ruff check`. Review the changed text with
    `/spec-style`.
-9. Update `docs/overview.md` if a part, a document or a principle changed.
+9. Update `docs/README.md` if a part, a document or a principle changed.
    Update the checklists in `README.md`. Commit only when the user approves.
 
 ## A new chapter
@@ -53,9 +53,9 @@ A chapter is two things that bind, and one that does not:
 
 - the models, in `src/fractal_spec/models/<chapter>/`, registered in `generate.py`,
 - one document, `docs/<chapter>.md`, with the sections Purpose, Mechanism and
-  Witness,
-- a witness: example documents, or a small script in `mock/witnesses/`. The witness shows
-  the chapter. It does not bind, and it does not need to show every rule.
+  Examples,
+- the examples: example documents, or a small script in `mock/examples/`. The examples
+  show the chapter. They do not bind, and they do not need to show every rule.
 
 The folder of the models has one module for each place where a shape exists. Create only
 the modules that the chapter needs:
@@ -70,7 +70,7 @@ each version.
 
 The Mechanism section states each rule with its reason. Do not order the rules by the
 date of the decision. Do not write a Rejected section or an Open section. Follow the size
-rules of `CLAUDE.md`: at most about 1,500 words for a chapter.
+rules of `CLAUDE.md`: about 1,500 words for a chapter, as a guide and not as a limit.
 
 The mock does not shape the document. Do not describe a helper, a class or a folder of
 the mock as if it were a part of Fractal. A short Python snippet is welcome when it shows
@@ -79,4 +79,4 @@ a shape or a signature clearly.
 The document starts with a table of these modules. The document does not repeat the
 fields of a model. Use `docs/node.md` as the example.
 
-Add the chapter to the tables of `docs/overview.md`.
+Add the chapter to the tables of `docs/README.md`.

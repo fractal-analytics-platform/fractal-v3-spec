@@ -1,0 +1,23 @@
+{
+  "additionalProperties": false,
+  "description": "What the predictor returns when it cannot predict the job.",
+  "properties": {
+    "type": {
+      "const": "refusal",
+      "description": "The kind of the answer of the predictor.",
+      "title": "Type",
+      "type": "string"
+    },
+    "text": {
+      "description": "Why the predictor refuses, as a text for a user.",
+      "title": "Text",
+      "type": "string"
+    }
+  },
+  "required": [
+    "type",
+    "text"
+  ],
+  "title": "PredictRefusal",
+  "type": "object"
+}

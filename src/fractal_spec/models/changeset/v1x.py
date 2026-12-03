@@ -5,16 +5,20 @@ the same way. The provenance trait is what the harness writes on a new 1.x
 node, beside the Fractal trait.
 """
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from fractal_spec.models.base import Model
-from fractal_spec.models.changeset.common import Provenance
-from fractal_spec.models.node.common import FractalTrait, NodeRef, NodeType
+from pydantic import Field
+
+from fractal_spec.models.base import Model, OutputName
+from fractal_spec.models.changeset.common import AddValue, JobMark, Provenance
+from fractal_spec.models.node.common import FractalTrait, NodeHashBase, NodeRef, NodeType
 from fractal_spec.models.node.v1x import FRACTAL_EXTENSION
-from fractal_spec.models.task.common import Job
 
 FRACTAL_PROVENANCE = FRACTAL_EXTENSION + "provenance"
 """The type of the provenance trait on a 1.x node."""
+
+FRACTAL_JOB_MARK = FRACTAL_EXTENSION + "job-mark"
+"""The type of the job mark trait on a 1.x node."""
 
 
 class CreatedNode1x(Model):
@@ -27,27 +31,37 @@ class CreatedNode1x(Model):
     id: str
     """The id of the node. The task creates the id."""
 
-    name: str | None = None
-    """The name of the node."""
+    name: str
+    """The name of the node. The task writes the same name in the document of the
+    node."""
 
     path: str
     """The folder where the task wrote the node, relative to the dataset."""
 
     fractal: FractalTrait = FractalTrait()
-    """The Fractal trait that the task gives to the node."""
+    """The Fractal trait that the task provides for the node."""
 
 
-class Changeset1x(Model):
-    """A 1.x changeset: the task made one node of any type."""
+class AddNode1x(Model):
+    """A 1.x changeset: the task created one node of any type."""
 
     type: Literal["add_node"]
-    """The one type of 1.x changeset."""
+    """The type of the changeset of a node that has a folder."""
+
+    output: OutputName | None = None
+    """The name of the output of the node, in the task definition. It is empty for
+    a node that no output declares."""
 
     node: CreatedNode1x
     """The new node."""
 
-    inside: NodeRef
+    parent: NodeRef
     """The collection that the new node goes inside."""
+
+
+Changeset1x = Annotated[AddNode1x | AddValue, Field(discriminator="type")]
+"""A changeset of a task on a 1.x dataset. The field ``type`` says which changeset
+it is."""
 
 
 class TaskOutput1x(Model):
@@ -55,21 +69,40 @@ class TaskOutput1x(Model):
     writes for the harness."""
 
     changesets: tuple[Changeset1x, ...]
-    """One changeset for each new node."""
+    """One changeset for each new node. A probe and a job of a task with no exact output
+    can have none."""
+
+    warnings: tuple[str, ...] = ()
+    """The warnings of the task, each a text for a user."""
 
 
-class JobResult1x(Model):
-    """The job result of a job on a 1.x dataset."""
+class JobResult1x(TaskOutput1x):
+    """The job result of a job on a 1.x dataset: the task output, with the job
+    mark and the provenance. It holds no absolute folder."""
 
-    job: Job
-    """The job."""
+    job_mark: JobMark
+    """The job mark that the harness wrote on each new node of the job."""
 
-    changesets: tuple[Changeset1x, ...]
-    """One changeset for each new node."""
+    provenance: Provenance
+    """The provenance that the harness wrote on each new node of the job."""
 
 
-class ProvenanceTrait1x(Provenance):
-    """The provenance, as one trait of a 1.x node."""
+class ProvenanceTrait1x(NodeHashBase):
+    """The provenance trait of a 1.x node: the hash of the node with the output
+    and the key, and the provenance."""
 
     type: Literal["https://fractal.example.org/v3/provenance"]
+    """The type of the trait."""
+
+    provenance: Provenance
+    """The provenance of the node."""
+
+    foreign: bool = False
+    """True for a foreign node: the task did not write the data of the node."""
+
+
+class JobMarkTrait1x(JobMark):
+    """The job mark, as one trait of a 1.x node."""
+
+    type: Literal["https://fractal.example.org/v3/job-mark"]
     """The type of the trait."""

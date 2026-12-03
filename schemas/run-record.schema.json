@@ -1,0 +1,1371 @@
+{
+  "$defs": {
+    "AllOf": {
+      "additionalProperties": false,
+      "description": "A condition that holds when every condition of the list holds.",
+      "properties": {
+        "all": {
+          "description": "The conditions.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AllOf"
+              },
+              {
+                "$ref": "#/$defs/AnyOf"
+              },
+              {
+                "$ref": "#/$defs/Not"
+              },
+              {
+                "$ref": "#/$defs/Exists"
+              },
+              {
+                "$ref": "#/$defs/Equals"
+              },
+              {
+                "$ref": "#/$defs/HasDerived"
+              },
+              {
+                "$ref": "#/$defs/FilterRef"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "All",
+          "type": "array"
+        }
+      },
+      "required": [
+        "all"
+      ],
+      "title": "AllOf",
+      "type": "object"
+    },
+    "AncestorOf": {
+      "additionalProperties": false,
+      "description": "One relation: every node above the node, at every level.",
+      "properties": {
+        "from": {
+          "description": "The steps, the scans, their outputs or the sources that created the nodes.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/StepEntry"
+              },
+              {
+                "$ref": "#/$defs/ScanEntry"
+              },
+              {
+                "$ref": "#/$defs/SourceEntry"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "From",
+          "type": "array"
+        },
+        "where": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AllOf"
+            },
+            {
+              "$ref": "#/$defs/AnyOf"
+            },
+            {
+              "$ref": "#/$defs/Not"
+            },
+            {
+              "$ref": "#/$defs/Exists"
+            },
+            {
+              "$ref": "#/$defs/Equals"
+            },
+            {
+              "$ref": "#/$defs/HasDerived"
+            },
+            {
+              "$ref": "#/$defs/FilterRef"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/AllOf"
+                  },
+                  {
+                    "$ref": "#/$defs/AnyOf"
+                  },
+                  {
+                    "$ref": "#/$defs/Not"
+                  },
+                  {
+                    "$ref": "#/$defs/Exists"
+                  },
+                  {
+                    "$ref": "#/$defs/Equals"
+                  },
+                  {
+                    "$ref": "#/$defs/HasDerived"
+                  },
+                  {
+                    "$ref": "#/$defs/FilterRef"
+                  }
+                ]
+              },
+              "type": "array"
+            }
+          ],
+          "default": [],
+          "description": "The condition on a node.",
+          "title": "Where"
+        },
+        "type": {
+          "const": "ancestor_of",
+          "description": "The form of the relation.",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "type"
+      ],
+      "title": "AncestorOf",
+      "type": "object"
+    },
+    "AnyOf": {
+      "additionalProperties": false,
+      "description": "A condition that holds when at least one condition of the list holds.",
+      "properties": {
+        "any": {
+          "description": "The conditions.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AllOf"
+              },
+              {
+                "$ref": "#/$defs/AnyOf"
+              },
+              {
+                "$ref": "#/$defs/Not"
+              },
+              {
+                "$ref": "#/$defs/Exists"
+              },
+              {
+                "$ref": "#/$defs/Equals"
+              },
+              {
+                "$ref": "#/$defs/HasDerived"
+              },
+              {
+                "$ref": "#/$defs/FilterRef"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Any",
+          "type": "array"
+        }
+      },
+      "required": [
+        "any"
+      ],
+      "title": "AnyOf",
+      "type": "object"
+    },
+    "AttributeAllOf": {
+      "additionalProperties": false,
+      "description": "A condition on attributes that holds when every condition of the list holds.",
+      "properties": {
+        "all": {
+          "description": "The conditions.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AttributeAllOf"
+              },
+              {
+                "$ref": "#/$defs/AttributeAnyOf"
+              },
+              {
+                "$ref": "#/$defs/AttributeNot"
+              },
+              {
+                "$ref": "#/$defs/Exists"
+              },
+              {
+                "$ref": "#/$defs/Equals"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "All",
+          "type": "array"
+        }
+      },
+      "required": [
+        "all"
+      ],
+      "title": "AttributeAllOf",
+      "type": "object"
+    },
+    "AttributeAnyOf": {
+      "additionalProperties": false,
+      "description": "A condition on attributes that holds when at least one condition of the list holds.",
+      "properties": {
+        "any": {
+          "description": "The conditions.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AttributeAllOf"
+              },
+              {
+                "$ref": "#/$defs/AttributeAnyOf"
+              },
+              {
+                "$ref": "#/$defs/AttributeNot"
+              },
+              {
+                "$ref": "#/$defs/Exists"
+              },
+              {
+                "$ref": "#/$defs/Equals"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Any",
+          "type": "array"
+        }
+      },
+      "required": [
+        "any"
+      ],
+      "title": "AttributeAnyOf",
+      "type": "object"
+    },
+    "AttributeNot": {
+      "additionalProperties": false,
+      "description": "A condition on attributes that holds when the condition inside does not hold.",
+      "properties": {
+        "not": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AttributeAllOf"
+            },
+            {
+              "$ref": "#/$defs/AttributeAnyOf"
+            },
+            {
+              "$ref": "#/$defs/AttributeNot"
+            },
+            {
+              "$ref": "#/$defs/Exists"
+            },
+            {
+              "$ref": "#/$defs/Equals"
+            }
+          ],
+          "description": "The condition.",
+          "title": "Not"
+        }
+      },
+      "required": [
+        "not"
+      ],
+      "title": "AttributeNot",
+      "type": "object"
+    },
+    "DatasetEntry": {
+      "additionalProperties": false,
+      "description": "One entry of ``from``: the dataset itself, which is one node.",
+      "properties": {
+        "dataset": {
+          "const": true,
+          "description": "Always true.",
+          "title": "Dataset",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "dataset"
+      ],
+      "title": "DatasetEntry",
+      "type": "object"
+    },
+    "DerivedFrom": {
+      "additionalProperties": false,
+      "description": "One relation: the nodes whose provenance has the node as an input, primary or secondary.",
+      "properties": {
+        "from": {
+          "description": "The steps, the scans, their outputs or the sources that created the nodes.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/StepEntry"
+              },
+              {
+                "$ref": "#/$defs/ScanEntry"
+              },
+              {
+                "$ref": "#/$defs/SourceEntry"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "From",
+          "type": "array"
+        },
+        "where": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AllOf"
+            },
+            {
+              "$ref": "#/$defs/AnyOf"
+            },
+            {
+              "$ref": "#/$defs/Not"
+            },
+            {
+              "$ref": "#/$defs/Exists"
+            },
+            {
+              "$ref": "#/$defs/Equals"
+            },
+            {
+              "$ref": "#/$defs/HasDerived"
+            },
+            {
+              "$ref": "#/$defs/FilterRef"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/AllOf"
+                  },
+                  {
+                    "$ref": "#/$defs/AnyOf"
+                  },
+                  {
+                    "$ref": "#/$defs/Not"
+                  },
+                  {
+                    "$ref": "#/$defs/Exists"
+                  },
+                  {
+                    "$ref": "#/$defs/Equals"
+                  },
+                  {
+                    "$ref": "#/$defs/HasDerived"
+                  },
+                  {
+                    "$ref": "#/$defs/FilterRef"
+                  }
+                ]
+              },
+              "type": "array"
+            }
+          ],
+          "default": [],
+          "description": "The condition on a node.",
+          "title": "Where"
+        },
+        "type": {
+          "const": "derived_from",
+          "description": "The form of the relation.",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "type"
+      ],
+      "title": "DerivedFrom",
+      "type": "object"
+    },
+    "DescendantOf": {
+      "additionalProperties": false,
+      "description": "One relation: every node under the node, at every level.",
+      "properties": {
+        "from": {
+          "description": "The steps, the scans, their outputs or the sources that created the nodes.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/StepEntry"
+              },
+              {
+                "$ref": "#/$defs/ScanEntry"
+              },
+              {
+                "$ref": "#/$defs/SourceEntry"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "From",
+          "type": "array"
+        },
+        "where": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AllOf"
+            },
+            {
+              "$ref": "#/$defs/AnyOf"
+            },
+            {
+              "$ref": "#/$defs/Not"
+            },
+            {
+              "$ref": "#/$defs/Exists"
+            },
+            {
+              "$ref": "#/$defs/Equals"
+            },
+            {
+              "$ref": "#/$defs/HasDerived"
+            },
+            {
+              "$ref": "#/$defs/FilterRef"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/AllOf"
+                  },
+                  {
+                    "$ref": "#/$defs/AnyOf"
+                  },
+                  {
+                    "$ref": "#/$defs/Not"
+                  },
+                  {
+                    "$ref": "#/$defs/Exists"
+                  },
+                  {
+                    "$ref": "#/$defs/Equals"
+                  },
+                  {
+                    "$ref": "#/$defs/HasDerived"
+                  },
+                  {
+                    "$ref": "#/$defs/FilterRef"
+                  }
+                ]
+              },
+              "type": "array"
+            }
+          ],
+          "default": [],
+          "description": "The condition on a node.",
+          "title": "Where"
+        },
+        "type": {
+          "const": "descendant_of",
+          "description": "The form of the relation.",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "type"
+      ],
+      "title": "DescendantOf",
+      "type": "object"
+    },
+    "Equals": {
+      "additionalProperties": false,
+      "description": "The attribute has this value, or one of the values of a list.",
+      "properties": {
+        "attribute": {
+          "description": "``type``, ``name``, ``role``, ``path``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
+          "title": "Attribute",
+          "type": "string"
+        },
+        "type": {
+          "const": "equals",
+          "description": "The form of the predicate.",
+          "title": "Type",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/JsonValue",
+          "description": "The value that the attribute must have. With a list, the attribute must have one of the values of the list."
+        }
+      },
+      "required": [
+        "attribute",
+        "type",
+        "value"
+      ],
+      "title": "Equals",
+      "type": "object"
+    },
+    "Exists": {
+      "additionalProperties": false,
+      "description": "The attribute is present.",
+      "properties": {
+        "attribute": {
+          "description": "``type``, ``name``, ``role``, ``path``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
+          "title": "Attribute",
+          "type": "string"
+        },
+        "type": {
+          "const": "exists",
+          "description": "The form of the predicate.",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "attribute",
+        "type"
+      ],
+      "title": "Exists",
+      "type": "object"
+    },
+    "FilterRef": {
+      "additionalProperties": false,
+      "description": "A condition that holds when the condition of a filter of the workflow holds.",
+      "properties": {
+        "filter": {
+          "description": "The name of the filter.",
+          "title": "Filter",
+          "type": "string"
+        }
+      },
+      "required": [
+        "filter"
+      ],
+      "title": "FilterRef",
+      "type": "object"
+    },
+    "FromSelection": {
+      "additionalProperties": false,
+      "description": "The nodes that the entries of ``from`` give, and for which the condition holds.",
+      "properties": {
+        "from": {
+          "description": "The entries. The selection takes the nodes of all of them.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/StepEntry"
+              },
+              {
+                "$ref": "#/$defs/ScanEntry"
+              },
+              {
+                "$ref": "#/$defs/DatasetEntry"
+              },
+              {
+                "$ref": "#/$defs/SourceEntry"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "From",
+          "type": "array"
+        },
+        "where": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AllOf"
+            },
+            {
+              "$ref": "#/$defs/AnyOf"
+            },
+            {
+              "$ref": "#/$defs/Not"
+            },
+            {
+              "$ref": "#/$defs/Exists"
+            },
+            {
+              "$ref": "#/$defs/Equals"
+            },
+            {
+              "$ref": "#/$defs/HasDerived"
+            },
+            {
+              "$ref": "#/$defs/FilterRef"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/AllOf"
+                  },
+                  {
+                    "$ref": "#/$defs/AnyOf"
+                  },
+                  {
+                    "$ref": "#/$defs/Not"
+                  },
+                  {
+                    "$ref": "#/$defs/Exists"
+                  },
+                  {
+                    "$ref": "#/$defs/Equals"
+                  },
+                  {
+                    "$ref": "#/$defs/HasDerived"
+                  },
+                  {
+                    "$ref": "#/$defs/FilterRef"
+                  }
+                ]
+              },
+              "type": "array"
+            }
+          ],
+          "default": [],
+          "description": "The condition on a node.",
+          "title": "Where"
+        }
+      },
+      "required": [
+        "from"
+      ],
+      "title": "FromSelection",
+      "type": "object"
+    },
+    "HasDerived": {
+      "additionalProperties": false,
+      "description": "A job created, from the node, at least one node that ``from`` gives and for which the condition holds.",
+      "properties": {
+        "type": {
+          "const": "has_derived",
+          "description": "The form of the predicate.",
+          "title": "Type",
+          "type": "string"
+        },
+        "from": {
+          "description": "The steps, the scans, their outputs or the sources that created the derived nodes.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/StepEntry"
+              },
+              {
+                "$ref": "#/$defs/ScanEntry"
+              },
+              {
+                "$ref": "#/$defs/SourceEntry"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "From",
+          "type": "array"
+        },
+        "where": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AttributeAllOf"
+            },
+            {
+              "$ref": "#/$defs/AttributeAnyOf"
+            },
+            {
+              "$ref": "#/$defs/AttributeNot"
+            },
+            {
+              "$ref": "#/$defs/Exists"
+            },
+            {
+              "$ref": "#/$defs/Equals"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/AttributeAllOf"
+                  },
+                  {
+                    "$ref": "#/$defs/AttributeAnyOf"
+                  },
+                  {
+                    "$ref": "#/$defs/AttributeNot"
+                  },
+                  {
+                    "$ref": "#/$defs/Exists"
+                  },
+                  {
+                    "$ref": "#/$defs/Equals"
+                  }
+                ]
+              },
+              "type": "array"
+            }
+          ],
+          "default": [],
+          "description": "The condition on a derived node.",
+          "title": "Where"
+        }
+      },
+      "required": [
+        "type",
+        "from"
+      ],
+      "title": "HasDerived",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "Not": {
+      "additionalProperties": false,
+      "description": "A condition that holds when the condition inside does not hold.",
+      "properties": {
+        "not": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AllOf"
+            },
+            {
+              "$ref": "#/$defs/AnyOf"
+            },
+            {
+              "$ref": "#/$defs/Not"
+            },
+            {
+              "$ref": "#/$defs/Exists"
+            },
+            {
+              "$ref": "#/$defs/Equals"
+            },
+            {
+              "$ref": "#/$defs/HasDerived"
+            },
+            {
+              "$ref": "#/$defs/FilterRef"
+            }
+          ],
+          "description": "The condition.",
+          "title": "Not"
+        }
+      },
+      "required": [
+        "not"
+      ],
+      "title": "Not",
+      "type": "object"
+    },
+    "RelatedSelection": {
+      "additionalProperties": false,
+      "description": "The nodes that a walk reaches from a node of the job. Only a secondary node argument has this selection.",
+      "properties": {
+        "related": {
+          "description": "The relations of the walk, in order. Each one maps a set of nodes to a set of nodes and limits it. The selection selects the nodes that stay after the last relation.",
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "ancestor_of": "#/$defs/AncestorOf",
+                "derived_from": "#/$defs/DerivedFrom",
+                "descendant_of": "#/$defs/DescendantOf",
+                "sibling_of": "#/$defs/SiblingOf"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/SiblingOf"
+              },
+              {
+                "$ref": "#/$defs/DescendantOf"
+              },
+              {
+                "$ref": "#/$defs/AncestorOf"
+              },
+              {
+                "$ref": "#/$defs/DerivedFrom"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Related",
+          "type": "array"
+        },
+        "anchor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where the walk starts. Empty: the primary node of the job. A name: the node of that secondary node argument of the same step.",
+          "title": "Anchor"
+        }
+      },
+      "required": [
+        "related"
+      ],
+      "title": "RelatedSelection",
+      "type": "object"
+    },
+    "RunRequest": {
+      "additionalProperties": false,
+      "description": "A run request: what a user sends to the server to start a run.",
+      "properties": {
+        "dataset": {
+          "description": "The name of the dataset. The run uses the workflow of the dataset.",
+          "title": "Dataset",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dataset"
+      ],
+      "title": "RunRequest",
+      "type": "object"
+    },
+    "Scan": {
+      "additionalProperties": false,
+      "description": "A scan of a workflow: one use of a scan task, with the values of its parameters. It has no selection.",
+      "properties": {
+        "id": {
+          "description": "The id of the scan. An entry of ``from`` names the scan by it.",
+          "title": "Id",
+          "type": "string"
+        },
+        "task": {
+          "$ref": "#/$defs/TaskRef",
+          "description": "The scan task of the scan."
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The values of the parameters of the scan task.",
+          "title": "Parameters",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "task",
+        "parameters"
+      ],
+      "title": "Scan",
+      "type": "object"
+    },
+    "ScanEntry": {
+      "additionalProperties": false,
+      "description": "One entry of ``from``: the nodes of the list of a scan, or the nodes of one output of the scan.",
+      "properties": {
+        "scan": {
+          "description": "The id of the scan. It is a scan of the workflow.",
+          "title": "Scan",
+          "type": "string"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of an output of the scan task. When it is empty, the entry gives every node of the list of the scan.",
+          "title": "Output"
+        }
+      },
+      "required": [
+        "scan"
+      ],
+      "title": "ScanEntry",
+      "type": "object"
+    },
+    "SiblingOf": {
+      "additionalProperties": false,
+      "description": "One relation: the other nodes with the same parent.",
+      "properties": {
+        "from": {
+          "description": "The steps, the scans, their outputs or the sources that created the nodes.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/StepEntry"
+              },
+              {
+                "$ref": "#/$defs/ScanEntry"
+              },
+              {
+                "$ref": "#/$defs/SourceEntry"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "From",
+          "type": "array"
+        },
+        "where": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AllOf"
+            },
+            {
+              "$ref": "#/$defs/AnyOf"
+            },
+            {
+              "$ref": "#/$defs/Not"
+            },
+            {
+              "$ref": "#/$defs/Exists"
+            },
+            {
+              "$ref": "#/$defs/Equals"
+            },
+            {
+              "$ref": "#/$defs/HasDerived"
+            },
+            {
+              "$ref": "#/$defs/FilterRef"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/AllOf"
+                  },
+                  {
+                    "$ref": "#/$defs/AnyOf"
+                  },
+                  {
+                    "$ref": "#/$defs/Not"
+                  },
+                  {
+                    "$ref": "#/$defs/Exists"
+                  },
+                  {
+                    "$ref": "#/$defs/Equals"
+                  },
+                  {
+                    "$ref": "#/$defs/HasDerived"
+                  },
+                  {
+                    "$ref": "#/$defs/FilterRef"
+                  }
+                ]
+              },
+              "type": "array"
+            }
+          ],
+          "default": [],
+          "description": "The condition on a node.",
+          "title": "Where"
+        },
+        "type": {
+          "const": "sibling_of",
+          "description": "The form of the relation.",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "type"
+      ],
+      "title": "SiblingOf",
+      "type": "object"
+    },
+    "SourceEntry": {
+      "additionalProperties": false,
+      "description": "One entry of ``from``: the nodes that the entries of a source of the workflow give.",
+      "properties": {
+        "source": {
+          "description": "The name of the source.",
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "title": "SourceEntry",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "description": "A step of a workflow.",
+      "properties": {
+        "id": {
+          "description": "The id of the step. The user writes it, and an entry of ``from`` names the step by it.",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the step. The user can change it.",
+          "title": "Name",
+          "type": "string"
+        },
+        "task": {
+          "$ref": "#/$defs/TaskRef",
+          "description": "The task of the step."
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The values of the parameters of the task.",
+          "title": "Parameters",
+          "type": "object"
+        },
+        "primary": {
+          "$ref": "#/$defs/FromSelection",
+          "description": "The selection of the primary node argument. The step runs one job for each node that it selects."
+        },
+        "secondary": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/FromSelection"
+              },
+              {
+                "$ref": "#/$defs/RelatedSelection"
+              }
+            ]
+          },
+          "description": "The selection of each secondary node argument, by name.",
+          "title": "Secondary",
+          "type": "object"
+        },
+        "temporary": {
+          "default": false,
+          "description": "True when the nodes of the step are only for later steps. The clear removes their data when each step that can take them is closed.",
+          "title": "Temporary",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "task",
+        "parameters",
+        "primary"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "StepCounts": {
+      "additionalProperties": false,
+      "description": "The counts of one step in one run: what the jobs of the run did, and the state of the step in the last plan of the run.",
+      "properties": {
+        "step": {
+          "description": "The id of the step.",
+          "title": "Step",
+          "type": "string"
+        },
+        "done": {
+          "description": "The jobs of the run that ended with a job result.",
+          "minimum": 0,
+          "title": "Done",
+          "type": "integer"
+        },
+        "failed": {
+          "description": "The failed jobs of the run.",
+          "minimum": 0,
+          "title": "Failed",
+          "type": "integer"
+        },
+        "refused_changesets": {
+          "description": "The changesets that the apply refused.",
+          "minimum": 0,
+          "title": "Refused Changesets",
+          "type": "integer"
+        },
+        "exist": {
+          "description": "The jobs that the engine does not create in the last plan, because an applied job with the same hash exists.",
+          "minimum": 0,
+          "title": "Exist",
+          "type": "integer"
+        },
+        "waiting": {
+          "description": "The candidates that have no job, because an answer of a selection is not final, or because a node of the job has no data.",
+          "minimum": 0,
+          "title": "Waiting",
+          "type": "integer"
+        },
+        "blocked": {
+          "description": "The blocked candidates.",
+          "minimum": 0,
+          "title": "Blocked",
+          "type": "integer"
+        },
+        "refused": {
+          "description": "The refused candidates.",
+          "minimum": 0,
+          "title": "Refused",
+          "type": "integer"
+        },
+        "closed": {
+          "description": "True when the step is closed in the last plan.",
+          "title": "Closed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "step",
+        "done",
+        "failed",
+        "refused_changesets",
+        "exist",
+        "waiting",
+        "blocked",
+        "refused",
+        "closed"
+      ],
+      "title": "StepCounts",
+      "type": "object"
+    },
+    "StepEntry": {
+      "additionalProperties": false,
+      "description": "One entry of ``from``: the nodes of a step, or the nodes of one output of the step.",
+      "properties": {
+        "step": {
+          "description": "The id of the step. It is an earlier step of the workflow.",
+          "title": "Step",
+          "type": "string"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of an output of the task of the step. When it is empty, the entry gives every node of the step.",
+          "title": "Output"
+        }
+      },
+      "required": [
+        "step"
+      ],
+      "title": "StepEntry",
+      "type": "object"
+    },
+    "TaskRef": {
+      "additionalProperties": false,
+      "description": "A task at one version of its task package.",
+      "properties": {
+        "package": {
+          "description": "The name of the task package.",
+          "title": "Package",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the task.",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the task package.",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "package",
+        "name",
+        "version"
+      ],
+      "title": "TaskRef",
+      "type": "object"
+    },
+    "Workflow": {
+      "additionalProperties": false,
+      "description": "A workflow: its scans and an ordered list of steps, with its filters and its sources.",
+      "properties": {
+        "scans": {
+          "default": [],
+          "description": "The scans. The order means nothing.",
+          "items": {
+            "$ref": "#/$defs/Scan"
+          },
+          "title": "Scans",
+          "type": "array"
+        },
+        "steps": {
+          "description": "The steps. A step comes after every step that it depends on.",
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "filters": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AllOf"
+              },
+              {
+                "$ref": "#/$defs/AnyOf"
+              },
+              {
+                "$ref": "#/$defs/Not"
+              },
+              {
+                "$ref": "#/$defs/Exists"
+              },
+              {
+                "$ref": "#/$defs/Equals"
+              },
+              {
+                "$ref": "#/$defs/HasDerived"
+              },
+              {
+                "$ref": "#/$defs/FilterRef"
+              },
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/AllOf"
+                    },
+                    {
+                      "$ref": "#/$defs/AnyOf"
+                    },
+                    {
+                      "$ref": "#/$defs/Not"
+                    },
+                    {
+                      "$ref": "#/$defs/Exists"
+                    },
+                    {
+                      "$ref": "#/$defs/Equals"
+                    },
+                    {
+                      "$ref": "#/$defs/HasDerived"
+                    },
+                    {
+                      "$ref": "#/$defs/FilterRef"
+                    }
+                  ]
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "description": "The filters, by name. A filter is a condition that a ``where`` names.",
+          "title": "Filters",
+          "type": "object"
+        },
+        "sources": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/StepEntry"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "description": "The sources, by name. A source is a list of entries that a ``from`` names, with at least one entry.",
+          "title": "Sources",
+          "type": "object"
+        }
+      },
+      "required": [
+        "steps"
+      ],
+      "title": "Workflow",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A run record: what the server knows about one run.",
+  "properties": {
+    "run": {
+      "description": "The id of the run.",
+      "format": "uuid",
+      "title": "Run",
+      "type": "string"
+    },
+    "dataset": {
+      "description": "The name of the dataset of the run, as in the dataset record.",
+      "title": "Dataset",
+      "type": "string"
+    },
+    "request": {
+      "$ref": "#/$defs/RunRequest",
+      "description": "The run request of the run."
+    },
+    "workflow": {
+      "$ref": "#/$defs/Workflow",
+      "description": "The workflow as it was when the run started."
+    },
+    "state": {
+      "description": "``active`` while the run has not ended, and then the end state.",
+      "enum": [
+        "active",
+        "complete",
+        "incomplete",
+        "stopped"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "deleted": {
+      "default": 0,
+      "description": "The nodes that the delete removed in the run.",
+      "minimum": 0,
+      "title": "Deleted",
+      "type": "integer"
+    },
+    "counts": {
+      "default": [],
+      "description": "The counts of each step of the workflow, after the last round.",
+      "items": {
+        "$ref": "#/$defs/StepCounts"
+      },
+      "title": "Counts",
+      "type": "array"
+    },
+    "started": {
+      "description": "The time when the run started.",
+      "format": "date-time",
+      "title": "Started",
+      "type": "string"
+    },
+    "ended": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The time when the run ended. A run that has not ended has none.",
+      "title": "Ended"
+    }
+  },
+  "required": [
+    "run",
+    "dataset",
+    "request",
+    "workflow",
+    "state",
+    "started"
+  ],
+  "title": "RunRecord",
+  "type": "object"
+}

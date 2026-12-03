@@ -1,0 +1,71 @@
+{
+  "additionalProperties": false,
+  "description": "The counts of one step in one run: what the jobs of the run did, and the state of the step in the last plan of the run.",
+  "properties": {
+    "step": {
+      "description": "The id of the step.",
+      "title": "Step",
+      "type": "string"
+    },
+    "done": {
+      "description": "The jobs of the run that ended with a job result.",
+      "minimum": 0,
+      "title": "Done",
+      "type": "integer"
+    },
+    "failed": {
+      "description": "The failed jobs of the run.",
+      "minimum": 0,
+      "title": "Failed",
+      "type": "integer"
+    },
+    "refused_changesets": {
+      "description": "The changesets that the apply refused.",
+      "minimum": 0,
+      "title": "Refused Changesets",
+      "type": "integer"
+    },
+    "exist": {
+      "description": "The jobs that the engine does not create in the last plan, because an applied job with the same hash exists.",
+      "minimum": 0,
+      "title": "Exist",
+      "type": "integer"
+    },
+    "waiting": {
+      "description": "The candidates that have no job, because an answer of a selection is not final, or because a node of the job has no data.",
+      "minimum": 0,
+      "title": "Waiting",
+      "type": "integer"
+    },
+    "blocked": {
+      "description": "The blocked candidates.",
+      "minimum": 0,
+      "title": "Blocked",
+      "type": "integer"
+    },
+    "refused": {
+      "description": "The refused candidates.",
+      "minimum": 0,
+      "title": "Refused",
+      "type": "integer"
+    },
+    "closed": {
+      "description": "True when the step is closed in the last plan.",
+      "title": "Closed",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "step",
+    "done",
+    "failed",
+    "refused_changesets",
+    "exist",
+    "waiting",
+    "blocked",
+    "refused",
+    "closed"
+  ],
+  "title": "StepCounts",
+  "type": "object"
+}

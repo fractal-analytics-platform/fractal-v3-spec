@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from _application_db import DatabaseStore
-from _models import Dataset, Step, Workflow
+from _models import Dataset, Job, Step, Workflow
 from engine import run
 from runner import Runner
 
@@ -19,6 +19,14 @@ def stop_based_on_file():
 
 # Define one runner per `run` call
 runner = Runner(config={"host": "cluster.university.ch", "username": "pippo"})
+
+# A scan request: one job looks at the data outside the dataset, and the apply
+# creates one record for each node that the job saw. A scan is not part of a run.
+print()
+scan_job = Job(id=0, hash="scan")
+runner.submit_job(scan_job)
+runner.wait_for_jobs(write_hook=db_store.write_update)
+db_store.write_result(dataset.id, runner.run_system_task("apply", [scan_job]))
 
 # Trigger execution
 run(

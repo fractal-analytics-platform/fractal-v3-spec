@@ -1,0 +1,60 @@
+{
+  "$defs": {
+    "NodeRef": {
+      "additionalProperties": false,
+      "description": "A node reference: where a node is.",
+      "properties": {
+        "path": {
+          "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
+          "title": "Path",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about. For an auxiliary node, ``path`` is the folder of its parent and the id is ``<output>/<key>``. In 0.5 only an auxiliary node has an id.",
+          "title": "Id"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "NodeRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A delete result: what one delete returns to the server.",
+  "properties": {
+    "removed": {
+      "description": "The nodes that no longer exist after the delete: the nodes to delete, and each node inside them.",
+      "items": {
+        "$ref": "#/$defs/NodeRef"
+      },
+      "title": "Removed",
+      "type": "array"
+    },
+    "job_hashes": {
+      "default": [],
+      "description": "The hash of each job that is no longer applied, because the delete removed one of its nodes or, for a job with no node, a node that its provenance names.",
+      "items": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "title": "Job Hashes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "removed"
+  ],
+  "title": "DeleteResult",
+  "type": "object"
+}

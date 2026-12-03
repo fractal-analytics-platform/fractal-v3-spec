@@ -43,6 +43,38 @@ lines under a story follow the rules.
 16. A model docstring has at most two sentences. It says what the thing is. The
     chapter document says how the thing works.
 
+## Content
+
+A document explains a part of Fractal to the person who implements the part. A document
+is not a record of the decisions.
+
+17. Write a negative sentence only for a prohibition. Test: an implementation can do the
+    thing, and a test of that implementation can fail on the sentence. "The engine fills
+    no default value of a parameter" passes. "Fractal needs no command to try a job
+    again" fails: delete it, or write what the reader does.
+18. When a positive sentence says the same as a prohibition, write the positive
+    sentence: "The server accepts a new workflow while a run is active."
+19. A sentence about what OME-Zarr lacks, or about what Fractal does not check, is a
+    fact. Rule 17 does not apply to it.
+20. Write `so` only when the sentence before is the full cause. Test: "B, because A" is
+    true with no other sentence.
+21. Give the reason in words next to the rule. A principle number does not replace the
+    reason.
+22. When a rule makes a run delete nodes or run jobs again, give the rule its own
+    paragraph. The first sentence names what the user loses.
+23. Do not write the state of this design: "today", "not yet", "the team did not
+    confirm". The state of OME-Zarr is a fact.
+24. Name the mock only in the Examples section. Use the names of the running dataset of
+    the overview. Another name is permitted when an example script runs that task.
+
+## Links
+
+25. Link the first use of a glossary word in each section to its entry:
+    `[plan](glossary.md#plan)`. Link the word only in the meaning of the glossary. Do not
+    link in a heading, in code or in the text of a story.
+26. Give each new entry of the glossary an anchor: `- <a id="plan"></a>**Plan**: ...`.
+    The id is the word in lower case, with hyphens.
+
 ## Review a file
 
 When the skill gets a file path, review that file and edit nothing.

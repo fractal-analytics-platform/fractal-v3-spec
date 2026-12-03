@@ -1,0 +1,73 @@
+{
+  "$defs": {
+    "NodeCounts": {
+      "additionalProperties": false,
+      "description": "For how many primary nodes a selection selects no node, one node, or two or more nodes.",
+      "properties": {
+        "none": {
+          "description": "The primary nodes that get no node.",
+          "minimum": 0,
+          "title": "None",
+          "type": "integer"
+        },
+        "one": {
+          "description": "The primary nodes that get one node.",
+          "minimum": 0,
+          "title": "One",
+          "type": "integer"
+        },
+        "many": {
+          "description": "The primary nodes that get two or more nodes.",
+          "minimum": 0,
+          "title": "Many",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "none",
+        "one",
+        "many"
+      ],
+      "title": "NodeCounts",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The selection counts of one step: what its selections select from the records as they are now. The engine returns them before a run.",
+  "properties": {
+    "step": {
+      "description": "The id of the step.",
+      "title": "Step",
+      "type": "string"
+    },
+    "primary": {
+      "description": "The candidates: the nodes that the primary selection selects.",
+      "minimum": 0,
+      "title": "Primary",
+      "type": "integer"
+    },
+    "final": {
+      "description": "True when every answer of the selections of the step is final. False when a later apply can change a count.",
+      "title": "Final",
+      "type": "boolean"
+    },
+    "secondary": {
+      "additionalProperties": {
+        "items": {
+          "$ref": "#/$defs/NodeCounts"
+        },
+        "type": "array"
+      },
+      "description": "The counts of each secondary selection, by name. A ``related`` selection has one count after each relation of its walk. Another selection has one count.",
+      "title": "Secondary",
+      "type": "object"
+    }
+  },
+  "required": [
+    "step",
+    "primary",
+    "final"
+  ],
+  "title": "SelectionCounts",
+  "type": "object"
+}

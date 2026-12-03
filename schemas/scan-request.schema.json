@@ -1,0 +1,26 @@
+{
+  "additionalProperties": false,
+  "description": "A scan request: what a user sends to the server to start a probe of each scan that it names.",
+  "properties": {
+    "dataset": {
+      "description": "The name of the dataset. The scans are scans of the workflow of the dataset.",
+      "title": "Dataset",
+      "type": "string"
+    },
+    "scans": {
+      "description": "The ids of the scans that probe.",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Scans",
+      "type": "array"
+    }
+  },
+  "required": [
+    "dataset",
+    "scans"
+  ],
+  "title": "ScanRequest",
+  "type": "object"
+}

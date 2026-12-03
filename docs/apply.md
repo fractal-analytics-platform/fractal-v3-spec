@@ -2,104 +2,354 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/apply/common.py) | every version | `ApplyResult`, `Refusal` | [`apply-result`](../schemas/apply-result.schema.json) |
+| [`common.py`](../src/fractal_spec/models/apply/common.py) | every version | `ApplyInput`, `JobToApply` | [`apply-input`](../schemas/apply-input.schema.json) |
+| | | `ApplyResult`, `Refusal` | [`apply-result`](../schemas/apply-result.schema.json) |
 
-The apply reads the job results of the [changeset](changeset.md) chapter and makes the
-node records of the [node](node.md) chapter.
+The [apply](glossary.md#apply) reads the [job results](glossary.md#job-result) of the [changeset](changeset.md) [chapter](glossary.md#chapter), writes the
+lines of the [ledger](ledger.md) and creates the [node records](glossary.md#node-record) of the [node](node.md)
+chapter.
 
 ## Purpose
 
-A task only reports a new node in a changeset (T2). After the jobs of a step end, each
-new node must be part of the dataset, so that a later step can select it. The apply does
-what the changeset asks.
+A [task](glossary.md#task) only reports a new [node](glossary.md#node) in a [changeset](glossary.md#changeset) (T2). A new node must be part of the
+[dataset](glossary.md#dataset) before a later [job](glossary.md#job) can select it. The [apply](glossary.md#apply) does what the changeset states.
 
-This chapter defines the system task apply changesets, named the apply for short, and
-the apply result. The apply is a system task: a job
-of Fractal itself that runs where the dataset is. The apply lists each new node in
-the node that holds it and makes its node record. The apply result is what the apply gives to the
-server for one step.
+This [chapter](glossary.md#chapter) defines the [system task](glossary.md#system-task) apply changesets, named the apply for short, with
+the [apply input](glossary.md#apply-input), the [refusals](glossary.md#refusal) and the [apply result](glossary.md#apply-result). The apply is a system task: a job of
+the [framework](glossary.md#framework) that [runs](glossary.md#run) where the dataset is.
+
+The implementer of the apply implements this chapter.
 
 ## Mechanism
 
-### One apply for one step
+### The apply input
 
-The apply runs once for a step, after every job of the step has ended. The apply is one
-process, so only one writer changes the lists and the jobs need no lock.
+The [apply](glossary.md#apply) runs on the [job results](glossary.md#job-result) of a set of [jobs](glossary.md#job), after every job of the set has
+ended. Only one apply runs at a time for a [dataset](glossary.md#dataset), and a [task](glossary.md#task) writes no [list](glossary.md#list). So only
+one writer changes the lists and the [ledger](glossary.md#ledger).
 
-The apply receives three things: the job results of the step, the dataset record, and
-the node records of the dataset. The apply reads the job results in the order of the
-jobs. A job that fails has no job result, so the apply does not read it.
+The apply receives one [document](glossary.md#document), the [apply input](glossary.md#apply-input):
 
-The apply opens files, so the apply runs where the dataset is, not in the server. The
-server receives the apply result.
+```json
+{
+  "dataset": {"name": "screen", "folder": "/data/screen", "ome_zarr_version": "1.0"},
+  "jobs": [
+    {
+      "job": {
+        "run": "0b0d3f6e-5a57-4a7c-9d53-0d6d2b1c8a11",
+        "job": "6f1c2a9e-3b0f-4a43-8c5e-2f7d9e4b1c02",
+        "hash": "4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448",
+        "step": "segment",
+        "ome_zarr_version": "1.0",
+        "dataset_folder": "/data/screen",
+        "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
+        "command": "segment",
+        "exact": ["label"],
+        "primary": {
+          "name": "image",
+          "node": {
+            "path": "plate/A1/0.zarr",
+            "hash": "3369021edd6d2b9ae6e2df0c36874d0557aadcc8c378688cc8077f86901d5c76"
+          }
+        },
+        "secondary": {
+          "container": {
+            "path": "plate/A1",
+            "hash": "9917a9ae7b85a38edda16ce60781c2b5c1fcc3730bd68d632a4f5598cfe2e563"
+          }
+        },
+        "parameters": {"label_name": "nuclei", "threshold": 0.5}
+      },
+      "outputs": {
+        "label": {
+          "type": "multiscale",
+          "role": "label",
+          "name": "0_nuclei",
+          "path": "plate/A1/0_nuclei.zarr",
+          "parent": {"path": "plate/A1"},
+          "hash": "c100d623c54de1b3fbe8e9e365c00e58371c869be0841aa2dff7f6c5eeecd708"
+        }
+      },
+      "foreign": []
+    }
+  ]
+}
+```
 
-### One changeset
+- `dataset` is the [dataset record](glossary.md#dataset-record).
+- `job` is the job as the [engine](glossary.md#engine) created it, or the job of a [probe](glossary.md#probe).
+- `outputs` holds the [node](glossary.md#node) of each [exact output](glossary.md#exact-output) of the job, as the
+  [prediction](output.md) states it.
+- `foreign` names each [output](glossary.md#output) of the task that has the mark `foreign`.
 
-For each changeset, the apply does three things.
+The apply input holds no [node record](glossary.md#node-record). The apply reads the job results, the documents of
+the nodes and the ledger. The apply finds the job result of a job from the id of the
+[run](glossary.md#run) and the id of the job. A job that fails has no job result, so the apply does not
+read it.
 
-1. **Check.** The node that the new node goes inside must have a node record. The
-   new node must be on disk, in the OME-Zarr version of the dataset, and must not have a
-   node record already. The other checks depend on the version.
-2. **List.** The apply writes the new node in the list of the node that holds it. The
-   apply writes on that node only, and not on the new node. The apply writes nothing
-   when the list names the new node already. So the apply can run again on the same job
-   results, with the same node records, and the disk does not change.
-3. **Record.** The apply makes the node record of the new node from the changeset: the
-   node reference, the type, the name, the parent and the Fractal trait. The parent is
-   the node that holds the new node. A 0.x changeset has no type and no Fractal trait: the role gives both.
-   A label has the type `label` and the role `label`.
+A run can stop after the jobs of a set end and before the apply of the set. A later run
+starts the apply with these jobs. Each job holds the id of its run, so a run that stops
+loses no job that ended.
 
-A changeset that fails a check is refused. The apply lists nothing for it and continues
-with the next changeset, so one wrong job does not stop the step.
+### One job
+
+For each [job](glossary.md#job), the [apply](glossary.md#apply) does four steps.
+
+1. **Check.** The apply checks every [changeset](glossary.md#changeset) of the job. See "The [refusals](glossary.md#refusal)".
+2. **List.** The apply writes each new [node](glossary.md#node) in the [list](glossary.md#list) of the node that holds it. The
+   apply writes on that node only.
+3. **Ledger.** The apply writes one [node line](glossary.md#node-line) for each new node, and then the [job line](glossary.md#job-line)
+   of the job.
+4. **Record.** The apply creates the [node record](glossary.md#node-record) of each new node from the changeset
+   and the [job result](glossary.md#job-result). The [parent](glossary.md#parent) of the [record](glossary.md#record) is the `parent` of the changeset.
+
+The apply writes nothing when a list or the [ledger](glossary.md#ledger) already holds what it writes. So the
+apply can run again on the same job results, and the [dataset](glossary.md#dataset) does not change.
+
+The job line is the last write of a job. So a job with a job line is an [applied job](glossary.md#applied-job),
+and each of its nodes has a node line.
+
+A 0.5 changeset has no type and no [Fractal trait](glossary.md#fractal-trait): the [role](glossary.md#role) fixes both. A label has the
+type `label` and the role `label`.
+
+### The refusals
+
+The [apply](glossary.md#apply) refuses a [changeset](glossary.md#changeset) that fails a check. A [refusal](glossary.md#refusal) has one of six reasons.
+
+| reason | the apply refuses the changeset when |
+| --- | --- |
+| `not_exact` | the [node](glossary.md#node) of an [exact output](glossary.md#exact-output) is not the node of `outputs`: the type, the [role](glossary.md#role), the name, the path, the node of `parent` or the [hash](glossary.md#hash) differs |
+| `path_exists` | a node exists at the [node reference](glossary.md#node-reference) of the new node, or another [job](glossary.md#job) of the set names the same node reference |
+| `foreign_absent` | the [output](glossary.md#output) is foreign, and the node is not on disk |
+| `foreign_hash` | the output is foreign, and the [document](glossary.md#document) of the node holds another hash |
+| `no_parent` | the node of `parent` does not exist, and no earlier changeset of the job creates it |
+| `not_valid` | the node breaks a rule of the OME-Zarr version of the [dataset](glossary.md#dataset) |
+
+An exact output has exactly one node. When an exact output has no changeset, the apply
+writes one refusal with the reason `not_exact`, and the refusal names the node of
+`outputs`. So the apply refuses an empty [task output](glossary.md#task-output) of a [task](glossary.md#task) with an exact output. An
+empty task output of a task with no exact output is valid: the job gets a [job line](glossary.md#job-line) with
+no node.
+
+The [user](glossary.md#user) loses every node of a job when the apply refuses one of its changesets. The
+job is not applied: the apply [lists](glossary.md#list) no node of the job and writes no line for it. A
+later [run](glossary.md#run) creates the job again. After a refusal, the apply continues with the next job.
+
+The apply tests that a node exists with the ledger: a ledger entry with the state `data`
+or `no_data` has the node reference. The dataset always exists.
+
+Three rules make a node that exists pass the check `path_exists`:
+
+- **A node with no data.** The [ledger entry](glossary.md#ledger-entry) of the node has the same hash and the state
+  `no_data`. The job made the data again, see [clear](clear.md). The apply lists the
+  node again, and writes a [state line](glossary.md#state-line) with `data` in place of the [node line](glossary.md#node-line).
+- **An auxiliary node.** The ledger entry of the node has the same hash. A job that
+  makes the data of its other nodes again returns the node again. The apply writes
+  nothing for the node.
+- **A node of a probe.** See "The apply of a [probe](glossary.md#probe)".
+
+### A foreign node
+
+The [task](glossary.md#task) of a foreign [output](glossary.md#output) writes no data. A person or another tool wrote the [node](glossary.md#node).
+The [harness](glossary.md#harness) writes the [hash](glossary.md#hash) and the [provenance](glossary.md#provenance) in a [document](glossary.md#document) that holds no hash, and
+changes no document that holds one. See [output](output.md).
+
+The [apply](glossary.md#apply) checks that the node is on disk. The apply also reads the hash in the
+document. A document with another hash belongs to another node, and the apply refuses
+the [changeset](glossary.md#changeset). The [node record](glossary.md#node-record) and the [node line](glossary.md#node-line) of a [foreign node](glossary.md#foreign-node) have `foreign: true`. The
+harness writes the same mark in the document of the node, see [changeset](changeset.md).
+
+### The apply of a probe
+
+A [scan](scan.md) [task](glossary.md#task) returns every [node](glossary.md#node) that it sees, each time. So the [apply](glossary.md#apply)
+compares each node of a [probe](glossary.md#probe) with the [ledger](glossary.md#ledger), by [node reference](glossary.md#node-reference) and by hash.
+
+- **A new node.** No [ledger entry](glossary.md#ledger-entry) has the node reference. The apply [lists](glossary.md#list) the node,
+  writes its [node line](glossary.md#node-line) and creates its [node record](glossary.md#node-record).
+- **The same node.** A ledger entry has the node reference and the [hash](glossary.md#hash). The apply
+  writes nothing for the node.
+- **A changed node.** A node of the list of the [scan](glossary.md#scan) has the node reference and another
+  hash. The apply writes a [state line](glossary.md#state-line) with `gone` for the old node, and then the node
+  line of the new node. The node record of the new node replaces the old node record.
+
+A node with another hash that is not in the list of the scan is a [refusal](glossary.md#refusal), with the
+reason `path_exists`.
+
+The [job line](glossary.md#job-line) of the probe holds the hash of each node that the probe returned, also of
+the same nodes. So the list of the scan can be read from the ledger. The apply computes
+the [scan result](glossary.md#scan-result) of the probe: the new nodes, the changed nodes, the number of same
+nodes, and the nodes of the list that the probe did not return.
+
+A probe with one refusal is not applied, and the list of its scan does not change.
 
 ### The apply result
 
-The apply result has two lists: the new node records, and the refusals. A refusal names
-the job, the folder of the new node and the reason. The server adds the node records to its records. The apply
-result has no absolute folder.
+The [apply result](glossary.md#apply-result) has four lists.
+
+```json
+{
+  "records": [
+    {
+      "path": "plate/A1/0_nuclei.zarr",
+      "type": "multiscale",
+      "name": "0_nuclei",
+      "parent": {"path": "plate/A1"},
+      "fractal": {"role": "label", "values": {}},
+      "hash": "c100d623c54de1b3fbe8e9e365c00e58371c869be0841aa2dff7f6c5eeecd708",
+      "output": "label",
+      "key": null,
+      "foreign": false,
+      "state": "data",
+      "provenance": {
+        "scheme": 1,
+        "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
+        "parameters": {"label_name": "nuclei", "threshold": 0.5},
+        "primary": {
+          "name": "image",
+          "node": "3369021edd6d2b9ae6e2df0c36874d0557aadcc8c378688cc8077f86901d5c76"
+        },
+        "secondary": {
+          "container": "9917a9ae7b85a38edda16ce60781c2b5c1fcc3730bd68d632a4f5598cfe2e563"
+        }
+      },
+      "job_mark": {
+        "run": "0b0d3f6e-5a57-4a7c-9d53-0d6d2b1c8a11",
+        "job": "6f1c2a9e-3b0f-4a43-8c5e-2f7d9e4b1c02"
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "line": "job",
+      "hash": "4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448",
+      "job_mark": {
+        "run": "0b0d3f6e-5a57-4a7c-9d53-0d6d2b1c8a11",
+        "job": "6f1c2a9e-3b0f-4a43-8c5e-2f7d9e4b1c02"
+      },
+      "provenance": {
+        "scheme": 1,
+        "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
+        "parameters": {"label_name": "nuclei", "threshold": 0.5},
+        "primary": {
+          "name": "image",
+          "node": "3369021edd6d2b9ae6e2df0c36874d0557aadcc8c378688cc8077f86901d5c76"
+        },
+        "secondary": {
+          "container": "9917a9ae7b85a38edda16ce60781c2b5c1fcc3730bd68d632a4f5598cfe2e563"
+        }
+      },
+      "nodes": ["c100d623c54de1b3fbe8e9e365c00e58371c869be0841aa2dff7f6c5eeecd708"]
+    }
+  ],
+  "refused": [
+    {
+      "job": "77aa01c2-9b1d-4e5f-8a3c-6d2e0f1b4c7a",
+      "node": {"path": "plate/A1/1_nuclei.zarr"},
+      "reason": "path_exists",
+      "text": "a node exists at plate/A1/1_nuclei.zarr"
+    }
+  ],
+  "scans": []
+}
+```
+
+- `records` holds the [node record](glossary.md#node-record) of each [node](glossary.md#node) that the [apply](glossary.md#apply) listed or changed. The
+  [server](glossary.md#server) stores each one in place of the node record with the same [node reference](glossary.md#node-reference).
+- `jobs` holds the [job line](glossary.md#job-line) of each [applied job](glossary.md#applied-job), as the [ledger](glossary.md#ledger) holds it. The server
+  stores each one.
+- `refused` holds one [refusal](glossary.md#refusal) for each [changeset](glossary.md#changeset) that failed a check. A refusal names
+  the [job](glossary.md#job) by its id and the new node, with the reason and a text for a [user](glossary.md#user).
+- `scans` holds the [scan result](glossary.md#scan-result) of each applied probe.
+
+The apply result has no absolute folder.
 
 ### OME-Zarr 0.5
 
-0.x lists each role in its own way, so the apply has one rule for each type of changeset.
-The list of rules is closed. The specification has one rule so far, for `add_label`:
+0.5 [lists](glossary.md#list) each [role](glossary.md#role) in its own way, so the [apply](glossary.md#apply) has one rule for each type of
+[changeset](glossary.md#changeset). The list of rules is closed. A rule fixes three facts: the [node](glossary.md#node) that the new
+node goes inside, the folder of the new node, and what its [document](glossary.md#document) must have under
+`ome`. A changeset that breaks its rule has the reason `not_valid`.
 
-- the node that the label goes inside must be an image,
-- the folder of the label must be `<image>/labels/<name>`,
-- the document of the label must have `image-label`.
+| type | goes inside | folder | the document has |
+| --- | --- | --- | --- |
+| `add_plate` | the [dataset](glossary.md#dataset) | free, and inside no node | `plate` |
+| `add_well` | a plate | `<plate>/<row>/<column>` | `well` |
+| `add_image` | a well | `<well>/<name>` | `multiscales`, and no `image-label` |
+| `add_image` | the dataset | free, and inside no node | `multiscales`, and no `image-label` |
+| `add_label` | an image | `<image>/labels/<name>` | `image-label` |
+| `add_table` | an image, a well or a plate | `<node>/tables/<name>` | nothing of 0.5 |
 
-The list of the labels of an image is the group `<image>/labels`. The apply makes that
-group for the first label and adds the name of the label to it. The apply, and not the
-task, makes the group, because two jobs can each add a label to one image.
+Each rule writes in one list.
+
+- **A plate, or an image at the root.** The apply adds an [entry](glossary.md#entry) to `nodes` in
+  `fractal_dataset.json`.
+- **A well.** The name of a well is `<row>/<column>`, for example `B/3`. The apply adds
+  the row to `rows` and the column to `columns` of the plate when they are absent, at
+  the end. Then the apply adds the well to `wells`, with `rowIndex` and `columnIndex`:
+  the positions of the row and of the column in the two lists, from 0.
+- **An image in a well.** The apply adds the image to `images` in the metadata of the
+  well. When the changeset has the free value `acquisition`, the entry gets it. The
+  apply then adds `{"id": <acquisition>}` to `acquisitions` of the plate when no entry
+  has that id.
+- **A label.** The list of the labels of an image is the group `<image>/labels`. The
+  apply creates that group for the first label and adds the name of the label to it.
+- **A table.** 0.5 defines no table. The apply lists a table in the group
+  `<node>/tables`, in the attribute `tables`, as Fractal v2 does. A 0.5 reader ignores
+  the group.
 
 ```
-plate.zarr/A/1/0/labels/zarr.json      "labels": ["nuclei"]
+plate.zarr/zarr.json       "rows": [{"name": "A"}, {"name": "B"}],
+                           "columns": [{"name": "1"}, {"name": "3"}],
+                           "wells": [{"path": "B/3", "rowIndex": 1, "columnIndex": 1}],
+                           "acquisitions": [{"id": 0}]
+plate.zarr/B/3/zarr.json   "images": [{"path": "0", "acquisition": 0}]
 ```
+
+The apply, and not the [task](glossary.md#task), writes each list, because two [jobs](glossary.md#job) can each add a node to
+one list. So a task writes the metadata of a plate with no well, and the metadata of a
+well with no image.
+
+The JSON Schema of 0.5 requires one well in a plate and one image in a well. The apply
+writes no entry for a node that does not exist. So a plate with no well and a well with
+no image are not valid 0.5. A dataset is in this state after the [probe](glossary.md#probe) of a
+[converter](converter.md) and before the [run](glossary.md#run) that creates the images.
 
 ### OME-Zarr 1.x
 
-1.x lists every node in the same way, so the apply has one rule for every changeset. The
-new node can go inside any collection of the dataset. The document of the new node must
-have the id and the type that the changeset states.
+[1.x](glossary.md#1x) [lists](glossary.md#list) every [node](glossary.md#node) in the same way, so the [apply](glossary.md#apply) has one rule for every [changeset](glossary.md#changeset). The
+new node can go inside any [collection](glossary.md#collection) of the [dataset](glossary.md#dataset). The [document](glossary.md#document) of the new node must
+have the id and the type that the changeset states, or the changeset has the reason
+`not_valid`.
 
-The apply adds one entry to the `nodes` of the collection. The path of the entry is
-relative to the folder of the collection.
+The apply adds one [entry](glossary.md#entry) to the `nodes` of the collection. The [path](glossary.md#path) of the entry is
+relative to the folder of the collection. A list names a node when an entry has the
+path of the node.
 
 ```json
 {
   "type": "multiscale",
   "id": "9d64ac2c-9a8c-4208-8b61-ca8921561ba2",
-  "name": "nuclei",
+  "name": "0_nuclei",
   "path": {"type": "zarr", "format": "relative", "href": "0_nuclei.zarr"}
 }
 ```
 
-## Witness
+## Examples
 
-[`mock/witnesses/apply_05.py`](../mock/witnesses/apply_05.py) and
-[`mock/witnesses/apply_1x.py`](../mock/witnesses/apply_1x.py), one script for each
-OME-Zarr version.
+A test checks each example of the [apply input](glossary.md#apply-input) and of the [apply result](glossary.md#apply-result) against its
+model.
 
 ```
-uv run python -m mock.witnesses.apply_05
-uv run python -m mock.witnesses.apply_1x
+uv run pytest tests/test_documents.py
+```
+
+[`mock/examples/apply_05.py`](../mock/examples/apply_05.py) and
+[`mock/examples/apply_1x.py`](../mock/examples/apply_1x.py) apply three [jobs](glossary.md#job) in each
+OME-Zarr version: one job is applied, one has a [refusal](glossary.md#refusal) with the reason `not_exact`,
+and one failed. The [apply](glossary.md#apply) of the mock has one 0.5 rule, for a label, and no [foreign
+node](glossary.md#foreign-node) and no [probe](glossary.md#probe).
+
+```
+uv run python -m mock.examples.apply_05
+uv run python -m mock.examples.apply_1x
 ```

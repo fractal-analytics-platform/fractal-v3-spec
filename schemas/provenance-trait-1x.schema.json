@@ -1,33 +1,123 @@
 {
   "$defs": {
-    "JsonValue": {},
-    "NodeRef": {
+    "JobProvenance": {
       "additionalProperties": false,
-      "description": "A node reference: where a node is.",
+      "description": "The provenance of a node: the task that created the node, with its parameters and the hashes of its inputs. Every new node of a job has the same provenance.",
       "properties": {
-        "path": {
-          "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
-          "title": "Path",
-          "type": "string"
+        "scheme": {
+          "const": 1,
+          "description": "The version of the rules of the hash.",
+          "title": "Scheme",
+          "type": "integer"
         },
-        "id": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
-          "title": "Id"
+        "task": {
+          "$ref": "#/$defs/TaskRef",
+          "description": "The task that created the node. For a probe, the scan task."
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The values of the parameters of the job, or of the probe.",
+          "title": "Parameters",
+          "type": "object"
+        },
+        "primary": {
+          "$ref": "#/$defs/PrimaryHash",
+          "description": "The node of the primary node argument of the job."
+        },
+        "secondary": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "items": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "The hash, or the list of hashes, of the node of each secondary node argument of the job, by name. A list has the order of the task input.",
+          "title": "Secondary",
+          "type": "object"
         }
       },
       "required": [
-        "path"
+        "scheme",
+        "task",
+        "parameters",
+        "primary"
       ],
-      "title": "NodeRef",
+      "title": "JobProvenance",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "PrimaryHash": {
+      "additionalProperties": false,
+      "description": "The node of the primary node argument, in a provenance.",
+      "properties": {
+        "name": {
+          "description": "The name of the primary node argument.",
+          "title": "Name",
+          "type": "string"
+        },
+        "node": {
+          "description": "The hash of the node.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Node",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "node"
+      ],
+      "title": "PrimaryHash",
+      "type": "object"
+    },
+    "ProbeProvenance": {
+      "additionalProperties": false,
+      "description": "The provenance of a probe: the scan, with its scan task and the values of its parameters. Every node that the probe returns has this provenance.",
+      "properties": {
+        "scheme": {
+          "const": 1,
+          "description": "The version of the rules of the hash.",
+          "title": "Scheme",
+          "type": "integer"
+        },
+        "task": {
+          "$ref": "#/$defs/TaskRef",
+          "description": "The task that created the node. For a probe, the scan task."
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The values of the parameters of the job, or of the probe.",
+          "title": "Parameters",
+          "type": "object"
+        },
+        "scan": {
+          "description": "The id of the scan in the workflow.",
+          "title": "Scan",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scheme",
+        "task",
+        "parameters",
+        "scan"
+      ],
+      "title": "ProbeProvenance",
       "type": "object"
     },
     "TaskRef": {
@@ -60,47 +150,69 @@
     }
   },
   "additionalProperties": false,
-  "description": "The provenance, as one trait of a 1.x node.",
+  "description": "The provenance trait of a 1.x node: the hash of the node with the output and the key, and the provenance.",
   "properties": {
-    "task": {
-      "$ref": "#/$defs/TaskRef",
-      "description": "The task that made the node."
+    "hash": {
+      "description": "The hash of the node.",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Hash",
+      "type": "string"
     },
-    "parameters": {
-      "additionalProperties": {
-        "$ref": "#/$defs/JsonValue"
-      },
-      "description": "The values of the parameters of the job.",
-      "title": "Parameters",
-      "type": "object"
+    "output": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The name of the output of the node, in the task definition. It is empty for a node that no output declares.",
+      "title": "Output"
     },
-    "nodes": {
-      "additionalProperties": {
-        "anyOf": [
-          {
-            "$ref": "#/$defs/NodeRef"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "description": "The inputs of the job: the node of each node argument, by name.",
-      "title": "Nodes",
-      "type": "object"
+    "key": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The path of the node, when the output declares no path. For an auxiliary node, the key of its changeset.",
+      "title": "Key"
     },
     "type": {
       "const": "https://fractal.example.org/v3/provenance",
       "description": "The type of the trait.",
       "title": "Type",
       "type": "string"
+    },
+    "provenance": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/JobProvenance"
+        },
+        {
+          "$ref": "#/$defs/ProbeProvenance"
+        }
+      ],
+      "description": "The provenance of the node.",
+      "title": "Provenance"
+    },
+    "foreign": {
+      "default": false,
+      "description": "True for a foreign node: the task did not write the data of the node.",
+      "title": "Foreign",
+      "type": "boolean"
     }
   },
   "required": [
-    "task",
-    "parameters",
-    "nodes",
-    "type"
+    "hash",
+    "type",
+    "provenance"
   ],
   "title": "ProvenanceTrait1x",
   "type": "object"

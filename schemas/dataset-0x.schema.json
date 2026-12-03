@@ -2,7 +2,7 @@
   "$defs": {
     "Dataset0x": {
       "additionalProperties": false,
-      "description": "A 0.x dataset, as a collection.",
+      "description": "A 0.5 dataset, as a collection.",
       "properties": {
         "type": {
           "const": "collection",
@@ -41,7 +41,7 @@
     },
     "Entry0x": {
       "additionalProperties": false,
-      "description": "One node that a 0.x dataset lists. A 0.x node has no id.",
+      "description": "One node that a 0.5 dataset lists. A 0.5 node has no id.",
       "properties": {
         "type": {
           "description": "The type of the listed node.",
@@ -101,7 +101,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "The document of a 0.x dataset, ``fractal_dataset.json``. It is not OME-Zarr.",
+  "description": "The document of a 0.5 dataset, ``fractal_dataset.json``. It is not OME-Zarr.",
   "properties": {
     "fractal": {
       "$ref": "#/$defs/Dataset0x",

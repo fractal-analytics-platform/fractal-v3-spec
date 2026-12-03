@@ -1,0 +1,524 @@
+{
+  "$defs": {
+    "FractalTrait": {
+      "additionalProperties": false,
+      "description": "The Fractal trait: what the framework states about a node.",
+      "properties": {
+        "role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What the node is for the framework. In 0.5 the role is one of a closed list. In 1.x the role is free.",
+          "title": "Role"
+        },
+        "values": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "Free values of the node, for example the row of a well.",
+          "title": "Values",
+          "type": "object"
+        }
+      },
+      "title": "FractalTrait",
+      "type": "object"
+    },
+    "JobLine": {
+      "additionalProperties": false,
+      "description": "A job line of the ledger: one job or one probe that was applied, with its provenance and its nodes.",
+      "properties": {
+        "line": {
+          "const": "job",
+          "description": "The kind of the line.",
+          "title": "Line",
+          "type": "string"
+        },
+        "hash": {
+          "description": "The hash of the job.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Hash",
+          "type": "string"
+        },
+        "job_mark": {
+          "$ref": "#/$defs/JobMark",
+          "description": "The id of the run and the id of the job."
+        },
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JobProvenance"
+            },
+            {
+              "$ref": "#/$defs/ProbeProvenance"
+            }
+          ],
+          "description": "The provenance of the job. Every node of the job has this provenance.",
+          "title": "Provenance"
+        },
+        "nodes": {
+          "description": "The hashes of the nodes that the job created, or that the probe returned.",
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Nodes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "line",
+        "hash",
+        "job_mark",
+        "provenance",
+        "nodes"
+      ],
+      "title": "JobLine",
+      "type": "object"
+    },
+    "JobMark": {
+      "additionalProperties": false,
+      "description": "The job mark of a node: the id of the run and the id of the job that created the node. The framework compares the two ids with nothing.",
+      "properties": {
+        "run": {
+          "description": "The id of the run. For a node of a probe, the id of the scan request.",
+          "format": "uuid",
+          "title": "Run",
+          "type": "string"
+        },
+        "job": {
+          "description": "The id of the job.",
+          "format": "uuid",
+          "title": "Job",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run",
+        "job"
+      ],
+      "title": "JobMark",
+      "type": "object"
+    },
+    "JobProvenance": {
+      "additionalProperties": false,
+      "description": "The provenance of a node: the task that created the node, with its parameters and the hashes of its inputs. Every new node of a job has the same provenance.",
+      "properties": {
+        "scheme": {
+          "const": 1,
+          "description": "The version of the rules of the hash.",
+          "title": "Scheme",
+          "type": "integer"
+        },
+        "task": {
+          "$ref": "#/$defs/TaskRef",
+          "description": "The task that created the node. For a probe, the scan task."
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The values of the parameters of the job, or of the probe.",
+          "title": "Parameters",
+          "type": "object"
+        },
+        "primary": {
+          "$ref": "#/$defs/PrimaryHash",
+          "description": "The node of the primary node argument of the job."
+        },
+        "secondary": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "items": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "The hash, or the list of hashes, of the node of each secondary node argument of the job, by name. A list has the order of the task input.",
+          "title": "Secondary",
+          "type": "object"
+        }
+      },
+      "required": [
+        "scheme",
+        "task",
+        "parameters",
+        "primary"
+      ],
+      "title": "JobProvenance",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "NodeRecord": {
+      "additionalProperties": false,
+      "description": "A node record: what the server knows about one node.",
+      "properties": {
+        "path": {
+          "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
+          "title": "Path",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about. For an auxiliary node, ``path`` is the folder of its parent and the id is ``<output>/<key>``. In 0.5 only an auxiliary node has an id.",
+          "title": "Id"
+        },
+        "hash": {
+          "description": "The hash of the node.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Hash",
+          "type": "string"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of the output of the node, in the task definition. It is empty for a node that no output declares.",
+          "title": "Output"
+        },
+        "key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The path of the node, when the output declares no path. For an auxiliary node, the key of its changeset.",
+          "title": "Key"
+        },
+        "type": {
+          "description": "The type of the node.",
+          "title": "Type",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the node.",
+          "title": "Name",
+          "type": "string"
+        },
+        "fractal": {
+          "$ref": "#/$defs/FractalTrait",
+          "default": {
+            "role": null,
+            "values": {}
+          },
+          "description": "The Fractal trait of the node."
+        },
+        "value": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The value of an auxiliary node. It is empty for every other node.",
+          "title": "Value"
+        },
+        "foreign": {
+          "default": false,
+          "description": "True for a foreign node: the task did not write the data of the node.",
+          "title": "Foreign",
+          "type": "boolean"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NodeRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The node that holds the node. It is empty for the dataset."
+        },
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JobProvenance"
+            },
+            {
+              "$ref": "#/$defs/ProbeProvenance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The provenance of the node. It is empty for the dataset only.",
+          "title": "Provenance"
+        },
+        "job_mark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JobMark"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The job mark of the node. It is empty for the dataset only."
+        },
+        "state": {
+          "default": "data",
+          "description": "``data``: the node has its data. ``no_data``: the clear removed the data, and only the ledger holds the node.",
+          "enum": [
+            "data",
+            "no_data"
+          ],
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "hash",
+        "type",
+        "name"
+      ],
+      "title": "NodeRecord",
+      "type": "object"
+    },
+    "NodeRef": {
+      "additionalProperties": false,
+      "description": "A node reference: where a node is.",
+      "properties": {
+        "path": {
+          "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
+          "title": "Path",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about. For an auxiliary node, ``path`` is the folder of its parent and the id is ``<output>/<key>``. In 0.5 only an auxiliary node has an id.",
+          "title": "Id"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "NodeRef",
+      "type": "object"
+    },
+    "PrimaryHash": {
+      "additionalProperties": false,
+      "description": "The node of the primary node argument, in a provenance.",
+      "properties": {
+        "name": {
+          "description": "The name of the primary node argument.",
+          "title": "Name",
+          "type": "string"
+        },
+        "node": {
+          "description": "The hash of the node.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Node",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "node"
+      ],
+      "title": "PrimaryHash",
+      "type": "object"
+    },
+    "ProbeProvenance": {
+      "additionalProperties": false,
+      "description": "The provenance of a probe: the scan, with its scan task and the values of its parameters. Every node that the probe returns has this provenance.",
+      "properties": {
+        "scheme": {
+          "const": 1,
+          "description": "The version of the rules of the hash.",
+          "title": "Scheme",
+          "type": "integer"
+        },
+        "task": {
+          "$ref": "#/$defs/TaskRef",
+          "description": "The task that created the node. For a probe, the scan task."
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The values of the parameters of the job, or of the probe.",
+          "title": "Parameters",
+          "type": "object"
+        },
+        "scan": {
+          "description": "The id of the scan in the workflow.",
+          "title": "Scan",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scheme",
+        "task",
+        "parameters",
+        "scan"
+      ],
+      "title": "ProbeProvenance",
+      "type": "object"
+    },
+    "ScanList": {
+      "additionalProperties": false,
+      "description": "The list of one scan and its last probe, as the sync reads them in the ledger.",
+      "properties": {
+        "scan": {
+          "description": "The id of the scan.",
+          "title": "Scan",
+          "type": "string"
+        },
+        "probe": {
+          "$ref": "#/$defs/JobLine",
+          "description": "The job line of the last probe of the scan."
+        },
+        "nodes": {
+          "description": "The hash of each node of the list of the scan.",
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Nodes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "scan",
+        "probe",
+        "nodes"
+      ],
+      "title": "ScanList",
+      "type": "object"
+    },
+    "TaskRef": {
+      "additionalProperties": false,
+      "description": "A task at one version of its task package.",
+      "properties": {
+        "package": {
+          "description": "The name of the task package.",
+          "title": "Package",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the task.",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the task package.",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "package",
+        "name",
+        "version"
+      ],
+      "title": "TaskRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A sync result: what one sync returns to the server.",
+  "properties": {
+    "records": {
+      "description": "One node record for each node that the dataset holds, the dataset included.",
+      "items": {
+        "$ref": "#/$defs/NodeRecord"
+      },
+      "title": "Records",
+      "type": "array"
+    },
+    "jobs": {
+      "default": [],
+      "description": "The job line of each applied job. A probe is not in this list.",
+      "items": {
+        "$ref": "#/$defs/JobLine"
+      },
+      "title": "Jobs",
+      "type": "array"
+    },
+    "scans": {
+      "default": [],
+      "description": "The list and the last probe of each scan that the ledger names.",
+      "items": {
+        "$ref": "#/$defs/ScanList"
+      },
+      "title": "Scans",
+      "type": "array"
+    },
+    "missing": {
+      "default": [],
+      "description": "The nodes that a list names and that have no document on disk.",
+      "items": {
+        "$ref": "#/$defs/NodeRef"
+      },
+      "title": "Missing",
+      "type": "array"
+    },
+    "unlisted": {
+      "default": [],
+      "description": "The folders, relative to the dataset, that hold a document that no list names.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Unlisted",
+      "type": "array"
+    }
+  },
+  "required": [
+    "records"
+  ],
+  "title": "SyncResult",
+  "type": "object"
+}

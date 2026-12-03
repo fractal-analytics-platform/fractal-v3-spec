@@ -1,0 +1,195 @@
+{
+  "$defs": {
+    "JobNotMade": {
+      "additionalProperties": false,
+      "description": "A candidate that has no job, with the reason: an input is absent, or the engine refuses the job.",
+      "properties": {
+        "step": {
+          "description": "The id of the step of the candidate.",
+          "title": "Step",
+          "type": "string"
+        },
+        "primary": {
+          "$ref": "#/$defs/NodeRef",
+          "description": "The candidate: the primary node that has no job."
+        },
+        "text": {
+          "description": "Why the candidate has no job, as a text for a user. For a blocked candidate, the text names the node argument that got no node.",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "step",
+        "primary",
+        "text"
+      ],
+      "title": "JobNotMade",
+      "type": "object"
+    },
+    "NodeRef": {
+      "additionalProperties": false,
+      "description": "A node reference: where a node is.",
+      "properties": {
+        "path": {
+          "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
+          "title": "Path",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about. For an auxiliary node, ``path`` is the folder of its parent and the id is ``<output>/<key>``. In 0.5 only an auxiliary node has an id.",
+          "title": "Id"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "NodeRef",
+      "type": "object"
+    },
+    "StepState": {
+      "additionalProperties": false,
+      "description": "The state of one step, as numbers, from the workflow and the records as they are now. A plan and a preview hold one for each step.",
+      "properties": {
+        "step": {
+          "description": "The id of the step.",
+          "title": "Step",
+          "type": "string"
+        },
+        "jobs": {
+          "description": "The jobs of the step that are ready now.",
+          "minimum": 0,
+          "title": "Jobs",
+          "type": "integer"
+        },
+        "exist": {
+          "description": "The jobs that the engine does not create, because an applied job with the same hash exists.",
+          "minimum": 0,
+          "title": "Exist",
+          "type": "integer"
+        },
+        "waiting": {
+          "description": "The candidates that have no job, because an answer of a selection is not final, or because a node of the job has no data.",
+          "minimum": 0,
+          "title": "Waiting",
+          "type": "integer"
+        },
+        "blocked": {
+          "description": "The blocked candidates.",
+          "minimum": 0,
+          "title": "Blocked",
+          "type": "integer"
+        },
+        "refused": {
+          "description": "The refused candidates.",
+          "minimum": 0,
+          "title": "Refused",
+          "type": "integer"
+        },
+        "closed": {
+          "description": "True when the step is closed: no later apply can add a job to the step.",
+          "title": "Closed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "step",
+        "jobs",
+        "exist",
+        "waiting",
+        "blocked",
+        "refused",
+        "closed"
+      ],
+      "title": "StepState",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A preview: what a run does to the dataset, from the workflow and the records as they are now. A node is in one group only.",
+  "properties": {
+    "steps": {
+      "default": [],
+      "description": "The state of each step of the workflow, in the order of the workflow.",
+      "items": {
+        "$ref": "#/$defs/StepState"
+      },
+      "title": "Steps",
+      "type": "array"
+    },
+    "blocked": {
+      "default": [],
+      "description": "The blocked candidates, as the first plan of a run names them.",
+      "items": {
+        "$ref": "#/$defs/JobNotMade"
+      },
+      "title": "Blocked",
+      "type": "array"
+    },
+    "refused": {
+      "default": [],
+      "description": "The refused candidates, as the first plan of a run names them.",
+      "items": {
+        "$ref": "#/$defs/JobNotMade"
+      },
+      "title": "Refused",
+      "type": "array"
+    },
+    "deleted": {
+      "default": [],
+      "description": "The nodes that a run deletes, and that no job creates again.",
+      "items": {
+        "$ref": "#/$defs/NodeRef"
+      },
+      "title": "Deleted",
+      "type": "array"
+    },
+    "overwrite": {
+      "default": [],
+      "description": "The nodes that a run deletes, and whose job runs again.",
+      "items": {
+        "$ref": "#/$defs/NodeRef"
+      },
+      "title": "Overwrite",
+      "type": "array"
+    },
+    "maybe_overwrite": {
+      "default": [],
+      "description": "The nodes that a run can delete: an answer of a selection of their job is not final.",
+      "items": {
+        "$ref": "#/$defs/NodeRef"
+      },
+      "title": "Maybe Overwrite",
+      "type": "array"
+    },
+    "not_seen": {
+      "default": [],
+      "description": "The nodes that a run deletes and whose job runs again, when the node comes from a node of a scan that the last probe did not return. The job can fail.",
+      "items": {
+        "$ref": "#/$defs/NodeRef"
+      },
+      "title": "Not Seen",
+      "type": "array"
+    },
+    "foreign": {
+      "default": [],
+      "description": "The foreign nodes whose data a run removes, because the run deletes a node whose folder holds them.",
+      "items": {
+        "$ref": "#/$defs/NodeRef"
+      },
+      "title": "Foreign",
+      "type": "array"
+    }
+  },
+  "title": "Preview",
+  "type": "object"
+}

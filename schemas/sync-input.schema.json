@@ -1,0 +1,49 @@
+{
+  "$defs": {
+    "DatasetRecord": {
+      "additionalProperties": false,
+      "description": "A dataset record: what the server knows about one dataset.",
+      "properties": {
+        "name": {
+          "description": "The name of the dataset. It is unique in a database.",
+          "title": "Name",
+          "type": "string"
+        },
+        "folder": {
+          "description": "The absolute folder of the dataset. No other record holds an absolute folder.",
+          "title": "Folder",
+          "type": "string"
+        },
+        "ome_zarr_version": {
+          "description": "The OME-Zarr version of every node in the dataset.",
+          "enum": [
+            "0.5",
+            "1.0"
+          ],
+          "title": "Ome Zarr Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "folder",
+        "ome_zarr_version"
+      ],
+      "title": "DatasetRecord",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A sync input: what the sync receives.",
+  "properties": {
+    "dataset": {
+      "$ref": "#/$defs/DatasetRecord",
+      "description": "The dataset record of the dataset."
+    }
+  },
+  "required": [
+    "dataset"
+  ],
+  "title": "SyncInput",
+  "type": "object"
+}

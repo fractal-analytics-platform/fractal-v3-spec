@@ -1,9 +1,8 @@
 {
   "$defs": {
-    "JsonValue": {},
-    "NodeRef": {
+    "JobNode": {
       "additionalProperties": false,
-      "description": "A node reference: where a node is.",
+      "description": "One node of a job: its node reference, with what the harness needs of its node record.",
       "properties": {
         "path": {
           "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
@@ -20,14 +19,59 @@
             }
           ],
           "default": null,
-          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.x.",
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about. For an auxiliary node, ``path`` is the folder of its parent and the id is ``<output>/<key>``. In 0.5 only an auxiliary node has an id.",
           "title": "Id"
+        },
+        "hash": {
+          "description": "The hash of the node. The harness writes it in the provenance.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Hash",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The value of an auxiliary node. It is empty for every other node.",
+          "title": "Value"
         }
       },
       "required": [
-        "path"
+        "path",
+        "hash"
       ],
-      "title": "NodeRef",
+      "title": "JobNode",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "PrimaryNode": {
+      "additionalProperties": false,
+      "description": "The node of the primary node argument, in a job.",
+      "properties": {
+        "name": {
+          "description": "The name of the primary node argument.",
+          "title": "Name",
+          "type": "string"
+        },
+        "node": {
+          "$ref": "#/$defs/JobNode",
+          "description": "The node."
+        }
+      },
+      "required": [
+        "name",
+        "node"
+      ],
+      "title": "PrimaryNode",
       "type": "object"
     },
     "TaskRef": {
@@ -60,11 +104,24 @@
     }
   },
   "additionalProperties": false,
-  "description": "A job: one run of a task on the nodes that the job gives it.",
+  "description": "A job: one execution of a task on the nodes that the job names.",
   "properties": {
+    "run": {
+      "description": "The id of the run of the job. The engine receives it. For a probe, it is the id of the scan request that started the probe.",
+      "format": "uuid",
+      "title": "Run",
+      "type": "string"
+    },
     "job": {
-      "description": "The id of the job.",
+      "description": "The id of the job. The engine creates it when it creates the job. For a probe, the server creates it when it accepts the scan request.",
+      "format": "uuid",
       "title": "Job",
+      "type": "string"
+    },
+    "hash": {
+      "description": "The hash of the job: the hash of the provenance that its nodes get.",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Hash",
       "type": "string"
     },
     "ome_zarr_version": {
@@ -76,34 +133,28 @@
       "title": "Ome Zarr Version",
       "type": "string"
     },
-    "dataset": {
+    "dataset_folder": {
       "description": "The folder of the dataset. Each node reference is relative to it.",
-      "title": "Dataset",
+      "title": "Dataset Folder",
       "type": "string"
     },
     "task": {
       "$ref": "#/$defs/TaskRef",
-      "description": "The task that the job runs."
+      "description": "The task that the job runs. For a probe, the scan task."
     },
     "command": {
-      "description": "The command that runs the task, from the task definition.",
+      "description": "The command that runs the task, from the definition of the task.",
       "title": "Command",
       "type": "string"
     },
-    "nodes": {
-      "additionalProperties": {
-        "anyOf": [
-          {
-            "$ref": "#/$defs/NodeRef"
-          },
-          {
-            "type": "null"
-          }
-        ]
+    "exact": {
+      "default": [],
+      "description": "The names of the exact outputs of the task. The harness writes no path key for a node of one of them.",
+      "items": {
+        "type": "string"
       },
-      "description": "The node of each node argument, by name. An optional node argument without a node is empty.",
-      "title": "Nodes",
-      "type": "object"
+      "title": "Exact",
+      "type": "array"
     },
     "parameters": {
       "additionalProperties": {
@@ -112,16 +163,49 @@
       "description": "The values of the parameters of the task.",
       "title": "Parameters",
       "type": "object"
+    },
+    "step": {
+      "description": "The id of the step that the job is for.",
+      "title": "Step",
+      "type": "string"
+    },
+    "primary": {
+      "$ref": "#/$defs/PrimaryNode",
+      "description": "The node of the primary node argument."
+    },
+    "secondary": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/JobNode"
+          },
+          {
+            "items": {
+              "$ref": "#/$defs/JobNode"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "description": "The node of each secondary node argument, by name. An optional node argument without a node is empty. A node argument that takes many nodes has a list, in the order of the paths and then of the ids.",
+      "title": "Secondary",
+      "type": "object"
     }
   },
   "required": [
+    "run",
     "job",
+    "hash",
     "ome_zarr_version",
-    "dataset",
+    "dataset_folder",
     "task",
     "command",
-    "nodes",
-    "parameters"
+    "parameters",
+    "step",
+    "primary"
   ],
   "title": "Job",
   "type": "object"

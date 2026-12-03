@@ -6,6 +6,7 @@ writes. The body of ``run_job`` is in the order of ``docs/task.md`` and
 ``docs/changeset.md``.
 """
 
+import hashlib
 import json
 import os
 import shlex
@@ -15,10 +16,21 @@ from pathlib import Path, PurePosixPath
 
 from pydantic import ValidationError
 
-from fractal_spec.models.changeset.common import Provenance
+from fractal_spec.models.changeset.common import (
+    JobMark,
+    JobProvenance,
+    PrimaryHash,
+    ProbeProvenance,
+)
 from fractal_spec.models.changeset.v0x import FractalBlock0x, JobResult0x, TaskOutput0x
 from fractal_spec.models.node.common import ResolvedNodeRef
-from fractal_spec.models.task.common import Job, TaskInput
+from fractal_spec.models.task.common import (
+    Job,
+    ProbeJob,
+    ResolvedPrimaryNode,
+    ScanInput,
+    TaskInput,
+)
 
 
 class TaskFailed(Exception):
@@ -30,26 +42,52 @@ class InvalidResult(Exception):
 
 
 def run_job(job: Job, work: str) -> JobResult0x:
-    """Run the task of ``job``. The files of the job go in ``<work>/jobs/<job>``
-    and the job result goes in ``<work>/results``."""
+    """Run the task of ``job``. The task input, the task output and the log go in
+    ``<work>/jobs/<id of the job>``, and the job result goes in
+    ``<work>/results``, because no page defines a place for these files."""
 
-    # 1. Write the task input: a resolved node reference for each node
-    #    argument, and the values of the parameters. A resolved node reference
-    #    is the node reference, the folder of the dataset, and the two joined.
-    nodes = {}
-    for name, node in job.nodes.items():
+    # 1. Write the task input: a resolved node reference for the primary node
+    #    argument and for each secondary one, and the values of the parameters.
+    #    A resolved node reference is the node reference, the folder of the
+    #    dataset, and the two joined. An auxiliary node also has its value.
+    node = job.primary.node
+    primary = ResolvedPrimaryNode(
+        name=job.primary.name,
+        node=ResolvedNodeRef(
+            path=node.path,
+            id=node.id,
+            dataset_folder=job.dataset_folder,
+            absolute_path=str(PurePosixPath(job.dataset_folder) / node.path),
+            value=node.value,
+        ),
+    )
+    secondary = {}
+    for name, node in job.secondary.items():
         if node is None:
-            nodes[name] = None
+            secondary[name] = None
+        elif isinstance(node, tuple):
+            # A node argument that takes many nodes has a list.
+            secondary[name] = [
+                ResolvedNodeRef(
+                    path=one.path,
+                    id=one.id,
+                    dataset_folder=job.dataset_folder,
+                    absolute_path=str(PurePosixPath(job.dataset_folder) / one.path),
+                    value=one.value,
+                )
+                for one in node
+            ]
         else:
-            nodes[name] = ResolvedNodeRef(
+            secondary[name] = ResolvedNodeRef(
                 path=node.path,
                 id=node.id,
-                dataset=job.dataset,
-                absolute_path=str(PurePosixPath(job.dataset) / node.path),
+                dataset_folder=job.dataset_folder,
+                absolute_path=str(PurePosixPath(job.dataset_folder) / node.path),
+                value=node.value,
             )
-    task_input = TaskInput(nodes=nodes, parameters=job.parameters)
+    task_input = TaskInput(primary=primary, secondary=secondary, parameters=job.parameters)
 
-    folder = Path(work) / "jobs" / job.job
+    folder = Path(work) / "jobs" / str(job.job)
     folder.mkdir(parents=True, exist_ok=True)
     input_file = folder / "input.json"
     output_file = folder / "output.json"
@@ -68,28 +106,126 @@ def run_job(job: Job, work: str) -> JobResult0x:
     if done.returncode != 0:
         raise TaskFailed(f"{job.task.name} ended with the code {done.returncode}: see {log_file}")
 
-    # 3. Read the task output. It must hold 0.x changesets.
+    # 3. Read the task output. It must hold 0.5 changesets.
     try:
         task_output = TaskOutput0x.model_validate_json(output_file.read_text())
     except (FileNotFoundError, ValidationError):
         raise InvalidResult(f"{job.task.name} gave no valid 0.x task output") from None
+    #    A task with no exact output can return no changeset. The apply checks
+    #    each exact output, and not the harness.
 
     # 4. Write the Fractal block on each new node, under the key ``fractal``
     #    beside ``ome``. The role comes from the type of the changeset. The
-    #    provenance is the job, so it is the same for every new node.
-    provenance = Provenance(task=job.task, parameters=job.parameters, nodes=job.nodes)
+    #    provenance is the job, so it is the same for every new node. The block
+    #    also holds the hash, the output and the path key of the node.
+    #    The provenance names each node of the job by its hash, and the job
+    #    holds each hash. The hash of the provenance is the hash of the job.
+    hashes = {}
+    for name, node in job.secondary.items():
+        if node is None:
+            hashes[name] = None
+        elif isinstance(node, tuple):
+            hashes[name] = [one.hash for one in node]
+        else:
+            hashes[name] = node.hash
+    provenance = JobProvenance(
+        scheme=1,
+        task=job.task,
+        parameters=job.parameters,
+        primary=PrimaryHash(name=job.primary.name, node=job.primary.node.hash),
+        secondary=hashes,
+    )
+    # The job mark is the id of the run and the id of the job. It is apart from
+    # the provenance, because the engine compares no id of a run or of a job.
+    job_mark = JobMark(run=job.run, job=job.job)
     for change in task_output.changesets:
-        file = Path(job.dataset) / change.path / "zarr.json"
+        #    An auxiliary node has no folder, so the harness writes nothing for it.
+        if change.type == "add_value":
+            continue
+        file = Path(job.dataset_folder) / change.path / "zarr.json"
         if not file.exists():
             raise InvalidResult(f"{job.task.name} did not write the node {change.path}")
-        block = FractalBlock0x(role=change.type.removeprefix("add_"), provenance=provenance)
+        #    The hash of the node: the hash of the job, the output and the path
+        #    key. The path key is the path, and it is empty for an exact output.
+        key = None if change.output in job.exact else change.path
+        node = {"job": job.hash, "output": change.output, "key": key}
+        text = json.dumps(node, sort_keys=True, separators=(",", ":"))
+        node_hash = hashlib.sha256(text.encode()).hexdigest()
+        block = FractalBlock0x(
+            role=change.type.removeprefix("add_"),
+            values=change.values,
+            hash=node_hash,
+            output=change.output,
+            key=key,
+            provenance=provenance,
+            job_mark=job_mark,
+        )
         document = json.loads(file.read_text())
-        document["attributes"]["fractal"] = block.model_dump()
+        #    The harness changes no document that already holds a hash.
+        if "fractal" in document["attributes"]:
+            continue
+        document["attributes"]["fractal"] = block.model_dump(mode="json")
         file.write_text(json.dumps(document, indent=2) + "\n")
 
-    # 5. Give the job result: the job and its changesets, in one document.
-    job_result = JobResult0x(job=job, changesets=task_output.changesets)
-    results = Path(work) / "results"
-    results.mkdir(parents=True, exist_ok=True)
-    (results / f"{job.job}.json").write_text(job_result.model_dump_json(indent=2) + "\n")
+    # 5. Return the job result: the job mark, the provenance and the changesets, in
+    #    one document.
+    #    The apply finds it from the id of the run and the id of the job. Here
+    #    the place of the file is <work>/results/<id of the run>/<id of the job>.json
+    job_result = JobResult0x(
+        job_mark=job_mark, provenance=provenance, changesets=task_output.changesets
+    )
+    folder = Path(work) / "results" / str(job.run)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{job.job}.json").write_text(job_result.model_dump_json(indent=2) + "\n")
+    return job_result
+
+
+def run_probe(job: ProbeJob, work: str) -> JobResult0x:
+    """Run the scan task of ``job``, the job of a probe. The files go in the same
+    places as the files of ``run_job``. See ``docs/scan.md``."""
+
+    # 1. Write the scan input: the folder of the dataset and the values of the
+    #    parameters. A scan task takes no node.
+    scan_input = ScanInput(dataset_folder=job.dataset_folder, parameters=job.parameters)
+    folder = Path(work) / "jobs" / str(job.job)
+    folder.mkdir(parents=True, exist_ok=True)
+    input_file = folder / "input.json"
+    output_file = folder / "output.json"
+    log_file = folder / "log.txt"
+    input_file.write_text(scan_input.model_dump_json(indent=2) + "\n")
+
+    # 2. Run the command of the scan task with two more arguments: the file of
+    #    the scan input and the file of the task output.
+    command = [*shlex.split(job.command), str(input_file), str(output_file)]
+    environment = {**os.environ, "PATH": f"{Path(sys.executable).parent}:{os.environ['PATH']}"}
+    with open(log_file, "w") as log:
+        done = subprocess.run(
+            command, stdout=log, stderr=subprocess.STDOUT, env=environment, check=False
+        )
+    if done.returncode != 0:
+        raise TaskFailed(f"{job.task.name} ended with the code {done.returncode}: see {log_file}")
+
+    # 3. Read the task output. A scan task that sees nothing returns no
+    #    changeset.
+    try:
+        task_output = TaskOutput0x.model_validate_json(output_file.read_text())
+    except (FileNotFoundError, ValidationError):
+        raise InvalidResult(f"{job.task.name} gave no valid task output") from None
+
+    # 4. The harness writes nothing on disk for an auxiliary node. The scan task
+    #    of the mock returns only auxiliary nodes, so this step is empty here.
+    for change in task_output.changesets:
+        if change.type != "add_value":
+            raise InvalidResult("the harness of the mock writes on no node of a probe")
+
+    # 5. Return the job result. The provenance of a probe names the scan, and no
+    #    node. The id of the run in the job mark is the id of the scan request.
+    provenance = ProbeProvenance(scheme=1, scan=job.scan, task=job.task, parameters=job.parameters)
+    job_mark = JobMark(run=job.run, job=job.job)
+    job_result = JobResult0x(
+        job_mark=job_mark, provenance=provenance, changesets=task_output.changesets
+    )
+    folder = Path(work) / "results" / str(job.run)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{job.job}.json").write_text(job_result.model_dump_json(indent=2) + "\n")
     return job_result

@@ -7,7 +7,7 @@ This repository is a blueprint. The specification is the documents, the pydantic
 and the JSON Schemas. The implementation is in other repositories. The folder `mock/`
 holds a small mock, and nothing in it binds.
 
-Start with [docs/overview.md](docs/overview.md). It names every component, every concept
+Start with [docs/README.md](docs/README.md). It names every component, every concept
 and every document.
 
 | folder | binds | content |
@@ -15,7 +15,7 @@ and every document.
 | `docs/` | yes | the documents: the overview, the glossary, one for each chapter, the stories |
 | `src/fractal_spec/models/` | yes | the shapes, one folder for each chapter |
 | `schemas/` | yes | the JSON Schemas, generated from the models |
-| `mock/` | no | a mock of the framework and of a task package, and one witness for each chapter |
+| `mock/` | no | a mock of the framework and of a task package, and the example scripts of the chapters |
 | `tests/` | no | the checks of the schemas, the models and the mock |
 | `.claude/skills/` | | `spec-style`, the language, and `admit`, how an item enters |
 
@@ -24,7 +24,7 @@ and every document.
 ```
 uv sync
 uv run pytest                           # the checks
-uv run python -m mock.witnesses.apply_05   # a witness: node, task, changeset or apply, _05 or _1x
+uv run python -m mock.examples.apply_05   # an example script: node, task, changeset, apply, delete or scan, _05 or _1x, and rounds
 uv run python -m fractal_spec.generate  # write schemas/ after a model changes
 ```
 
@@ -33,13 +33,17 @@ uv run python -m fractal_spec.generate  # write schemas/ after a model changes
 The order of the work. A chapter is ticked when its models and its document exist.
 
 - [x] `node`: the internal model and the dataset documents
-- [x] `task`: what a task declares and what the framework runs, for the input of a task
+- [x] `task`: what a task declares and what the framework runs, for the input of a task,
+  with the scan, the converter and the task package
 - [x] `changeset`: what a task returns, in 0.x and in 1.x, and the provenance
 - [x] `apply`: the rules of each version, the lists, the node records
-- [ ] `workflow`: the steps and the selection of nodes
-- [ ] `run`
-- [ ] removal of nodes
-- [ ] the tools of the task author
-- [ ] the runner
-- [ ] OME-Zarr 0.4 and 0.6
-- [ ] preview and the UI
+- [x] `workflow`: the workflow and its steps
+- [x] `selection`: how a step selects its nodes, and the selection counts
+- [x] `run`: the plan, the round, the closed step, the current node, the preview
+  and the end of a run, and the records of a run
+- [x] `delete`: the removal of nodes, and what stays of a foreign node
+- [x] `clear`: the temporary step, the node with no data and the clear
+- [x] `ledger`: the ledger, the ledger line and the states of a ledger entry
+- [x] `runner`: how a job starts, the job update and the cancel
+- [x] `server`: what the server stores, the requests and the run request
+- [x] `sync`: the node records, built again from the disk
