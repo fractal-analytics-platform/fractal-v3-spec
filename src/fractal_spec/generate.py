@@ -8,8 +8,7 @@ import json
 import sys
 from pathlib import Path
 
-from fractal_spec.models.apply.common import ApplyResult
-from fractal_spec.models.bury.common import BuryResult, Graveyard
+from fractal_spec.models.apply.common import ApplyInput, ApplyResult
 from fractal_spec.models.changeset.v0x import FractalBlock0x, JobResult0x, TaskOutput0x
 from fractal_spec.models.changeset.v1x import (
     JobMarkTrait1x,
@@ -17,7 +16,8 @@ from fractal_spec.models.changeset.v1x import (
     ProvenanceTrait1x,
     TaskOutput1x,
 )
-from fractal_spec.models.delete.common import DeleteResult
+from fractal_spec.models.clear.common import ClearInput, ClearResult
+from fractal_spec.models.delete.common import DeleteInput, DeleteResult
 from fractal_spec.models.ledger.common import LedgerLine
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
 from fractal_spec.models.node.v0x import DatasetDocument0x
@@ -42,7 +42,7 @@ from fractal_spec.models.run.db import (
     StoredDelete,
 )
 from fractal_spec.models.selection.common import SelectionCounts
-from fractal_spec.models.sync.common import SyncResult
+from fractal_spec.models.sync.common import SyncInput, SyncResult
 from fractal_spec.models.task.common import (
     Job,
     Manifest,
@@ -79,11 +79,14 @@ SCHEMAS = {
     "job-result-0x": JobResult0x,
     "job-result-1x": JobResult1x,
     "fractal-block-0x": FractalBlock0x,
+    "apply-input": ApplyInput,
     "apply-result": ApplyResult,
+    "delete-input": DeleteInput,
     "delete-result": DeleteResult,
-    "graveyard": Graveyard,
-    "bury-result": BuryResult,
+    "clear-input": ClearInput,
+    "clear-result": ClearResult,
     "ledger-line": LedgerLine,
+    "sync-input": SyncInput,
     "sync-result": SyncResult,
     "selection-counts": SelectionCounts,
     "run-request": RunRequest,

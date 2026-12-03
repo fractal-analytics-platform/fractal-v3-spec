@@ -10,7 +10,7 @@ from fractal_spec.models.node.common import FractalTrait, Hash, NodeRef, NodeTyp
 
 State = Literal["data", "no_data", "gone"]
 """The state of a ledger entry. ``data``: the node has its record and its data.
-``no_data``: the node has its record, and its data is removed. ``gone``: the node
+``no_data``: the node has its record, and the clear removed its data. ``gone``: the node
 is deleted."""
 
 
@@ -70,6 +70,9 @@ class NodeLine(NodeRef):
     fractal: FractalTrait = FractalTrait()
     """The Fractal trait of the node."""
 
+    foreign: bool = False
+    """True for a foreign node: the task did not write the data of the node."""
+
     value: dict[str, JsonValue] | None = None
     """The value of an auxiliary node. It is empty for every other node."""
 
@@ -80,8 +83,8 @@ class NodeLine(NodeRef):
         auxiliary = self.type == "auxiliary"
         if auxiliary != (self.value is not None):
             raise ValueError("an auxiliary node has a value, and no other node has one")
-        if auxiliary and self.state != "data":
-            raise ValueError("an auxiliary node always has the state data")
+        if auxiliary and (self.state != "data" or self.foreign):
+            raise ValueError("an auxiliary node always has the state data, and it is not foreign")
         return self
 
 

@@ -204,6 +204,12 @@
           },
           "description": "The Fractal trait of the node."
         },
+        "foreign": {
+          "default": false,
+          "description": "True for a foreign node: the task did not write the data of the node.",
+          "title": "Foreign",
+          "type": "boolean"
+        },
         "value": {
           "anyOf": [
             {

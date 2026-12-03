@@ -29,6 +29,58 @@
       "title": "FractalTrait",
       "type": "object"
     },
+    "JobLine": {
+      "additionalProperties": false,
+      "description": "A job line of the ledger: one job or one probe that was applied, with its provenance and its nodes.",
+      "properties": {
+        "line": {
+          "const": "job",
+          "description": "The kind of the line.",
+          "title": "Line",
+          "type": "string"
+        },
+        "hash": {
+          "description": "The hash of the job.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Hash",
+          "type": "string"
+        },
+        "job_mark": {
+          "$ref": "#/$defs/JobMark",
+          "description": "The id of the run and the id of the job."
+        },
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Provenance"
+            },
+            {
+              "$ref": "#/$defs/ProbeProvenance"
+            }
+          ],
+          "description": "The provenance of the job. Every node of the job has this provenance.",
+          "title": "Provenance"
+        },
+        "nodes": {
+          "description": "The hashes of the nodes that the job created, or that the probe returned.",
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Nodes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "line",
+        "hash",
+        "job_mark",
+        "provenance",
+        "nodes"
+      ],
+      "title": "JobLine",
+      "type": "object"
+    },
     "JobMark": {
       "additionalProperties": false,
       "description": "The job mark of a node: the id of the run and the id of the job that created the node. The framework compares the two ids with nothing.",
@@ -182,11 +234,21 @@
           "default": null,
           "description": "The job mark of the node. It is empty for the dataset only."
         },
-        "buried": {
+        "foreign": {
           "default": false,
-          "description": "True for a buried node: the node has no data on disk, and the graveyard holds this node record.",
-          "title": "Buried",
+          "description": "True for a foreign node: the task did not write the data of the node.",
+          "title": "Foreign",
           "type": "boolean"
+        },
+        "state": {
+          "default": "data",
+          "description": "``data``: the node has its data. ``no_data``: the clear removed the data, and only the ledger holds the node.",
+          "enum": [
+            "data",
+            "no_data"
+          ],
+          "title": "State",
+          "type": "string"
         }
       },
       "required": [
@@ -350,33 +412,92 @@
       "additionalProperties": false,
       "description": "A refusal: one changeset that the apply did not accept.",
       "properties": {
-        "step": {
-          "description": "The id of the step of the job that returned the changeset.",
-          "title": "Step",
+        "job": {
+          "description": "The id of the job that returned the changeset.",
+          "format": "uuid",
+          "title": "Job",
           "type": "string"
         },
-        "primary": {
+        "node": {
           "$ref": "#/$defs/NodeRef",
-          "description": "The primary node of the job that returned the changeset."
-        },
-        "path": {
-          "description": "The folder of the new node that the changeset names, relative to the dataset.",
-          "title": "Path",
-          "type": "string"
+          "description": "The new node that the changeset names. For an exact output with no changeset, the predicted node."
         },
         "reason": {
           "description": "Why the apply refused the changeset.",
+          "enum": [
+            "not_exact",
+            "path_exists",
+            "foreign_absent",
+            "foreign_hash",
+            "no_inside",
+            "not_valid"
+          ],
           "title": "Reason",
+          "type": "string"
+        },
+        "text": {
+          "description": "The reason as a text for a user.",
+          "title": "Text",
           "type": "string"
         }
       },
       "required": [
-        "step",
-        "primary",
-        "path",
-        "reason"
+        "job",
+        "node",
+        "reason",
+        "text"
       ],
       "title": "Refusal",
+      "type": "object"
+    },
+    "ScanResult": {
+      "additionalProperties": false,
+      "description": "A scan result: what one probe changed in the list of its scan.",
+      "properties": {
+        "scan": {
+          "description": "The id of the scan.",
+          "title": "Scan",
+          "type": "string"
+        },
+        "new": {
+          "default": [],
+          "description": "The nodes that the probe added to the list.",
+          "items": {
+            "$ref": "#/$defs/NodeRef"
+          },
+          "title": "New",
+          "type": "array"
+        },
+        "changed": {
+          "default": [],
+          "description": "The nodes that the probe replaced: the list had a node with the same node reference and another hash.",
+          "items": {
+            "$ref": "#/$defs/NodeRef"
+          },
+          "title": "Changed",
+          "type": "array"
+        },
+        "same": {
+          "description": "The nodes of the list that the probe returned with the same hash.",
+          "minimum": 0,
+          "title": "Same",
+          "type": "integer"
+        },
+        "not_seen": {
+          "default": [],
+          "description": "The nodes of the list that the probe did not return. They stay in the list.",
+          "items": {
+            "$ref": "#/$defs/NodeRef"
+          },
+          "title": "Not Seen",
+          "type": "array"
+        }
+      },
+      "required": [
+        "scan",
+        "same"
+      ],
+      "title": "ScanResult",
       "type": "object"
     },
     "TaskRef": {
@@ -409,22 +530,40 @@
     }
   },
   "additionalProperties": false,
-  "description": "An apply result: what the apply returns to the server for one step.",
+  "description": "An apply result: what one apply returns to the server.",
   "properties": {
     "records": {
-      "description": "One node record for each new node that the apply listed.",
+      "description": "One node record for each node that the apply listed or changed.",
       "items": {
         "$ref": "#/$defs/NodeRecord"
       },
       "title": "Records",
       "type": "array"
     },
+    "jobs": {
+      "default": [],
+      "description": "The job line of each applied job, as the apply wrote it in the ledger.",
+      "items": {
+        "$ref": "#/$defs/JobLine"
+      },
+      "title": "Jobs",
+      "type": "array"
+    },
     "refused": {
-      "description": "The changesets that the apply refused. The apply listed none of them.",
+      "description": "The changesets that the apply refused. A job with a refusal is not applied.",
       "items": {
         "$ref": "#/$defs/Refusal"
       },
       "title": "Refused",
+      "type": "array"
+    },
+    "scans": {
+      "default": [],
+      "description": "One scan result for each applied probe.",
+      "items": {
+        "$ref": "#/$defs/ScanResult"
+      },
+      "title": "Scans",
       "type": "array"
     }
   },

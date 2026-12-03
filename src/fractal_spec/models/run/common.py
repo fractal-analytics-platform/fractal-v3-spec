@@ -95,6 +95,10 @@ class Plan(Model):
     deletes: tuple[NodeRef, ...] = ()
     """The nodes to delete, before the jobs of the plan."""
 
+    clears: tuple[NodeRef, ...] = ()
+    """The nodes of a temporary step whose data the clear removes, before the
+    jobs of the plan."""
+
     jobs: tuple[Job, ...] = ()
     """The jobs to run. Each node of a job exists, and each answer of the
     selections of the job is final."""
@@ -130,8 +134,9 @@ class Preview(Model):
     """The nodes that a run deletes and whose job runs again, when the node comes
     from a node of a scan that the last probe did not return. The job can fail."""
 
-    buried: tuple[NodeRef, ...] = ()
-    """The nodes of a temporary step whose data a complete run removes."""
+    foreign: tuple[NodeRef, ...] = ()
+    """The foreign nodes whose data a run removes, because the run deletes a node
+    whose folder holds them."""
 
 
 class StepCounts(Model):

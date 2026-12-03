@@ -275,6 +275,15 @@
       "title": "Deletes",
       "type": "array"
     },
+    "clears": {
+      "default": [],
+      "description": "The nodes of a temporary step whose data the clear removes, before the jobs of the plan.",
+      "items": {
+        "$ref": "#/$defs/NodeRef"
+      },
+      "title": "Clears",
+      "type": "array"
+    },
     "jobs": {
       "default": [],
       "description": "The jobs to run. Each node of a job exists, and each answer of the selections of the job is final.",

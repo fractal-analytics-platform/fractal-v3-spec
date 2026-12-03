@@ -31,7 +31,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "A stored delete: the nodes of a delete, stored from before the delete starts until its delete result.",
+  "description": "A stored delete: the nodes of a delete or of a clear, stored from before the system task starts until its result.",
   "properties": {
     "run": {
       "anyOf": [
@@ -53,17 +53,17 @@
       "type": "string"
     },
     "nodes": {
-      "description": "The nodes to delete.",
+      "description": "The nodes to delete, or the nodes of the clear.",
       "items": {
         "$ref": "#/$defs/NodeRef"
       },
       "title": "Nodes",
       "type": "array"
     },
-    "bury": {
+    "clear": {
       "default": false,
-      "description": "True when the nodes are the nodes of a bury, and not of a delete.",
-      "title": "Bury",
+      "description": "True when the nodes are the nodes of a clear, and not of a delete.",
+      "title": "Clear",
       "type": "boolean"
     }
   },

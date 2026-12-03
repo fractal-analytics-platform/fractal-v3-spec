@@ -15,7 +15,6 @@ from fractal_spec.models.changeset.v1x import (
     ProvenanceTrait1x,
     TaskOutput1x,
 )
-from fractal_spec.models.delete.common import DeleteResult, Kept
 from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
 from fractal_spec.models.node.v0x import DatasetDocument0x
@@ -345,17 +344,6 @@ def test_apply_a_second_apply_with_the_same_records_changes_nothing(tmp_path, ve
 
 @pytest.mark.skip(reason=STAGE_9)
 @pytest.mark.parametrize("version", VERSIONS)
-def test_delete_a_kept_mark_on_disk_stops_the_delete(tmp_path, version):
-    _, label, (first, _, _) = DELETE[version].run(str(tmp_path))
-    assert first.removed == ()
-    (kept,) = first.kept
-    assert (kept.node, kept.kept.reason) == (NodeRef(path=label.path), "corrected by hand")
-    # A delete that starts again can find a kept mark and nodes that no longer exist.
-    DeleteResult(removed=[kept.node], kept=[kept])
-
-
-@pytest.mark.skip(reason=STAGE_9)
-@pytest.mark.parametrize("version", VERSIONS)
 def test_delete_the_node_leaves_its_list_and_its_folder(tmp_path, version):
     dataset, label, (_, second, third) = DELETE[version].run(str(tmp_path))
     assert second.removed == (NodeRef(path=LABEL[version]),)
@@ -522,11 +510,6 @@ def test_run_the_preview_names_the_maybe_overwrite(tmp_path):
     # appear, so the table is a maybe overwrite.
     preview = make_preview(workflow, definitions, dataset, records)
     assert preview.maybe_overwrite == (NodeRef(path=table.path),)
-
-    # A kept table is in no group: the run does not delete it.
-    kept = table.model_copy(update={"kept": Kept(reason="checked by hand")})
-    preview = make_preview(workflow, definitions, dataset, [*records[:-1], kept])
-    assert preview.maybe_overwrite == ()
 
 
 @pytest.mark.skip(reason=OLD_LOOP)

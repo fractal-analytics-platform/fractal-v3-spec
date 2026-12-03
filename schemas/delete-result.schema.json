@@ -1,41 +1,5 @@
 {
   "$defs": {
-    "Kept": {
-      "additionalProperties": false,
-      "description": "The kept mark of a node. A user writes it, and a run does not delete the node.",
-      "properties": {
-        "reason": {
-          "description": "Why the user keeps the node, in free text.",
-          "title": "Reason",
-          "type": "string"
-        }
-      },
-      "required": [
-        "reason"
-      ],
-      "title": "Kept",
-      "type": "object"
-    },
-    "KeptNode": {
-      "additionalProperties": false,
-      "description": "A kept node that the delete found on disk, with its kept mark.",
-      "properties": {
-        "node": {
-          "$ref": "#/$defs/NodeRef",
-          "description": "The kept node."
-        },
-        "kept": {
-          "$ref": "#/$defs/Kept",
-          "description": "The kept mark in the document of the node."
-        }
-      },
-      "required": [
-        "node",
-        "kept"
-      ],
-      "title": "KeptNode",
-      "type": "object"
-    },
     "NodeRef": {
       "additionalProperties": false,
       "description": "A node reference: where a node is.",
@@ -70,25 +34,26 @@
   "description": "A delete result: what one delete returns to the server.",
   "properties": {
     "removed": {
-      "description": "The nodes to delete that no longer exist after the delete.",
+      "description": "The nodes that no longer exist after the delete: the nodes to delete, and each node inside them.",
       "items": {
         "$ref": "#/$defs/NodeRef"
       },
       "title": "Removed",
       "type": "array"
     },
-    "kept": {
-      "description": "The kept nodes that the delete found. When the delete finds one, it removes no node. Then ``removed`` names only the nodes that an earlier delete removed.",
+    "jobs": {
+      "default": [],
+      "description": "The hash of each job that is no longer applied, because the delete removed one of its nodes or, for a job with no node, a node that its provenance names.",
       "items": {
-        "$ref": "#/$defs/KeptNode"
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
       },
-      "title": "Kept",
+      "title": "Jobs",
       "type": "array"
     }
   },
   "required": [
-    "removed",
-    "kept"
+    "removed"
   ],
   "title": "DeleteResult",
   "type": "object"

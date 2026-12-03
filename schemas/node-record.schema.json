@@ -358,11 +358,21 @@
       "default": null,
       "description": "The job mark of the node. It is empty for the dataset only."
     },
-    "buried": {
+    "foreign": {
       "default": false,
-      "description": "True for a buried node: the node has no data on disk, and the graveyard holds this node record.",
-      "title": "Buried",
+      "description": "True for a foreign node: the task did not write the data of the node.",
+      "title": "Foreign",
       "type": "boolean"
+    },
+    "state": {
+      "default": "data",
+      "description": "``data``: the node has its data. ``no_data``: the clear removed the data, and only the ledger holds the node.",
+      "enum": [
+        "data",
+        "no_data"
+      ],
+      "title": "State",
+      "type": "string"
     }
   },
   "required": [

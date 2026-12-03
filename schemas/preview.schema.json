@@ -135,13 +135,13 @@
       "title": "Not Seen",
       "type": "array"
     },
-    "buried": {
+    "foreign": {
       "default": [],
-      "description": "The nodes of a temporary step whose data a complete run removes.",
+      "description": "The foreign nodes whose data a run removes, because the run deletes a node whose folder holds them.",
       "items": {
         "$ref": "#/$defs/NodeRef"
       },
-      "title": "Buried",
+      "title": "Foreign",
       "type": "array"
     }
   },

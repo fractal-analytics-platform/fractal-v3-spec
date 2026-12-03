@@ -135,8 +135,8 @@ class ProbeRecord(Model):
 
 
 class StoredDelete(Model):
-    """A stored delete: the nodes of a delete, stored from before the delete
-    starts until its delete result."""
+    """A stored delete: the nodes of a delete or of a clear, stored from before
+    the system task starts until its result."""
 
     run: UUID | None = None
     """The id of the run that started the delete. A delete that a user starts
@@ -146,7 +146,7 @@ class StoredDelete(Model):
     """The name of the dataset of the delete, as in the dataset record."""
 
     nodes: tuple[NodeRef, ...]
-    """The nodes to delete."""
+    """The nodes to delete, or the nodes of the clear."""
 
-    bury: bool = False
-    """True when the nodes are the nodes of a bury, and not of a delete."""
+    clear: bool = False
+    """True when the nodes are the nodes of a clear, and not of a delete."""

@@ -1,34 +1,29 @@
 """The delete shapes that every version shares."""
 
 from fractal_spec.models.base import Model
-from fractal_spec.models.node.common import NodeRef
+from fractal_spec.models.node.common import Hash, NodeRef
+from fractal_spec.models.node.db import DatasetRecord
 
 
-class Kept(Model):
-    """The kept mark of a node. A user writes it, and a run does not delete the
-    node."""
+class DeleteInput(Model):
+    """A delete input: what the delete receives."""
 
-    reason: str
-    """Why the user keeps the node, in free text."""
+    dataset: DatasetRecord
+    """The dataset record of the dataset."""
 
-
-class KeptNode(Model):
-    """A kept node that the delete found on disk, with its kept mark."""
-
-    node: NodeRef
-    """The kept node."""
-
-    kept: Kept
-    """The kept mark in the document of the node."""
+    nodes: tuple[NodeRef, ...]
+    """The nodes to delete. A node reference can also name a missing node or a
+    folder of unlisted data."""
 
 
 class DeleteResult(Model):
     """A delete result: what one delete returns to the server."""
 
     removed: tuple[NodeRef, ...]
-    """The nodes to delete that no longer exist after the delete."""
+    """The nodes that no longer exist after the delete: the nodes to delete, and
+    each node inside them."""
 
-    kept: tuple[KeptNode, ...]
-    """The kept nodes that the delete found. When the delete finds one, it
-    removes no node. Then ``removed`` names only the nodes that an earlier
-    delete removed."""
+    jobs: tuple[Hash, ...] = ()
+    """The hash of each job that is no longer applied, because the delete removed
+    one of its nodes or, for a job with no node, a node that its provenance
+    names."""

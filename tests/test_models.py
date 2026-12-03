@@ -5,6 +5,7 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
+from fractal_spec.models.apply.common import ApplyInput, ApplyResult, Refusal
 from fractal_spec.models.changeset.common import (
     AddValue,
     JobMark,
@@ -14,6 +15,8 @@ from fractal_spec.models.changeset.common import (
 )
 from fractal_spec.models.changeset.v0x import FractalBlock0x
 from fractal_spec.models.changeset.v1x import Changeset1x, CreatedNode1x
+from fractal_spec.models.clear.common import ClearInput, ClearResult
+from fractal_spec.models.delete.common import DeleteInput, DeleteResult
 from fractal_spec.models.ledger.common import JobLine, LedgerLine, NodeLine, StateLine
 from fractal_spec.models.node.db import NodeRecord
 from fractal_spec.models.node.v0x import Entry0x
@@ -27,8 +30,9 @@ from fractal_spec.models.run.common import (
     StepCounts,
     StepState,
 )
-from fractal_spec.models.run.db import JobRecord, ProbeRecord
+from fractal_spec.models.run.db import JobRecord, ProbeRecord, StoredDelete
 from fractal_spec.models.selection.common import Equals, FromSelection, RelatedSelection
+from fractal_spec.models.sync.common import SyncInput, SyncResult
 from fractal_spec.models.task.common import (
     Accepts,
     Job,
@@ -579,7 +583,7 @@ def test_the_provenance_of_a_probe_names_its_scan_and_no_node():
     assert record.provenance.scan == "convert_init"
 
 
-def test_the_dataset_is_never_buried():
+def test_a_node_record_has_a_state_and_the_mark_foreign():
     task = TaskRef(package="p", name="t", version="1")
     primary = PrimaryHash(name="image", node=HASH)
     made = {
@@ -588,9 +592,77 @@ def test_the_dataset_is_never_buried():
         "provenance": Provenance(scheme=1, task=task, parameters={}, primary=primary),
         "job_mark": JobMark(run=uuid4(), job=uuid4()),
     }
-    NodeRecord(path="a/tables/t", type="table", name="t", buried=True, **made)
-    with pytest.raises(ValidationError, match="never buried"):
-        NodeRecord(path=".", type="collection", name="dataset", hash=HASH, buried=True)
+    record = NodeRecord(path="a/tables/t", type="table", name="t", **made)
+    assert (record.state, record.foreign) == ("data", False)
+    NodeRecord(path="a/tables/t", type="table", name="t", state="no_data", foreign=True, **made)
+    # A node record is never gone, and the field buried is gone.
+    for field in [{"state": "gone"}, {"buried": True}]:
+        with pytest.raises(ValidationError):
+            NodeRecord(path="a/tables/t", type="table", name="t", **field, **made)
+    # The dataset and an auxiliary node always have the state data.
+    with pytest.raises(ValidationError, match="always has its data"):
+        NodeRecord(path=".", type="collection", name="dataset", hash=HASH, state="no_data")
+    unit = {"path": "a", "id": "unit/0", "type": "auxiliary", "name": "0", "value": {}}
+    for field in [{"state": "no_data"}, {"foreign": True}]:
+        with pytest.raises(ValidationError, match="always has the state data"):
+            NodeRecord(**unit, **field, **made)
+
+
+PREDICTED = {
+    "type": "multiscale",
+    "role": "label",
+    "name": "0_nuclei",
+    "path": "plate/A1/0_nuclei.zarr",
+    "inside": {"path": "plate/A1"},
+    "hash": HASH,
+}
+
+
+def test_the_input_of_each_system_task_holds_the_dataset_record():
+    dataset = {"name": "screen", "folder": "/data/screen", "ome_zarr_version": "1.0"}
+    segment = {**JOB, "step": "segment", "primary": {"name": "image", "node": {"path": "a"}}}
+    probe = {**JOB, "scan": "convert_init"}
+    apply = ApplyInput(
+        dataset=dataset,
+        jobs=[{"job": segment, "outputs": {"label": PREDICTED}}, {"job": probe, "foreign": ["x"]}],
+    )
+    assert isinstance(apply.jobs[0].job, Job) and isinstance(apply.jobs[1].job, ProbeJob)
+    # The apply receives no node record.
+    with pytest.raises(ValidationError):
+        ApplyInput(dataset=dataset, jobs=[], records=[])
+    DeleteInput(dataset=dataset, nodes=[{"path": "a"}, {"path": "b", "id": "unit/0"}])
+    ClearInput(dataset=dataset, nodes=[{"path": "a"}])
+    SyncInput(dataset=dataset)
+    with pytest.raises(ValidationError):
+        SyncInput(dataset=dataset, records=[])
+
+
+def test_a_refusal_names_the_job_and_one_reason_of_a_closed_list():
+    refusal = {"job": str(uuid4()), "node": {"path": "a"}, "text": "a node exists at a"}
+    reasons = ["not_exact", "path_exists", "foreign_absent", "foreign_hash", "no_inside"]
+    for reason in [*reasons, "not_valid"]:
+        Refusal(**refusal, reason=reason)
+    with pytest.raises(ValidationError):
+        Refusal(**refusal, reason="the folder is wrong")
+    # A refusal names no step and no primary node: a probe has none.
+    with pytest.raises(ValidationError):
+        Refusal(**refusal, reason="not_exact", step="segment")
+    result = ApplyResult(records=[], refused=[{**refusal, "reason": "path_exists"}])
+    assert result.jobs == () and result.scans == ()
+
+
+def test_the_results_of_the_delete_the_clear_and_the_sync():
+    result = DeleteResult(removed=[{"path": "a"}, {"path": "a", "id": "unit/0"}], jobs=[HASH])
+    assert result.jobs == (HASH,)
+    with pytest.raises(ValidationError):
+        DeleteResult(removed=[], kept=[])
+    ClearResult(cleared=[{"path": "a"}])
+    mark = {"run": str(uuid4()), "job": str(uuid4())}
+    scan = {"scheme": 1, "scan": "convert_init", "parameters": {}}
+    scan["task"] = {"package": "p", "name": "convert_init", "version": "1"}
+    probe = {"line": "job", "hash": HASH, "job_mark": mark, "provenance": scan, "nodes": [HASH]}
+    sync = SyncResult(records=[], scans=[{"scan": "convert_init", "probe": probe, "nodes": [HASH]}])
+    assert sync.jobs == () and sync.scans[0].probe.provenance.scan == "convert_init"
 
 
 JOB = {
@@ -621,6 +693,8 @@ def test_a_plan_holds_the_jobs_of_every_step_and_names_no_step():
         Job(**{key: value for key, value in segment.items() if key != "hash"})
     with pytest.raises(ValidationError):
         Plan(blocked=[{"primary": {"path": "d"}, "reason": "label gets no node"}])
+    assert plan.clears == ()
+    Plan(clears=[{"path": "plate/A1/0_raw.zarr"}])
     # The old fields of a plan for one step are gone.
     for field in ["step", "refills", "exist", "frozen"]:
         with pytest.raises(ValidationError):
@@ -643,6 +717,10 @@ def test_a_preview_has_its_groups_at_the_top_and_no_frozen_job():
         Preview(frozen=[])
     with pytest.raises(ValidationError):
         Preview(scans=[])
+    # A foreign node whose data a run removes has its own group.
+    assert Preview(foreign=[{"path": "a/labels/by_hand"}]).foreign[0].path == "a/labels/by_hand"
+    with pytest.raises(ValidationError):
+        Preview(buried=[])
 
 
 def test_the_counts_of_a_step_hold_the_run_and_the_last_plan():
@@ -725,3 +803,11 @@ def test_a_ledger_line_is_a_job_a_node_or_a_state():
         NodeLine(**node, value={"t": 0})
     with pytest.raises(ValidationError, match="always has the state data"):
         NodeLine(**{**unit, "state": "no_data"}, value={"raw": "/raw/A1_0.tif"})
+
+
+def test_a_stored_delete_holds_the_nodes_of_a_delete_or_of_a_clear():
+    stored = StoredDelete(dataset="screen", nodes=[{"path": "a"}])
+    assert stored.clear is False and stored.run is None
+    StoredDelete(dataset="screen", nodes=[{"path": "a"}], clear=True)
+    with pytest.raises(ValidationError):
+        StoredDelete(dataset="screen", nodes=[], bury=True)

@@ -58,8 +58,8 @@ class Step(Model):
     """The selection of each secondary node argument, by name."""
 
     temporary: bool = False
-    """True when the nodes of the step are only for later steps. A complete run
-    buries them."""
+    """True when the nodes of the step are only for later steps. The clear
+    removes their data when each step that can take them is closed."""
 
     @model_validator(mode="after")
     def _a_walk_starts_at_a_node_of_the_step(self):

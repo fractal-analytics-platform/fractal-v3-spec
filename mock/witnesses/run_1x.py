@@ -22,7 +22,6 @@ import shutil
 from pathlib import Path
 from uuid import uuid4
 
-from fractal_spec.models.delete.common import Kept
 from fractal_spec.models.run.common import Plan, Preview
 from fractal_spec.models.run.db import RunRecord
 from fractal_spec.models.task.common import Accepts, PrimaryArgument, TaskDefinition
@@ -132,7 +131,7 @@ def run(root: str) -> tuple[list[RunRecord], Plan, Preview]:
         {"type": "https://fractal.design/v3/kept", "reason": "corrected by hand"}
     )
     file.write_text(json.dumps(document, indent=2) + "\n")
-    kept = label.model_copy(update={"kept": Kept(reason="corrected by hand")})
+    kept = label.model_copy(update={"kept": {"reason": "corrected by hand"}})
     records = [kept if record is label else record for record in records]
 
     # 5. The user changes the parameter back. The plan needs no run. The job

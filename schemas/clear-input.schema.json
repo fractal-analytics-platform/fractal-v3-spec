@@ -1,39 +1,35 @@
 {
   "$defs": {
-    "Kept": {
+    "DatasetRecord": {
       "additionalProperties": false,
-      "description": "The kept mark of a node. A user writes it, and a run does not delete the node.",
+      "description": "A dataset record: what the server knows about one dataset.",
       "properties": {
-        "reason": {
-          "description": "Why the user keeps the node, in free text.",
-          "title": "Reason",
+        "name": {
+          "description": "The name of the dataset. It is unique in a database.",
+          "title": "Name",
+          "type": "string"
+        },
+        "folder": {
+          "description": "The absolute folder of the dataset. No other record holds an absolute folder.",
+          "title": "Folder",
+          "type": "string"
+        },
+        "ome_zarr_version": {
+          "description": "The OME-Zarr version of every node in the dataset.",
+          "enum": [
+            "0.5",
+            "1.0"
+          ],
+          "title": "Ome Zarr Version",
           "type": "string"
         }
       },
       "required": [
-        "reason"
+        "name",
+        "folder",
+        "ome_zarr_version"
       ],
-      "title": "Kept",
-      "type": "object"
-    },
-    "KeptNode": {
-      "additionalProperties": false,
-      "description": "A kept node that the delete found on disk, with its kept mark.",
-      "properties": {
-        "node": {
-          "$ref": "#/$defs/NodeRef",
-          "description": "The kept node."
-        },
-        "kept": {
-          "$ref": "#/$defs/Kept",
-          "description": "The kept mark in the document of the node."
-        }
-      },
-      "required": [
-        "node",
-        "kept"
-      ],
-      "title": "KeptNode",
+      "title": "DatasetRecord",
       "type": "object"
     },
     "NodeRef": {
@@ -67,29 +63,25 @@
     }
   },
   "additionalProperties": false,
-  "description": "A bury result: what one bury returns to the server.",
+  "description": "A clear input: what the clear receives.",
   "properties": {
-    "buried": {
-      "description": "The nodes to bury that are buried after the bury.",
+    "dataset": {
+      "$ref": "#/$defs/DatasetRecord",
+      "description": "The dataset record of the dataset."
+    },
+    "nodes": {
+      "description": "The nodes whose data the clear removes.",
       "items": {
         "$ref": "#/$defs/NodeRef"
       },
-      "title": "Buried",
-      "type": "array"
-    },
-    "kept": {
-      "description": "The kept nodes that the bury found. When the bury finds one, it buries no node.",
-      "items": {
-        "$ref": "#/$defs/KeptNode"
-      },
-      "title": "Kept",
+      "title": "Nodes",
       "type": "array"
     }
   },
   "required": [
-    "buried",
-    "kept"
+    "dataset",
+    "nodes"
   ],
-  "title": "BuryResult",
+  "title": "ClearInput",
   "type": "object"
 }

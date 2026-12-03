@@ -3,6 +3,8 @@
 The records have the same shape for every OME-Zarr version.
 """
 
+from typing import Literal
+
 from pydantic import JsonValue, model_validator
 
 from fractal_spec.models.base import Model
@@ -58,9 +60,12 @@ class NodeRecord(NodeRef):
     job_mark: JobMark | None = None
     """The job mark of the node. It is empty for the dataset only."""
 
-    buried: bool = False
-    """True for a buried node: the node has no data on disk, and the graveyard
-    holds this node record."""
+    foreign: bool = False
+    """True for a foreign node: the task did not write the data of the node."""
+
+    state: Literal["data", "no_data"] = "data"
+    """``data``: the node has its data. ``no_data``: the clear removed the data,
+    and only the ledger holds the node."""
 
     @model_validator(mode="after")
     def _only_the_dataset_has_no_provenance(self) -> "NodeRecord":
@@ -69,8 +74,10 @@ class NodeRecord(NodeRef):
         named = (self.output, self.key, self.value)
         if is_dataset and any(part is not None for part in made + named):
             raise ValueError("the dataset has no output, no provenance and no job mark")
-        if is_dataset and self.buried:
-            raise ValueError("the dataset is never buried")
+        if is_dataset and (self.state != "data" or self.foreign):
+            raise ValueError("the dataset always has its data, and it is not foreign")
+        if self.type == "auxiliary" and (self.state != "data" or self.foreign):
+            raise ValueError("an auxiliary node always has the state data, and it is not foreign")
         if not is_dataset and any(part is None for part in made):
             raise ValueError(
                 "a node record needs a provenance and a job mark: a node enters through a job"
