@@ -28,13 +28,14 @@ chapter. This chapter does not define how the engine finds the jobs that are rea
 
 The engine has two parts: the plan and the loop.
 
-The plan is a function on documents. The plan takes five kinds of data:
+The plan is a function on documents. The plan takes six kinds of data:
 
 - the workflow,
 - the task definitions,
 - the dataset record,
 - the node records,
-- the hash of each applied job.
+- the hash of each applied job,
+- the list of each scan.
 
 The plan returns the nodes to delete, the nodes to clear and the jobs to run, for every
 step of the workflow. The plan opens no file and reads no state of a run. So the server can show a

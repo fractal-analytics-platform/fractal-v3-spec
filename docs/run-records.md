@@ -59,13 +59,14 @@ also name the jobs that the run started, and the job results that wait for an ap
 
 ### What the loop reads
 
-The loop reads seven kinds of data:
+The loop reads eight kinds of data:
 
 - the workflow,
 - the task definitions,
 - the dataset record,
 - the node records,
 - the hash of each applied job whose nodes all exist,
+- the list of each scan, from the job lines of its probes,
 - the stored delete,
 - the job records of the run.
 
