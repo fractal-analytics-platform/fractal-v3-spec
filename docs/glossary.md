@@ -66,8 +66,8 @@ page before a text uses it.
 - **Command**: the line that starts the program of a task, for example `segment`. The
   task definition holds it.
 - **Task package**: a package that holds tasks and their task definitions.
-- **Manifest**: the document of a task package: its name, its version and its task
-  definitions.
+- **Manifest**: the document of a task package: its name, its version, its task
+  definitions and its scan tasks.
 - **Environment**: what the command of a task needs to start at a place, for example a
   Python environment or a container.
 - **Task library**: the Python library of Fractal for a task developer. Nothing in the
@@ -102,8 +102,8 @@ page before a text uses it.
 - **Harness**: the process that runs the task of one job, with the command of the task.
 - **Task input**: the JSON document that the harness writes for the task of one job.
 - **Task output**: the JSON document that a task writes for the harness. It holds the
-  changesets and the warnings of the task. It has at least one changeset, apart from a
-  converter that runs again.
+  changesets and the warnings of the task. It has at least one changeset, apart from the
+  task output of a scan task.
 - **Parameter**: one named input of a task that is not a node.
 - **Contract**: what a task must do so that the dataset stays correct.
 - **Job**: one execution of a task on the nodes that the job names.
@@ -136,9 +136,12 @@ page before a text uses it.
 - **Changeset**: what a task returns for one new node: what the node is, where the task
   wrote it, and which node the new node goes inside.
 - **Provenance**: where a node comes from: the task that created it, with the values of
-  the parameters and the hash of each node of the job.
+  the parameters and the hash of each node of the job. The provenance of a probe holds
+  the id of the scan in the place of the nodes.
 - **Hash**: the identity of a node, 64 hex characters. The engine computes the hash from
-  the provenance, the output and the path key of the node, and not from the data.
+  the provenance, the output and the path key of the node, and not from the data. The
+  hash of a node of a scan comes from the type, the role, the name, the path and the
+  value of the node.
 - **Path key**: the path of a node as a part of its hash, when the output of the node
   declares no path. The field is `key`.
 - **Ledger**: the file `fractal/ledger.jsonl` of a dataset. It holds a ledger entry for
@@ -162,7 +165,8 @@ page before a text uses it.
   job mark.
 - **Job result**: the document that the harness gives to the apply for one job: the
   job mark, the provenance, the changesets and the warnings of the task.
-- **Workflow**: an ordered list of steps.
+- **Workflow**: an ordered list of steps, with the scans, the filters and the sources
+  that the steps name.
 - **Step**: one entry of a workflow: a task, its selections and its parameters. A user
   writes the step.
 - **Filter**: a named condition on nodes. A workflow declares the filter one time, and a

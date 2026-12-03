@@ -5,7 +5,8 @@
 | [`common.py`](../src/fractal_spec/models/run/common.py) | every version | `RunRequest` | [`run-request`](../schemas/run-request.schema.json) |
 
 The records are shapes of the [node](node.md) chapter and of the
-[records of a run](run-records.md). The workflow, `Workflow`, is a shape of the
+[records of a run](run-records.md). The scan request, `ScanRequest`, and the scan
+result, `ScanResult`, are shapes of the page [scan](scan.md). The workflow, `Workflow`, is a shape of the
 [workflow](workflow.md) chapter. The manifest, `Manifest`, is a shape of the
 [task package](task-package.md).
 
@@ -58,6 +59,7 @@ each place has one runner. The server starts a system task through that runner, 
 | register a task package | Stores the manifest. |
 | write the workflow | Stores the workflow, when the `Workflow` model accepts it. |
 | preview, selection counts | Requests the result from the engine, and changes nothing. See [run](run.md) and [selection](selection.md). |
+| scan | Starts a probe of each scan that the scan request names, and returns the scan results. See [scan](scan.md). |
 | start a run | Creates the run record and starts the loop. See "Start a run". |
 | stop a run | Tells the loop to cancel. See [runner](runner.md). |
 | delete nodes | Starts the delete. See [delete](delete.md). |
@@ -67,6 +69,10 @@ each place has one runner. The server starts a system task through that runner, 
 The last three requests change the disk outside a run. The server refuses each of them
 while a run record of the dataset is `active`. So no job writes while one of these
 system tasks reads or writes the dataset.
+
+A probe changes the dataset too. The server refuses a scan request while a run record
+of the dataset is `active`, or while a system task runs on the dataset. The server
+refuses these system tasks and a run request while a probe runs.
 
 The server accepts a new workflow while a run is active. The workflow is only in the
 database, and the active run uses its own copy, see "Start a run".
@@ -85,7 +91,8 @@ The server does three actions.
 What the sync finds depends on the folder. The folder is in one of three states.
 
 - **The folder has no document of the dataset.** The sync writes the document. The
-  dataset is empty, and the first step of the workflow is a converter (W1).
+  dataset is empty. The user writes a workflow with a scan, and sends a scan request
+  before the first run (W1).
 - **The folder has a dataset of Fractal.** The sync returns the node records.
 - **The folder has OME-Zarr data that no job created.** A node enters the database only
   through a job. So the framework does not know the data, and the data is not a node.
@@ -96,8 +103,7 @@ nodes that a run deletes, see [run](run.md).
 
 ### Start a run
 
-A run request names the dataset. In `again`, a run request can also name the converter
-steps that run again, see [converter](converter.md).
+A run request names the dataset.
 
 ```json
 {"dataset": "screen"}
@@ -106,12 +112,17 @@ steps that run again, see [converter](converter.md).
 A run is always for the whole dataset. The workflow says which nodes a step works on,
 with its selections and its arms, see [workflow](workflow.md).
 
-The server refuses a run request in three cases:
+The server refuses a run request in four cases:
 
 - a run record of the dataset is `active`,
+- a probe runs on the dataset,
 - a step names a task that no registered manifest has for the OME-Zarr version of the
   dataset,
-- `again` names a step that is not a converter step of the workflow.
+- a scan of the workflow has not probed since its id, its scan task, the version or
+  its parameters changed, see [scan](scan.md).
+
+A run starts no probe. So the user sends a scan request after each change of a scan,
+and then the run request.
 
 When the server accepts the run request, the server does two actions.
 
