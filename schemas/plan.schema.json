@@ -58,11 +58,11 @@
           "additionalProperties": {
             "anyOf": [
               {
-                "$ref": "#/$defs/NodeRef"
+                "$ref": "#/$defs/JobNode"
               },
               {
                 "items": {
-                  "$ref": "#/$defs/NodeRef"
+                  "$ref": "#/$defs/JobNode"
                 },
                 "type": "array"
               },
@@ -97,6 +97,58 @@
         "parameters"
       ],
       "title": "Job",
+      "type": "object"
+    },
+    "JobNode": {
+      "additionalProperties": false,
+      "description": "One node of a job: its node reference, with what the harness needs of its node record.",
+      "properties": {
+        "path": {
+          "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
+          "title": "Path",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about. For an auxiliary node, ``path`` is the folder of its parent and the id is ``<output>/<key>``. In 0.5 only an auxiliary node has an id.",
+          "title": "Id"
+        },
+        "hash": {
+          "description": "The hash of the node. The harness writes it in the provenance.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Hash",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The value of an auxiliary node. It is empty for every other node.",
+          "title": "Value"
+        }
+      },
+      "required": [
+        "path",
+        "hash"
+      ],
+      "title": "JobNode",
       "type": "object"
     },
     "JobNotMade": {
@@ -158,7 +210,7 @@
     },
     "PrimaryNode": {
       "additionalProperties": false,
-      "description": "The node of the primary node argument, in a job and in a provenance.",
+      "description": "The node of the primary node argument, in a job.",
       "properties": {
         "name": {
           "description": "The name of the primary node argument.",
@@ -166,7 +218,7 @@
           "type": "string"
         },
         "node": {
-          "$ref": "#/$defs/NodeRef",
+          "$ref": "#/$defs/JobNode",
           "description": "The node."
         }
       },

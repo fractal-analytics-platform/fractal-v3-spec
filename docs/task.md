@@ -3,7 +3,7 @@
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
 | [`common.py`](../src/fractal_spec/models/task/common.py) | every version and the server | `TaskDefinition`, `PrimaryArgument`, `SecondaryArgument`, `Accepts`, `Default`, `Resources` | [`task-definition`](../schemas/task-definition.schema.json) |
-| | | `Job`, `PrimaryNode`, `TaskRef` | [`job`](../schemas/job.schema.json) |
+| | | `Job`, `PrimaryNode`, `JobNode`, `TaskRef` | [`job`](../schemas/job.schema.json) |
 | | | `TaskInput`, `ResolvedPrimaryNode` | [`task-input`](../schemas/task-input.schema.json) |
 
 The resolved node reference, `ResolvedNodeRef`, is a shape of the [node](node.md)
@@ -180,7 +180,10 @@ of the schema.
 A node argument that is not optional can have no record. Then the engine does not create
 the job, and the candidate is a blocked candidate. See [selection](selection.md).
 
-The job holds a node reference for each node, not the record. The job holds the node of
+The job holds three kinds of data for each node, and not the record: the node reference,
+the hash and, for an auxiliary node, the value. The harness writes the hashes in the
+provenance and the value in the task input, so the harness reads no record. The job
+holds the node of
 the primary node argument apart from the nodes of the secondary node arguments, as the
 task definition does. An optional node argument without a node is empty in the job. A
 node argument that takes many nodes has a list in the job.

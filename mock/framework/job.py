@@ -7,9 +7,8 @@ from uuid import UUID, uuid4
 import jsonschema
 from pydantic import JsonValue
 
-from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
-from fractal_spec.models.task.common import Job, PrimaryNode, TaskDefinition, TaskRef
+from fractal_spec.models.task.common import Job, JobNode, PrimaryNode, TaskDefinition, TaskRef
 
 
 class InvalidJob(Exception):
@@ -40,9 +39,14 @@ def make_job(
         raise InvalidJob(f"{definition.name} needs a node for {name}")
     if record.type != accepts.type:
         raise InvalidJob(f"{name} accepts a {accepts.type}, not a {record.type}")
-    primary = PrimaryNode(name=name, node=NodeRef(path=record.path, id=record.id))
+    # The job holds the node reference, the hash and the value of each node, so
+    # that the harness reads no record.
+    primary = PrimaryNode(
+        name=name,
+        node=JobNode(path=record.path, id=record.id, hash=record.hash, value=record.value),
+    )
 
-    secondary: dict[str, NodeRef | tuple[NodeRef, ...] | None] = {}
+    secondary: dict[str, JobNode | tuple[JobNode, ...] | None] = {}
     for name, argument in definition.secondary.items():
         record = records.get(name)
         if argument.many:
@@ -53,7 +57,9 @@ def make_job(
             for one in given:
                 if one.type != argument.accepts.type:
                     raise InvalidJob(f"{name} accepts a {argument.accepts.type}, not a {one.type}")
-            secondary[name] = tuple(NodeRef(path=one.path, id=one.id) for one in given)
+            secondary[name] = tuple(
+                JobNode(path=one.path, id=one.id, hash=one.hash, value=one.value) for one in given
+            )
         elif isinstance(record, list):
             raise InvalidJob(f"{name} takes one node, not {len(record)}")
         elif record is None:
@@ -63,7 +69,9 @@ def make_job(
         elif record.type != argument.accepts.type:
             raise InvalidJob(f"{name} accepts a {argument.accepts.type}, not a {record.type}")
         else:
-            secondary[name] = NodeRef(path=record.path, id=record.id)
+            secondary[name] = JobNode(
+                path=record.path, id=record.id, hash=record.hash, value=record.value
+            )
     # The values of the parameters must follow the schema of the task
     # definition. The reason is the message of the schema. The engine fills no
     # default value.

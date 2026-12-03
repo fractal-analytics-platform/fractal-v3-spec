@@ -449,13 +449,24 @@ class TaskRef(Model):
     """The version of the task package."""
 
 
+class JobNode(NodeRef):
+    """One node of a job: its node reference, with what the harness needs of its
+    node record."""
+
+    hash: Hash
+    """The hash of the node. The harness writes it in the provenance."""
+
+    value: dict[str, JsonValue] | None = None
+    """The value of an auxiliary node. It is empty for every other node."""
+
+
 class PrimaryNode(Model):
-    """The node of the primary node argument, in a job and in a provenance."""
+    """The node of the primary node argument, in a job."""
 
     name: str
     """The name of the primary node argument."""
 
-    node: NodeRef
+    node: JobNode
     """The node."""
 
 
@@ -489,7 +500,7 @@ class Job(Model):
     primary: PrimaryNode
     """The node of the primary node argument."""
 
-    secondary: dict[str, NodeRef | tuple[NodeRef, ...] | None] = Field(default_factory=dict)
+    secondary: dict[str, JobNode | tuple[JobNode, ...] | None] = Field(default_factory=dict)
     """The node of each secondary node argument, by name. An optional node
     argument without a node is empty. A node argument that takes many nodes has
     a list, in the order of the paths and then of the ids."""

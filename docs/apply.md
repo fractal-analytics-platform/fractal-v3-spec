@@ -44,8 +44,19 @@ The apply receives one document, the apply input:
         "dataset": "/data/screen",
         "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
         "command": "segment",
-        "primary": {"name": "image", "node": {"path": "plate/A1/0.zarr"}},
-        "secondary": {"container": {"path": "plate/A1"}},
+        "primary": {
+          "name": "image",
+          "node": {
+            "path": "plate/A1/0.zarr",
+            "hash": "3369021edd6d2b9ae6e2df0c36874d0557aadcc8c378688cc8077f86901d5c76"
+          }
+        },
+        "secondary": {
+          "container": {
+            "path": "plate/A1",
+            "hash": "9917a9ae7b85a38edda16ce60781c2b5c1fcc3730bd68d632a4f5598cfe2e563"
+          }
+        },
         "parameters": {"label_name": "nuclei", "threshold": 0.5}
       },
       "outputs": {

@@ -269,7 +269,7 @@ def run() -> list[dict]:
                         path=path,
                         type=declared.type,
                         name=name,
-                        parent=job.primary.node,
+                        parent=NodeRef(path=job.primary.node.path, id=job.primary.node.id),
                         fractal=FractalTrait(role=declared.role),
                         hash=hash_of({"job": job.hash, "output": output, "key": None}),
                         output=output,

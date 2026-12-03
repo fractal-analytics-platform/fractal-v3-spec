@@ -620,7 +620,11 @@ PREDICTED = {
 
 def test_the_input_of_each_system_task_holds_the_dataset_record():
     dataset = {"name": "screen", "folder": "/data/screen", "ome_zarr_version": "1.0"}
-    segment = {**JOB, "step": "segment", "primary": {"name": "image", "node": {"path": "a"}}}
+    segment = {
+        **JOB,
+        "step": "segment",
+        "primary": {"name": "image", "node": {"path": "a", "hash": HASH}},
+    }
     probe = {**JOB, "scan": "convert_init"}
     apply = ApplyInput(
         dataset=dataset,
@@ -678,8 +682,16 @@ JOB = {
 
 
 def test_a_plan_holds_the_jobs_of_every_step_and_names_no_step():
-    segment = {**JOB, "step": "segment", "primary": {"name": "image", "node": {"path": "a"}}}
-    measure = {**JOB, "step": "measure", "primary": {"name": "image", "node": {"path": "b"}}}
+    segment = {
+        **JOB,
+        "step": "segment",
+        "primary": {"name": "image", "node": {"path": "a", "hash": HASH}},
+    }
+    measure = {
+        **JOB,
+        "step": "measure",
+        "primary": {"name": "image", "node": {"path": "b", "hash": HASH}},
+    }
     state = {"jobs": 1, "exist": 0, "waiting": 0, "blocked": 0, "refused": 0, "closed": False}
     plan = Plan(
         deletes=[{"path": "c"}],
@@ -691,6 +703,11 @@ def test_a_plan_holds_the_jobs_of_every_step_and_names_no_step():
     # A job has its hash, and a candidate with no job names its step.
     with pytest.raises(ValidationError):
         Job(**{key: value for key, value in segment.items() if key != "hash"})
+    # A node of a job has its hash, and an auxiliary node has its value.
+    with pytest.raises(ValidationError):
+        Job(**{**segment, "primary": {"name": "image", "node": {"path": "a"}}})
+    unit = {"path": "b", "id": "unit/0", "hash": HASH, "value": {"files": "/raw/b"}}
+    assert Job(**{**segment, "primary": {"name": "unit", "node": unit}}).primary.node.value
     with pytest.raises(ValidationError):
         Plan(blocked=[{"primary": {"path": "d"}, "reason": "label gets no node"}])
     assert plan.clears == ()
