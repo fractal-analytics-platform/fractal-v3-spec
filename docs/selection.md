@@ -2,7 +2,7 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/selection/common.py) | every version and the server | `Selection`, `FromSelection`, `RelatedSelection`, `StepEntry`, `DatasetEntry`, `SourceEntry`, `AllOf`, `AnyOf`, `Not`, `FilterRef`, `Exists`, `Equals`, `HasDerived`, `SiblingOf`, `DescendantOf`, `AncestorOf`, `DerivedFrom` | [`workflow`](../schemas/workflow.schema.json) |
+| [`common.py`](../src/fractal_spec/models/selection/common.py) | every version and the server | `Selection`, `FromSelection`, `RelatedSelection`, `StepEntry`, `ScanEntry`, `DatasetEntry`, `SourceEntry`, `AllOf`, `AnyOf`, `Not`, `FilterRef`, `Exists`, `Equals`, `HasDerived`, `SiblingOf`, `DescendantOf`, `AncestorOf`, `DerivedFrom` | [`workflow`](../schemas/workflow.schema.json) |
 | | | `SelectionCounts`, `NodeCounts` | [`selection-counts`](../schemas/selection-counts.schema.json) |
 
 The shapes are the same for every OME-Zarr version. A selection is a part of a step, so
@@ -44,26 +44,30 @@ A selection has one of two forms. The key `from` or the key `related` names the 
 ### The entries of `from`
 
 The field `from` is a list of entries. The selection takes the nodes of all the
-entries. An entry has one of four forms:
+entries. An entry has one of six forms:
 
 | entry | gives |
 | --- | --- |
 | `{"step": "convert"}` | every node that the step created |
 | `{"step": "segment", "output": "label"}` | the nodes of one [output](output.md) of the task of the step |
+| `{"scan": "convert_init"}` | every node of the list of the [scan](scan.md) |
+| `{"scan": "convert_init", "output": "unit"}` | the nodes of one output of the scan task of the scan |
 | `{"dataset": true}` | the dataset itself, which is one node |
 | `{"source": "labels"}` | the nodes of every entry of a source of the [workflow](workflow.md) |
 
 A node record holds the name of its output. The model refuses one entry twice in a
-selection. The server has the task definitions. The server refuses a run request when
-an entry names an output that the task of the step does not declare.
+selection. The server has the task definitions and the scan tasks. The server refuses
+a run request when an entry names an output that the task of the step, or the scan
+task of the scan, does not declare.
 
-The step `convert` of the [workflow](workflow.md) chapter has the dataset as its
-primary selection, so it has one job. The step `segment` has this primary selection:
+The step `convert` of the [workflow](workflow.md) chapter takes the units of the scan
+`convert_init`, so it has one job for each unit. A step that works on each well has
+this primary selection:
 
 ```json
 {
-  "from": [{"step": "convert"}],
-  "where": {"type": "equals", "attribute": "role", "value": "image"}
+  "from": [{"scan": "convert_init"}],
+  "where": {"type": "equals", "attribute": "role", "value": "well"}
 }
 ```
 
@@ -73,9 +77,9 @@ dataset.
 
 ### The condition
 
-The step `convert` created the plate, the wells and the images. The `where` of a
-selection is a condition that says which of these nodes the selection selects. The
-example above selects only the images.
+The list of the scan `convert_init` holds the plate, the wells and the units. The
+`where` of a selection is a condition that says which of these nodes the selection
+selects. The example above selects only the wells.
 
 A condition is a tree. A part of the tree has one of five forms:
 
@@ -247,6 +251,10 @@ name and its path. The [predictor](output.md) gives them before the job runs. So
 condition that reads only these four attributes can have a final answer for the node of
 an exact output before its job runs.
 
+An entry of a scan gives the nodes of the list of the scan. A run starts no probe, so
+the list does not change in a run. The answer for a node of a scan waits only when a
+predicate of the condition waits.
+
 The engine creates a job only when every answer of its selections is final. See
 [run](run.md).
 
@@ -261,6 +269,9 @@ names follow the same rule. The workflow model refuses three ids:
 - the id of a later step.
 
 A step depends on another step when one of its selections names that step.
+
+A scan has no place in the order. The workflow model refuses the id of a scan that the
+workflow does not hold.
 
 ### The selection counts
 
