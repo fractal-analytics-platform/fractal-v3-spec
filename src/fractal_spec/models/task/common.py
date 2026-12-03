@@ -591,6 +591,12 @@ class PredictRequest(Model):
             raise ValueError(f"the task definition is not the definition of {self.task.name}")
         return self
 
+    @model_validator(mode="after")
+    def _the_primary_node_has_the_name_of_the_primary_node_argument(self):
+        if self.primary.name != self.definition.primary.name:
+            raise ValueError(f"{self.primary.name} is not the primary node argument of the task")
+        return self
+
 
 class PredictedNode(Model):
     """The node of one exact output, before the job runs."""

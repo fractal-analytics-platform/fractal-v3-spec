@@ -66,6 +66,10 @@ def test_the_hashes_of_a_prediction_follow_the_predict_request():
     with pytest.raises(ValidationError, match="not the definition of measure"):
         other = {**request, "task": {**request["task"], "name": "measure"}}
         SCHEMAS["predict-request"].model_validate(other)
+    # The primary node has the name of the primary node argument of the definition.
+    with pytest.raises(ValidationError, match="container is not the primary node argument"):
+        other = {**request, "primary": {**request["primary"], "name": "container"}}
+        SCHEMAS["predict-request"].model_validate(other)
     request = SCHEMAS["predict-request"].model_validate(request)
     # 1. The job: the hash of the provenance, with the default node of ``container``.
     (well,) = request.ancestors
