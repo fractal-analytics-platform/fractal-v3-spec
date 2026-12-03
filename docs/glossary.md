@@ -114,8 +114,10 @@ page before a text uses it.
   candidate, or a reason for no job.
 - **Blocked candidate**: a candidate with no job, because a required node argument got
   no node.
-- **Converter**: a task that creates nodes from data outside the dataset. A run request
-  can make a converter run again while its nodes exist.
+- **Converter**: two tasks that create nodes from data outside the dataset. The first
+  task says what to convert, and the second task converts one unit in each job.
+- **Unit**: an auxiliary node of a converter. Its value says what one job of the second
+  task converts.
 - **Changeset**: what a task returns for one new node: what the node is, where the task
   wrote it, and which node the new node goes inside.
 - **Provenance**: where a node comes from: the task that created it, with the values of

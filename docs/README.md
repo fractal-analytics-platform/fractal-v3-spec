@@ -174,7 +174,7 @@ is an abstraction, and it is also an interface between components.
 | **Dataset** | The nodes on disk, as valid OME-Zarr, plus additional side car files (auxiliary nodes, logs and others). The user owns it. | [node](node.md) |
 | **Database** | The records that the server stores: one for the dataset, one for each node, and the records of a run. | [node](node.md), [run records](run-records.md) |
 | **Task definition** | What a task package declares about one task, for one OME-Zarr version. | [task](task.md) |
-| **Converter** | A task that creates nodes from data outside the dataset. It can run again when the data grows. | [converter](converter.md) |
+| **Converter** | Two tasks that create nodes from data outside the dataset. The first task can run again when the data grows. | [converter](converter.md) |
 | **Job** | One run of a task on the nodes that the job names. | [task](task.md) |
 | **Changeset** | What a task returns for one new node. | [changeset](changeset.md) |
 | **Provenance** | Where a node comes from. The harness writes it on each new node. | [changeset](changeset.md) |
@@ -270,7 +270,7 @@ principles 1, 2 and 4 are quoted word for word from the Fractal developers.
 | | [sync](sync.md) | How the node records are built again from the disk. |
 | the task | [task](task.md) | What a task declares, the job, and what a task receives. |
 | | [output](output.md) | The outputs of a task, the template and the predictor. |
-| | [converter](converter.md) | The converter, and the converter that runs again. |
+| | [converter](converter.md) | The converter, the unit and the import. |
 | | [task package](task-package.md) | The manifest, the environment and the task library. |
 | the workflow and the run | [workflow](workflow.md) | The workflow and its steps. |
 | | [selection](selection.md) | How a step finds its nodes. |

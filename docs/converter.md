@@ -1,83 +1,174 @@
 # The converter
 
-This page is a part of the [task](task.md) chapter. The field `converter` of the
-task definition and the field `again` of the job are shapes of that chapter. The run
-request, `RunRequest`, is a shape of the [server](server.md) chapter.
+This page is a part of the [task](task.md) chapter. The task definition is a shape of
+that chapter, and its outputs are on the page [output](output.md). The run request,
+`RunRequest`, is a shape of the [server](server.md) chapter.
 
 ## Purpose
 
 A user starts with an empty dataset, and the data is in another place (W1). A task
-developer writes a task that creates a whole tree of nodes from that data (T3). Later the
+developer writes tasks that create a whole tree of nodes from that data (T3). Later the
 data grows, and the user wants only the new nodes (WD3).
 
-This page defines the converter and the converter that runs again. A task developer
-uses this page to write a converter. The implementers of the engine and of the harness
-use the section "A converter that runs again".
+This page defines the converter, the unit and the import. A task developer uses this
+page to write a converter.
 
 ## Mechanism
 
 ### The converter
 
-A converter is a task that creates nodes from data outside the dataset. The task
-definition of a converter says `converter: true`. A converter is a step like any other,
-with three differences:
+A converter is two tasks that create nodes from data outside the dataset.
 
-- The primary node argument of a converter accepts a `collection`, and the primary
-  selection of the step is `dataset`. So the step has one job.
-- A parameter names the data, for example the folder of a microscope.
-- A converter creates a tree of nodes, for example a plate, its wells and their images,
-  and returns one changeset for each node. See [changeset](changeset.md).
+- The first task looks at the data and says what to convert. It runs one job, on the
+  dataset.
+- The second task converts. It runs one job for each image.
 
-The engine cannot see the data outside the dataset. The provenance of the job holds the
-values of the parameters, and not the content of the folder that a parameter names.
+A workflow uses the two tasks as two steps. So the images are converted in parallel, a
+failed image runs again alone, and data that grows converts only the new images.
+
+### The first task
+
+The first task creates the collections, for example a plate and its wells. For each
+image to convert, the first task creates a unit. A unit is an auxiliary node with the
+role `unit`: a small JSON value that says what one job of the second task converts.
+
+```json
+{
+  "name": "convert_init",
+  "command": "convert_init",
+  "ome_zarr_version": "1.0",
+  "primary": {"name": "dataset", "accepts": {"type": "collection"}, "writable": true},
+  "parameters": {"type": "object", "required": ["raw_path", "plate_name"],
+                 "properties": {"raw_path": {"type": "string"},
+                                "plate_name": {"type": "string"}}},
+  "outputs": {
+    "plate": {"promise": "exact", "type": "collection", "role": "plate",
+              "in": "dataset", "hash_from": "node",
+              "name": "{plate_name}", "path": "{plate_name}"},
+    "well": {"promise": "maybe", "type": "collection", "role": "well",
+             "in": "dataset", "hash_from": "node"},
+    "unit": {"promise": "maybe", "type": "auxiliary", "role": "unit",
+             "in": "dataset", "hash_from": "node"}
+  },
+  "other_outputs": false
+}
+```
+
+The task returns each unit in a changeset of the type `add_value`, inside its well:
+
+```json
+{
+  "type": "add_value",
+  "output": "unit",
+  "key": "0",
+  "inside": {"path": "plate/B3"},
+  "value": {"files": "/raw/scan1/B3_f0", "stamp": "2026-11-30T10:12:00"}
+}
+```
+
+The task developer chooses what the value holds. The framework cannot see the data
+outside the dataset. The framework sees a change of that data only when the value of a
+unit changes, for example the stamp of a raw file.
+
+Every output of the first task has `"hash_from": "node"`. So the hash of a well comes
+from its type, its role, its name and its path, and the hash of a unit also from its
+value. The parameters of the first task are not in these hashes. See [node](node.md).
+
+Without this mark, a new value of a parameter of the first task converts every image
+again. Each well gets a new hash, the job of the second task holds the hash of its
+well, and so each image gets a new job.
+
+### The second task
+
+The second task has a unit as its primary node, and writes one image. The well of the
+image is the parent of the unit.
+
+```json
+{
+  "name": "convert_compute",
+  "command": "convert_compute",
+  "ome_zarr_version": "1.0",
+  "primary": {"name": "unit", "accepts": {"type": "auxiliary", "role": "unit"}},
+  "secondary": {
+    "well": {"accepts": {"type": "collection", "role": "well"}, "writable": true,
+             "default": {"parent_of": "unit"}}
+  },
+  "parameters": {"type": "object",
+                 "properties": {"compression": {"type": "string"}}},
+  "outputs": {
+    "image": {"promise": "exact", "type": "multiscale", "role": "image",
+              "in": "well", "name": "{unit.name}", "path": "{unit.name}.zarr"}
+  },
+  "other_outputs": false
+}
+```
+
+The name of an auxiliary node is its key. So the unit with the key `0` in the well
+`plate/B3` gives the image `plate/B3/0.zarr`. The task reads the value of the unit in
+its task input.
 
 ### A converter that runs again
 
-The data can grow after the converter ran, for example with new wells. The job has
-the same provenance, and nodes with this provenance exist. So no run creates the job
-again.
+The data can grow after the converter ran, for example with new wells. The job of the
+first task has the same provenance as before. So no run creates the job again.
 
-A run request can name converter steps in `again`. For a named step, the engine creates
-the job also when a node with its provenance exists. The job has `again: true`.
+A run request can name the step of the first task in `again`. For a named step, the
+engine creates the job again.
 
 ```json
-{"dataset": "screen", "again": ["convert"]}
+{"dataset": "screen", "again": ["convert_init"]}
 ```
 
-Every task reads the list of the node that a new node goes inside, before it writes at
-the folder of the new node. See the contract in [task](task.md). A converter differs
-from another task when the node exists:
+The first task looks at the data again and returns a changeset for each collection and
+each unit, as the first time. The task leaves the folder of a collection that exists as
+it is. Then three cases exist for a unit:
 
-- **The list does not name the node.** The converter writes the node and returns a
-  changeset, as every task does.
-- **The list names the node.** The node exists. The converter leaves the node as it is
-  and returns no changeset for it. Another task ends with an error.
-- **The graveyard names the node.** The node is a buried node, and exists by its record.
-  The converter leaves the node as it is and returns no changeset for it. See
-  [bury](bury.md).
+- **The unit has the hash of a unit that exists.** It is the same unit. Its image
+  exists, and no job runs for it.
+- **The unit is new.** The second task has a new job, and the later steps work on the
+  new image.
+- **The value of a unit changed.** The run converts the image again. The unit has a new
+  hash, so the image and each node that a job created from it get new jobs.
 
-So a converter that runs again creates only the nodes that are absent. Each new node gets
-the provenance of the job and a new job mark. The provenance is the same as the
-provenance of the older nodes. When the data did not grow, the task output has no
-changeset. The harness accepts an empty task output only for a job with `again: true`.
+A new value of a parameter of the second task, or a new version of its task package,
+converts every image again. The job of each image has a new provenance, see
+[run](run.md).
 
-A converter removes nothing. A node stays when its data outside the dataset no longer
-exists.
+### A unit with a large value
 
-The later steps then work on the new nodes. The plans of the later steps come after the
-apply, and the engine creates only the jobs that have no node: the jobs of the new
-images. The engine creates
-a job that takes a list of nodes again when the list grows, as in every run.
+The value of an auxiliary node has at most 16 KiB. A unit can need more, for example
+the paths of thousands of raw files. Then the first task writes the list in a JSON
+file outside the dataset. The value of the unit holds the path of the file and a hash
+of its content. A changed file gives a new hash of the unit.
 
-A new value of a parameter or a new version of the converter deletes nodes. Then the
-nodes of the converter are no longer current. The run deletes them, with each node that
-a job created from them, and creates them again, see [run](run.md).
+### The import
+
+An import brings OME-Zarr data that another program wrote into the dataset. The data
+lies in the folder of the dataset, and Fractal moves no data.
+
+An import has the same two tasks. The first task finds the nodes and returns one unit
+for each. The output of the second task has `"foreign": true`: the task writes no data,
+and the apply checks that the data is there.
+
+```json
+{
+  "promise": "exact",
+  "type": "multiscale",
+  "role": "image",
+  "in": "well",
+  "foreign": true,
+  "name": "{unit.name}",
+  "path": "{unit.name}.zarr"
+}
+```
+
+A node that a person makes by hand has the same mark, in one task with one exact
+output. The job of that task fails until the data is there. See [output](output.md).
 
 ## Witness
 
-The example of this page is the witness. A test checks it against the `RunRequest`
-model. The mock has no converter: the witnesses of the [node](node.md) chapter write
-the nodes of a `convert` step directly on disk.
+The examples of this page are the witness. A test checks each example against its
+model.
 
 ```
 uv run pytest tests/test_documents.py

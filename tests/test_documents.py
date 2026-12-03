@@ -90,7 +90,6 @@ def test_the_hashes_of_a_prediction_follow_the_predict_request():
 
 
 EXPECTED = {
-    "converter.md": ["RunRequest"],
     "task-package.md": ["Manifest"],
     "runner.md": ["JobUpdate"],
     "server.md": ["RunRequest"],
