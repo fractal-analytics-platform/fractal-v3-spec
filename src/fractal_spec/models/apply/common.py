@@ -17,7 +17,7 @@ RefusalReason = Literal[
     "path_exists",
     "foreign_absent",
     "foreign_hash",
-    "no_inside",
+    "no_parent",
     "not_valid",
 ]
 """Why the apply refuses a changeset. The list is closed, and ``docs/apply.md``

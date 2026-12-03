@@ -63,7 +63,7 @@ def segment(*, image: ResolvedNodeRef, parameters: SegmentParameters) -> list[Ad
     # 1. Write the new node. In 0.5 a label goes inside its image, and its
     #    folder is <image>/labels/<name>. The path is relative to the dataset.
     path = f"{image.path}/labels/{name}"
-    folder = Path(image.dataset) / path
+    folder = Path(image.dataset_folder) / path
 
     # The task can find data at this folder. Then it reads the list of the
     # image, the group <image>/labels. When the list names the label, the node
@@ -127,7 +127,7 @@ def segment(*, image: ResolvedNodeRef, parameters: SegmentParameters) -> list[Ad
             output="label",
             name=name,
             path=path,
-            inside=NodeRef(path=image.path),
+            parent=NodeRef(path=image.path),
         )
     ]
 

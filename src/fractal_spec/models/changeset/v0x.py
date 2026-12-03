@@ -30,7 +30,7 @@ class AddNode0x(Model):
     path: str
     """The folder where the task wrote the new node, relative to the dataset."""
 
-    inside: NodeRef
+    parent: NodeRef
     """The node that the new node goes inside, for example the dataset for a
     plate, the plate for a well, the image for a label."""
 

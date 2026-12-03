@@ -162,10 +162,10 @@ def make_plan(
                 waiting += 1
             elif why_blocked:
                 step_blocked += 1
-                blocked.append(JobNotMade(step=step.id, primary=place, reason=why_blocked))
+                blocked.append(JobNotMade(step=step.id, primary=place, text=why_blocked))
             elif why_refused:
                 step_refused += 1
-                refused.append(JobNotMade(step=step.id, primary=place, reason=why_refused))
+                refused.append(JobNotMade(step=step.id, primary=place, text=why_refused))
             else:
                 required[job.hash] = step.id
                 # The engine creates no job while an applied job with the same

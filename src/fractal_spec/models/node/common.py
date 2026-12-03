@@ -51,7 +51,7 @@ class ResolvedNodeRef(NodeRef):
     """A resolved node reference: a node reference with the folder of the
     dataset. A task receives one for each node argument."""
 
-    dataset: AbsoluteFolder
+    dataset_folder: AbsoluteFolder
     """The absolute folder of the dataset."""
 
     absolute_path: AbsoluteFolder

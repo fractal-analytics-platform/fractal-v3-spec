@@ -132,5 +132,5 @@ class StoredDelete(Model):
     nodes: tuple[NodeRef, ...]
     """The nodes to delete, or the nodes of the clear."""
 
-    clear: bool = False
-    """True when the nodes are the nodes of a clear, and not of a delete."""
+    system_task: Literal["delete", "clear"]
+    """The system task that the nodes are for."""

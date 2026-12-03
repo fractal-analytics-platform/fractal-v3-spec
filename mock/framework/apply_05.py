@@ -8,7 +8,7 @@ its own way, so the apply has one rule for each type of changeset. The mock has
 one of them, the rule of ``add_label``. See ``docs/apply.md``.
 
 The mock checks three of the six reasons of a refusal: ``not_exact``,
-``path_exists`` and ``no_inside``, and the rule of a label for ``not_valid``. It
+``path_exists`` and ``no_parent``, and the rule of a label for ``not_valid``. It
 has no foreign node. ``apply_probe`` applies the job of a probe, for auxiliary
 nodes only.
 """
@@ -86,13 +86,13 @@ def apply_jobs(apply_input: ApplyInput, work: str) -> ApplyResult:
             # ``outputs``.
             predicted = one.outputs.get(change.output)
             if predicted is not None:
-                given = (role, role, change.name, change.path, change.inside, node_hash)
+                given = (role, role, change.name, change.path, change.parent, node_hash)
                 stated = (
                     predicted.type,
                     predicted.role,
                     predicted.name,
                     predicted.path,
-                    predicted.inside,
+                    predicted.parent,
                     predicted.hash,
                 )
                 if given != stated:
@@ -103,18 +103,18 @@ def apply_jobs(apply_input: ApplyInput, work: str) -> ApplyResult:
                 reason, why = "path_exists", f"a node exists at {change.path}"
             if reason is None and (change.path, None) in claimed:
                 reason, why = "path_exists", f"another job of the set creates {change.path}"
-            # no_inside: the node of ``inside`` does not exist, and no earlier
+            # no_parent: the node of ``inside`` does not exist, and no earlier
             # changeset of the job creates it. Here the node of ``inside`` is an
             # image on disk.
-            inside = dataset / change.inside.path / "zarr.json"
-            if reason is None and not inside.exists() and change.inside.path not in created:
-                reason, why = "no_inside", f"{change.inside.path} is not a node of the dataset"
+            inside = dataset / change.parent.path / "zarr.json"
+            if reason is None and not inside.exists() and change.parent.path not in created:
+                reason, why = "no_parent", f"{change.parent.path} is not a node of the dataset"
             # not_valid: the rule of the type of the changeset. A label goes
             # inside an image, its folder is <image>/labels/<name>, and its
             # document has ``image-label``.
             if reason is None and change.type != "add_label":
                 reason, why = "not_valid", f"the mock has no rule for {change.type}"
-            if reason is None and change.path != f"{change.inside.path}/labels/{change.name}":
+            if reason is None and change.path != f"{change.parent.path}/labels/{change.name}":
                 reason, why = "not_valid", f"{change.path} is not <image>/labels/<name>"
             if reason is None:
                 ome = json.loads((dataset / change.path / "zarr.json").read_text())["attributes"][
@@ -147,7 +147,7 @@ def apply_jobs(apply_input: ApplyInput, work: str) -> ApplyResult:
             #    <image>/labels. The apply creates the group for the first label,
             #    and adds the name of the label to it. The apply adds nothing
             #    when the list has the name already, so the apply can run again.
-            labels = dataset / change.inside.path / "labels" / "zarr.json"
+            labels = dataset / change.parent.path / "labels" / "zarr.json"
             if labels.exists():
                 group = json.loads(labels.read_text())
             else:
@@ -166,13 +166,13 @@ def apply_jobs(apply_input: ApplyInput, work: str) -> ApplyResult:
                 line="node",
                 hash=node_hash,
                 state="data",
-                job=job.hash,
+                job_hash=job.hash,
                 output=change.output,
                 key=key,
                 path=change.path,
                 type=role,
                 name=change.name,
-                parent=change.inside,
+                parent=change.parent,
                 fractal=FractalTrait(role=role, values=change.values),
             )
             if state.get(node_hash, "gone") == "gone":
@@ -185,7 +185,7 @@ def apply_jobs(apply_input: ApplyInput, work: str) -> ApplyResult:
                     path=change.path,
                     type=role,
                     name=change.name,
-                    parent=change.inside,
+                    parent=change.parent,
                     fractal=FractalTrait(role=role, values=change.values),
                     hash=node_hash,
                     output=change.output,
@@ -256,14 +256,14 @@ def apply_probe(apply_input: ApplyInput, work: str) -> ApplyResult:
         new, changed, same, returned, probe_refused = [], [], 0, [], []
         new_lines = []
         for change in job_result.changesets:
-            place = NodeRef(path=change.inside.path, id=f"{change.output}/{change.key}")
+            place = NodeRef(path=change.parent.path, id=f"{change.output}/{change.key}")
             # The hash of a node of a scan comes from the node: its type, its
             # role, its name, its path and its value.
             node = {
                 "type": "auxiliary",
                 "role": change.fractal.role,
                 "name": change.key,
-                "path": change.inside.path,
+                "path": change.parent.path,
                 "value": change.value,
             }
             text = json.dumps({"scheme": 1, "node": node}, sort_keys=True, separators=(",", ":"))
@@ -293,14 +293,14 @@ def apply_probe(apply_input: ApplyInput, work: str) -> ApplyResult:
                 line="node",
                 hash=node_hash,
                 state="data",
-                job=job.hash,
+                job_hash=job.hash,
                 output=change.output,
                 key=change.key,
                 path=place.path,
                 id=place.id,
                 type="auxiliary",
                 name=change.key,
-                parent=change.inside,
+                parent=change.parent,
                 fractal=change.fractal,
                 value=change.value,
             )
@@ -311,7 +311,7 @@ def apply_probe(apply_input: ApplyInput, work: str) -> ApplyResult:
                     id=place.id,
                     type="auxiliary",
                     name=change.key,
-                    parent=change.inside,
+                    parent=change.parent,
                     fractal=change.fractal,
                     hash=node_hash,
                     output=change.output,

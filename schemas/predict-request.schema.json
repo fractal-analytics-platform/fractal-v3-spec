@@ -385,6 +385,27 @@
       "title": "KnownNode",
       "type": "object"
     },
+    "KnownPrimaryNode": {
+      "additionalProperties": false,
+      "description": "The node of the primary node argument, in a predict request.",
+      "properties": {
+        "name": {
+          "description": "The name of the primary node argument.",
+          "title": "Name",
+          "type": "string"
+        },
+        "node": {
+          "$ref": "#/$defs/KnownNode",
+          "description": "The node."
+        }
+      },
+      "required": [
+        "name",
+        "node"
+      ],
+      "title": "KnownPrimaryNode",
+      "type": "object"
+    },
     "MaybeOutput": {
       "additionalProperties": false,
       "description": "A maybe output: the task creates no node, one node or many nodes of this type and role. The task gives each name and each path when it runs.",
@@ -780,7 +801,7 @@
       "type": "object"
     },
     "primary": {
-      "$ref": "#/$defs/KnownNode",
+      "$ref": "#/$defs/KnownPrimaryNode",
       "description": "The node of the primary node argument."
     },
     "ancestors": {

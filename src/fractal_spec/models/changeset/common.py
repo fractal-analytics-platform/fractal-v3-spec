@@ -28,7 +28,7 @@ class AddValue(Model):
     """The key of the node. It is unique in one job among the nodes of one output,
     and it is the name of the node."""
 
-    inside: NodeRef
+    parent: NodeRef
     """The node that the new node goes inside."""
 
     fractal: FractalTrait = FractalTrait()

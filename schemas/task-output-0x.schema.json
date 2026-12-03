@@ -39,7 +39,7 @@
           "title": "Path",
           "type": "string"
         },
-        "inside": {
+        "parent": {
           "$ref": "#/$defs/NodeRef",
           "description": "The node that the new node goes inside, for example the dataset for a plate, the plate for a well, the image for a label."
         },
@@ -56,7 +56,7 @@
         "type",
         "name",
         "path",
-        "inside"
+        "parent"
       ],
       "title": "AddNode0x",
       "type": "object"
@@ -81,7 +81,7 @@
           "title": "Key",
           "type": "string"
         },
-        "inside": {
+        "parent": {
           "$ref": "#/$defs/NodeRef",
           "description": "The node that the new node goes inside."
         },
@@ -106,7 +106,7 @@
         "type",
         "output",
         "key",
-        "inside",
+        "parent",
         "value"
       ],
       "title": "AddValue",

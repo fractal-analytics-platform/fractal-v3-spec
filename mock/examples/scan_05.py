@@ -72,7 +72,7 @@ def run(root: str) -> tuple[list[ApplyResult], set[str]]:
             hash=probe_hash,
             scan="find_units",
             ome_zarr_version=dataset.ome_zarr_version,
-            dataset=dataset.folder,
+            dataset_folder=dataset.folder,
             task=task,
             command=DEFINITION.command,
             parameters=parameters,

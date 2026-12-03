@@ -56,8 +56,8 @@ def run_job(job: Job, work: str) -> JobResult0x:
         node=ResolvedNodeRef(
             path=node.path,
             id=node.id,
-            dataset=job.dataset,
-            absolute_path=str(PurePosixPath(job.dataset) / node.path),
+            dataset_folder=job.dataset_folder,
+            absolute_path=str(PurePosixPath(job.dataset_folder) / node.path),
             value=node.value,
         ),
     )
@@ -71,8 +71,8 @@ def run_job(job: Job, work: str) -> JobResult0x:
                 ResolvedNodeRef(
                     path=one.path,
                     id=one.id,
-                    dataset=job.dataset,
-                    absolute_path=str(PurePosixPath(job.dataset) / one.path),
+                    dataset_folder=job.dataset_folder,
+                    absolute_path=str(PurePosixPath(job.dataset_folder) / one.path),
                     value=one.value,
                 )
                 for one in node
@@ -81,8 +81,8 @@ def run_job(job: Job, work: str) -> JobResult0x:
             secondary[name] = ResolvedNodeRef(
                 path=node.path,
                 id=node.id,
-                dataset=job.dataset,
-                absolute_path=str(PurePosixPath(job.dataset) / node.path),
+                dataset_folder=job.dataset_folder,
+                absolute_path=str(PurePosixPath(job.dataset_folder) / node.path),
                 value=node.value,
             )
     task_input = TaskInput(primary=primary, secondary=secondary, parameters=job.parameters)
@@ -142,7 +142,7 @@ def run_job(job: Job, work: str) -> JobResult0x:
         #    An auxiliary node has no folder, so the harness writes nothing for it.
         if change.type == "add_value":
             continue
-        file = Path(job.dataset) / change.path / "zarr.json"
+        file = Path(job.dataset_folder) / change.path / "zarr.json"
         if not file.exists():
             raise InvalidResult(f"{job.task.name} did not write the node {change.path}")
         #    The hash of the node: the hash of the job, the output and the path
@@ -186,7 +186,7 @@ def run_probe(job: ProbeJob, work: str) -> JobResult0x:
 
     # 1. Write the scan input: the folder of the dataset and the values of the
     #    parameters. A scan task takes no node.
-    scan_input = ScanInput(dataset=job.dataset, parameters=job.parameters)
+    scan_input = ScanInput(dataset_folder=job.dataset_folder, parameters=job.parameters)
     folder = Path(work) / "jobs" / str(job.job)
     folder.mkdir(parents=True, exist_ok=True)
     input_file = folder / "input.json"

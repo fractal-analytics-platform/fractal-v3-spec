@@ -5,9 +5,9 @@
   "additionalProperties": false,
   "description": "A scan input: the document that the harness writes for the scan task of one probe. It holds no node.",
   "properties": {
-    "dataset": {
+    "dataset_folder": {
       "description": "The absolute folder of the dataset.",
-      "title": "Dataset",
+      "title": "Dataset Folder",
       "type": "string"
     },
     "parameters": {
@@ -20,7 +20,7 @@
     }
   },
   "required": [
-    "dataset",
+    "dataset_folder",
     "parameters"
   ],
   "title": "ScanInput",

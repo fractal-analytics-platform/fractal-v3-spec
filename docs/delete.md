@@ -107,7 +107,7 @@ The delete result has two lists.
     {"path": "plate/B3", "id": "unit/0"},
     {"path": "plate/B3/0.zarr"}
   ],
-  "jobs": [
+  "job_hashes": [
     "4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448",
     "b7c2d9f0a1e34c5d8f6a7b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e"
   ]
@@ -116,15 +116,15 @@ The delete result has two lists.
 
 - `removed` names each node that has the state `gone` after the delete: the nodes of
   the delete input, and each node inside them.
-- `jobs` holds the hash of each job that is no longer applied.
+- `job_hashes` holds the hash of each job that is no longer applied.
 
 A job is applied only while each of its nodes exists. So a job is no longer applied
 when the delete removes one of its nodes. A job that created no node is no longer
 applied when the delete removes a node that its provenance names. A probe is never in
-`jobs`: the list of its scan loses the removed nodes, and the probe stays.
+`job_hashes`: the list of its scan loses the removed nodes, and the probe stays.
 
 The server removes the node record of each node of `removed`, and the job line of each
-job of `jobs`, in one write. The engine then creates each of these jobs again when the
+job of `job_hashes`, in one write. The engine then creates each of these jobs again when the
 workflow requires it. The delete result has no absolute folder.
 
 ### A delete that a user starts
@@ -144,6 +144,7 @@ before the delete starts, as the loop does. This stored delete has no id of a ru
 ```json
 {
   "dataset": "screen",
+  "system_task": "delete",
   "nodes": [{"path": "plate.zarr/A/1/1/labels/nuclei"}]
 }
 ```

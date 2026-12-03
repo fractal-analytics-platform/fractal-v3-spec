@@ -67,14 +67,14 @@ the file of the scan input, and the file where the scan task writes its task out
 
 ```json
 {
-  "dataset": "/data/screen",
+  "dataset_folder": "/data/screen",
   "parameters": {"raw_path": "/raw/screen", "plate_name": "screen"}
 }
 ```
 
 The scan task reads the OME-Zarr version in the document of the dataset. The task
 output is the task output of the [changeset](changeset.md) chapter. Each changeset
-names the node that the new node goes inside, in `inside`. That node is the dataset,
+names the node that the new node goes inside, in `parent`. That node is the dataset,
 `{"path": "."}`, or a node of another changeset of the same task output.
 
 ```json
@@ -88,7 +88,7 @@ names the node that the new node goes inside, in `inside`. That node is the data
     "path": "screen.zarr",
     "fractal": {"role": "plate"}
   },
-  "inside": {"path": "."}
+  "parent": {"path": "."}
 }
 ```
 
@@ -97,7 +97,7 @@ names the node that the new node goes inside, in `inside`. That node is the data
   "type": "add_value",
   "output": "unit",
   "key": "0",
-  "inside": {"path": "screen.zarr/B3"},
+  "parent": {"path": "screen.zarr/B3"},
   "fractal": {"role": "unit"},
   "value": {"files": "/raw/screen/B3_f0", "stamp": "2026-11-30T10:12:00"}
 }
@@ -184,7 +184,7 @@ probe names its scan, and has no step and no node:
   "hash": "d6db314eb38272855f3910db234c58c11a7b912d7c345ff2532abb17d1c512e5",
   "scan": "convert_init",
   "ome_zarr_version": "1.0",
-  "dataset": "/data/screen",
+  "dataset_folder": "/data/screen",
   "task": {"package": "example-tasks", "name": "convert_init", "version": "1.0.0"},
   "command": "convert_init",
   "exact": ["plate"],

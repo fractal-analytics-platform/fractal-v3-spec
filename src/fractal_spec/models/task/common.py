@@ -449,7 +449,7 @@ class JobBase(Model):
     ome_zarr_version: OmeZarrVersion
     """The OME-Zarr version of the dataset. The task does not receive it."""
 
-    dataset: AbsoluteFolder
+    dataset_folder: AbsoluteFolder
     """The folder of the dataset. Each node reference is relative to it."""
 
     task: TaskRef
@@ -522,7 +522,7 @@ class ScanInput(Model):
     """A scan input: the document that the harness writes for the scan task of
     one probe. It holds no node."""
 
-    dataset: AbsoluteFolder
+    dataset_folder: AbsoluteFolder
     """The absolute folder of the dataset."""
 
     parameters: Parameters
@@ -562,6 +562,16 @@ class KnownNode(NodeRef):
     """The hash of the node."""
 
 
+class KnownPrimaryNode(Model):
+    """The node of the primary node argument, in a predict request."""
+
+    name: str
+    """The name of the primary node argument."""
+
+    node: KnownNode
+    """The node."""
+
+
 class PredictRequest(Model):
     """A predict request: what the predictor reads for one job that did not run
     yet. It holds no folder of a dataset, and the predictor opens no file."""
@@ -572,7 +582,7 @@ class PredictRequest(Model):
     parameters: Parameters
     """The values of the parameters, as the step writes them."""
 
-    primary: KnownNode
+    primary: KnownPrimaryNode
     """The node of the primary node argument."""
 
     ancestors: tuple[KnownNode, ...] = ()
@@ -599,7 +609,7 @@ class PredictedNode(Model):
     """The folder of the node, relative to the dataset. An auxiliary node has
     none."""
 
-    inside: NodeRef
+    parent: NodeRef
     """The node that the new node goes inside."""
 
     hash: Hash
@@ -618,7 +628,7 @@ class Prediction(Model):
     """The node of each secondary node argument, by name: the node that the step
     binds, or the node of the default."""
 
-    job: Hash
+    job_hash: Hash
     """The hash of the job."""
 
     outputs: dict[OutputName, PredictedNode] = Field(default_factory=dict)
@@ -635,5 +645,5 @@ class Prediction(Model):
 class PredictRefusal(Model):
     """What the predictor returns when it cannot predict the job."""
 
-    refused: str
-    """The reason, a text for a user."""
+    text: str
+    """Why the predictor refuses, as a text for a user."""

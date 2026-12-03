@@ -23,7 +23,7 @@ class DeleteResult(Model):
     """The nodes that no longer exist after the delete: the nodes to delete, and
     each node inside them."""
 
-    jobs: tuple[Hash, ...] = ()
+    job_hashes: tuple[Hash, ...] = ()
     """The hash of each job that is no longer applied, because the delete removed
     one of its nodes or, for a job with no node, a node that its provenance
     names."""

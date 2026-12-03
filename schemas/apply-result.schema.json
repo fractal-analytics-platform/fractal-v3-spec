@@ -429,7 +429,7 @@
             "path_exists",
             "foreign_absent",
             "foreign_hash",
-            "no_inside",
+            "no_parent",
             "not_valid"
           ],
           "title": "Reason",

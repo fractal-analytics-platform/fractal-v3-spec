@@ -86,4 +86,4 @@ def delete_nodes(delete_input: DeleteInput) -> DeleteResult:
         hash_ for hash_, line in jobs.items() if any(one in gone for one in line["nodes"])
     ]
 
-    return DeleteResult(removed=removed, jobs=no_longer_applied)
+    return DeleteResult(removed=removed, job_hashes=no_longer_applied)

@@ -104,7 +104,7 @@ nodes exists and each answer of its selections is final. So one plan can hold a 
       "hash": "4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448",
       "step": "segment",
       "ome_zarr_version": "1.0",
-      "dataset": "/data/screen",
+      "dataset_folder": "/data/screen",
       "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
       "command": "segment",
       "exact": ["label"],

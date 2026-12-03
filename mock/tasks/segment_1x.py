@@ -73,7 +73,7 @@ def segment(
     name = f"{image_name}_{label_name}"
     path = f"{container.path}/{name}.zarr"
     id = str(uuid.uuid4())
-    folder = Path(image.dataset) / path
+    folder = Path(image.dataset_folder) / path
 
     # The task can find data at this folder. Then it reads the list of the
     # collection. When an entry has the path of the label, the node exists and
@@ -118,7 +118,7 @@ def segment(
                 path=path,
                 fractal=FractalTrait(role="label"),
             ),
-            inside=NodeRef(path=container.path, id=container.id),
+            parent=NodeRef(path=container.path, id=container.id),
         )
     ]
 

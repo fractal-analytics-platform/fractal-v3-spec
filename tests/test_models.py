@@ -174,7 +174,7 @@ def test_only_the_dataset_has_a_node_record_without_provenance():
 
 
 def test_an_auxiliary_node_is_a_small_value_with_no_folder():
-    region = {"type": "add_value", "output": "region", "key": "t0", "inside": {"path": "a"}}
+    region = {"type": "add_value", "output": "region", "key": "t0", "parent": {"path": "a"}}
     AddValue(**region, value={"t": 0})
     # The changeset states the Fractal trait of the node, with its role.
     assert AddValue(**region, value={"t": 0}, fractal={"role": "region"}).fractal.role == "region"
@@ -500,9 +500,9 @@ def test_a_scan_task_has_no_node_argument_and_its_outputs_have_no_in():
     unit = CONVERT_INIT["outputs"]["unit"]
     refused("not foreign", outputs={"unit": {**unit, "foreign": True}})
     # The scan input holds the folder of the dataset and the parameters, and no node.
-    ScanInput(dataset="/data/screen", parameters={"raw_path": "/raw/screen"})
+    ScanInput(dataset_folder="/data/screen", parameters={"raw_path": "/raw/screen"})
     with pytest.raises(ValidationError):
-        ScanInput(dataset="/data/screen", parameters={}, primary={"name": "dataset"})
+        ScanInput(dataset_folder="/data/screen", parameters={}, primary={"name": "dataset"})
 
 
 def test_a_manifest_has_one_task_definition_for_a_name_and_a_version():
@@ -615,7 +615,7 @@ PREDICTED = {
     "role": "label",
     "name": "0_nuclei",
     "path": "plate/A1/0_nuclei.zarr",
-    "inside": {"path": "plate/A1"},
+    "parent": {"path": "plate/A1"},
     "hash": HASH,
 }
 
@@ -645,7 +645,7 @@ def test_the_input_of_each_system_task_holds_the_dataset_record():
 
 def test_a_refusal_names_the_job_and_one_reason_of_a_closed_list():
     refusal = {"job": str(uuid4()), "node": {"path": "a"}, "text": "a node exists at a"}
-    reasons = ["not_exact", "path_exists", "foreign_absent", "foreign_hash", "no_inside"]
+    reasons = ["not_exact", "path_exists", "foreign_absent", "foreign_hash", "no_parent"]
     for reason in [*reasons, "not_valid"]:
         Refusal(**refusal, reason=reason)
     with pytest.raises(ValidationError):
@@ -658,8 +658,8 @@ def test_a_refusal_names_the_job_and_one_reason_of_a_closed_list():
 
 
 def test_the_results_of_the_delete_the_clear_and_the_sync():
-    result = DeleteResult(removed=[{"path": "a"}, {"path": "a", "id": "unit/0"}], jobs=[HASH])
-    assert result.jobs == (HASH,)
+    result = DeleteResult(removed=[{"path": "a"}, {"path": "a", "id": "unit/0"}], job_hashes=[HASH])
+    assert result.job_hashes == (HASH,)
     with pytest.raises(ValidationError):
         DeleteResult(removed=[], kept=[])
     ClearResult(cleared=[{"path": "a"}])
@@ -676,7 +676,7 @@ JOB = {
     "job": str(uuid4()),
     "hash": HASH,
     "ome_zarr_version": "1.0",
-    "dataset": "/data/screen",
+    "dataset_folder": "/data/screen",
     "command": "segment",
     "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
     "parameters": {},
@@ -698,7 +698,7 @@ def test_a_plan_holds_the_jobs_of_every_step_and_names_no_step():
     plan = Plan(
         deletes=[{"path": "c"}],
         jobs=[segment, measure],
-        blocked=[{"step": "measure", "primary": {"path": "d"}, "reason": "label gets no node"}],
+        blocked=[{"step": "measure", "primary": {"path": "d"}, "text": "label gets no node"}],
         steps=[{"step": "segment", **state}, {"step": "measure", **state, "blocked": 1}],
     )
     assert [job.step for job in plan.jobs] == ["segment", "measure"]
@@ -714,7 +714,7 @@ def test_a_plan_holds_the_jobs_of_every_step_and_names_no_step():
     assert Job(**segment).exact == ()
     assert Job(**segment, exact=["label"]).exact == ("label",)
     with pytest.raises(ValidationError):
-        Plan(blocked=[{"primary": {"path": "d"}, "reason": "label gets no node"}])
+        Plan(blocked=[{"primary": {"path": "d"}, "text": "label gets no node"}])
     assert plan.clears == ()
     Plan(clears=[{"path": "plate/A1/0_raw.zarr"}])
     # The old fields of a plan for one step are gone.
@@ -797,7 +797,7 @@ def test_a_ledger_line_is_a_job_a_node_or_a_state():
         "line": "node",
         "hash": HASH,
         "state": "data",
-        "job": HASH,
+        "job_hash": HASH,
         "output": "label",
         "path": "plate/A1/0_nuclei.zarr",
         "type": "multiscale",
@@ -830,8 +830,10 @@ def test_a_ledger_line_is_a_job_a_node_or_a_state():
 
 
 def test_a_stored_delete_holds_the_nodes_of_a_delete_or_of_a_clear():
-    stored = StoredDelete(dataset="screen", nodes=[{"path": "a"}])
-    assert stored.clear is False and stored.run is None
-    StoredDelete(dataset="screen", nodes=[{"path": "a"}], clear=True)
-    with pytest.raises(ValidationError):
-        StoredDelete(dataset="screen", nodes=[], bury=True)
+    stored = StoredDelete(dataset="screen", nodes=[{"path": "a"}], system_task="delete")
+    assert stored.run is None
+    StoredDelete(dataset="screen", nodes=[{"path": "a"}], system_task="clear")
+    # The stored delete names its system task, and only the delete or the clear.
+    for wrong in [{}, {"system_task": "sync"}, {"clear": True}]:
+        with pytest.raises(ValidationError):
+            StoredDelete(dataset="screen", nodes=[{"path": "a"}], **wrong)

@@ -105,7 +105,7 @@ dataset record and the node references of the nodes to clear.
 The loop starts the clear after the delete of the plan and before the jobs. The clear
 starts only when no job and no apply runs on the dataset, as the delete. The loop
 writes the nodes in the database before the clear starts, as a stored delete with
-`clear: true`. A later run finishes a clear that stopped, as it finishes a delete. See
+`system_task: "clear"`. A later run finishes a clear that stopped, as it finishes a delete. See
 [records of a run](run-records.md).
 
 For each node, the clear does three steps.

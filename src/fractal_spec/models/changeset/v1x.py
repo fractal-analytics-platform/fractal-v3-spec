@@ -54,7 +54,7 @@ class AddNode1x(Model):
     node: CreatedNode1x
     """The new node."""
 
-    inside: NodeRef
+    parent: NodeRef
     """The collection that the new node goes inside."""
 
 

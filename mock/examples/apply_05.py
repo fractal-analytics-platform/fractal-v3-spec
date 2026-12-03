@@ -67,7 +67,7 @@ def run(root: str) -> tuple[DatasetRecord, ApplyInput, ApplyResult]:
             role="label",
             name=name,
             path=path,
-            inside=NodeRef(path=inside),
+            parent=NodeRef(path=inside),
             hash=hashlib.sha256(text.encode()).hexdigest(),
         )
         jobs.append(JobToApply(job=job, outputs={"label": label}))
@@ -81,7 +81,7 @@ def run(root: str) -> tuple[DatasetRecord, ApplyInput, ApplyResult]:
     run_job(j2, work)
     file = Path(work) / "results" / str(run_id) / f"{j2.job}.json"
     job_result = json.loads(file.read_text())
-    job_result["changesets"][0]["inside"]["path"] = "nowhere"
+    job_result["changesets"][0]["parent"]["path"] = "nowhere"
     file.write_text(json.dumps(job_result, indent=2) + "\n")
 
     # 4. j3 fails: its command ends with an error. A job that fails leaves no

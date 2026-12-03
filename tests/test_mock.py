@@ -195,7 +195,7 @@ def test_task_a_node_argument_that_takes_many_nodes_gets_a_sorted_list(tmp_path)
 def test_changeset_the_task_returns_one_changeset_and_lists_nothing(tmp_path, version):
     result = CHANGESET[version].run(str(tmp_path))
     (change,) = result.changesets
-    assert change.inside == NodeRef(path=INSIDE[version])
+    assert change.parent == NodeRef(path=INSIDE[version])
     assert (change.path if version == "0.5" else change.node.path) == LABEL[version]
     assert change.output == "label"
     assert result.provenance.primary.name == "image"
@@ -290,7 +290,7 @@ def test_apply_the_ledger_has_the_node_line_and_then_the_job_line(tmp_path, vers
     (record,) = result.records
     job = apply_input.jobs[0].job
     # The node line holds what the node record holds, and names its job.
-    assert (node_line.line, node_line.hash, node_line.job) == ("node", record.hash, job.hash)
+    assert (node_line.line, node_line.hash, node_line.job_hash) == ("node", record.hash, job.hash)
     assert (node_line.path, node_line.parent, node_line.state) == (
         record.path,
         record.parent,
@@ -356,7 +356,7 @@ def test_delete_the_node_leaves_the_ledger_its_list_and_its_folder(tmp_path, ver
     (label,) = applied.records
     assert first.removed == (NodeRef(path=LABEL[version]),)
     # The job of the label is no longer applied.
-    assert first.jobs == (applied.jobs[0].hash,)
+    assert first.job_hashes == (applied.jobs[0].hash,)
     ledger = (Path(dataset.folder) / "fractal" / "ledger.jsonl").read_text().splitlines()
     assert [json.loads(line)["line"] for line in ledger] == ["node", "job", "state"]
     assert LedgerLine.model_validate_json(ledger[-1]).root == StateLine(
@@ -489,7 +489,7 @@ def test_rounds_the_plan_refuses_a_job_with_wrong_parameters():
     assert plan.jobs == ()
     (refused,) = plan.refused
     assert refused.step == "segment"
-    assert refused.reason == "the parameters of segment: 3 is not of type 'string'"
+    assert refused.text == "the parameters of segment: 3 is not of type 'string'"
     # A refused candidate does not keep its step open. The later step is blocked.
     segment, measure, _ = plan.steps
     assert (segment.refused, segment.closed) == (1, True)

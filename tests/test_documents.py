@@ -74,19 +74,20 @@ def test_the_hashes_of_a_prediction_follow_the_predict_request():
             "version": request.task.version,
         },
         "parameters": prediction["parameters"],
-        "primary": {"name": "image", "node": request.primary.hash},
+        "primary": {"name": request.primary.name, "node": request.primary.node.hash},
         "secondary": {"container": well.hash},
     }
     text = json.dumps(provenance, sort_keys=True, separators=(",", ":"))
     job = hashlib.sha256(text.encode()).hexdigest()
-    assert prediction["job"] == job
+    assert prediction["job_hash"] == job
     # 2. The node of the exact output: the hash of the job, the output and no path key.
     node = {"job": job, "output": "label", "key": None}
     text = json.dumps(node, sort_keys=True, separators=(",", ":"))
     assert prediction["outputs"]["label"]["hash"] == hashlib.sha256(text.encode()).hexdigest()
     # 3. The name and the path: the filled templates, below the node of ``in``.
     assert (
-        prediction["outputs"]["label"]["path"] == f"{well.path}/{request.primary.name}_nuclei.zarr"
+        prediction["outputs"]["label"]["path"]
+        == f"{well.path}/{request.primary.node.name}_nuclei.zarr"
     )
 
 
@@ -114,7 +115,7 @@ def test_the_hashes_of_a_probe_in_the_ledger_follow_the_rules_of_the_node_chapte
         return hashlib.sha256(text.encode()).hexdigest()
 
     # 1. The probe: the hash of its provenance. The node line of the unit names it.
-    assert probe["hash"] == unit["job"] == hash_of(probe["provenance"])
+    assert probe["hash"] == unit["job_hash"] == hash_of(probe["provenance"])
     # 2. The unit: the hash of what the node is, with its value.
     node = {"type": "auxiliary", "role": "unit", "name": unit["name"], "path": unit["path"]}
     assert unit["hash"] == hash_of({"scheme": 1, "node": {**node, "value": unit["value"]}})

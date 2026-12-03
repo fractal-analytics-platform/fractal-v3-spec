@@ -56,8 +56,8 @@ class JobNotMade(Model):
     primary: NodeRef
     """The candidate: the primary node that has no job."""
 
-    reason: str
-    """Why the candidate has no job."""
+    text: str
+    """Why the candidate has no job, as a text for a user."""
 
 
 class StepState(Model):
@@ -156,7 +156,8 @@ class StepCounts(Model):
     """The changesets that the apply refused."""
 
     exist: Count
-    """The jobs of the step that are applied, in this run or before it."""
+    """The jobs that the engine does not create in the last plan, because an
+    applied job with the same hash exists."""
 
     waiting: Count
     """The candidates that have no job, because an answer of a selection is not

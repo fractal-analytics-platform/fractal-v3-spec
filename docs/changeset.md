@@ -55,7 +55,7 @@ path in a changeset is relative to the dataset. This is the task output of one j
       "output": "label",
       "name": "nuclei",
       "path": "plate.zarr/A/1/0/labels/nuclei",
-      "inside": {"path": "plate.zarr/A/1/0"}
+      "parent": {"path": "plate.zarr/A/1/0"}
     }
   ],
   "warnings": []
@@ -79,11 +79,11 @@ see [scan](scan.md).
 
 A task that creates a node receives, as an input, the node that the new node goes
 inside. In 1.x that node is a collection. In 0.5 that node is, for example, the image of
-a label. The changeset names that node in `inside`, and the apply reads it there.
+a label. The changeset names that node in `parent`, and the apply reads it there.
 
 A task can also create that node in the same job. Then the changeset of a node comes
 after the changeset of the node that holds it. A scan task receives no node. So the
-`inside` of its changeset is the dataset, `{"path": "."}`, or a node of the same task
+`parent` of its changeset is the dataset, `{"path": "."}`, or a node of the same task
 output, for example the plate of a well.
 
 One command can serve 0.5 and 1.x, with one task definition for each version. The task
@@ -105,7 +105,7 @@ changeset of the type `add_value`, which is the same in 0.5 and in 1.x:
   "type": "add_value",
   "output": "region",
   "key": "t0",
-  "inside": {"path": "plate/A1/0.zarr"},
+  "parent": {"path": "plate/A1/0.zarr"},
   "fractal": {"role": "region"},
   "value": {"t": 0}
 }
@@ -115,7 +115,7 @@ changeset of the type `add_value`, which is the same in 0.5 and in 1.x:
   larger list in a file, and the value holds the path of the file.
 - The key is unique in one job among the nodes of one output. The key is the name of the
   node.
-- The node reference of the node is the path of `inside` and the id `<output>/<key>`,
+- The node reference of the node is the path of `parent` and the id `<output>/<key>`,
   here `region/t0`.
 - The changeset states the Fractal trait of the node in `fractal`, with its role, as a
   1.x changeset does.
@@ -186,7 +186,7 @@ user moves the dataset. This is the job result of the same job of `segment`:
       "output": "label",
       "name": "nuclei",
       "path": "plate.zarr/A/1/0/labels/nuclei",
-      "inside": {"path": "plate.zarr/A/1/0"}
+      "parent": {"path": "plate.zarr/A/1/0"}
     }
   ],
   "warnings": []
@@ -209,7 +209,7 @@ role fixes the node that the new node goes inside and, below the root, its folde
 [apply](apply.md) chapter has the rule of each type. For example, a label goes inside
 its image, and its folder is `<image>/labels/<name>`.
 
-So for a label the task receives the image only, and `inside` must be that image.
+So for a label the task receives the image only, and `parent` must be that image.
 
 ```json
 {
@@ -217,7 +217,7 @@ So for a label the task receives the image only, and `inside` must be that image
   "output": "label",
   "name": "nuclei",
   "path": "plate.zarr/A/1/0/labels/nuclei",
-  "inside": {"path": "plate.zarr/A/1/0"}
+  "parent": {"path": "plate.zarr/A/1/0"}
 }
 ```
 
@@ -271,7 +271,7 @@ example, a label can go inside the well of its image.
     "path": "plate/A1/0_nuclei.zarr",
     "fractal": {"role": "label"}
   },
-  "inside": {"path": "plate/A1"}
+  "parent": {"path": "plate/A1"}
 }
 ```
 

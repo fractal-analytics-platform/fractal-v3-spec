@@ -49,7 +49,10 @@ class NodeRecord(NodeRecordBase):
             raise ValueError("the dataset has no output, no provenance and no job mark")
         if is_dataset and (self.state != "data" or self.foreign):
             raise ValueError("the dataset always has its data, and it is not foreign")
-        if self.type == "auxiliary" and (self.state != "data" or self.foreign):
+        auxiliary = self.type == "auxiliary"
+        if auxiliary != (self.value is not None):
+            raise ValueError("an auxiliary node has a value, and no other node has one")
+        if auxiliary and (self.state != "data" or self.foreign):
             raise ValueError("an auxiliary node always has the state data, and it is not foreign")
         if not is_dataset and any(part is None for part in made):
             raise ValueError(

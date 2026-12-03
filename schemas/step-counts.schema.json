@@ -26,7 +26,7 @@
       "type": "integer"
     },
     "exist": {
-      "description": "The jobs of the step that are applied, in this run or before it.",
+      "description": "The jobs that the engine does not create in the last plan, because an applied job with the same hash exists.",
       "minimum": 0,
       "title": "Exist",
       "type": "integer"

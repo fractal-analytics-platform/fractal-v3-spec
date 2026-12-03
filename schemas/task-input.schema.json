@@ -23,9 +23,9 @@
           "description": "The id of an inlined node in that document. It is empty for the node that the document is about. For an auxiliary node, ``path`` is the folder of its parent and the id is ``<output>/<key>``. In 0.5 only an auxiliary node has an id.",
           "title": "Id"
         },
-        "dataset": {
+        "dataset_folder": {
           "description": "The absolute folder of the dataset.",
-          "title": "Dataset",
+          "title": "Dataset Folder",
           "type": "string"
         },
         "absolute_path": {
@@ -52,7 +52,7 @@
       },
       "required": [
         "path",
-        "dataset",
+        "dataset_folder",
         "absolute_path"
       ],
       "title": "ResolvedNodeRef",

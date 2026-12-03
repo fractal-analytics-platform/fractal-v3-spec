@@ -41,7 +41,7 @@ The apply receives one document, the apply input:
         "hash": "4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448",
         "step": "segment",
         "ome_zarr_version": "1.0",
-        "dataset": "/data/screen",
+        "dataset_folder": "/data/screen",
         "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
         "command": "segment",
         "exact": ["label"],
@@ -66,7 +66,7 @@ The apply receives one document, the apply input:
           "role": "label",
           "name": "0_nuclei",
           "path": "plate/A1/0_nuclei.zarr",
-          "inside": {"path": "plate/A1"},
+          "parent": {"path": "plate/A1"},
           "hash": "c100d623c54de1b3fbe8e9e365c00e58371c869be0841aa2dff7f6c5eeecd708"
         }
       },
@@ -101,7 +101,7 @@ For each job, the apply does four steps.
 3. **Ledger.** The apply writes one node line for each new node, and then the job line
    of the job.
 4. **Record.** The apply creates the node record of each new node from the changeset
-   and the job result. The parent is the node of `inside`.
+   and the job result. The parent of the record is the `parent` of the changeset.
 
 The apply writes nothing when a list or the ledger already holds what it writes. So the
 apply can run again on the same job results, and the dataset does not change.
@@ -118,11 +118,11 @@ The apply refuses a changeset that fails a check. A refusal has one of six reaso
 
 | reason | the apply refuses the changeset when |
 | --- | --- |
-| `not_exact` | the node of an exact output is not the node of `outputs`: the type, the role, the name, the path, the node of `inside` or the hash differs |
+| `not_exact` | the node of an exact output is not the node of `outputs`: the type, the role, the name, the path, the node of `parent` or the hash differs |
 | `path_exists` | a node exists at the node reference of the new node, or another job of the set names the same node reference |
 | `foreign_absent` | the output is foreign, and the node is not on disk |
 | `foreign_hash` | the output is foreign, and the document of the node holds another hash |
-| `no_inside` | the node of `inside` does not exist, and no earlier changeset of the job creates it |
+| `no_parent` | the node of `parent` does not exist, and no earlier changeset of the job creates it |
 | `not_valid` | the node breaks a rule of the OME-Zarr version of the dataset |
 
 An exact output has exactly one node. When an exact output has no changeset, the apply

@@ -60,9 +60,9 @@
       "title": "Ome Zarr Version",
       "type": "string"
     },
-    "dataset": {
+    "dataset_folder": {
       "description": "The folder of the dataset. Each node reference is relative to it.",
-      "title": "Dataset",
+      "title": "Dataset Folder",
       "type": "string"
     },
     "task": {
@@ -102,7 +102,7 @@
     "job",
     "hash",
     "ome_zarr_version",
-    "dataset",
+    "dataset_folder",
     "task",
     "command",
     "parameters",

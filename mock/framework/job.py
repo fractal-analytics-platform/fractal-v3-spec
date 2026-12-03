@@ -106,7 +106,7 @@ def make_job(
         hash=hashlib.sha256(text.encode()).hexdigest(),
         step=step,
         ome_zarr_version=version,
-        dataset=dataset.folder,
+        dataset_folder=dataset.folder,
         task=task,
         command=definition.command,
         exact=[name for name, output in definition.outputs.items() if output.promise == "exact"],

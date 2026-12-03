@@ -274,10 +274,10 @@
           "title": "State",
           "type": "string"
         },
-        "job": {
+        "job_hash": {
           "description": "The hash of the job that created the node. The job line with this hash holds the provenance and the job mark.",
           "pattern": "^[0-9a-f]{64}$",
-          "title": "Job",
+          "title": "Job Hash",
           "type": "string"
         },
         "parent": {
@@ -292,7 +292,7 @@
         "name",
         "line",
         "state",
-        "job",
+        "job_hash",
         "parent"
       ],
       "title": "NodeLine",

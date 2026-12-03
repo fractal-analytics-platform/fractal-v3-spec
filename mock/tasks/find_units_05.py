@@ -40,7 +40,7 @@ DEFINITION = ScanTask(
 
 
 @validate_call
-def find_units(*, dataset: str, parameters: FindUnitsParameters) -> list[AddValue]:
+def find_units(*, dataset_folder: str, parameters: FindUnitsParameters) -> list[AddValue]:
     # 1. Look at the outside of the dataset: the files of the folder.
     files = sorted(Path(parameters.raw_path).iterdir())
 
@@ -52,7 +52,7 @@ def find_units(*, dataset: str, parameters: FindUnitsParameters) -> list[AddValu
             type="add_value",
             output="unit",
             key=file.stem,
-            inside=NodeRef(path="."),
+            parent=NodeRef(path="."),
             fractal=FractalTrait(role="unit"),
             value={"file": str(file), "size": file.stat().st_size},
         )

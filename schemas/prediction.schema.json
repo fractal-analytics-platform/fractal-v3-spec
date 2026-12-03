@@ -62,7 +62,7 @@
           "description": "The folder of the node, relative to the dataset. An auxiliary node has none.",
           "title": "Path"
         },
-        "inside": {
+        "parent": {
           "$ref": "#/$defs/NodeRef",
           "description": "The node that the new node goes inside."
         },
@@ -77,7 +77,7 @@
         "type",
         "role",
         "name",
-        "inside",
+        "parent",
         "hash"
       ],
       "title": "PredictedNode",
@@ -116,10 +116,10 @@
       "title": "Secondary",
       "type": "object"
     },
-    "job": {
+    "job_hash": {
       "description": "The hash of the job.",
       "pattern": "^[0-9a-f]{64}$",
-      "title": "Job",
+      "title": "Job Hash",
       "type": "string"
     },
     "outputs": {
@@ -151,7 +151,7 @@
   },
   "required": [
     "parameters",
-    "job"
+    "job_hash"
   ],
   "title": "Prediction",
   "type": "object"

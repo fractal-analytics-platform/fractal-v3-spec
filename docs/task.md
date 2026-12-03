@@ -218,7 +218,7 @@ the two joined.
     "node": {
       "path": "plate.zarr/A/1/0",
       "id": null,
-      "dataset": "/data/screen",
+      "dataset_folder": "/data/screen",
       "absolute_path": "/data/screen/plate.zarr/A/1/0"
     }
   },

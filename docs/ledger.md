@@ -123,7 +123,7 @@ that job:
   "line": "node",
   "hash": "c100d623c54de1b3fbe8e9e365c00e58371c869be0841aa2dff7f6c5eeecd708",
   "state": "data",
-  "job": "4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448",
+  "job_hash": "4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448",
   "output": "label",
   "key": null,
   "path": "plate/A1/0_nuclei.zarr",
@@ -136,11 +136,11 @@ that job:
 
 A node line holds what the node record holds, except the provenance and the job mark.
 The node line of a foreign node has `foreign: true`.
-The field `job` is the hash of the job that created the node. The job line with this
+The field `job_hash` is the hash of the job that created the node. The job line with this
 hash holds the provenance and the job mark of the node.
 
 The node line of an auxiliary node also holds the id and the value of the node. This is
-the node line of the unit of that probe. Its field `job` is the hash of the first probe
+the node line of the unit of that probe. Its field `job_hash` is the hash of the first probe
 that returned the unit:
 
 ```json
@@ -148,7 +148,7 @@ that returned the unit:
   "line": "node",
   "hash": "9d38e162a9f3e0a9296526b34fcc111ff78b6fab93af2a4993cf3f4c2d6e0bf2",
   "state": "data",
-  "job": "d6db314eb38272855f3910db234c58c11a7b912d7c345ff2532abb17d1c512e5",
+  "job_hash": "d6db314eb38272855f3910db234c58c11a7b912d7c345ff2532abb17d1c512e5",
   "output": "unit",
   "key": "0",
   "path": "plate/B3",

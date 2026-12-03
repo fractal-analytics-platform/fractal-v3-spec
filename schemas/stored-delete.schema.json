@@ -60,16 +60,20 @@
       "title": "Nodes",
       "type": "array"
     },
-    "clear": {
-      "default": false,
-      "description": "True when the nodes are the nodes of a clear, and not of a delete.",
-      "title": "Clear",
-      "type": "boolean"
+    "system_task": {
+      "description": "The system task that the nodes are for.",
+      "enum": [
+        "delete",
+        "clear"
+      ],
+      "title": "System Task",
+      "type": "string"
     }
   },
   "required": [
     "dataset",
-    "nodes"
+    "nodes",
+    "system_task"
   ],
   "title": "StoredDelete",
   "type": "object"

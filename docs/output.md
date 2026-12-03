@@ -3,7 +3,7 @@
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
 | [`common.py`](../src/fractal_spec/models/task/common.py) | every version and the server | `ExactOutput`, `MaybeOutput` | [`task-definition`](../schemas/task-definition.schema.json) |
-| | | `PredictRequest`, `PredictTask`, `KnownNode` | [`predict-request`](../schemas/predict-request.schema.json) |
+| | | `PredictRequest`, `PredictTask`, `KnownPrimaryNode`, `KnownNode` | [`predict-request`](../schemas/predict-request.schema.json) |
 | | | `Prediction`, `PredictedNode` | [`prediction`](../schemas/prediction.schema.json) |
 | | | `PredictRefusal` | [`predict-refusal`](../schemas/predict-refusal.schema.json) |
 
@@ -159,8 +159,11 @@ argument.
   },
   "parameters": {"label_name": "nuclei", "threshold": 0.5},
   "primary": {
-    "path": "plate/A1/0.zarr", "type": "multiscale", "name": "0", "role": "image",
-    "hash": "3369021edd6d2b9ae6e2df0c36874d0557aadcc8c378688cc8077f86901d5c76"
+    "name": "image",
+    "node": {
+      "path": "plate/A1/0.zarr", "type": "multiscale", "name": "0", "role": "image",
+      "hash": "3369021edd6d2b9ae6e2df0c36874d0557aadcc8c378688cc8077f86901d5c76"
+    }
   },
   "ancestors": [
     {"path": "plate/A1", "type": "collection", "name": "A1", "role": "well",
@@ -182,12 +185,12 @@ The prediction holds five kinds of data:
 {
   "parameters": {"label_name": "nuclei", "threshold": 0.5},
   "secondary": {"container": {"path": "plate/A1"}},
-  "job": "4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448",
+  "job_hash": "4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448",
   "outputs": {
     "label": {
       "type": "multiscale", "role": "label", "name": "0_nuclei",
       "path": "plate/A1/0_nuclei.zarr",
-      "inside": {"path": "plate/A1"},
+      "parent": {"path": "plate/A1"},
       "hash": "c100d623c54de1b3fbe8e9e365c00e58371c869be0841aa2dff7f6c5eeecd708"
     }
   },
@@ -204,7 +207,7 @@ When the predictor cannot predict the job, it returns a refusal with the reason,
 example a parameter that a template reads and the step does not write.
 
 ```json
-{"refused": "the template of the output label reads label_name, and the step does not write it"}
+{"text": "the template of the output label reads label_name, and the step does not write it"}
 ```
 
 ## Examples

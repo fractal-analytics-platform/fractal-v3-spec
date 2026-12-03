@@ -59,7 +59,7 @@ The scan task returns each unit in a changeset of the type `add_value`, inside i
   "type": "add_value",
   "output": "unit",
   "key": "0",
-  "inside": {"path": "plate/B3"},
+  "parent": {"path": "plate/B3"},
   "value": {"files": "/raw/scan1/B3_f0", "stamp": "2026-11-30T10:12:00"}
 }
 ```

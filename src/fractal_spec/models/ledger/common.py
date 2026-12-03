@@ -44,7 +44,7 @@ class NodeLine(NodeRecordBase):
     """The state of the entry at this line. An entry starts with a node that
     exists, so the state is not ``gone``."""
 
-    job: Hash
+    job_hash: Hash
     """The hash of the job that created the node. The job line with this hash
     holds the provenance and the job mark."""
 

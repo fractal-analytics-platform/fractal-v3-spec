@@ -27,7 +27,7 @@
           "$ref": "#/$defs/CreatedNode1x",
           "description": "The new node."
         },
-        "inside": {
+        "parent": {
           "$ref": "#/$defs/NodeRef",
           "description": "The collection that the new node goes inside."
         }
@@ -35,7 +35,7 @@
       "required": [
         "type",
         "node",
-        "inside"
+        "parent"
       ],
       "title": "AddNode1x",
       "type": "object"
@@ -60,7 +60,7 @@
           "title": "Key",
           "type": "string"
         },
-        "inside": {
+        "parent": {
           "$ref": "#/$defs/NodeRef",
           "description": "The node that the new node goes inside."
         },
@@ -85,7 +85,7 @@
         "type",
         "output",
         "key",
-        "inside",
+        "parent",
         "value"
       ],
       "title": "AddValue",

@@ -43,7 +43,7 @@ def run(root: str) -> tuple[DatasetRecord, ApplyResult, list[DeleteResult]]:
     # 2. The delete removes the label. The job of the label is no longer applied.
     first = delete_nodes(delete_input)
     print(f"removed: {[node.path for node in first.removed]}")
-    print(f"no longer applied: {[job[:12] for job in first.jobs]}")
+    print(f"no longer applied: {[job[:12] for job in first.job_hashes]}")
     print(f"the last line of the ledger: {json.loads(ledger.read_text().splitlines()[-1])}")
     print(f"the folder of the label exists: {(Path(dataset.folder) / label.path).exists()}")
 

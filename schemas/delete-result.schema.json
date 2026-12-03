@@ -41,14 +41,14 @@
       "title": "Removed",
       "type": "array"
     },
-    "jobs": {
+    "job_hashes": {
       "default": [],
       "description": "The hash of each job that is no longer applied, because the delete removed one of its nodes or, for a job with no node, a node that its provenance names.",
       "items": {
         "pattern": "^[0-9a-f]{64}$",
         "type": "string"
       },
-      "title": "Jobs",
+      "title": "Job Hashes",
       "type": "array"
     }
   },

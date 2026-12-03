@@ -42,7 +42,7 @@ implementer of the loop of the engine implement this page.
 - **The stored delete.** The stored delete has the name of the dataset and the nodes to
   delete. The stored delete of a run has the id of the run. A delete that a user
   starts has none, see [delete](delete.md). The nodes of a clear are a stored delete
-  with `clear: true`, see [clear](clear.md).
+  with `system_task: "clear"`, see [clear](clear.md).
 
 The server also stores the job line of each applied job, as the ledger holds it. The
 job line holds the hash of the job and the hash of each node that the job created. A
