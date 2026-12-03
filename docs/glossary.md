@@ -35,7 +35,7 @@ page before a text uses it.
   a task package.
 - **Chapter**: one unit of the specification: its models, its page and its witness.
   The chapters are node, task, changeset, apply, delete, workflow, selection, run,
-  bury, runner, server and sync.
+  clear, runner, server and sync.
 - **Concept**: an object that the components handle. A concept has a schema.
 - **Server**: the service of Fractal. The server stores the database, receives the
   requests of a user and holds no logic of a run.
@@ -193,10 +193,10 @@ page before a text uses it.
 - **Run request**: what a user sends to the server to start a run: the dataset.
 - **Plan**: what the engine returns for one round, from the records as they are now:
   the nodes to delete and the jobs to run, for every step, and the state of each step.
-- **Round**: one part of a run: a plan, the delete of its nodes, its jobs and the apply
-  of their job results.
+- **Round**: one part of a run: a plan, the delete and the clear of its nodes, its jobs
+  and the apply of their job results.
 - **Loop**: the part of the engine that orders a run. The loop requests each plan and
-  starts the delete, the jobs and the apply.
+  starts the delete, the clear, the jobs and the apply.
 - **Applied job**: a job whose job result the apply accepted. An applied job has a job
   line in the ledger.
 - **Ready job**: a job that can run now: each of its nodes exists, and each answer of
@@ -222,38 +222,37 @@ page before a text uses it.
   state, its times, and if an apply read its job result.
 - **Probe record**: what the server knows about one probe: its ids, a copy of the scan,
   its state, its times and its scan result.
-- **Stored delete**: the nodes of a delete or of a bury, which the loop or the server
-  writes in the database before the delete or the bury starts.
-- **Kept node**: a node that a user marks, with a reason in free text.
-- **Kept mark**: what a user writes on a node to keep it. The kept mark holds the reason.
+- **Stored delete**: the nodes of a delete or of a clear, which the loop or the server
+  writes in the database before the delete or the clear starts.
 - **System task**: a job of the framework that runs where the dataset is. The apply, the
-  delete, the bury, the sync and the keep are system tasks.
-- **Keep**: the system task that writes or removes the kept mark of a node on disk.
+  delete, the clear and the sync are system tasks. Each one receives one JSON document,
+  its input, and returns one, its result.
 - **Apply**: short for apply changesets, the system task that applies the changesets of a
-  set of jobs. It lists the new nodes and creates their node records, from the job results.
-- **Apply result**: what one apply returns to the server: the new node records and the
-  refusals.
-- **Refusal**: one changeset that the apply did not accept, with the reason.
+  set of jobs. It lists the new nodes, writes their ledger lines and creates their node
+  records, from the job results.
+- **Apply input**: what the apply receives: the dataset record and, for each job, the
+  job, the node of each exact output and the names of the foreign outputs.
+- **Apply result**: what one apply returns to the server: the new node records, the job
+  lines of the applied jobs, the refusals and the scan results.
+- **Refusal**: one changeset that the apply did not accept, with one reason of a closed
+  list.
 - **Delete**: the system task that removes nodes. It removes each node from the list of
   the node that holds it, and removes its folder.
-- **Delete result**: what one delete returns to the server: the nodes that no longer exist, and
-  the kept nodes that it found on disk.
-- **Temporary step**: a step with nodes that are only for later steps. A complete run
-  buries its nodes.
-- **Bury**: the system task that removes the data of a node and stores its node record
-  in the graveyard.
-- **Buried node**: a node with a node record and no data on disk, because the bury
-  removed the data. A buried node exists and is current by its record, as every node.
-- **Graveyard**: the file `fractal/graveyard.json` of a dataset. It holds the node
-  record of each buried node.
-- **Bury result**: what one bury returns to the server: the nodes that are buried, and
-  the kept nodes that it found on disk.
-- **Refill**: a job of an earlier step that the engine creates again, because a job of
-  a plan takes a buried node and needs its data. A refill is a job like any other.
+- **Delete result**: what one delete returns to the server: the nodes that no longer
+  exist, and the hash of each job that is no longer applied.
+- **Temporary step**: a step with nodes that are only for later steps. The clear removes
+  their data when each step that can take them is closed.
+- **Clear**: the system task that removes the data of a node and leaves its node
+  record.
+- **Node with no data**: a node whose data the clear removed. Its ledger entry and its
+  node record have the state `no_data`. The node exists and is current by its record,
+  as every node.
+- **Clear result**: what one clear returns to the server: the nodes that have no data.
 - **Sync**: the system task that reads the dataset on disk and returns the node records
   again.
-- **Sync result**: what one sync returns to the server: the node records, the missing
-  nodes and the folders of unlisted data.
+- **Sync result**: what one sync returns to the server: the node records, the job lines
+  of the applied jobs, the list and the last probe of each scan, the missing nodes and
+  the folders of unlisted data.
 - **Missing node**: a node that a list names and that has no document on disk.
 - **Unlisted data**: a document on disk that no list names, with its folder.
 - **Witness**: what shows a chapter at work: a script in `mock/witnesses/`, for one

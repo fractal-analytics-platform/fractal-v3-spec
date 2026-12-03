@@ -96,6 +96,7 @@ EXPECTED = {
     "run.md": ["Plan", "Preview"],
     "run-records.md": ["ProbeRecord"],
     "server.md": ["RunRequest"],
+    "apply.md": ["ApplyInput", "ApplyResult", "Entry1x"],
     "sync.md": ["SyncResult"],
     "bury.md": ["Graveyard"],
     "ledger.md": ["LedgerLine"] * 5,
@@ -148,7 +149,7 @@ def test_the_examples_of_the_scan_page_follow_the_models_of_the_scan():
 @pytest.mark.parametrize("document", EXPECTED)
 def test_the_example_of_a_new_document_follows_its_own_model(document):
     blocks = [block for name, block in EXAMPLES if name == document]
-    models = {model.__name__: model for model in SCHEMAS.values()}
+    models = {model.__name__: model for model in MODELS}
     assert len(blocks) == len(EXPECTED[document])
     for block, name in zip(blocks, EXPECTED[document], strict=True):
         models[name].model_validate(json.loads(block))
