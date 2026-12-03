@@ -36,7 +36,8 @@ of a job, and it cancels a job.
 ### Start a job
 
 The loop passes the jobs of a plan to the runner. For each job, the runner starts one
-process of the harness and passes the job to it, as a JSON document. The process runs in
+process of the harness and passes the job to it, as a JSON document. The server passes
+the job of a probe to the runner in the same way, see [scan](scan.md). The process runs in
 the environment of the task package of the job, so that the harness finds the command
 of the task. The runner stores the environment of each task package at each version, see
 [task package](task-package.md).
@@ -57,7 +58,7 @@ text. The loop writes each job update in the job record.
 | --- | --- |
 | `submitted` | the runner has the job, and the process did not start |
 | `running` | the process started |
-| `done` | the harness ended with no error, and the job result is on disk |
+| `done` | the harness ended with no error, and the job result exists |
 | `failed` | the process ended in another way |
 
 ```json
@@ -88,7 +89,7 @@ the run stops, see [run](run.md).
 
 A user can stop a run. The server tells the loop, and the loop does three steps.
 
-1. The loop starts no new plan and no new job.
+1. The loop requests no new plan and starts no new job.
 2. The loop tells the runner to cancel each job of the run that has not ended. The
    runner ends the process and returns a job update with the state `failed` and the
    error text `cancelled`.
@@ -97,7 +98,7 @@ A user can stop a run. The server tells the loop, and the loop does three steps.
 The loop does not cancel a system task. A delete, a bury or an apply that started runs
 to its end, so that the lists and the records agree.
 
-A job that ended before the cancel has its job result on disk. The next run starts the
+A job that ended before the cancel has its job result. The next run starts the
 apply for that job, see [records of a run](run-records.md).
 
 ### A job whose process no longer exists

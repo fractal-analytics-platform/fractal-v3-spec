@@ -62,7 +62,8 @@ A job line states that a job was applied. This is the job line of one job of `se
 ```
 
 - `hash` is the hash of the job, which is the hash of the provenance.
-- `nodes` holds the hash of each node that the job created.
+- `nodes` holds the hash of each node that the job created. It is empty when the job
+  created no node, and the job line then is the only record of the job.
 - Only a job line holds a provenance and a job mark. Every node of a job has the same
   provenance, so the ledger holds the provenance one time.
 

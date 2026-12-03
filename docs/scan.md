@@ -4,6 +4,7 @@
 | --- | --- | --- | --- |
 | [`task/common.py`](../src/fractal_spec/models/task/common.py) | every version and the server | `ScanTask`, `ScanExactOutput`, `ScanMaybeOutput` | [`scan-task`](../schemas/scan-task.schema.json) |
 | | | `ScanInput` | [`scan-input`](../schemas/scan-input.schema.json) |
+| | | `ProbeJob` | [`probe-job`](../schemas/probe-job.schema.json) |
 | [`workflow/common.py`](../src/fractal_spec/models/workflow/common.py) | every version and the server | `Scan` | [`workflow`](../schemas/workflow.schema.json) |
 | [`run/common.py`](../src/fractal_spec/models/run/common.py) | every version | `ScanRequest` | [`scan-request`](../schemas/scan-request.schema.json) |
 | | | `ScanResult` | [`scan-result`](../schemas/scan-result.schema.json) |
@@ -163,17 +164,39 @@ A scan request names the dataset and the scans that probe:
 {"dataset": "screen", "scans": ["convert_init"]}
 ```
 
-The server refuses a scan request in three cases:
+The server refuses a scan request in four cases:
 
 - a run record of the dataset is `active`, or a system task runs on the dataset,
 - an id is not the id of a scan of the workflow,
 - a scan names a scan task that no registered manifest has for the OME-Zarr version of
-  the dataset.
+  the dataset,
+- a parameter value of a scan does not follow the JSON Schema of its scan task.
 
-For each scan of the request, the server starts one job through the runner, see
-[runner](runner.md). The changesets of a probe go through the [apply](apply.md), as the
-changesets of every job. A probe that fails changes nothing, and its error text is the
-error text of its job.
+The server gives the scan request an id. For each scan of the request, the server
+creates one job and starts it through the runner, see [runner](runner.md). The job of a
+probe names its scan, and has no step and no node:
+
+```json
+{
+  "run": "5e0c7d1a-2b3f-4c8e-9a6d-7f1e2d3c4b5a",
+  "job": "a4c1e8b2-6d7f-4e0a-8b9c-3d2e1f0a9b8c",
+  "hash": "d6db314eb38272855f3910db234c58c11a7b912d7c345ff2532abb17d1c512e5",
+  "scan": "convert_init",
+  "ome_zarr_version": "1.0",
+  "dataset": "/data/screen",
+  "task": {"package": "example-tasks", "name": "convert_init", "version": "1.0.0"},
+  "command": "convert_init",
+  "parameters": {"raw_path": "/raw/screen", "plate_name": "screen"}
+}
+```
+
+`run` is the id of the scan request, and `hash` is the hash of the provenance of the
+probe. The harness writes the scan input from this job.
+
+The changesets of a probe go through the [apply](apply.md), as the changesets of every
+job. A probe that fails changes nothing, and its error text is the error text of its
+job. The server stores one probe record for each probe, see
+[records of a run](run-records.md).
 
 ### The list of a scan
 
@@ -233,8 +256,9 @@ number of nodes that the probe returned with the same hash.
 
 ### A scan that changed
 
-A scan has probed when its last probe has the scan task, the version and the values of
-the parameters that the workflow writes. The server refuses a run request while a scan
+A scan has probed when its last applied probe has the id, the scan task, the version
+and the values of the parameters that the workflow writes. The probe record holds
+them. The server refuses a run request while a scan
 of the workflow has not probed. Without this rule, a run works on a list that the scan
 of the workflow did not make.
 

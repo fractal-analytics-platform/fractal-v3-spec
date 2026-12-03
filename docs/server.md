@@ -31,13 +31,14 @@ does not define the transport of a request, the accounts or the rights of a user
 The server receives requests from a user. For a request, the server writes in its
 database, requests a result from the engine, or starts a process through a runner.
 
-The server stores five kinds of data in its database:
+The server stores six kinds of data in its database:
 
 - one dataset record for each dataset,
 - one workflow for each dataset,
 - the manifest of each registered task package, at each version,
 - the node records,
-- the records of a run.
+- the job line of each applied job,
+- the records of a run and of a probe.
 
 A dataset has one workflow, and a workflow is for one dataset. So a request names a
 dataset, and the server finds the workflow from the dataset.
@@ -59,7 +60,7 @@ each place has one runner. The server starts a system task through that runner, 
 | register a task package | Stores the manifest. |
 | write the workflow | Stores the workflow, when the `Workflow` model accepts it. |
 | preview, selection counts | Requests the result from the engine, and changes nothing. See [run](run.md) and [selection](selection.md). |
-| scan | Starts a probe of each scan that the scan request names, and returns the scan results. See [scan](scan.md). |
+| scan | Gives the scan request an id, starts a probe of each scan that it names, and returns the scan results. See [scan](scan.md). |
 | start a run | Creates the run record and starts the loop. See "Start a run". |
 | stop a run | Tells the loop to cancel. See [runner](runner.md). |
 | delete nodes | Starts the delete. See [delete](delete.md). |
@@ -72,7 +73,8 @@ system tasks reads or writes the dataset.
 
 A probe changes the dataset too. The server refuses a scan request while a run record
 of the dataset is `active`, or while a system task runs on the dataset. The server
-refuses these system tasks and a run request while a probe runs.
+refuses these system tasks and a run request while a probe runs. The probe record says
+if a probe runs, see [records of a run](run-records.md).
 
 The server accepts a new workflow while a run is active. The workflow is only in the
 database, and the active run uses its own copy, see "Start a run".

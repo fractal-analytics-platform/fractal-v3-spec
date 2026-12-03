@@ -124,13 +124,19 @@ def test_the_hashes_of_a_probe_in_the_ledger_follow_the_rules_of_the_node_chapte
 
 def test_the_examples_of_the_scan_page_follow_the_models_of_the_scan():
     blocks = [json.loads(block) for name, block in EXAMPLES if name == "scan.md"]
-    task, given, plate, unit, workflow, request, provenance, result = blocks
+    task, given, plate, unit, workflow, request, job, provenance, result = blocks
     SCHEMAS["scan-task"].model_validate(task)
     SCHEMAS["scan-input"].model_validate(given)
     Changeset1x.model_validate(plate)
     AddValue.model_validate(unit)
     SCHEMAS["workflow"].model_validate(workflow)
     SCHEMAS["scan-request"].model_validate(request)
+    SCHEMAS["probe-job"].model_validate(job)
+    assert (job["scan"], job["task"], job["parameters"]) == (
+        provenance["scan"],
+        provenance["task"],
+        provenance["parameters"],
+    )
     ProbeProvenance.model_validate(provenance)
     SCHEMAS["scan-result"].model_validate(result)
     # The scan and its probe name the same scan task and the same parameters.

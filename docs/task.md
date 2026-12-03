@@ -146,6 +146,9 @@ file.
 The job also has the id of its step, the package and the version of the task, and the
 values of the parameters. The [workflow](workflow.md) chapter defines the step.
 
+The job has its hash: the hash of the provenance that its new nodes state. The engine
+creates no job while an applied job with this hash exists, see [run](run.md).
+
 The job has two more ids: the id of its run, and an id of its own. Each id is a UUID. The
 engine receives the id of the run, and creates the id of the job when it creates the job.
 When a later run creates the same job again, the job gets a new id. The two ids state

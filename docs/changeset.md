@@ -148,7 +148,8 @@ values of the parameters. It holds no input, because a scan task takes no node. 
 
 The harness also writes the job mark on each new node: the id of the run and the id of
 the job. The job mark is apart from the provenance, because the engine compares a
-provenance and compares no id of a run or of a job.
+provenance and compares no id of a run or of a job. For a probe, the id of the run is
+the id of the scan request.
 
 Then the harness returns the job result: the job mark, the provenance, the changesets
 and the warnings of the task, in one JSON document. The job result holds no absolute

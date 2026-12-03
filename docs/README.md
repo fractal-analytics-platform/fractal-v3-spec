@@ -48,27 +48,26 @@ system tasks. See "The components".
 
 The user sends a scan request to the server, and the scan probes. Then the user sends
 a run request. The server creates a run record with the
-state `active` and starts the loop of the engine. For each step, in the order of the
-workflow, five actions happen. See [run](run.md).
+state `active` and starts the loop of the engine. The run is a sequence of rounds, and
+a round has four actions. See [run](run.md).
 
 1. **Plan.** The engine reads the workflow, the task definitions and the records. The
-   engine returns the plan of the step: the nodes to delete, the refills and the jobs
-   to run. Each job has the provenance that its new nodes state. The engine creates a
-   job when no node has this provenance.
+   engine returns the plan: the nodes to delete and the jobs that are ready, for every
+   step. Each job has a hash. The engine creates a job when no applied job has this
+   hash.
 2. **Delete.** The delete removes the nodes of the plan from the disk. The server
    removes their node records.
-3. **Refill.** The harness runs each refill of the plan, and the apply runs on their
-   job results. A refill creates a buried node again. See "A temporary step".
-4. **Jobs.** The runner starts one process of the harness for each job, where the
+3. **Jobs.** The runner starts one process of the harness for each job, where the
    dataset is. The harness runs the task. The task writes each new node in the folder
    of the node and returns one changeset for each new node. The harness writes the
    provenance on each new node, and writes one job result.
-5. **Apply.** The apply reads the job results. For each new node, the apply lists the
+4. **Apply.** The apply reads the job results. For each new node, the apply lists the
    node in the node that holds it and creates its node record. The server adds the new
    node records.
 
-The next plan reads the new records. So after the apply of `convert`, the plan of
-`segment` has 384 jobs.
+The next plan reads the new records. So after the apply of a job of `convert`, the
+next plan holds the job of `segment` for the new image. The engine does not wait for
+the other jobs of `convert`.
 
 A run ends in one of three states: complete, incomplete or stopped. While a run record
 is `active`, the server refuses a second run for the dataset.
@@ -76,34 +75,21 @@ is `active`, the server refuses a second run for the dataset.
 ### A later run
 
 A run creates only what is absent. When the user starts the same workflow again, each
-job has a node with its provenance, and the engine creates no job.
+job is an applied job, and the engine creates no job.
 
-- **A job fails.** `segment` fails on 2 images. The run continues, and the 2 jobs of
-  `measure` that need the absent labels have no input. Each of the 2 images is a blocked
-  candidate of `measure`. The run ends as incomplete.
-  The next run creates the jobs that have no node. A table of `well_table` that took
-  fewer tables is then no longer current, and the run creates it again.
-- **The user changes a parameter.** A node is current when a job of the workflow has
-  the provenance of the node. The user changes a parameter of `segment`. The provenance
-  holds the values of the parameters, so the 384 labels are no longer current. The run
+- **A job fails.** `segment` fails on 2 images of one well. The run continues with the
+  other jobs. The 2 jobs of `measure` for these images wait, and so does the job of
+  `well_table` for the well. The run ends as incomplete. The next run creates the 2
+  jobs of `segment` again, and then the jobs that waited.
+- **The user changes a parameter.** A node is current when the workflow requires the
+  job of the node. The user changes a parameter of `segment`. The hash of a job holds
+  the values of the parameters, so the 384 labels are no longer current. The run
   deletes the labels, and each node that a job created from a
   deleted node: the 384 tables of `measure` and the 96 tables of `well_table`. Then the
   run creates them again.
 
-Before a run, the engine can return the preview: the number of jobs of each step, the
-frozen jobs, and the nodes that a run deletes or can delete. The preview changes
-nothing.
-
-### A kept node
-
-A user can keep a node, for example a label that the user corrected. The user writes a
-kept mark on the node. A run does not delete a kept node.
-
-A kept node comes from other nodes: the nodes that its job took, and the node that
-holds it. The engine walks from the kept node to the nodes that it comes from, and from
-these nodes again. Each job on the walk is a frozen job, and the job that created the
-kept node is a frozen job too. The engine does not delete the nodes of a frozen job, and does not create a frozen
-job again. See [run](run.md).
+Before a run, the engine can return the preview: the state of each step, and the nodes
+that a run deletes or can delete. The preview changes nothing.
 
 ### A temporary step
 
@@ -183,17 +169,16 @@ is an abstraction, and it is also an interface between components.
 | **Job** | One run of a task on the nodes that the job names. | [task](task.md) |
 | **Changeset** | What a task returns for one new node. | [changeset](changeset.md) |
 | **Provenance** | Where a node comes from. The harness writes it on each new node. | [changeset](changeset.md) |
-| **Kept node** | A node that a user marks. A run does not delete it, and freezes the jobs that it comes from. | [run](run.md) |
 | **Buried node** | A node of a temporary step with a node record and no data. A later job that takes it creates it again. | [bury](bury.md) |
 | **Workflow** | An ordered list of steps, with its scans. A user writes it. | [workflow](workflow.md) |
 | **Step** | One task, its selections and its parameters. | [workflow](workflow.md) |
 | **Selection** | How a step finds the node of one node argument, from the node records. | [selection](selection.md) |
-| **Plan** | The nodes to delete and the jobs to run, for one step, from the records as they are now. | [run](run.md) |
+| **Plan** | The nodes to delete and the jobs to run, for one round and every step, from the records as they are now. | [run](run.md) |
 | **Run** | One execution of the workflow on a dataset. It creates only what is absent. | [run](run.md) |
 
 ## The documents of a run
 
-Twenty-three documents move between the components and the task. Each one is JSON and has a
+Twenty-four documents move between the components and the task. Each one is JSON and has a
 model.
 
 | document | from | to | model |
@@ -206,10 +191,11 @@ model.
 | scan result | server | a user | `ScanResult` |
 | selection counts | engine | server | `SelectionCounts` |
 | records | server | engine, apply, delete | `DatasetRecord`, `NodeRecord` |
-| records of a run | engine | server | `RunRecord`, `JobRecord`, `StoredDelete` |
+| records of a run | engine | server | `RunRecord`, `JobRecord`, `ProbeRecord`, `StoredDelete` |
 | plan | engine | server | `Plan` |
 | preview | engine | server | `Preview` |
 | job | engine | harness | `Job` |
+| job of a probe | server | harness | `ProbeJob` |
 | task input | harness | task | `TaskInput` |
 | scan input | harness | scan task | `ScanInput` |
 | task output | task | harness | `TaskOutput0x`, `TaskOutput1x` |
@@ -232,10 +218,10 @@ principles 1, 2 and 4 are quoted word for word from the Fractal developers.
    workflow from the dataset.
 2. **Adopting "provenance" from the beginning helps us to avoid some antipatterns in how
    things can/cannot run.** Each node states what created it. So the engine decides
-   what to run and what to delete from the node records, and from no list of the jobs
-   that ran.
+   what to run and what to delete from the node records and the applied jobs of the
+   ledger, and from no record of a run.
 3. **At the end of a run, no node has a provenance that the workflow does not require.**
-   A kept node and the nodes of a frozen job are exempt. The workflow requires a node
+   The workflow requires a node
    of a scan while it holds the scan. See [run](run.md) and [scan](scan.md).
 4. **Interfaces between Fractal components (application, runner, task harness, task
    execution) are never in Python, and always based on data (typically JSON documents
@@ -288,8 +274,8 @@ principles 1, 2 and 4 are quoted word for word from the Fractal developers.
 | | [task package](task-package.md) | The manifest, the environment and the task library. |
 | the workflow and the run | [workflow](workflow.md) | The workflow and its steps. |
 | | [selection](selection.md) | How a step finds its nodes. |
-| | [run](run.md) | The plan, the current node, the order of a run, the preview and its end. |
-| | [run records](run-records.md) | What the server stores for a run, and a run that stops. |
+| | [run](run.md) | The plan, the round, the closed step, the current node, the preview and the end of a run. |
+| | [run records](run-records.md) | What the server stores for a run and for a probe, and a run that stops. |
 | the services | [runner](runner.md) | How a job starts, the job update, the cancel, and a job whose process no longer exists. |
 | | [server](server.md) | What the server stores, the requests and the run request. |
 

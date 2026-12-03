@@ -228,8 +228,8 @@ anchors.
   nodes starts the walk at every one of them.
 
 The engine refuses one job and not the run. The engine creates the other jobs of the
-step. A blocked candidate is not an error of the run, and does not make the run incomplete,
-see [run](run.md). A step can have thousands of jobs, and one node that is absent must
+step. A blocked candidate and a refused candidate are not errors of the run, and do not
+make the run incomplete, see [run](run.md). A step can have thousands of jobs, and one node that is absent must
 not stop the other jobs.
 
 ### The three answers
@@ -298,7 +298,7 @@ they are now. The selection counts change nothing.
 With the numbers after each relation, the user sees which relation of a walk returns too
 many nodes, or none. A node argument that takes one node needs one node for every
 primary node. The selection counts are zero for a step that selects from a step with no
-node. The preview holds the number of jobs of each step, see [run](run.md).
+node. The preview holds the state of each step, see [run](run.md).
 
 ## Witness
 
