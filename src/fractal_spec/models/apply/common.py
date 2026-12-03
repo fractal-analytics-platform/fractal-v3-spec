@@ -5,7 +5,7 @@ from uuid import UUID
 
 from pydantic import Field
 
-from fractal_spec.models.base import Model
+from fractal_spec.models.base import Model, OutputName
 from fractal_spec.models.ledger.common import JobLine
 from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
@@ -31,11 +31,11 @@ class JobToApply(Model):
     job: Job | ProbeJob
     """The job, or the job of a probe, as the engine created it."""
 
-    outputs: dict[str, PredictedNode] = Field(default_factory=dict)
+    outputs: dict[OutputName, PredictedNode] = Field(default_factory=dict)
     """The node of each exact output, by the name of the output, as the
     prediction states it."""
 
-    foreign: tuple[str, ...] = ()
+    foreign: tuple[OutputName, ...] = ()
     """The names of the outputs that have the mark ``foreign``."""
 
 

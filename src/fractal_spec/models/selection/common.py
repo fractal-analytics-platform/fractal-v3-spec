@@ -2,9 +2,9 @@
 
 from typing import Annotated, Literal
 
-from pydantic import ConfigDict, Field, JsonValue, field_validator, model_validator
+from pydantic import Field, JsonValue, field_validator, model_validator
 
-from fractal_spec.models.base import Model
+from fractal_spec.models.base import Count, Model, OutputName, ScanId, StepId
 
 # --- the entries of ``from`` ---------------------------------------------------
 
@@ -13,10 +13,10 @@ class StepEntry(Model):
     """One entry of ``from``: the nodes of a step, or the nodes of one output of
     the step."""
 
-    step: str
+    step: StepId
     """The id of the step. It is an earlier step of the workflow."""
 
-    output: str | None = None
+    output: OutputName | None = None
     """The name of an output of the task of the step. When it is empty, the entry
     gives every node of the step."""
 
@@ -25,10 +25,10 @@ class ScanEntry(Model):
     """One entry of ``from``: the nodes of the list of a scan, or the nodes of one
     output of the scan."""
 
-    scan: str
+    scan: ScanId
     """The id of the scan. It is a scan of the workflow."""
 
-    output: str | None = None
+    output: OutputName | None = None
     """The name of an output of the scan task. When it is empty, the entry gives
     every node of the list of the scan."""
 
@@ -46,6 +46,14 @@ class SourceEntry(Model):
 
     source: str
     """The name of the source."""
+
+
+CreatorEntry = StepEntry | ScanEntry | SourceEntry
+"""An entry of ``from`` that names what created the nodes: a step, a scan or a
+source."""
+
+FromEntry = StepEntry | ScanEntry | DatasetEntry | SourceEntry
+"""An entry of ``from`` of a selection."""
 
 
 # --- the predicates on an attribute --------------------------------------------
@@ -110,8 +118,6 @@ class AttributeNot(Model):
     """A condition on attributes that holds when the condition inside does not
     hold."""
 
-    model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
-
     not_: "AttributeCondition" = Field(alias="not")
     """The condition."""
 
@@ -131,12 +137,10 @@ class HasDerived(Model):
     """A job created, from the node, at least one node that ``from`` gives and
     for which the condition holds."""
 
-    model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
-
     type: Literal["has_derived"]
     """The form of the predicate."""
 
-    from_: tuple[StepEntry | ScanEntry | SourceEntry, ...] = Field(alias="from", min_length=1)
+    from_: tuple[CreatorEntry, ...] = Field(alias="from", min_length=1)
     """The steps, the scans, their outputs or the sources that created the derived
     nodes."""
 
@@ -169,8 +173,6 @@ class AnyOf(Model):
 class Not(Model):
     """A condition that holds when the condition inside does not hold."""
 
-    model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
-
     not_: "Condition" = Field(alias="not")
     """The condition."""
 
@@ -191,9 +193,7 @@ class Relation(Model):
     """What every relation has: a limit on the set that the relation returns. A node
     stays when ``from`` gives it and the condition holds."""
 
-    model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
-
-    from_: tuple[StepEntry | ScanEntry | SourceEntry, ...] = Field(alias="from", min_length=1)
+    from_: tuple[CreatorEntry, ...] = Field(alias="from", min_length=1)
     """The steps, the scans, their outputs or the sources that created the nodes."""
 
     where: Where = ()
@@ -242,11 +242,7 @@ class FromSelection(Model):
     """The nodes that the entries of ``from`` give, and for which the condition
     holds."""
 
-    model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
-
-    from_: tuple[StepEntry | ScanEntry | DatasetEntry | SourceEntry, ...] = Field(
-        alias="from", min_length=1
-    )
+    from_: tuple[FromEntry, ...] = Field(alias="from", min_length=1)
     """The entries. The selection takes the nodes of all of them."""
 
     where: Where = ()
@@ -287,13 +283,13 @@ class NodeCounts(Model):
     """For how many primary nodes a selection selects no node, one node, or two
     or more nodes."""
 
-    none: int = Field(ge=0)
+    none: Count
     """The primary nodes that get no node."""
 
-    one: int = Field(ge=0)
+    one: Count
     """The primary nodes that get one node."""
 
-    many: int = Field(ge=0)
+    many: Count
     """The primary nodes that get two or more nodes."""
 
 
@@ -301,10 +297,10 @@ class SelectionCounts(Model):
     """The selection counts of one step: what its selections select from the
     records as they are now. The engine returns them before a run."""
 
-    step: str
+    step: StepId
     """The id of the step."""
 
-    primary: int = Field(ge=0)
+    primary: Count
     """The candidates: the nodes that the primary selection selects."""
 
     final: bool

@@ -37,26 +37,21 @@
       "description": "A job: one execution of a task on the nodes that the job names.",
       "properties": {
         "run": {
-          "description": "The id of the run of the job. The engine receives it.",
+          "description": "The id of the run of the job. The engine receives it. For a probe, it is the id of the scan request that started the probe.",
           "format": "uuid",
           "title": "Run",
           "type": "string"
         },
         "job": {
-          "description": "The id of the job. The engine creates it when it creates the job.",
+          "description": "The id of the job. The engine creates it when it creates the job. For a probe, the server creates it when it accepts the scan request.",
           "format": "uuid",
           "title": "Job",
           "type": "string"
         },
         "hash": {
-          "description": "The hash of the job: the hash of the provenance of its nodes.",
+          "description": "The hash of the job: the hash of the provenance that its nodes get.",
           "pattern": "^[0-9a-f]{64}$",
           "title": "Hash",
-          "type": "string"
-        },
-        "step": {
-          "description": "The id of the step that the job is for.",
-          "title": "Step",
           "type": "string"
         },
         "ome_zarr_version": {
@@ -75,10 +70,10 @@
         },
         "task": {
           "$ref": "#/$defs/TaskRef",
-          "description": "The task that the job runs."
+          "description": "The task that the job runs. For a probe, the scan task."
         },
         "command": {
-          "description": "The command that runs the task, from the task definition.",
+          "description": "The command that runs the task, from the definition of the task.",
           "title": "Command",
           "type": "string"
         },
@@ -90,6 +85,19 @@
           },
           "title": "Exact",
           "type": "array"
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The values of the parameters of the task.",
+          "title": "Parameters",
+          "type": "object"
+        },
+        "step": {
+          "description": "The id of the step that the job is for.",
+          "title": "Step",
+          "type": "string"
         },
         "primary": {
           "$ref": "#/$defs/PrimaryNode",
@@ -115,27 +123,19 @@
           "description": "The node of each secondary node argument, by name. An optional node argument without a node is empty. A node argument that takes many nodes has a list, in the order of the paths and then of the ids.",
           "title": "Secondary",
           "type": "object"
-        },
-        "parameters": {
-          "additionalProperties": {
-            "$ref": "#/$defs/JsonValue"
-          },
-          "description": "The values of the parameters of the task.",
-          "title": "Parameters",
-          "type": "object"
         }
       },
       "required": [
         "run",
         "job",
         "hash",
-        "step",
         "ome_zarr_version",
         "dataset",
         "task",
         "command",
-        "primary",
-        "parameters"
+        "parameters",
+        "step",
+        "primary"
       ],
       "title": "Job",
       "type": "object"
@@ -341,30 +341,25 @@
       "description": "The job of a probe: one execution of a scan task for a scan. It names no step and no node.",
       "properties": {
         "run": {
-          "description": "The id of the scan request that started the probe.",
+          "description": "The id of the run of the job. The engine receives it. For a probe, it is the id of the scan request that started the probe.",
           "format": "uuid",
           "title": "Run",
           "type": "string"
         },
         "job": {
-          "description": "The id of the job. The server creates it when it accepts the scan request.",
+          "description": "The id of the job. The engine creates it when it creates the job. For a probe, the server creates it when it accepts the scan request.",
           "format": "uuid",
           "title": "Job",
           "type": "string"
         },
         "hash": {
-          "description": "The hash of the job: the hash of the provenance of the probe.",
+          "description": "The hash of the job: the hash of the provenance that its nodes get.",
           "pattern": "^[0-9a-f]{64}$",
           "title": "Hash",
           "type": "string"
         },
-        "scan": {
-          "description": "The id of the scan that the job is for.",
-          "title": "Scan",
-          "type": "string"
-        },
         "ome_zarr_version": {
-          "description": "The OME-Zarr version of the dataset. The scan task does not receive it.",
+          "description": "The OME-Zarr version of the dataset. The task does not receive it.",
           "enum": [
             "0.5",
             "1.0"
@@ -373,22 +368,22 @@
           "type": "string"
         },
         "dataset": {
-          "description": "The folder of the dataset.",
+          "description": "The folder of the dataset. Each node reference is relative to it.",
           "title": "Dataset",
           "type": "string"
         },
         "task": {
           "$ref": "#/$defs/TaskRef",
-          "description": "The scan task that the job runs."
+          "description": "The task that the job runs. For a probe, the scan task."
         },
         "command": {
-          "description": "The command that runs the scan task, from the scan task.",
+          "description": "The command that runs the task, from the definition of the task.",
           "title": "Command",
           "type": "string"
         },
         "exact": {
           "default": [],
-          "description": "The names of the exact outputs of the scan task. The harness writes no path key for a node of one of them.",
+          "description": "The names of the exact outputs of the task. The harness writes no path key for a node of one of them.",
           "items": {
             "type": "string"
           },
@@ -399,21 +394,26 @@
           "additionalProperties": {
             "$ref": "#/$defs/JsonValue"
           },
-          "description": "The values of the parameters of the scan task.",
+          "description": "The values of the parameters of the task.",
           "title": "Parameters",
           "type": "object"
+        },
+        "scan": {
+          "description": "The id of the scan that the job is for.",
+          "title": "Scan",
+          "type": "string"
         }
       },
       "required": [
         "run",
         "job",
         "hash",
-        "scan",
         "ome_zarr_version",
         "dataset",
         "task",
         "command",
-        "parameters"
+        "parameters",
+        "scan"
       ],
       "title": "ProbeJob",
       "type": "object"

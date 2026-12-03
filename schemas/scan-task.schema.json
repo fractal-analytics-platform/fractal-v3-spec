@@ -43,7 +43,7 @@
     },
     "ScanExactOutput": {
       "additionalProperties": false,
-      "description": "An exact output of a scan task: each probe returns exactly one node with this name and this path.",
+      "description": "An exact output of a scan task: each probe returns exactly one node with this name and this path. The changeset of the node names the node that it goes inside.",
       "properties": {
         "description": {
           "anyOf": [
@@ -70,7 +70,7 @@
         },
         "foreign": {
           "default": false,
-          "description": "True when the scan task does not write the data of the node. The apply checks that the data is there.",
+          "description": "True when the task does not write the data of the node. The apply checks that the data is there.",
           "title": "Foreign",
           "type": "boolean"
         },
@@ -95,7 +95,7 @@
             }
           ],
           "default": null,
-          "description": "The folder of the node, relative to the dataset, a template. Only an auxiliary node has none.",
+          "description": "The folder of the node, a template. The folder is relative to the node of ``in``, and to the dataset for a scan task. Only an auxiliary node has none.",
           "title": "Path"
         }
       },
@@ -137,7 +137,7 @@
         },
         "foreign": {
           "default": false,
-          "description": "True when the scan task does not write the data of the node. The apply checks that the data is there.",
+          "description": "True when the task does not write the data of the node. The apply checks that the data is there.",
           "title": "Foreign",
           "type": "boolean"
         },
@@ -161,7 +161,7 @@
   "description": "A scan task: a task that looks at the outside of the dataset and takes no node. It has one definition for each OME-Zarr version that it writes.",
   "properties": {
     "name": {
-      "description": "The name of the scan task in its task package.",
+      "description": "The name of the task in its task package.",
       "title": "Name",
       "type": "string"
     },
@@ -192,7 +192,7 @@
       "title": "Docs Info"
     },
     "command": {
-      "description": "The command that runs the scan task. The harness adds two arguments: the file of the scan input and the file of the task output.",
+      "description": "The command that runs the task. The harness adds two arguments: the file of the task input, or of the scan input, and the file of the task output.",
       "title": "Command",
       "type": "string"
     },
@@ -215,15 +215,20 @@
         }
       ],
       "default": null,
-      "description": "What one probe needs."
+      "description": "What one job of the task needs."
     },
     "parameters": {
       "additionalProperties": {
         "$ref": "#/$defs/JsonValue"
       },
-      "description": "The JSON Schema of the parameters of the scan task.",
+      "description": "The JSON Schema of the parameters of the task.",
       "title": "Parameters",
       "type": "object"
+    },
+    "other_outputs": {
+      "description": "True when the task can create a node that ``outputs`` does not declare.",
+      "title": "Other Outputs",
+      "type": "boolean"
     },
     "outputs": {
       "additionalProperties": {
@@ -246,11 +251,6 @@
       "description": "The outputs of the scan task, by name.",
       "title": "Outputs",
       "type": "object"
-    },
-    "other_outputs": {
-      "description": "True when the scan task can return a node that ``outputs`` does not declare.",
-      "title": "Other Outputs",
-      "type": "boolean"
     }
   },
   "required": [

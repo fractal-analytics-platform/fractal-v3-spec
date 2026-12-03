@@ -437,8 +437,8 @@ def test_a_default_is_one_relation_from_the_primary_node():
             {**SEGMENT, "secondary": {"container": {**container, "default": default}}}
         )
     for default, match in [
-        ({"parent_of": "image", "same_as": "image"}, "exactly one"),
-        ({"ancestor_of": "image"}, "needs a role"),
+        ({"parent_of": "image", "same_as": "image"}, "Extra inputs are not permitted"),
+        ({"ancestor_of": "image"}, r"AncestorOf.role\n  Field required"),
         ({"parent_of": "container"}, "does not name the primary"),
     ]:
         refused(match, secondary={"container": {**container, "default": default}})
@@ -814,7 +814,7 @@ def test_a_ledger_line_is_a_job_a_node_or_a_state():
         LedgerLine.model_validate({**node, "provenance": job["provenance"]})
     # An entry starts with a node line, so a node line is never gone.
     NodeLine(**{**node, "state": "no_data"})
-    with pytest.raises(ValidationError, match="an entry starts with it"):
+    with pytest.raises(ValidationError, match="'data' or 'no_data'"):
         NodeLine(**{**node, "state": "gone"})
     # An auxiliary node has a value, and always has the state data.
     unit = {**node, "path": "plate/A1", "id": "unit/A1_0", "type": "auxiliary", "name": "A1_0"}

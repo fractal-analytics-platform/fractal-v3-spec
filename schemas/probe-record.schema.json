@@ -143,34 +143,25 @@
   "description": "A probe record: what the server knows about one probe. It holds the scan result of the probe.",
   "properties": {
     "run": {
-      "description": "The id of the scan request that started the probe.",
+      "description": "The id of the run. For a probe, the id of the scan request that started the probe.",
       "format": "uuid",
       "title": "Run",
       "type": "string"
     },
     "job": {
-      "description": "The id of the job of the probe.",
+      "description": "The id of the job.",
       "format": "uuid",
       "title": "Job",
       "type": "string"
     },
     "hash": {
-      "description": "The hash of the job of the probe.",
+      "description": "The hash of the job. The loop starts one hash only one time in a run.",
       "pattern": "^[0-9a-f]{64}$",
       "title": "Hash",
       "type": "string"
     },
-    "dataset": {
-      "description": "The name of the dataset of the probe, as in the dataset record.",
-      "title": "Dataset",
-      "type": "string"
-    },
-    "scan": {
-      "$ref": "#/$defs/Scan",
-      "description": "The scan as it was when the server accepted the scan request."
-    },
     "state": {
-      "description": "The state of the job of the probe.",
+      "description": "The state of the job. ``done`` and ``failed`` are the two end states.",
       "enum": [
         "submitted",
         "running",
@@ -190,26 +181,14 @@
         }
       ],
       "default": null,
-      "description": "A short text of the error of a failed probe.",
+      "description": "A short text of the error of a failed job.",
       "title": "Error"
     },
     "applied": {
       "default": false,
-      "description": "True when an apply read the job result of the probe.",
+      "description": "True when an apply read the job result of the job.",
       "title": "Applied",
       "type": "boolean"
-    },
-    "result": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/ScanResult"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "default": null,
-      "description": "The scan result. A probe that is not applied has none."
     },
     "started": {
       "anyOf": [
@@ -222,7 +201,7 @@
         }
       ],
       "default": null,
-      "description": "The time when the probe started. A probe that is ``submitted`` has none.",
+      "description": "The time when the job started. A job that is ``submitted`` has none.",
       "title": "Started"
     },
     "ended": {
@@ -236,17 +215,38 @@
         }
       ],
       "default": null,
-      "description": "The time when the probe ended. A probe that has not ended has none.",
+      "description": "The time when the job ended. A job that has not ended has none.",
       "title": "Ended"
+    },
+    "dataset": {
+      "description": "The name of the dataset of the probe, as in the dataset record.",
+      "title": "Dataset",
+      "type": "string"
+    },
+    "scan": {
+      "$ref": "#/$defs/Scan",
+      "description": "The scan as it was when the server accepted the scan request."
+    },
+    "result": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ScanResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The scan result. A probe that is not applied has none."
     }
   },
   "required": [
     "run",
     "job",
     "hash",
+    "state",
     "dataset",
-    "scan",
-    "state"
+    "scan"
   ],
   "title": "ProbeRecord",
   "type": "object"

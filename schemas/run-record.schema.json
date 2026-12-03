@@ -1273,9 +1273,10 @@
             "items": {
               "$ref": "#/$defs/StepEntry"
             },
+            "minItems": 1,
             "type": "array"
           },
-          "description": "The sources, by name. A source is a list of entries that a ``from`` names.",
+          "description": "The sources, by name. A source is a list of entries that a ``from`` names, with at least one entry.",
           "title": "Sources",
           "type": "object"
         }

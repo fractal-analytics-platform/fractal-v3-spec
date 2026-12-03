@@ -1,8 +1,10 @@
 """The workflow shapes that every version and the server share."""
 
-from pydantic import Field, JsonValue, model_validator
+from typing import Annotated
 
-from fractal_spec.models.base import Model
+from pydantic import Field, model_validator
+
+from fractal_spec.models.base import Model, ScanId, StepId
 from fractal_spec.models.selection.common import (
     AllOf,
     AnyOf,
@@ -17,27 +19,27 @@ from fractal_spec.models.selection.common import (
     StepEntry,
     Where,
 )
-from fractal_spec.models.task.common import TaskRef
+from fractal_spec.models.task.common import Parameters, TaskRef
 
 
 class Scan(Model):
     """A scan of a workflow: one use of a scan task, with the values of its
     parameters. It has no selection."""
 
-    id: str
+    id: ScanId
     """The id of the scan. An entry of ``from`` names the scan by it."""
 
     task: TaskRef
     """The scan task of the scan."""
 
-    parameters: dict[str, JsonValue]
+    parameters: Parameters
     """The values of the parameters of the scan task."""
 
 
 class Step(Model):
     """A step of a workflow."""
 
-    id: str
+    id: StepId
     """The id of the step. The framework creates it from the name of the task,
     for example ``segment`` or ``segment-2``, and it never changes."""
 
@@ -47,7 +49,7 @@ class Step(Model):
     task: TaskRef
     """The task of the step."""
 
-    parameters: dict[str, JsonValue]
+    parameters: Parameters
     """The values of the parameters of the task."""
 
     primary: PrimarySelection
@@ -114,22 +116,17 @@ class Workflow(Model):
     filters: dict[str, Where] = Field(default_factory=dict)
     """The filters, by name. A filter is a condition that a ``where`` names."""
 
-    sources: dict[str, tuple[StepEntry, ...]] = Field(default_factory=dict)
+    sources: dict[str, Annotated[tuple[StepEntry, ...], Field(min_length=1)]] = Field(
+        default_factory=dict
+    )
     """The sources, by name. A source is a list of entries that a ``from``
-    names."""
+    names, with at least one entry."""
 
     @model_validator(mode="after")
     def _an_id_is_one_scan_or_one_step(self):
         ids = [scan.id for scan in self.scans] + [step.id for step in self.steps]
         if len(set(ids)) != len(ids):
             raise ValueError("two scans or steps have the same id")
-        return self
-
-    @model_validator(mode="after")
-    def _a_source_has_an_entry(self):
-        for name, entries in self.sources.items():
-            if not entries:
-                raise ValueError(f"the source {name} has no entry")
         return self
 
     @model_validator(mode="after")

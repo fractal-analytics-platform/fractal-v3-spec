@@ -5,11 +5,13 @@ the same way. The provenance trait is what the harness writes on a new 1.x
 node, beside the Fractal trait.
 """
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from fractal_spec.models.base import Model
+from pydantic import Field
+
+from fractal_spec.models.base import Model, OutputName
 from fractal_spec.models.changeset.common import AddValue, AnyProvenance, JobMark
-from fractal_spec.models.node.common import FractalTrait, Hash, NodeRef, NodeType
+from fractal_spec.models.node.common import FractalTrait, NodeHashBase, NodeRef, NodeType
 from fractal_spec.models.node.v1x import FRACTAL_EXTENSION
 
 FRACTAL_PROVENANCE = FRACTAL_EXTENSION + "provenance"
@@ -45,7 +47,7 @@ class Changeset1x(Model):
     type: Literal["add_node"]
     """The type of the changeset of a node that has a folder."""
 
-    output: str | None = None
+    output: OutputName | None = None
     """The name of the output of the node, in the task definition. It is empty for
     a node that no output declares."""
 
@@ -56,11 +58,16 @@ class Changeset1x(Model):
     """The collection that the new node goes inside."""
 
 
+AnyChangeset1x = Annotated[Changeset1x | AddValue, Field(discriminator="type")]
+"""A changeset of a task on a 1.x dataset. The field ``type`` says which changeset
+it is."""
+
+
 class TaskOutput1x(Model):
     """The task output of a task on a 1.x dataset: the document that the task
     writes for the harness."""
 
-    changesets: tuple[Changeset1x | AddValue, ...]
+    changesets: tuple[AnyChangeset1x, ...]
     """One changeset for each new node. A probe and a job of a task with no exact output
     can have none."""
 
@@ -68,9 +75,9 @@ class TaskOutput1x(Model):
     """The warnings of the task, each a text for a user."""
 
 
-class JobResult1x(Model):
-    """The job result of a job on a 1.x dataset: the job mark, the provenance
-    and the changesets. It holds no absolute folder."""
+class JobResult1x(TaskOutput1x):
+    """The job result of a job on a 1.x dataset: the task output, with the job
+    mark and the provenance. It holds no absolute folder."""
 
     job_mark: JobMark
     """The job mark that the harness wrote on each new node of the job."""
@@ -78,30 +85,13 @@ class JobResult1x(Model):
     provenance: AnyProvenance
     """The provenance that the harness wrote on each new node of the job."""
 
-    changesets: tuple[Changeset1x | AddValue, ...]
-    """One changeset for each new node. A probe and a job of a task with no exact output
-    can have none."""
 
-    warnings: tuple[str, ...] = ()
-    """The warnings of the task, each a text for a user."""
-
-
-class ProvenanceTrait1x(Model):
+class ProvenanceTrait1x(NodeHashBase):
     """The provenance trait of a 1.x node: the hash of the node with the output
     and the key, and the provenance."""
 
     type: Literal["https://fractal.example.org/v3/provenance"]
     """The type of the trait."""
-
-    hash: Hash
-    """The hash of the node."""
-
-    output: str | None = None
-    """The name of the output of the node, in the task definition. It is empty for
-    a node that no output declares."""
-
-    key: str | None = None
-    """The path of the node, when the output declares no path."""
 
     provenance: AnyProvenance
     """The provenance of the node."""

@@ -73,6 +73,28 @@
       "title": "Accepts",
       "type": "object"
     },
+    "AncestorOf": {
+      "additionalProperties": false,
+      "description": "One default node: the nearest ancestor of the primary node that has a role.",
+      "properties": {
+        "ancestor_of": {
+          "description": "The name of the primary node argument.",
+          "title": "Ancestor Of",
+          "type": "string"
+        },
+        "role": {
+          "description": "The role of the ancestor.",
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ancestor_of",
+        "role"
+      ],
+      "title": "AncestorOf",
+      "type": "object"
+    },
     "AttributeAllOf": {
       "additionalProperties": false,
       "description": "A condition on attributes that holds when every condition of the list holds.",
@@ -177,66 +199,6 @@
       "title": "AttributeNot",
       "type": "object"
     },
-    "Default": {
-      "additionalProperties": false,
-      "description": "The default node of a secondary node argument: one relation in the tree, from the primary node. A step can bind another node.",
-      "properties": {
-        "same_as": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "The name of the primary node argument. The default is the primary node.",
-          "title": "Same As"
-        },
-        "parent_of": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "The name of the primary node argument. The default is the parent of the primary node.",
-          "title": "Parent Of"
-        },
-        "ancestor_of": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "The name of the primary node argument. The default is the nearest ancestor of the primary node that has the role ``role``.",
-          "title": "Ancestor Of"
-        },
-        "role": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "The role of the ancestor. Only ``ancestor_of`` has it.",
-          "title": "Role"
-        }
-      },
-      "title": "Default",
-      "type": "object"
-    },
     "Equals": {
       "additionalProperties": false,
       "description": "The attribute has this value, or one of the values of a list.",
@@ -292,11 +254,6 @@
           "title": "Role",
           "type": "string"
         },
-        "in": {
-          "description": "The name of a writable node argument. The node goes inside the node of this node argument. A node of a maybe output can also go inside another new node of the same job.",
-          "title": "In",
-          "type": "string"
-        },
         "foreign": {
           "default": false,
           "description": "True when the task does not write the data of the node. The apply checks that the data is there.",
@@ -324,16 +281,21 @@
             }
           ],
           "default": null,
-          "description": "The folder of the node, relative to the node of ``in``, a template. Only an auxiliary node has none.",
+          "description": "The folder of the node, a template. The folder is relative to the node of ``in``, and to the dataset for a scan task. Only an auxiliary node has none.",
           "title": "Path"
+        },
+        "in": {
+          "description": "The name of a writable node argument. The node goes inside the node of this node argument. A node of a maybe output can also go inside another new node of the same job.",
+          "title": "In",
+          "type": "string"
         }
       },
       "required": [
         "type",
         "role",
-        "in",
         "promise",
-        "name"
+        "name",
+        "in"
       ],
       "title": "ExactOutput",
       "type": "object"
@@ -450,11 +412,6 @@
           "title": "Role",
           "type": "string"
         },
-        "in": {
-          "description": "The name of a writable node argument. The node goes inside the node of this node argument. A node of a maybe output can also go inside another new node of the same job.",
-          "title": "In",
-          "type": "string"
-        },
         "foreign": {
           "default": false,
           "description": "True when the task does not write the data of the node. The apply checks that the data is there.",
@@ -466,15 +423,36 @@
           "description": "The form of the output.",
           "title": "Promise",
           "type": "string"
+        },
+        "in": {
+          "description": "The name of a writable node argument. The node goes inside the node of this node argument. A node of a maybe output can also go inside another new node of the same job.",
+          "title": "In",
+          "type": "string"
         }
       },
       "required": [
         "type",
         "role",
-        "in",
-        "promise"
+        "promise",
+        "in"
       ],
       "title": "MaybeOutput",
+      "type": "object"
+    },
+    "ParentOf": {
+      "additionalProperties": false,
+      "description": "One default node: the parent of the primary node.",
+      "properties": {
+        "parent_of": {
+          "description": "The name of the primary node argument.",
+          "title": "Parent Of",
+          "type": "string"
+        }
+      },
+      "required": [
+        "parent_of"
+      ],
+      "title": "ParentOf",
       "type": "object"
     },
     "PredictTask": {
@@ -584,6 +562,22 @@
       "title": "Resources",
       "type": "object"
     },
+    "SameAs": {
+      "additionalProperties": false,
+      "description": "One default node: the primary node.",
+      "properties": {
+        "same_as": {
+          "description": "The name of the primary node argument.",
+          "title": "Same As",
+          "type": "string"
+        }
+      },
+      "required": [
+        "same_as"
+      ],
+      "title": "SameAs",
+      "type": "object"
+    },
     "SecondaryArgument": {
       "additionalProperties": false,
       "description": "One secondary node argument of a task.",
@@ -626,14 +620,21 @@
         "default": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Default"
+              "$ref": "#/$defs/SameAs"
+            },
+            {
+              "$ref": "#/$defs/ParentOf"
+            },
+            {
+              "$ref": "#/$defs/AncestorOf"
             },
             {
               "type": "null"
             }
           ],
           "default": null,
-          "description": "The node of the node argument when the step binds none."
+          "description": "The node of the node argument when the step binds none.",
+          "title": "Default"
         }
       },
       "required": [
@@ -678,12 +679,12 @@
           "title": "Docs Info"
         },
         "command": {
-          "description": "The command that runs the task. The harness adds two arguments: the file of the task input and the file of the task output.",
+          "description": "The command that runs the task. The harness adds two arguments: the file of the task input, or of the scan input, and the file of the task output.",
           "title": "Command",
           "type": "string"
         },
         "ome_zarr_version": {
-          "description": "The OME-Zarr version that the task definition is for.",
+          "description": "The OME-Zarr version that the definition is for.",
           "enum": [
             "0.5",
             "1.0"
@@ -703,6 +704,19 @@
           "default": null,
           "description": "What one job of the task needs."
         },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The JSON Schema of the parameters of the task.",
+          "title": "Parameters",
+          "type": "object"
+        },
+        "other_outputs": {
+          "description": "True when the task can create a node that ``outputs`` does not declare.",
+          "title": "Other Outputs",
+          "type": "boolean"
+        },
         "primary": {
           "$ref": "#/$defs/PrimaryArgument",
           "description": "The primary node argument of the task."
@@ -713,14 +727,6 @@
           },
           "description": "The secondary node arguments of the task, by name.",
           "title": "Secondary",
-          "type": "object"
-        },
-        "parameters": {
-          "additionalProperties": {
-            "$ref": "#/$defs/JsonValue"
-          },
-          "description": "The JSON Schema of the parameters of the task.",
-          "title": "Parameters",
           "type": "object"
         },
         "outputs": {
@@ -744,20 +750,15 @@
           "description": "The outputs of the task, by name.",
           "title": "Outputs",
           "type": "object"
-        },
-        "other_outputs": {
-          "description": "True when the task can create a node that ``outputs`` does not declare.",
-          "title": "Other Outputs",
-          "type": "boolean"
         }
       },
       "required": [
         "name",
         "command",
         "ome_zarr_version",
-        "primary",
         "parameters",
-        "other_outputs"
+        "other_outputs",
+        "primary"
       ],
       "title": "TaskDefinition",
       "type": "object"

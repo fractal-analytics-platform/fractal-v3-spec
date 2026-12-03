@@ -58,29 +58,29 @@
           "title": "Scheme",
           "type": "integer"
         },
-        "scan": {
-          "description": "The id of the scan in the workflow.",
-          "title": "Scan",
-          "type": "string"
-        },
         "task": {
           "$ref": "#/$defs/TaskRef",
-          "description": "The scan task of the probe."
+          "description": "The task that created the node. For a probe, the scan task."
         },
         "parameters": {
           "additionalProperties": {
             "$ref": "#/$defs/JsonValue"
           },
-          "description": "The values of the parameters of the probe.",
+          "description": "The values of the parameters of the job, or of the probe.",
           "title": "Parameters",
           "type": "object"
+        },
+        "scan": {
+          "description": "The id of the scan in the workflow.",
+          "title": "Scan",
+          "type": "string"
         }
       },
       "required": [
         "scheme",
-        "scan",
         "task",
-        "parameters"
+        "parameters",
+        "scan"
       ],
       "title": "ProbeProvenance",
       "type": "object"
@@ -97,13 +97,13 @@
         },
         "task": {
           "$ref": "#/$defs/TaskRef",
-          "description": "The task that created the node."
+          "description": "The task that created the node. For a probe, the scan task."
         },
         "parameters": {
           "additionalProperties": {
             "$ref": "#/$defs/JsonValue"
           },
-          "description": "The values of the parameters of the job.",
+          "description": "The values of the parameters of the job, or of the probe.",
           "title": "Parameters",
           "type": "object"
         },

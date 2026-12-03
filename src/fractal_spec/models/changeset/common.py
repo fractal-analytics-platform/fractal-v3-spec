@@ -4,11 +4,11 @@ import json
 from typing import Literal
 from uuid import UUID
 
-from pydantic import Field, JsonValue, model_validator
+from pydantic import Field, model_validator
 
-from fractal_spec.models.base import Model
-from fractal_spec.models.node.common import FractalTrait, Hash, NodeRef
-from fractal_spec.models.task.common import TaskRef
+from fractal_spec.models.base import Model, OutputName, ScanId
+from fractal_spec.models.node.common import Bound, FractalTrait, Hash, NodeRef, Value
+from fractal_spec.models.task.common import Parameters, TaskRef
 
 VALUE_LIMIT = 16 * 1024
 """The largest value of an auxiliary node, in bytes of its canonical form."""
@@ -21,7 +21,7 @@ class AddValue(Model):
     type: Literal["add_value"]
     """The type of the changeset."""
 
-    output: str
+    output: OutputName
     """The name of the output of the node, in the task definition."""
 
     key: str
@@ -34,7 +34,7 @@ class AddValue(Model):
     fractal: FractalTrait = FractalTrait()
     """The Fractal trait that the task provides for the node, with its role."""
 
-    value: dict[str, JsonValue]
+    value: Value
     """The value of the node, a JSON object."""
 
     @model_validator(mode="after")
@@ -55,43 +55,38 @@ class PrimaryHash(Model):
     """The hash of the node."""
 
 
-class Provenance(Model):
+class ProvenanceBase(Model):
+    """What the provenance of a job and the provenance of a probe share."""
+
+    scheme: Literal[1]
+    """The version of the rules of the hash."""
+
+    task: TaskRef
+    """The task that created the node. For a probe, the scan task."""
+
+    parameters: Parameters
+    """The values of the parameters of the job, or of the probe."""
+
+
+class Provenance(ProvenanceBase):
     """The provenance of a node: the task that created the node, with its
     parameters and the hashes of its inputs. Every new node of a job has the same
     provenance."""
 
-    scheme: Literal[1]
-    """The version of the rules of the hash."""
-
-    task: TaskRef
-    """The task that created the node."""
-
-    parameters: dict[str, JsonValue]
-    """The values of the parameters of the job."""
-
     primary: PrimaryHash
     """The node of the primary node argument of the job."""
 
-    secondary: dict[str, Hash | tuple[Hash, ...] | None] = Field(default_factory=dict)
+    secondary: dict[str, Bound[Hash]] = Field(default_factory=dict)
     """The hash, or the list of hashes, of the node of each secondary node
     argument of the job, by name. A list has the order of the task input."""
 
 
-class ProbeProvenance(Model):
+class ProbeProvenance(ProvenanceBase):
     """The provenance of a probe: the scan, with its scan task and the values of
     its parameters. Every node that the probe returns has this provenance."""
 
-    scheme: Literal[1]
-    """The version of the rules of the hash."""
-
-    scan: str
+    scan: ScanId
     """The id of the scan in the workflow."""
-
-    task: TaskRef
-    """The scan task of the probe."""
-
-    parameters: dict[str, JsonValue]
-    """The values of the parameters of the probe."""
 
 
 AnyProvenance = Provenance | ProbeProvenance

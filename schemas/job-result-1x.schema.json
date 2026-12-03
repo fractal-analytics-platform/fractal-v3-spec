@@ -256,29 +256,29 @@
           "title": "Scheme",
           "type": "integer"
         },
-        "scan": {
-          "description": "The id of the scan in the workflow.",
-          "title": "Scan",
-          "type": "string"
-        },
         "task": {
           "$ref": "#/$defs/TaskRef",
-          "description": "The scan task of the probe."
+          "description": "The task that created the node. For a probe, the scan task."
         },
         "parameters": {
           "additionalProperties": {
             "$ref": "#/$defs/JsonValue"
           },
-          "description": "The values of the parameters of the probe.",
+          "description": "The values of the parameters of the job, or of the probe.",
           "title": "Parameters",
           "type": "object"
+        },
+        "scan": {
+          "description": "The id of the scan in the workflow.",
+          "title": "Scan",
+          "type": "string"
         }
       },
       "required": [
         "scheme",
-        "scan",
         "task",
-        "parameters"
+        "parameters",
+        "scan"
       ],
       "title": "ProbeProvenance",
       "type": "object"
@@ -295,13 +295,13 @@
         },
         "task": {
           "$ref": "#/$defs/TaskRef",
-          "description": "The task that created the node."
+          "description": "The task that created the node. For a probe, the scan task."
         },
         "parameters": {
           "additionalProperties": {
             "$ref": "#/$defs/JsonValue"
           },
-          "description": "The values of the parameters of the job.",
+          "description": "The values of the parameters of the job, or of the probe.",
           "title": "Parameters",
           "type": "object"
         },
@@ -372,28 +372,19 @@
     }
   },
   "additionalProperties": false,
-  "description": "The job result of a job on a 1.x dataset: the job mark, the provenance and the changesets. It holds no absolute folder.",
+  "description": "The job result of a job on a 1.x dataset: the task output, with the job mark and the provenance. It holds no absolute folder.",
   "properties": {
-    "job_mark": {
-      "$ref": "#/$defs/JobMark",
-      "description": "The job mark that the harness wrote on each new node of the job."
-    },
-    "provenance": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/Provenance"
-        },
-        {
-          "$ref": "#/$defs/ProbeProvenance"
-        }
-      ],
-      "description": "The provenance that the harness wrote on each new node of the job.",
-      "title": "Provenance"
-    },
     "changesets": {
       "description": "One changeset for each new node. A probe and a job of a task with no exact output can have none.",
       "items": {
-        "anyOf": [
+        "discriminator": {
+          "mapping": {
+            "add_node": "#/$defs/Changeset1x",
+            "add_value": "#/$defs/AddValue"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
           {
             "$ref": "#/$defs/Changeset1x"
           },
@@ -413,12 +404,28 @@
       },
       "title": "Warnings",
       "type": "array"
+    },
+    "job_mark": {
+      "$ref": "#/$defs/JobMark",
+      "description": "The job mark that the harness wrote on each new node of the job."
+    },
+    "provenance": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Provenance"
+        },
+        {
+          "$ref": "#/$defs/ProbeProvenance"
+        }
+      ],
+      "description": "The provenance that the harness wrote on each new node of the job.",
+      "title": "Provenance"
     }
   },
   "required": [
+    "changesets",
     "job_mark",
-    "provenance",
-    "changesets"
+    "provenance"
   ],
   "title": "JobResult1x",
   "type": "object"

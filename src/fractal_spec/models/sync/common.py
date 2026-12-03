@@ -1,6 +1,6 @@
 """The sync shapes that every version shares."""
 
-from fractal_spec.models.base import Model
+from fractal_spec.models.base import Model, ScanId
 from fractal_spec.models.ledger.common import JobLine
 from fractal_spec.models.node.common import Hash, NodeRef
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
@@ -17,7 +17,7 @@ class ScanList(Model):
     """The list of one scan and its last probe, as the sync reads them in the
     ledger."""
 
-    scan: str
+    scan: ScanId
     """The id of the scan."""
 
     probe: JobLine

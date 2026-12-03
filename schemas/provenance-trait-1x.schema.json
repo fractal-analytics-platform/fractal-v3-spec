@@ -34,29 +34,29 @@
           "title": "Scheme",
           "type": "integer"
         },
-        "scan": {
-          "description": "The id of the scan in the workflow.",
-          "title": "Scan",
-          "type": "string"
-        },
         "task": {
           "$ref": "#/$defs/TaskRef",
-          "description": "The scan task of the probe."
+          "description": "The task that created the node. For a probe, the scan task."
         },
         "parameters": {
           "additionalProperties": {
             "$ref": "#/$defs/JsonValue"
           },
-          "description": "The values of the parameters of the probe.",
+          "description": "The values of the parameters of the job, or of the probe.",
           "title": "Parameters",
           "type": "object"
+        },
+        "scan": {
+          "description": "The id of the scan in the workflow.",
+          "title": "Scan",
+          "type": "string"
         }
       },
       "required": [
         "scheme",
-        "scan",
         "task",
-        "parameters"
+        "parameters",
+        "scan"
       ],
       "title": "ProbeProvenance",
       "type": "object"
@@ -73,13 +73,13 @@
         },
         "task": {
           "$ref": "#/$defs/TaskRef",
-          "description": "The task that created the node."
+          "description": "The task that created the node. For a probe, the scan task."
         },
         "parameters": {
           "additionalProperties": {
             "$ref": "#/$defs/JsonValue"
           },
-          "description": "The values of the parameters of the job.",
+          "description": "The values of the parameters of the job, or of the probe.",
           "title": "Parameters",
           "type": "object"
         },
@@ -152,12 +152,6 @@
   "additionalProperties": false,
   "description": "The provenance trait of a 1.x node: the hash of the node with the output and the key, and the provenance.",
   "properties": {
-    "type": {
-      "const": "https://fractal.example.org/v3/provenance",
-      "description": "The type of the trait.",
-      "title": "Type",
-      "type": "string"
-    },
     "hash": {
       "description": "The hash of the node.",
       "pattern": "^[0-9a-f]{64}$",
@@ -190,6 +184,12 @@
       "description": "The path of the node, when the output declares no path.",
       "title": "Key"
     },
+    "type": {
+      "const": "https://fractal.example.org/v3/provenance",
+      "description": "The type of the trait.",
+      "title": "Type",
+      "type": "string"
+    },
     "provenance": {
       "anyOf": [
         {
@@ -204,8 +204,8 @@
     }
   },
   "required": [
-    "type",
     "hash",
+    "type",
     "provenance"
   ],
   "title": "ProvenanceTrait1x",

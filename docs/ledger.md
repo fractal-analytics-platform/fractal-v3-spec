@@ -2,7 +2,7 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/ledger/common.py) | every version | `LedgerLine`, `JobLine`, `NodeLine`, `StateLine`, `State` | [`ledger-line`](../schemas/ledger-line.schema.json) |
+| [`common.py`](../src/fractal_spec/models/ledger/common.py) | every version | `LedgerLine`, `JobLine`, `NodeLine`, `StateLine`, `EntryState` | [`ledger-line`](../schemas/ledger-line.schema.json) |
 
 A ledger line holds the provenance and the job mark of the [changeset](changeset.md)
 chapter, and the fields of a node record of the [node](node.md) chapter.

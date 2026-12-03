@@ -128,32 +128,10 @@
           "description": "The id of an inlined node in that document. It is empty for the node that the document is about. For an auxiliary node, ``path`` is the folder of its parent and the id is ``<output>/<key>``. In 0.5 only an auxiliary node has an id.",
           "title": "Id"
         },
-        "line": {
-          "const": "node",
-          "description": "The kind of the line.",
-          "title": "Line",
-          "type": "string"
-        },
         "hash": {
           "description": "The hash of the node.",
           "pattern": "^[0-9a-f]{64}$",
           "title": "Hash",
-          "type": "string"
-        },
-        "state": {
-          "description": "The state of the entry at this line.",
-          "enum": [
-            "data",
-            "no_data",
-            "gone"
-          ],
-          "title": "State",
-          "type": "string"
-        },
-        "job": {
-          "description": "The hash of the job that created the node. The job line with this hash holds the provenance and the job mark.",
-          "pattern": "^[0-9a-f]{64}$",
-          "title": "Job",
           "type": "string"
         },
         "output": {
@@ -192,10 +170,6 @@
           "title": "Name",
           "type": "string"
         },
-        "parent": {
-          "$ref": "#/$defs/NodeRef",
-          "description": "The node that holds the node."
-        },
         "fractal": {
           "$ref": "#/$defs/FractalTrait",
           "default": {
@@ -203,12 +177,6 @@
             "values": {}
           },
           "description": "The Fractal trait of the node."
-        },
-        "foreign": {
-          "default": false,
-          "description": "True for a foreign node: the task did not write the data of the node.",
-          "title": "Foreign",
-          "type": "boolean"
         },
         "value": {
           "anyOf": [
@@ -225,16 +193,47 @@
           "default": null,
           "description": "The value of an auxiliary node. It is empty for every other node.",
           "title": "Value"
+        },
+        "foreign": {
+          "default": false,
+          "description": "True for a foreign node: the task did not write the data of the node.",
+          "title": "Foreign",
+          "type": "boolean"
+        },
+        "line": {
+          "const": "node",
+          "description": "The kind of the line.",
+          "title": "Line",
+          "type": "string"
+        },
+        "state": {
+          "description": "The state of the entry at this line. An entry starts with a node that exists, so the state is not ``gone``.",
+          "enum": [
+            "data",
+            "no_data"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "job": {
+          "description": "The hash of the job that created the node. The job line with this hash holds the provenance and the job mark.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Job",
+          "type": "string"
+        },
+        "parent": {
+          "$ref": "#/$defs/NodeRef",
+          "description": "The node that holds the node."
         }
       },
       "required": [
         "path",
-        "line",
         "hash",
-        "state",
-        "job",
         "type",
         "name",
+        "line",
+        "state",
+        "job",
         "parent"
       ],
       "title": "NodeLine",
@@ -302,29 +301,29 @@
           "title": "Scheme",
           "type": "integer"
         },
-        "scan": {
-          "description": "The id of the scan in the workflow.",
-          "title": "Scan",
-          "type": "string"
-        },
         "task": {
           "$ref": "#/$defs/TaskRef",
-          "description": "The scan task of the probe."
+          "description": "The task that created the node. For a probe, the scan task."
         },
         "parameters": {
           "additionalProperties": {
             "$ref": "#/$defs/JsonValue"
           },
-          "description": "The values of the parameters of the probe.",
+          "description": "The values of the parameters of the job, or of the probe.",
           "title": "Parameters",
           "type": "object"
+        },
+        "scan": {
+          "description": "The id of the scan in the workflow.",
+          "title": "Scan",
+          "type": "string"
         }
       },
       "required": [
         "scheme",
-        "scan",
         "task",
-        "parameters"
+        "parameters",
+        "scan"
       ],
       "title": "ProbeProvenance",
       "type": "object"
@@ -341,13 +340,13 @@
         },
         "task": {
           "$ref": "#/$defs/TaskRef",
-          "description": "The task that created the node."
+          "description": "The task that created the node. For a probe, the scan task."
         },
         "parameters": {
           "additionalProperties": {
             "$ref": "#/$defs/JsonValue"
           },
-          "description": "The values of the parameters of the job.",
+          "description": "The values of the parameters of the job, or of the probe.",
           "title": "Parameters",
           "type": "object"
         },
@@ -405,14 +404,21 @@
           "type": "string"
         },
         "state": {
-          "description": "The new state of the entry.",
-          "enum": [
-            "data",
-            "no_data",
-            "gone"
+          "anyOf": [
+            {
+              "enum": [
+                "data",
+                "no_data"
+              ],
+              "type": "string"
+            },
+            {
+              "const": "gone",
+              "type": "string"
+            }
           ],
-          "title": "State",
-          "type": "string"
+          "description": "The new state of the entry.",
+          "title": "State"
         }
       },
       "required": [

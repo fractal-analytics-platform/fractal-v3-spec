@@ -2,7 +2,7 @@
 
 from pydantic import Field
 
-from fractal_spec.models.base import Model
+from fractal_spec.models.base import Count, DatasetName, Model, ScanId, StepId
 from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.task.common import Job
 
@@ -10,7 +10,7 @@ from fractal_spec.models.task.common import Job
 class RunRequest(Model):
     """A run request: what a user sends to the server to start a run."""
 
-    dataset: str
+    dataset: DatasetName
     """The name of the dataset. The run uses the workflow of the dataset."""
 
 
@@ -18,17 +18,17 @@ class ScanRequest(Model):
     """A scan request: what a user sends to the server to start a probe of each
     scan that it names."""
 
-    dataset: str
+    dataset: DatasetName
     """The name of the dataset. The scans are scans of the workflow of the dataset."""
 
-    scans: tuple[str, ...] = Field(min_length=1)
+    scans: tuple[ScanId, ...] = Field(min_length=1)
     """The ids of the scans that probe."""
 
 
 class ScanResult(Model):
     """A scan result: what one probe changed in the list of its scan."""
 
-    scan: str
+    scan: ScanId
     """The id of the scan."""
 
     new: tuple[NodeRef, ...] = ()
@@ -38,7 +38,7 @@ class ScanResult(Model):
     """The nodes that the probe replaced: the list had a node with the same node
     reference and another hash."""
 
-    same: int = Field(ge=0)
+    same: Count
     """The nodes of the list that the probe returned with the same hash."""
 
     not_seen: tuple[NodeRef, ...] = ()
@@ -50,7 +50,7 @@ class JobNotMade(Model):
     """A candidate that has no job, with the reason: an input is absent, or the
     engine refuses the job."""
 
-    step: str
+    step: StepId
     """The id of the step of the candidate."""
 
     primary: NodeRef
@@ -64,24 +64,24 @@ class StepState(Model):
     """The state of one step, as numbers, from the workflow and the records as
     they are now. A plan and a preview hold one for each step."""
 
-    step: str
+    step: StepId
     """The id of the step."""
 
-    jobs: int = Field(ge=0)
+    jobs: Count
     """The jobs of the step that are ready now."""
 
-    exist: int = Field(ge=0)
+    exist: Count
     """The jobs that the engine does not create, because an applied job with the
     same hash exists."""
 
-    waiting: int = Field(ge=0)
+    waiting: Count
     """The candidates that have no job, because an answer of a selection is not
     final."""
 
-    blocked: int = Field(ge=0)
+    blocked: Count
     """The blocked candidates."""
 
-    refused: int = Field(ge=0)
+    refused: Count
     """The refused candidates."""
 
     closed: bool
@@ -143,29 +143,29 @@ class StepCounts(Model):
     """The counts of one step in one run: what the jobs of the run did, and the
     state of the step in the last plan of the run."""
 
-    step: str
+    step: StepId
     """The id of the step."""
 
-    done: int = Field(ge=0)
+    done: Count
     """The jobs of the run that ended with a job result."""
 
-    failed: int = Field(ge=0)
+    failed: Count
     """The failed jobs of the run."""
 
-    refused_changesets: int = Field(ge=0)
+    refused_changesets: Count
     """The changesets that the apply refused."""
 
-    exist: int = Field(ge=0)
+    exist: Count
     """The jobs of the step that are applied, in this run or before it."""
 
-    waiting: int = Field(ge=0)
+    waiting: Count
     """The candidates that have no job, because an answer of a selection is not
     final."""
 
-    blocked: int = Field(ge=0)
+    blocked: Count
     """The blocked candidates."""
 
-    refused: int = Field(ge=0)
+    refused: Count
     """The refused candidates."""
 
     closed: bool

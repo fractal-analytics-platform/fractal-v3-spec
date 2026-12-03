@@ -34,7 +34,7 @@
   "description": "A job record: what the server knows about one job of a run.",
   "properties": {
     "run": {
-      "description": "The id of the run.",
+      "description": "The id of the run. For a probe, the id of the scan request that started the probe.",
       "format": "uuid",
       "title": "Run",
       "type": "string"
@@ -50,15 +50,6 @@
       "pattern": "^[0-9a-f]{64}$",
       "title": "Hash",
       "type": "string"
-    },
-    "step": {
-      "description": "The id of the step of the job.",
-      "title": "Step",
-      "type": "string"
-    },
-    "primary": {
-      "$ref": "#/$defs/NodeRef",
-      "description": "The primary node of the job."
     },
     "state": {
       "description": "The state of the job. ``done`` and ``failed`` are the two end states.",
@@ -117,15 +108,24 @@
       "default": null,
       "description": "The time when the job ended. A job that has not ended has none.",
       "title": "Ended"
+    },
+    "step": {
+      "description": "The id of the step of the job.",
+      "title": "Step",
+      "type": "string"
+    },
+    "primary": {
+      "$ref": "#/$defs/NodeRef",
+      "description": "The primary node of the job."
     }
   },
   "required": [
     "run",
     "job",
     "hash",
+    "state",
     "step",
-    "primary",
-    "state"
+    "primary"
   ],
   "title": "JobRecord",
   "type": "object"
