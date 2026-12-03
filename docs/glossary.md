@@ -31,11 +31,11 @@ page before a text uses it.
 - **Component**: a modular part of the framework that the Fractal developers write,
   for example the engine or the harness. A component exchanges only JSON documents with
   the other components.
-- **External component**: a part that a task developer writes and the framework runs: a task or
-  a task package.
+- **External component**: a part that a task developer writes and the framework runs: a
+  task, a scan task or a task package.
 - **Chapter**: one unit of the specification: its models, its page and its witness.
-  The chapters are node, task, changeset, apply, delete, workflow, selection, run,
-  clear, runner, server and sync.
+  The chapters are node, task, changeset, apply, delete, clear, ledger, sync, workflow,
+  selection, run, runner and server.
 - **Concept**: an object that the components handle. A concept has a schema.
 - **Server**: the service of Fractal. The server stores the database, receives the
   requests of a user and holds no logic of a run.
@@ -57,7 +57,8 @@ page before a text uses it.
   harness and the system tasks.
 - **Database**: where the server stores the records, the workflows and the manifests.
 - **Record**: what the server stores in the database. A record is a node record, a
-  dataset record, or one of the three records of a run.
+  dataset record, or one of the four records of a run: a run record, a job record, a
+  probe record or a stored delete.
 - **Node record**: the record of one node.
 - **Data of a node**: the folder of the node on disk, with its document and its arrays.
 - **Dataset record**: the record of one dataset: its name, its absolute folder and its
@@ -102,8 +103,8 @@ page before a text uses it.
 - **Harness**: the process that runs the task of one job, with the command of the task.
 - **Task input**: the JSON document that the harness writes for the task of one job.
 - **Task output**: the JSON document that a task writes for the harness. It holds the
-  changesets and the warnings of the task. It has at least one changeset, apart from the
-  task output of a scan task.
+  changesets and the warnings of the task. It has one changeset for each exact output
+  of the task.
 - **Parameter**: one named input of a task that is not a node.
 - **Contract**: what a task must do so that the dataset stays correct.
 - **Job**: one execution of a task on the nodes that the job names.

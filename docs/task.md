@@ -290,8 +290,8 @@ see the new node of another job. When two jobs put a new node inside the same no
 name of each folder must come from the primary node of its job. For example, the label
 of the image `0` in the well `plate/A1` is `plate/A1/0_nuclei.zarr`.
 
-The folder `fractal` of the dataset holds the files of Fractal, for example the job
-results. See [changeset](changeset.md).
+The folder `fractal` of the dataset holds the files of Fractal, for example the ledger.
+See [ledger](ledger.md).
 
 The harness and the apply check a task in six ways. The [changeset](changeset.md) and
 [apply](apply.md) chapters describe each check.

@@ -39,10 +39,11 @@ The order of the work. A chapter is ticked when its models and its document exis
 - [x] `apply`: the rules of each version, the lists, the node records
 - [x] `workflow`: the workflow and its steps
 - [x] `selection`: how a step selects its nodes, and the selection counts
-- [x] `run`: the plan, the valid node, the frozen job, the order, the preview
+- [x] `run`: the plan, the round, the closed step, the current node, the preview
   and the end of a run, and the records of a run
-- [x] `delete`: the removal of nodes, and the kept mark on disk
-- [x] `bury`: the temporary step, the buried node, the graveyard and the refill
+- [x] `delete`: the removal of nodes, and what stays of a foreign node
+- [x] `clear`: the temporary step, the node with no data and the clear
+- [x] `ledger`: the ledger, the ledger line and the states of a ledger entry
 - [x] `runner`: how a job starts, the job update and the cancel
-- [x] `server`: what the server keeps, the requests and the run request
+- [x] `server`: what the server stores, the requests and the run request
 - [x] `sync`: the node records, built again from the disk
