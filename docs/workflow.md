@@ -2,7 +2,7 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/workflow/common.py) | every version and the server | `Workflow`, `Step` | [`workflow`](../schemas/workflow.schema.json) |
+| [`common.py`](../src/fractal_spec/models/workflow/common.py) | every version and the server | `Workflow`, `Step`, `Scan` | [`workflow`](../schemas/workflow.schema.json) |
 
 The shapes are the same for every OME-Zarr version. The job, `Job`, is a shape of the
 [task](task.md) chapter. The provenance, `Provenance`, is a shape of the
@@ -26,8 +26,10 @@ A workflow is a list of steps. A step can depend on another step: a selection of
 names the other step. A step comes after every step that it depends on. The order of the
 list means nothing else.
 
-A workflow can also hold filters and sources. A filter is a condition with a name, and a
-source is a list of entries of `from` with a name. The steps use the two by name.
+A workflow can also hold scans, filters and sources. A scan is one use of a scan task,
+which looks at the outside of the dataset, see [scan](scan.md). A filter is a condition
+with a name, and a source is a list of entries of `from` with a name. The steps use the
+three by name. A scan depends on no step, and the order of the scans means nothing.
 
 The workflow is a JSON document. The server stores one workflow for each dataset, see
 [server](server.md). The engine receives the workflow with the records.
@@ -37,7 +39,8 @@ record.
 
 ### The step
 
-A step is exactly one task. A converter is two steps, see [converter](converter.md). The
+A step is exactly one task. A converter is a scan and a step, see
+[converter](converter.md). The
 workflow holds six kinds of data for a step:
 
 - an id,
@@ -66,13 +69,20 @@ each step has an id.
 
 ```json
 {
+  "scans": [
+    {
+      "id": "convert_init",
+      "task": {"package": "example-tasks", "name": "convert_init", "version": "1.0.0"},
+      "parameters": {"raw_path": "/raw/screen", "plate_name": "plate"}
+    }
+  ],
   "steps": [
     {
       "id": "convert",
       "name": "Convert the plate",
-      "task": {"package": "example-tasks", "name": "convert", "version": "1.0.0"},
-      "parameters": {"source": "/raw/screen"},
-      "primary": {"from": [{"dataset": true}]}
+      "task": {"package": "example-tasks", "name": "convert_compute", "version": "1.0.0"},
+      "parameters": {"compression": "zstd"},
+      "primary": {"from": [{"scan": "convert_init", "output": "unit"}]}
     },
     {
       "id": "segment",
@@ -171,13 +181,20 @@ images, and the user provides a lower threshold for these two images.
       {"step": "segment-low", "output": "label"}
     ]
   },
+  "scans": [
+    {
+      "id": "convert_init",
+      "task": {"package": "example-tasks", "name": "convert_init", "version": "1.0.0"},
+      "parameters": {"raw_path": "/raw/screen", "plate_name": "plate"}
+    }
+  ],
   "steps": [
     {
       "id": "convert",
       "name": "Convert the plate",
-      "task": {"package": "example-tasks", "name": "convert", "version": "1.0.0"},
-      "parameters": {"source": "/raw/screen"},
-      "primary": {"from": [{"dataset": true}]}
+      "task": {"package": "example-tasks", "name": "convert_compute", "version": "1.0.0"},
+      "parameters": {"compression": "zstd"},
+      "primary": {"from": [{"scan": "convert_init", "output": "unit"}]}
     },
     {
       "id": "segment",
