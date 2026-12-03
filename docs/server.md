@@ -37,7 +37,7 @@ The server stores six kinds of data in its database:
 - one workflow for each dataset,
 - the manifest of each registered task package, at each version,
 - the node records,
-- the job line of each applied job,
+- the job line of each applied job and of each probe,
 - the records of a run and of a probe.
 
 A dataset has one workflow, and a workflow is for one dataset. So a request names a
@@ -64,10 +64,9 @@ each place has one runner. The server starts a system task through that runner, 
 | start a run | Creates the run record and starts the loop. See "Start a run". |
 | stop a run | Tells the loop to cancel. See [runner](runner.md). |
 | delete nodes | Starts the delete. See [delete](delete.md). |
-| keep a node, remove a kept mark | Starts the keep. |
 | sync | Starts the sync. See [sync](sync.md). |
 
-The last three requests change the disk outside a run. The server refuses each of them
+The last two requests start a system task outside a run. The server refuses each of them
 while a run record of the dataset is `active`. So no job writes while one of these
 system tasks reads or writes the dataset.
 

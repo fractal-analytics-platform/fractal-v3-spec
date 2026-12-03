@@ -8,7 +8,7 @@
 
 The shapes are the same for every OME-Zarr version. The run uses the
 [workflow](workflow.md), the [selection](selection.md), the job of the [task](task.md)
-chapter, the [apply](apply.md) and the [delete](delete.md).
+chapter, the [apply](apply.md), the [delete](delete.md) and the [clear](clear.md).
 
 ## Purpose
 
@@ -36,12 +36,12 @@ The plan is a function on documents. The plan takes five kinds of data:
 - the node records,
 - the hash of each applied job.
 
-The plan returns the nodes to delete and the jobs to run, for every step of the
-workflow. The plan opens no file and reads no state of a run. So the server can show a
+The plan returns the nodes to delete, the nodes to clear and the jobs to run, for every
+step of the workflow. The plan opens no file and reads no state of a run. So the server can show a
 plan with no run. The plan reads only records, so it is the same in 0.5 and in 1.x.
 
-The loop orders a run. The loop requests a plan, starts the delete, the jobs and the
-apply, and then requests the next plan with the new records.
+The loop orders a run. The loop requests a plan, starts the delete, the clear, the
+jobs and the apply, and then requests the next plan with the new records.
 
 ### When the engine creates a job
 
@@ -77,14 +77,16 @@ the reason.
 
 ### The round
 
-A run is a sequence of rounds. A round has four actions.
+A run is a sequence of rounds. A round has five actions.
 
 1. **Plan.** The engine returns the plan, from the records as they are now.
-2. **Delete.** The [delete](delete.md) removes the nodes of the plan. The server removes
-   their node records.
-3. **Jobs.** The harness runs each job of the plan.
-4. **Apply.** The [apply](apply.md) runs on the job results of these jobs. The server
-   adds the new node records and the hashes of the applied jobs.
+2. **Delete.** The [delete](delete.md) removes the nodes of `deletes`. The server
+   removes their node records, and the job line of each job that is no longer applied.
+3. **Clear.** The [clear](clear.md) removes the data of the nodes of `clears`. These
+   are nodes of a temporary step that no later job needs.
+4. **Jobs.** The harness runs each job of the plan.
+5. **Apply.** The [apply](apply.md) runs on the job results of these jobs. The server
+   stores the new node records and the job lines of the applied jobs.
 
 A plan holds the jobs of every step that are ready. A job is ready when each of its
 nodes exists and each answer of its selections is final. So one plan can hold a job of
@@ -93,6 +95,7 @@ nodes exists and each answer of its selections is final. So one plan can hold a 
 ```json
 {
   "deletes": [{"path": "plate/A1/9_nuclei.zarr"}],
+  "clears": [],
   "jobs": [
     {
       "run": "0b0d3f6e-5a57-4a7c-9d53-0d6d2b1c8a11",
@@ -125,12 +128,12 @@ nodes exists and each answer of its selections is final. So one plan can hold a 
 
 The jobs of one plan do not depend on each other, because every node of a job exists
 before the plan. So the jobs of one plan can run at the same time. The loop can request
-the next plan after an apply, while other jobs of the run still run. The delete of a
-plan starts only when no job and no apply runs on the dataset.
+the next plan after an apply, while other jobs of the run still run. The delete and
+the clear of a plan start only when no job and no apply runs on the dataset.
 
 The plan reads no state of the run, so a job that failed in the run is in the next plan
 again. The loop starts a job with one hash only one time in a run. The run ends when a
-plan holds no delete and no job that the loop can start, and no job runs.
+plan holds no delete, no clear and no job that the loop can start, and no job runs.
 
 ### A job that waits
 
@@ -208,7 +211,8 @@ preview needs no run and changes nothing.
   "deleted": [{"path": "import.zarr"}, {"path": "import.zarr/0"}],
   "overwrite": [{"path": "plate/A1/0.zarr"}, {"path": "plate/A1/0_nuclei.zarr"}],
   "maybe_overwrite": [],
-  "not_seen": [{"path": "plate/H12/1.zarr"}]
+  "not_seen": [{"path": "plate/H12/1.zarr"}],
+  "foreign": []
 }
 ```
 
@@ -220,7 +224,7 @@ A later step can have more jobs in the run than the preview states. When `jobs`,
 `exist` and `waiting` of a step are zero and `blocked` is not zero, the step has a
 wrong selection. The run creates no node for that step.
 
-The preview names the nodes that a run deletes, in four groups. A node is in one group
+The preview names the nodes that a run deletes, in five groups. A node is in one group
 only.
 
 - **Deleted.** No job creates the node again. For example, the workflow no longer has
@@ -232,6 +236,9 @@ only.
 - **Not seen.** The job of the node runs again, and the node comes from a node of a
   scan that the last probe did not return. The job can fail, for example when the raw
   files are in an archive. See [scan](scan.md).
+- **Foreign.** The node is a foreign node, and its path is inside the folder of a node
+  that the run deletes. The run removes its data, and no job creates that data again.
+  See [delete](delete.md).
 
 A node that a job created from a node of a group is in the same group. "The job runs
 again" does not promise a new node, because the job can fail.
@@ -254,8 +261,8 @@ For example, `segment` fails on 2 of the 384 images, and both images are in the 
 | `measure` | 382 | 0 | 2 | no |
 | `well_table` | 95 | 0 | 1 | no |
 
-Only a failure of the framework stops a run: the delete fails, the apply fails, or a
-process cannot start. A run has no limit for the number of failed jobs.
+Only a failure of the framework stops a run: a system task fails, or a process cannot
+start. A run has no limit for the number of failed jobs.
 
 ### The end of a run
 

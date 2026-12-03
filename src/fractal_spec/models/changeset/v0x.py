@@ -44,7 +44,8 @@ class TaskOutput0x(Model):
     writes for the harness."""
 
     changesets: tuple[Changeset0x | AddValue, ...]
-    """One changeset for each new node. Only a probe can have none."""
+    """One changeset for each new node. A probe and a job of a task with no exact output
+    can have none."""
 
     warnings: tuple[str, ...] = ()
     """The warnings of the task, each a text for a user."""
@@ -61,7 +62,8 @@ class JobResult0x(Model):
     """The provenance that the harness wrote on each new node of the job."""
 
     changesets: tuple[Changeset0x | AddValue, ...]
-    """One changeset for each new node. Only a probe can have none."""
+    """One changeset for each new node. A probe and a job of a task with no exact output
+    can have none."""
 
     warnings: tuple[str, ...] = ()
     """The warnings of the task, each a text for a user."""

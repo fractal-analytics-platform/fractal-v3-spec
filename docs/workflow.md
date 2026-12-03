@@ -50,8 +50,8 @@ workflow holds six kinds of data for a step:
 - one selection for each node argument, see [selection](selection.md),
 - the mark `temporary`.
 
-A run buries the nodes of a temporary step when the run is complete, see
-[bury](bury.md).
+The clear removes the data of the nodes of a temporary step when each step that can
+take them is closed, see [clear](clear.md).
 
 The primary selection names the candidates of the step. A candidate is a node that the
 step works on. Every job of the step takes the `parameters` of the step.

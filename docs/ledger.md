@@ -63,7 +63,8 @@ A job line states that a job was applied. This is the job line of one job of `se
 
 - `hash` is the hash of the job, which is the hash of the provenance.
 - `nodes` holds the hash of each node that the job created. It is empty when the job
-  created no node, and the job line then is the only record of the job.
+  created no node, and the job line then is the only record of the job. Such a job line
+  ends when the ledger entry of a node that its provenance names is `gone`.
 - Only a job line holds a provenance and a job mark. Every node of a job has the same
   provenance, so the ledger holds the provenance one time.
 
@@ -134,6 +135,7 @@ that job:
 ```
 
 A node line holds what the node record holds, except the provenance and the job mark.
+The node line of a foreign node has `foreign: true`.
 The field `job` is the hash of the job that created the node. The job line with this
 hash holds the provenance and the job mark of the node.
 
@@ -167,7 +169,7 @@ it. A ledger entry has one of three states.
 | state | the node |
 | --- | --- |
 | `data` | has its node record and its data |
-| `no_data` | has its node record, and the framework removed its data |
+| `no_data` | has its node record, and the [clear](clear.md) removed its data |
 | `gone` | is deleted |
 
 A state line gives a ledger entry a new state:
@@ -183,10 +185,11 @@ A state line gives a ledger entry a new state:
 The last line of a node hash gives the state of its ledger entry.
 
 - A new node starts with a node line and the state `data`.
-- The ledger entry changes to `no_data` when the framework removes the data of the
-  node. The node record stays, so the node exists.
+- The ledger entry changes to `no_data` when the clear removes the data of the node.
+  The node record stays, so the node exists.
 - The ledger entry changes to `data` again when a job creates the data again.
-- The ledger entry changes to `gone` when a delete removes the node.
+- The ledger entry changes to `gone` when a delete removes the node, or when a probe
+  returns the node with another hash.
 - An auxiliary node has no data to remove. Its ledger entry has the state `data` until
   it is `gone`.
 
@@ -200,17 +203,21 @@ Only a system task that changes the dataset writes the ledger. The server permit
 such system task at a time for a dataset, so the ledger has one writer. A task, the
 harness and the server do not write the ledger.
 
-- The apply writes the node line of each new node and the job line of each job.
-- The system task that removes the data of a node writes the state `no_data`.
-- The delete writes the state `gone`.
+- The [apply](apply.md) writes the node line of each new node, and then the job line
+  of the job. It writes the state `data` for a node whose data a job made again, and
+  the state `gone` for the old node of a changed node of a probe.
+- The [clear](clear.md) writes the state `no_data`.
+- The [delete](delete.md) writes the state `gone`.
+- The [sync](sync.md) writes the node line and the job line of a node that has a
+  document and no ledger entry.
 
 A writer adds each new line at the end of the file, and changes no line of the file.
 
-A writer writes the state line of a node before it removes the data of the node. After
-the data is removed, only the ledger holds the node record of the node.
+A writer writes the state line of a node before it changes a list or removes a folder.
+After the data is removed, only the ledger holds the node record of the node.
 
 A writer can write the file again without the lines of the ledger entries that are
-`gone`. The writer writes a new file, and then replaces the ledger with it in one
+`gone`, and without each job line with no node that ended. The writer writes a new file, and then replaces the ledger with it in one
 rename.
 
 A writer that stops can leave a last line that is not a full JSON document. A reader
@@ -225,11 +232,8 @@ The sync builds the node record of an auxiliary node, and of a node in the state
 `no_data`, from its node line and its job line. No document holds such a node. The sync
 returns this node record only when the sync returns the node record of the parent.
 
-For example, a user removes the folder of a well without Fractal. The sync names the
-well as missing, and returns no node record for the units of the well.
-
-When a dataset has lost its ledger, the sync returns only the nodes with a document.
-The next run creates the other nodes again, with the same hashes.
+The sync also returns the job line of each applied job, and the list and the last
+probe of each scan. See [sync](sync.md), also for a dataset that lost its ledger.
 
 ## Witness
 

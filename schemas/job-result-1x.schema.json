@@ -383,7 +383,7 @@
       "title": "Provenance"
     },
     "changesets": {
-      "description": "One changeset for each new node. Only a probe can have none.",
+      "description": "One changeset for each new node. A probe and a job of a task with no exact output can have none.",
       "items": {
         "anyOf": [
           {

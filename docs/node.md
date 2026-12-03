@@ -138,8 +138,8 @@ the [sync](sync.md) returns the node records again from the disk.
   the name, the parent, the Fractal trait, the hash, the output, the path key, the
   provenance and the job mark. The provenance and the job mark are empty only for the
   dataset. The output is also empty for a node that no output declares. The node
-  record of an auxiliary node holds its value. A node record also says if the node is a buried node, see
-  [bury](bury.md).
+  record of an auxiliary node holds its value. A node record also holds the mark `foreign` and the state of the
+  node: `data`, or `no_data` after a [clear](clear.md).
 - A dataset record is what the server knows about one dataset: the name, the absolute
   folder and the OME-Zarr version. The name is unique in a database. Only the dataset
   record holds an absolute folder.

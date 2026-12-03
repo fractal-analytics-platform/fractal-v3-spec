@@ -150,7 +150,7 @@ for the job that the next run creates again.
 > column "abc"). Marking step 7 as temporary removes the temporary table (the one
 > without the "abc" column).
 
-**Served by** [bury](bury.md).
+**Served by** [clear](clear.md).
 
 ### WD1 - Tune on one well, then run on the rest
 

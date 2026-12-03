@@ -41,12 +41,13 @@ implementer of the loop of the engine implement this page.
   of a probe".
 - **The stored delete.** The stored delete has the name of the dataset and the nodes to
   delete. The stored delete of a run has the id of the run. A delete that a user
-  starts has none, see [delete](delete.md). The nodes to bury are a stored delete with
-  `bury: true`, see [bury](bury.md).
+  starts has none, see [delete](delete.md). The nodes of a clear are a stored delete
+  with `clear: true`, see [clear](clear.md).
 
 The server also stores the job line of each applied job, as the ledger holds it. The
 job line holds the hash of the job and the hash of each node that the job created. A
-job that created no node has only this record.
+job that created no node has only this record. The server stores the job line of each
+probe in the same way. The job lines of a scan give its list and its last probe.
 
 A run record and a job record each have two times: the start and the end. The times are
 for a user. The engine compares no time, because the framework compares only hashes
@@ -71,28 +72,32 @@ The loop reads seven kinds of data:
 ### What the loop writes
 
 Each write is one whole operation of the database, because the engine opens no
-transaction. The loop has eight writes.
+transaction. The loop has nine writes.
 
 1. **Start a run.** The server creates the run record, with the state `active` and the
    time of the start.
-2. **Store a delete.** The loop writes the stored delete before the delete starts.
-3. **End a delete.** One write removes the node record of each removed node, writes each
-   kept mark that the delete found, and removes the stored delete. The same write adds
-   the number of removed nodes to the run record.
-4. **Add the jobs.** The loop writes one job record for each job of a plan that the
+2. **Store a delete.** The loop writes the stored delete before the delete or the
+   clear starts.
+3. **End a delete.** One write removes the node record of each removed node and the job
+   line of each job that is no longer applied, and removes the stored delete. The same
+   write adds the number of removed nodes to the run record.
+4. **End a clear.** One write sets the state `no_data` in the node record of each
+   cleared node, and removes the stored delete.
+5. **Add the jobs.** The loop writes one job record for each job of a plan that the
    loop starts.
-5. **Change the state of a job.** The loop writes each job update of the runner: the
+6. **Change the state of a job.** The loop writes each job update of the runner: the
    state and the time. A failed job gets its error text. See [runner](runner.md).
-6. **End an apply.** One write adds the new node records and the job line of each
-   applied job, and marks each job record that the apply read.
-7. **Write the counts.** After each round, the loop writes the counts of every step.
-8. **End the run.** The loop writes the end state and the time of the end.
+7. **End an apply.** One write stores the node records and the job line of each applied
+   job, and marks each job record that the apply read. A node record takes the place of
+   the node record with the same node reference.
+8. **Write the counts.** After each round, the loop writes the counts of every step.
+9. **End the run.** The loop writes the end state and the time of the end.
 
 Without the third write as one operation, a node record can stay for a node that no
-longer exists. Without the sixth, an apply can read a job result twice.
+longer exists. Without the seventh, an apply can read a job result twice.
 
 A plan can hold a job that the run already started, because the plan reads no state of
-the run. Before the fourth write, the loop removes each job whose hash a job record of
+the run. Before the fifth write, the loop removes each job whose hash a job record of
 the run has. So a failed job runs one time in a run.
 
 ### The records of a probe
@@ -127,12 +132,14 @@ the scan request, the server creates one job and one probe record. See
   scan request.
 - `state`, `error`, `applied` and the two times are the fields of a job record. The
   server writes each job update of the runner in the probe record.
-- `result` is the scan result. The server writes it with the node records, when the
-  apply of the probe ends.
+- `result` is the scan result. The apply computes it, and the server writes it with
+  the node records of the apply result.
 
-A scan has probed when the copy of the scan in its last applied probe record is equal
-to the scan of the workflow. The server refuses a run request while a scan of the
-workflow has not probed.
+A scan has probed when the job line of its last probe holds the id, the scan task with
+the version and the parameters of the scan of the workflow. The server refuses a run
+request while a scan of the workflow has not probed. The probe record is for a user,
+and the server decides nothing from it. So a dataset on another server needs no new
+probe, see [sync](sync.md).
 
 ### One writer at a time
 
@@ -159,10 +166,9 @@ run creates only what is absent, and continues the work.
 The next run follows two rules before its first plan.
 
 1. **The stored delete.** The loop starts the delete again with the stored nodes, or the
-   bury for the stored nodes of a bury. The delete can run again on a node that no
-   longer exists, see [delete](delete.md). When this delete finds a new kept mark, the
-   delete removes no other node. The delete result names the nodes that
-   already no longer exist, and the server removes their node records.
+   clear for a stored delete with `clear: true`. The delete and the clear can run again
+   on a node that they already changed, see [delete](delete.md) and
+   [clear](clear.md).
 2. **The job results with no apply.** The loop starts the apply with the id of the run
    that stopped and the ids of these jobs, see [apply](apply.md).
 

@@ -94,21 +94,20 @@ that a run deletes or can delete. The preview changes nothing.
 ### A temporary step
 
 A user can mark a step as temporary, when its nodes are only for later steps. For
-example, the tables of `measure` are only for `well_table`. At the end of a complete
-run, the bury removes the data of these 384 tables and stores their node records in the
-graveyard, a file of the dataset. Each of these nodes is a buried node: a record with
-no data.
+example, the tables of `measure` are only for `well_table`. When `well_table` is
+closed, the clear removes the data of these 384 tables and leaves their node records.
+Each of these nodes is a node with no data, and only the ledger holds it on disk.
 
-A node exists and is current by its record. So a buried node is current, and the engine
-creates no job for it. A job that takes a buried node needs the data. Then the engine
-first creates the job of the buried node again. Such a job is a refill, and it is a job
-like any other. See [bury](bury.md).
+A node exists and is current by its record. So a node with no data is current, and the
+engine creates no job for it. A job that takes a node with no data needs the data. Then
+the engine first creates the job of that node again, as a job like any other. See
+[clear](clear.md).
 
 ### Outside a run
 
-Three requests change the disk outside a run: a delete that a user starts, the keep, and
-the sync. The sync reads the dataset on disk and returns the node records again. The
-server refuses each of the three while a run record of the dataset is `active`.
+Two requests start a system task outside a run: a delete that a user starts, and the
+sync. The sync reads the dataset on disk and returns the node records again. The server
+refuses each of the two while a run record of the dataset is `active`.
 
 ## The components
 
@@ -124,7 +123,7 @@ local machine and a runner for Slurm.
 | **Runner** | Starts each process where the dataset is, for a job or a system task, and reports the state of each job. One runner for each place. | in the server, or in another place | [runner](runner.md) |
 | **Predictor** | Says what a job creates, before the job runs: the names, the paths and the hashes. | in the engine, in the server, or in a user interface | [output](output.md) |
 | **Harness** | Runs the task of one job as a command-line program, then writes what the framework states on each new node. | one process for each job, where the dataset is | [task](task.md), [changeset](changeset.md) |
-| **System task** | A job of the framework that runs where the dataset is. | one process, where the dataset is | [apply](apply.md), [delete](delete.md), [bury](bury.md), [sync](sync.md), [node](node.md) |
+| **System task** | A job of the framework that runs where the dataset is. | one process, where the dataset is | [apply](apply.md), [delete](delete.md), [clear](clear.md), [sync](sync.md) |
 
 The specification describes the server as the part that stores the database and
 receives the requests. A local application can take this part, with its own database.
@@ -132,16 +131,16 @@ The chapters say "the server" for both.
 
 ### The system tasks
 
-The specification describes five system tasks. The pages name the first one the
+The specification describes four system tasks. Each one receives one JSON document and
+returns one. The pages name the first one the
 apply, for short.
 
 | system task | what it does | when it runs |
 | --- | --- | --- |
-| **Apply changesets** | Lists each new node in the node that holds it, and creates its node record. See [apply](apply.md). | after the jobs that it applies, one apply at a time for a dataset |
-| **Delete** | Removes each node of a list from the node that holds it, and removes its folder. Removes nothing when it finds a kept mark. See [delete](delete.md). | when no job and no apply runs on the dataset |
-| **Bury** | Removes the data of each node of a list, and stores its node record in the graveyard. See [bury](bury.md). | at the end of a complete run |
-| **Sync** | Reads the dataset on disk and returns the node records again. See [sync](sync.md). | when no run is active for the dataset |
-| **Keep** | Writes or removes the kept mark of a node on disk. | when no run is active for the dataset |
+| **Apply changesets** | Lists each new node in the node that holds it, writes its ledger lines and creates its node record. See [apply](apply.md). | after the jobs that it applies, one apply at a time for a dataset |
+| **Delete** | Removes each node of a list from the node that holds it, and removes its folder. See [delete](delete.md). | when no job and no apply runs on the dataset |
+| **Clear** | Removes the data of each node of a list, and leaves its node record. See [clear](clear.md). | when no job and no apply runs on the dataset |
+| **Sync** | Reads the dataset on disk and returns the node records, the applied jobs and the scans again. See [sync](sync.md). | when no run is active for the dataset |
 
 ## The external components
 
@@ -169,7 +168,7 @@ is an abstraction, and it is also an interface between components.
 | **Job** | One run of a task on the nodes that the job names. | [task](task.md) |
 | **Changeset** | What a task returns for one new node. | [changeset](changeset.md) |
 | **Provenance** | Where a node comes from. The harness writes it on each new node. | [changeset](changeset.md) |
-| **Buried node** | A node of a temporary step with a node record and no data. A later job that takes it creates it again. | [bury](bury.md) |
+| **Node with no data** | A node of a temporary step with a node record and no data. When a later job takes it, the job of the node runs again. | [clear](clear.md) |
 | **Workflow** | An ordered list of steps, with its scans. A user writes it. | [workflow](workflow.md) |
 | **Step** | One task, its selections and its parameters. | [workflow](workflow.md) |
 | **Selection** | How a step finds the node of one node argument, from the node records. | [selection](selection.md) |
@@ -178,7 +177,7 @@ is an abstraction, and it is also an interface between components.
 
 ## The documents of a run
 
-Twenty-four documents move between the components and the task. Each one is JSON and has a
+Twenty-seven documents move between the components and the task. Each one is JSON and has a
 model.
 
 | document | from | to | model |
@@ -190,7 +189,7 @@ model.
 | scan request | a user | server | `ScanRequest` |
 | scan result | server | a user | `ScanResult` |
 | selection counts | engine | server | `SelectionCounts` |
-| records | server | engine, apply, delete | `DatasetRecord`, `NodeRecord` |
+| records | server | engine | `DatasetRecord`, `NodeRecord` |
 | records of a run | engine | server | `RunRecord`, `JobRecord`, `ProbeRecord`, `StoredDelete` |
 | plan | engine | server | `Plan` |
 | preview | engine | server | `Preview` |
@@ -201,11 +200,14 @@ model.
 | task output | task | harness | `TaskOutput0x`, `TaskOutput1x` |
 | job result | harness | apply | `JobResult0x`, `JobResult1x` |
 | job update | runner | engine | `JobUpdate` |
+| apply input | engine | apply | `ApplyInput` |
 | apply result | apply | server | `ApplyResult` |
+| delete input | engine | delete | `DeleteInput` |
 | delete result | delete | server | `DeleteResult` |
-| bury result | bury | server | `BuryResult` |
-| graveyard | bury, apply, delete | sync | `Graveyard` |
-| ledger line | apply, delete | sync, engine | `LedgerLine` |
+| clear input | engine | clear | `ClearInput` |
+| clear result | clear | server | `ClearResult` |
+| ledger line | apply, delete, clear, sync | the same four | `LedgerLine` |
+| sync input | server | sync | `SyncInput` |
 | sync result | sync | server | `SyncResult` |
 
 ## The principles
@@ -252,7 +254,7 @@ principles 1, 2 and 4 are quoted word for word from the Fractal developers.
 10. **A node is a record and its data.** The record states what the node is and what
     created it. The data is the folder of the node on disk. A node exists and is current
     by its record. A job needs the data only of the nodes that it takes. So the
-    framework can remove the data of a node and leave the record, see [bury](bury.md).
+    framework can remove the data of a node and leave the record, see [clear](clear.md).
 
 ## The pages
 
@@ -263,8 +265,8 @@ principles 1, 2 and 4 are quoted word for word from the Fractal developers.
 | the dataset on disk | [node](node.md) | The internal model, the records and the dataset documents. |
 | | [changeset](changeset.md) | What a task returns, the provenance and the job result. |
 | | [apply](apply.md) | How a new node becomes part of the dataset. |
-| | [delete](delete.md) | How the delete removes a node, and the kept mark on disk. |
-| | [bury](bury.md) | The temporary step, the buried node, the graveyard and the refill. |
+| | [delete](delete.md) | How the delete removes a node, and what stays of a foreign node. |
+| | [clear](clear.md) | The temporary step, the node with no data and the clear. |
 | | [ledger](ledger.md) | The ledger, the ledger line and the states of a ledger entry. |
 | | [sync](sync.md) | How the node records are built again from the disk. |
 | the task | [task](task.md) | What a task declares, the job, and what a task receives. |

@@ -208,7 +208,8 @@ list. A probe changes the list in three ways:
 - **The same node.** The probe returns a node with the hash of a node of the list.
   Nothing changes.
 - **A changed node.** The probe returns a node with the node reference of a node of the
-  list, and with another hash. The new node takes the place of the old node.
+  list, and with another hash. The new node takes the place of the old node, and the
+  ledger entry of the old node gets the state `gone`.
 
 A user loses what the jobs created from a node that changed. The old node is no longer
 in the list, so the next run deletes each node that a job created from it. The run then
@@ -235,8 +236,8 @@ of a scan is each node that a probe of the scan returned and that is not deleted
 
 ### The scan result
 
-The server returns one scan result for each probe. The scan result says what the probe
-changed in the list:
+The server returns one scan result for each probe. The [apply](apply.md) computes the
+scan result, which says what the probe changed in the list:
 
 ```json
 {
@@ -257,9 +258,9 @@ number of nodes that the probe returned with the same hash.
 ### A scan that changed
 
 A scan has probed when its last applied probe has the id, the scan task, the version
-and the values of the parameters that the workflow writes. The probe record holds
-them. The server refuses a run request while a scan
-of the workflow has not probed. Without this rule, a run works on a list that the scan
+and the values of the parameters that the workflow writes. The job line of the probe
+holds them. The server refuses a run request while a scan of the workflow has not
+probed. Without this rule, a run works on a list that the scan
 of the workflow did not make.
 
 So a user sends a scan request after each change of a scan, before the next run. A new
@@ -280,8 +281,9 @@ hashes. Then the run deletes nothing.
 ### A foreign output
 
 An output of a scan task can have `"foreign": true`. Then the scan task writes no data
-for the node and returns its changeset. The apply checks that the data is there. An
-import uses this mark, see [converter](converter.md).
+for the node and returns its changeset. The apply checks that the data is there, and
+refuses a document that holds another hash, see [apply](apply.md). An import uses this
+mark, see [converter](converter.md).
 
 ## Witness
 

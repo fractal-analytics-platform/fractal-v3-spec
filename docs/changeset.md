@@ -69,12 +69,13 @@ output declares, and the changeset of such a node has no `output`.
 A task output can also hold warnings. A warning is a text for a user, from a task
 that did not fail. The framework decides nothing from a warning.
 
-A task must return at least one changeset. The engine knows that a job ran only from a
-node with the provenance of the job, and a job with no new node leaves no such node. So
-a task that only checks its input creates a node too, for example a table that holds
-its verdict (TD2).
+A task returns one changeset for each exact output. The [apply](apply.md) refuses the
+job result when an exact output has no changeset.
 
-Only a scan task can return no changeset, see [scan](scan.md).
+A task with no exact output can return no changeset, for example a task that only
+checks its input. The job is then applied with no node, and its job line in the
+[ledger](ledger.md) is the only record of it. A scan task can also return no changeset,
+see [scan](scan.md).
 
 A task that creates a node receives, as an input, the node that the new node goes
 inside. In 1.x that node is a collection. In 0.5 that node is, for example, the image of
@@ -121,16 +122,20 @@ changeset of the type `add_value`, which is the same in 0.5 and in 1.x:
 ### The harness
 
 The harness runs the command of the task and then reads the task output. The harness
-refuses the task output in three cases:
+refuses the task output in two cases:
 
 - the task output does not hold the changesets of the OME-Zarr version of the job,
-- the task output has no changeset, and the job is not a probe,
-- a changeset names a node that the task did not write.
+- a changeset names a node that is not on disk.
 
 A refused job fails, and has no job result.
 
 For each changeset, the harness writes the Fractal trait and the provenance on the new
-node. For a changeset of the type `add_value`, the harness writes nothing on disk. The provenance holds four kinds of data from the job:
+node. For a changeset of the type `add_value`, the harness writes nothing on disk. The
+harness also changes no document that already holds a hash: a scan task returns a node
+that exists, and a person can give a foreign node the data of another node. The apply
+decides for such a node.
+
+The provenance holds four kinds of data from the job:
 
 - the version of the rules of the hash,
 - the task and the version of its task package,

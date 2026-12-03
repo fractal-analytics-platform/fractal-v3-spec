@@ -78,8 +78,8 @@ the reason of the place.
 
 ### Start a system task
 
-The runner also starts each system task: the apply, the delete, the bury, the sync and
-the keep. A system task is one process at the place. The runner passes the input of the
+The runner also starts each system task: the apply, the delete, the clear and the
+sync. A system task is one process at the place. The runner passes the input of the
 system task to the process and returns the result, as JSON documents.
 
 A system task has no job record. When a system task fails, the framework failed, and
@@ -95,7 +95,7 @@ A user can stop a run. The server tells the loop, and the loop does three steps.
    error text `cancelled`.
 3. The loop ends the run as `stopped`.
 
-The loop does not cancel a system task. A delete, a bury or an apply that started runs
+The loop does not cancel a system task. A delete, a clear or an apply that started runs
 to its end, so that the lists and the records agree.
 
 A job that ended before the cancel has its job result. The next run starts the
