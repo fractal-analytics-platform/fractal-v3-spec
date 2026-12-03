@@ -97,19 +97,20 @@ the parameter first, and then the templates of the output. The job and the prove
 hold the filled value. The predictor fills no other parameter, so a parameter that no
 template reads can hold a brace.
 
-### The foreign node, the auxiliary node and the hash
+### The foreign node and the auxiliary node
 
-An output can have three more marks.
+An output can have two more marks.
 
 - **`"foreign": true`.** The task does not write the data of the node. A person or
-  another program writes the data, and the job fails until the data is there. See
-  [converter](converter.md) for the import.
+  another program writes the data, and the job fails until the data is there.
 - **`"type": "auxiliary"`.** The node is an auxiliary node, a small JSON value with no
   folder. An exact output of this type has no `path`. See [changeset](changeset.md).
-- **`"hash_from": "node"`.** The hash of the node comes from the node itself, and not
-  from the job. Only a task whose primary node is the dataset can use this mark, and
-  the engine refuses a job of such a task on another node. See [node](node.md) and
-  [converter](converter.md).
+
+### The outputs of a scan task
+
+A scan task has exact outputs and maybe outputs too, with the same two marks. An
+output of a scan task has no `in`, and the hash of its node comes from the node and
+not from a job. See [scan](scan.md).
 
 ### The predictor
 
