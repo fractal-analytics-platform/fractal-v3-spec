@@ -47,11 +47,14 @@
       "description": "One relation: every node above the node, at every level.",
       "properties": {
         "from": {
-          "description": "The steps, the outputs of steps or the sources that created the nodes.",
+          "description": "The steps, the scans, their outputs or the sources that created the nodes.",
           "items": {
             "anyOf": [
               {
                 "$ref": "#/$defs/StepEntry"
+              },
+              {
+                "$ref": "#/$defs/ScanEntry"
               },
               {
                 "$ref": "#/$defs/SourceEntry"
@@ -300,11 +303,14 @@
       "description": "One relation: the nodes whose provenance has the node as an input, primary or secondary.",
       "properties": {
         "from": {
-          "description": "The steps, the outputs of steps or the sources that created the nodes.",
+          "description": "The steps, the scans, their outputs or the sources that created the nodes.",
           "items": {
             "anyOf": [
               {
                 "$ref": "#/$defs/StepEntry"
+              },
+              {
+                "$ref": "#/$defs/ScanEntry"
               },
               {
                 "$ref": "#/$defs/SourceEntry"
@@ -390,11 +396,14 @@
       "description": "One relation: every node under the node, at every level.",
       "properties": {
         "from": {
-          "description": "The steps, the outputs of steps or the sources that created the nodes.",
+          "description": "The steps, the scans, their outputs or the sources that created the nodes.",
           "items": {
             "anyOf": [
               {
                 "$ref": "#/$defs/StepEntry"
+              },
+              {
+                "$ref": "#/$defs/ScanEntry"
               },
               {
                 "$ref": "#/$defs/SourceEntry"
@@ -554,6 +563,9 @@
                 "$ref": "#/$defs/StepEntry"
               },
               {
+                "$ref": "#/$defs/ScanEntry"
+              },
+              {
                 "$ref": "#/$defs/DatasetEntry"
               },
               {
@@ -639,11 +651,14 @@
           "type": "string"
         },
         "from": {
-          "description": "The steps, the outputs of steps or the sources that created the derived nodes.",
+          "description": "The steps, the scans, their outputs or the sources that created the derived nodes.",
           "items": {
             "anyOf": [
               {
                 "$ref": "#/$defs/StepEntry"
+              },
+              {
+                "$ref": "#/$defs/ScanEntry"
               },
               {
                 "$ref": "#/$defs/SourceEntry"
@@ -800,16 +815,78 @@
       "title": "RelatedSelection",
       "type": "object"
     },
+    "Scan": {
+      "additionalProperties": false,
+      "description": "A scan of a workflow: one use of a scan task, with the values of its parameters. It has no selection.",
+      "properties": {
+        "id": {
+          "description": "The id of the scan. An entry of ``from`` names the scan by it.",
+          "title": "Id",
+          "type": "string"
+        },
+        "task": {
+          "$ref": "#/$defs/TaskRef",
+          "description": "The scan task of the scan."
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The values of the parameters of the scan task.",
+          "title": "Parameters",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "task",
+        "parameters"
+      ],
+      "title": "Scan",
+      "type": "object"
+    },
+    "ScanEntry": {
+      "additionalProperties": false,
+      "description": "One entry of ``from``: the nodes of the list of a scan, or the nodes of one output of the scan.",
+      "properties": {
+        "scan": {
+          "description": "The id of the scan. It is a scan of the workflow.",
+          "title": "Scan",
+          "type": "string"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of an output of the scan task. When it is empty, the entry gives every node of the list of the scan.",
+          "title": "Output"
+        }
+      },
+      "required": [
+        "scan"
+      ],
+      "title": "ScanEntry",
+      "type": "object"
+    },
     "SiblingOf": {
       "additionalProperties": false,
       "description": "One relation: the other nodes with the same parent.",
       "properties": {
         "from": {
-          "description": "The steps, the outputs of steps or the sources that created the nodes.",
+          "description": "The steps, the scans, their outputs or the sources that created the nodes.",
           "items": {
             "anyOf": [
               {
                 "$ref": "#/$defs/StepEntry"
+              },
+              {
+                "$ref": "#/$defs/ScanEntry"
               },
               {
                 "$ref": "#/$defs/SourceEntry"
@@ -1027,8 +1104,17 @@
     }
   },
   "additionalProperties": false,
-  "description": "A workflow: an ordered list of steps, with its filters and its sources.",
+  "description": "A workflow: its scans and an ordered list of steps, with its filters and its sources.",
   "properties": {
+    "scans": {
+      "default": [],
+      "description": "The scans. The order means nothing.",
+      "items": {
+        "$ref": "#/$defs/Scan"
+      },
+      "title": "Scans",
+      "type": "array"
+    },
     "steps": {
       "description": "The steps. A step comes after every step that it depends on.",
       "items": {

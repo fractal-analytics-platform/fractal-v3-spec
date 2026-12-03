@@ -85,6 +85,44 @@ def test_a_selection_names_only_earlier_steps():
         FromSelection(**{"from": []})
 
 
+def test_a_workflow_has_scans_and_a_from_names_a_scan():
+    init = TaskRef(package="p", name="convert_init", version="1")
+    task = TaskRef(package="p", name="t", version="1")
+    scan = {"id": "convert_init", "task": init, "parameters": {"raw_path": "/raw/screen"}}
+    units = {"scan": "convert_init", "output": "unit"}
+    wells = {"scan": "convert_init", "output": "well"}
+    convert = Step(id="convert", name="c", task=task, parameters={}, primary={"from": [units]})
+    # A step can name a scan in every ``from``: a selection, a relation, a predicate.
+    table = Step(
+        id="well_table",
+        name="w",
+        task=task,
+        parameters={},
+        primary={
+            "from": [wells],
+            "where": {"not": {"type": "has_derived", "from": [{"scan": "convert_init"}]}},
+        },
+        secondary={"plate": {"related": [{"type": "ancestor_of", "from": [wells]}]}},
+    )
+    workflow = Workflow(scans=[scan], steps=[convert, table])
+    assert workflow.model_dump()["steps"][0]["primary"]["from"] == (units,)
+    assert Workflow(steps=[]).scans == ()
+    # A scan is an id, a task and parameters, and nothing else.
+    for more in [{"name": "Find the images"}, {"temporary": True}, {"primary": {"from": [units]}}]:
+        with pytest.raises(ValidationError):
+            Workflow(scans=[{**scan, **more}], steps=[])
+    # The workflow holds the scan that an entry names, and one id is one scan or one step.
+    with pytest.raises(ValidationError, match="no such scan"):
+        Workflow(steps=[convert])
+    with pytest.raises(ValidationError, match="same id"):
+        Workflow(scans=[scan, scan], steps=[])
+    with pytest.raises(ValidationError, match="same id"):
+        Workflow(scans=[{**scan, "id": "convert"}], steps=[convert])
+    # A source holds entries of steps only.
+    with pytest.raises(ValidationError):
+        Workflow(scans=[scan], steps=[convert], sources={"units": [units]})
+
+
 def test_a_1x_changeset_always_names_the_collection():
     node = CreatedNode1x(type="multiscale", id="a", path="x.zarr")
     with pytest.raises(ValidationError):

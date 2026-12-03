@@ -21,6 +21,18 @@ class StepEntry(Model):
     gives every node of the step."""
 
 
+class ScanEntry(Model):
+    """One entry of ``from``: the nodes of the list of a scan, or the nodes of one
+    output of the scan."""
+
+    scan: str
+    """The id of the scan. It is a scan of the workflow."""
+
+    output: str | None = None
+    """The name of an output of the scan task. When it is empty, the entry gives
+    every node of the list of the scan."""
+
+
 class DatasetEntry(Model):
     """One entry of ``from``: the dataset itself, which is one node."""
 
@@ -124,8 +136,8 @@ class HasDerived(Model):
     type: Literal["has_derived"]
     """The form of the predicate."""
 
-    from_: tuple[StepEntry | SourceEntry, ...] = Field(alias="from", min_length=1)
-    """The steps, the outputs of steps or the sources that created the derived
+    from_: tuple[StepEntry | ScanEntry | SourceEntry, ...] = Field(alias="from", min_length=1)
+    """The steps, the scans, their outputs or the sources that created the derived
     nodes."""
 
     where: AttributeWhere = ()
@@ -181,8 +193,8 @@ class Relation(Model):
 
     model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
 
-    from_: tuple[StepEntry | SourceEntry, ...] = Field(alias="from", min_length=1)
-    """The steps, the outputs of steps or the sources that created the nodes."""
+    from_: tuple[StepEntry | ScanEntry | SourceEntry, ...] = Field(alias="from", min_length=1)
+    """The steps, the scans, their outputs or the sources that created the nodes."""
 
     where: Where = ()
     """The condition on a node."""
@@ -232,7 +244,9 @@ class FromSelection(Model):
 
     model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
 
-    from_: tuple[StepEntry | DatasetEntry | SourceEntry, ...] = Field(alias="from", min_length=1)
+    from_: tuple[StepEntry | ScanEntry | DatasetEntry | SourceEntry, ...] = Field(
+        alias="from", min_length=1
+    )
     """The entries. The selection takes the nodes of all of them."""
 
     where: Where = ()

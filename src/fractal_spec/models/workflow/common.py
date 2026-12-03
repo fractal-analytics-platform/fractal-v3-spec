@@ -11,12 +11,27 @@ from fractal_spec.models.selection.common import (
     Not,
     PrimarySelection,
     RelatedSelection,
+    ScanEntry,
     Selection,
     SourceEntry,
     StepEntry,
     Where,
 )
 from fractal_spec.models.task.common import TaskRef
+
+
+class Scan(Model):
+    """A scan of a workflow: one use of a scan task, with the values of its
+    parameters. It has no selection."""
+
+    id: str
+    """The id of the scan. An entry of ``from`` names the scan by it."""
+
+    task: TaskRef
+    """The scan task of the scan."""
+
+    parameters: dict[str, JsonValue]
+    """The values of the parameters of the scan task."""
 
 
 class Step(Model):
@@ -87,7 +102,11 @@ def _names(place) -> tuple[list, list[str]]:
 
 
 class Workflow(Model):
-    """A workflow: an ordered list of steps, with its filters and its sources."""
+    """A workflow: its scans and an ordered list of steps, with its filters and
+    its sources."""
+
+    scans: tuple[Scan, ...] = ()
+    """The scans. The order means nothing."""
 
     steps: tuple[Step, ...]
     """The steps. A step comes after every step that it depends on."""
@@ -100,10 +119,10 @@ class Workflow(Model):
     names."""
 
     @model_validator(mode="after")
-    def _an_id_is_one_step(self):
-        ids = [step.id for step in self.steps]
+    def _an_id_is_one_scan_or_one_step(self):
+        ids = [scan.id for scan in self.scans] + [step.id for step in self.steps]
         if len(set(ids)) != len(ids):
-            raise ValueError("two steps have the same id")
+            raise ValueError("two scans or steps have the same id")
         return self
 
     @model_validator(mode="after")
@@ -121,7 +140,8 @@ class Workflow(Model):
         return self
 
     @model_validator(mode="after")
-    def _a_selection_names_earlier_steps(self):
+    def _a_selection_names_scans_and_earlier_steps(self):
+        scans = {scan.id for scan in self.scans}
         earlier = set()
         for step in self.steps:
             # Each place of the step that names steps: a selection and a relation
@@ -149,6 +169,8 @@ class Workflow(Model):
                     named += [one.step for one in self.sources[entry.source]]
                 elif isinstance(entry, StepEntry):
                     named.append(entry.step)
+                elif isinstance(entry, ScanEntry) and entry.scan not in scans:
+                    raise ValueError(f"{step.id} names the scan {entry.scan}: no such scan")
             for one in named:
                 if one not in earlier:
                     raise ValueError(f"{step.id} selects from {one}: not an earlier step")
