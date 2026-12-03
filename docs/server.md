@@ -38,8 +38,6 @@ The server stores five kinds of data in its database:
 - the node records,
 - the records of a run.
 
-The server checks a workflow before it stores the workflow, see [workflow](workflow.md).
-
 A dataset has one workflow, and a workflow is for one dataset. So a request names a
 dataset, and the server finds the workflow from the dataset.
 
