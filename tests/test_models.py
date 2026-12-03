@@ -37,6 +37,7 @@ def test_a_1x_entry_needs_an_id_and_a_0x_entry_has_none():
 def test_a_task_has_a_primary_node_argument_and_a_name_is_one_node_argument():
     accepts = Accepts(type="multiscale")
     task = {"name": "t", "command": "t", "ome_zarr_version": "1.0", "parameters": {}}
+    task["other_outputs"] = False
     with pytest.raises(ValidationError, match="primary"):
         TaskDefinition(**task, secondary={"image": SecondaryArgument(accepts=accepts)})
     with pytest.raises(ValidationError, match="primary and a secondary"):
@@ -182,6 +183,99 @@ def test_a_node_argument_accepts_a_type_and_predicates_on_attributes():
         Accepts(type="multiscale", where=[{"type": "has_derived", "steps": ["a"]}])
 
 
+SEGMENT = {
+    "name": "segment",
+    "command": "segment",
+    "ome_zarr_version": "1.0",
+    "primary": {"name": "image", "accepts": {"type": "multiscale", "role": "image"}},
+    "secondary": {
+        "container": {
+            "accepts": {"type": "collection"},
+            "writable": True,
+            "default": {"parent_of": "image"},
+        }
+    },
+    "parameters": {
+        "type": "object",
+        "required": ["label_name"],
+        "properties": {"label_name": {"type": "string"}, "threshold": {"type": "number"}},
+    },
+    "outputs": {
+        "label": {
+            "promise": "exact",
+            "type": "multiscale",
+            "role": "label",
+            "in": "container",
+            "name": "{image.name}_{label_name}",
+            "path": "{image.name}_{label_name}.zarr",
+        },
+        "part": {"promise": "maybe", "type": "multiscale", "role": "image", "in": "container"},
+    },
+    "other_outputs": False,
+}
+
+
+def refused(match: str, **changed):
+    with pytest.raises(ValidationError, match=match):
+        TaskDefinition.model_validate({**SEGMENT, **changed})
+
+
+def test_a_task_definition_states_its_outputs():
+    task = TaskDefinition.model_validate(SEGMENT)
+    assert task.model_dump()["outputs"]["label"]["in"] == "container"
+    label, part = SEGMENT["outputs"]["label"], SEGMENT["outputs"]["part"]
+    # The task definition always says if the task can create other nodes.
+    refused("other_outputs", other_outputs=None)
+    # An output is exact or maybe. Only an exact output has a name and a path.
+    refused("promise", outputs={"label": {**label, "promise": "unknown"}})
+    refused("name", outputs={"part": {**part, "name": "{image.name}_part"}})
+    refused("has a path", outputs={"label": {**label, "path": None}})
+    # An output goes inside a writable node argument.
+    refused("not a writable", outputs={"label": {**label, "in": "image"}})
+
+
+def test_a_template_reads_a_node_argument_or_a_required_parameter():
+    label = SEGMENT["outputs"]["label"]
+    for name in ["{image.role}", "{threshold}", "{absent}", "{container.name}{{x}}", "{"]:
+        refused("label", outputs={"label": {**label, "name": name}})
+    # A parameter that the schema does not require can be absent in a step.
+    parameters = {**SEGMENT["parameters"], "required": []}
+    refused("reads label_name", parameters=parameters)
+
+
+def test_a_default_is_one_relation_from_the_primary_node():
+    container = SEGMENT["secondary"]["container"]
+    for default in [{"same_as": "image"}, {"ancestor_of": "image", "role": "plate"}]:
+        TaskDefinition.model_validate(
+            {**SEGMENT, "secondary": {"container": {**container, "default": default}}}
+        )
+    for default, match in [
+        ({"parent_of": "image", "same_as": "image"}, "exactly one"),
+        ({"ancestor_of": "image"}, "needs a role"),
+        ({"parent_of": "container"}, "does not name the primary"),
+    ]:
+        refused(match, secondary={"container": {**container, "default": default}})
+    refused("many nodes", secondary={"container": {**container, "many": True}})
+
+
+def test_an_auxiliary_node_has_no_path_and_a_hash_from_the_node_is_for_the_dataset():
+    unit = {"promise": "maybe", "type": "auxiliary", "role": "unit", "in": "dataset"}
+    init = {
+        **SEGMENT,
+        "primary": {"name": "dataset", "accepts": {"type": "collection"}, "writable": True},
+        "secondary": {},
+        "outputs": {"unit": {**unit, "hash_from": "node"}},
+    }
+    TaskDefinition.model_validate(init)
+    exact = {**unit, "promise": "exact", "name": "one"}
+    TaskDefinition.model_validate({**init, "outputs": {"unit": exact}})
+    for wrong in [{**exact, "path": "one.json"}, {**unit, "foreign": True}]:
+        with pytest.raises(ValidationError):
+            TaskDefinition.model_validate({**init, "outputs": {"unit": wrong}})
+    part = {**SEGMENT["outputs"]["part"], "hash_from": "node"}
+    refused("does not accept the dataset", outputs={"part": part})
+
+
 def test_a_manifest_has_one_task_definition_for_a_name_and_a_version():
     accepts = Accepts(type="image")
     task = TaskDefinition(
@@ -190,6 +284,7 @@ def test_a_manifest_has_one_task_definition_for_a_name_and_a_version():
         ome_zarr_version="0.5",
         primary=PrimaryArgument(name="image", accepts=accepts),
         parameters={},
+        other_outputs=False,
     )
     other = task.model_copy(update={"ome_zarr_version": "1.0"})
     Manifest(package="p", version="1", tasks=[task, other])

@@ -41,6 +41,8 @@ DEFINITION = TaskDefinition(
     primary=PrimaryArgument(name="image", accepts=Accepts(type="multiscale")),
     secondary={"container": SecondaryArgument(accepts=Accepts(type="collection"))},
     parameters=SegmentParameters.model_json_schema(),
+    # The mock declares no output yet, so the definition says nothing about them.
+    other_outputs=True,
 )
 
 

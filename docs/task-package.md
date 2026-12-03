@@ -33,16 +33,34 @@ provides about itself: its name, its version and its task definitions.
       "name": "segment",
       "command": "segment",
       "ome_zarr_version": "0.5",
-      "primary": {"name": "image", "accepts": {"type": "image"}},
-      "parameters": {"type": "object", "properties": {"label_name": {"type": "string"}}}
+      "primary": {"name": "image", "accepts": {"type": "image", "role": "image"},
+                  "writable": true},
+      "parameters": {"type": "object", "required": ["label_name"],
+                     "properties": {"label_name": {"type": "string"}}},
+      "outputs": {
+        "label": {"promise": "exact", "type": "label", "role": "label", "in": "image",
+                  "name": "{label_name}", "path": "labels/{label_name}"}
+      },
+      "other_outputs": false
     },
     {
       "name": "segment",
       "command": "segment",
       "ome_zarr_version": "1.0",
-      "primary": {"name": "image", "accepts": {"type": "multiscale"}},
-      "secondary": {"container": {"accepts": {"type": "collection"}}},
-      "parameters": {"type": "object", "properties": {"label_name": {"type": "string"}}}
+      "primary": {"name": "image", "accepts": {"type": "multiscale", "role": "image"}},
+      "secondary": {
+        "container": {"accepts": {"type": "collection"}, "writable": true,
+                      "default": {"parent_of": "image"}}
+      },
+      "parameters": {"type": "object", "required": ["label_name"],
+                     "properties": {"label_name": {"type": "string"}}},
+      "outputs": {
+        "label": {"promise": "exact", "type": "multiscale", "role": "label",
+                  "in": "container",
+                  "name": "{image.name}_{label_name}",
+                  "path": "{image.name}_{label_name}.zarr"}
+      },
+      "other_outputs": false
     }
   ]
 }

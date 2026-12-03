@@ -1,14 +1,20 @@
 """The task shapes that every version and the server share."""
 
+import re
+from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import Field, JsonValue, model_validator
+from pydantic import ConfigDict, Field, JsonValue, model_validator
 
 from fractal_spec.models.base import Model
 from fractal_spec.models.node.common import NodeRef, NodeType, OmeZarrVersion, ResolvedNodeRef
 from fractal_spec.models.selection.common import AttributePredicate
 
 # --- what a task package declares --------------------------------------------
+
+TEMPLATE = re.compile(r"(?:[^{}]|\{[A-Za-z_][A-Za-z0-9_]*(?:\.name)?\})*")
+"""The grammar of a template: text, and ``{x}`` where ``x`` is the name of a
+parameter or ``<node argument>.name``. No nesting, no filter, no literal brace."""
 
 
 class Accepts(Model):
@@ -17,8 +23,40 @@ class Accepts(Model):
     type: NodeType
     """The type of the node."""
 
+    role: str | None = None
+    """The role of the node. When it is empty, the node argument accepts every
+    role."""
+
     where: tuple[AttributePredicate, ...] = ()
     """The predicates on the node record. Every predicate must hold."""
+
+
+class Default(Model):
+    """The default node of a secondary node argument: one relation in the tree,
+    from the primary node. A step can bind another node."""
+
+    same_as: str | None = None
+    """The name of the primary node argument. The default is the primary node."""
+
+    parent_of: str | None = None
+    """The name of the primary node argument. The default is the parent of the
+    primary node."""
+
+    ancestor_of: str | None = None
+    """The name of the primary node argument. The default is the nearest ancestor
+    of the primary node that has the role ``role``."""
+
+    role: str | None = None
+    """The role of the ancestor. Only ``ancestor_of`` has it."""
+
+    @model_validator(mode="after")
+    def _a_default_is_one_relation(self):
+        relations = [self.same_as, self.parent_of, self.ancestor_of]
+        if len([relation for relation in relations if relation is not None]) != 1:
+            raise ValueError("a default is exactly one of same_as, parent_of and ancestor_of")
+        if (self.ancestor_of is None) != (self.role is None):
+            raise ValueError("ancestor_of needs a role, and only ancestor_of has a role")
+        return self
 
 
 class PrimaryArgument(Model):
@@ -28,12 +66,21 @@ class PrimaryArgument(Model):
     name: str
     """The name of the node argument."""
 
+    description: str | None = None
+    """A text for a user."""
+
     accepts: Accepts
     """What the node argument accepts."""
+
+    writable: bool = False
+    """True when the node can get a new node inside."""
 
 
 class SecondaryArgument(Model):
     """One secondary node argument of a task."""
+
+    description: str | None = None
+    """A text for a user."""
 
     accepts: Accepts
     """What the node argument accepts."""
@@ -45,6 +92,98 @@ class SecondaryArgument(Model):
     """The node argument takes a list of nodes. A job always has a list, and
     the list is empty only when the node argument is optional."""
 
+    writable: bool = False
+    """True when the node can get a new node inside."""
+
+    default: Default | None = None
+    """The node of the node argument when the step binds none."""
+
+    @model_validator(mode="after")
+    def _a_list_of_nodes_is_not_writable_and_has_no_default(self):
+        if self.many and (self.writable or self.default is not None):
+            raise ValueError(
+                "a node argument that takes many nodes is not writable, with no default"
+            )
+        return self
+
+
+class Output(Model):
+    """What an exact output and a maybe output share."""
+
+    model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
+
+    description: str | None = None
+    """A text for a user."""
+
+    type: NodeType
+    """The type of the node. ``auxiliary`` is a node that is a small JSON value
+    and has no folder."""
+
+    role: str
+    """The role of the node."""
+
+    in_: str = Field(alias="in")
+    """The name of a writable node argument. The node goes inside the node of this
+    node argument. A node of a maybe output can also go inside another new node
+    of the same job."""
+
+    foreign: bool = False
+    """True when the task does not write the data of the node. The apply checks
+    that the data is there."""
+
+    hash_from: Literal["job", "node"] = "job"
+    """Where the hash of the node comes from. ``job``: from the job that created
+    the node. ``node``: from the node itself, which is its type, its role, its name,
+    its path and, for an auxiliary node, its value."""
+
+    @model_validator(mode="after")
+    def _an_auxiliary_node_has_no_data(self):
+        if self.type == "auxiliary" and self.foreign:
+            raise ValueError("an auxiliary node has no data, so it is not foreign")
+        return self
+
+
+class ExactOutput(Output):
+    """An exact output: the task creates exactly one node, and the task
+    definition states its name and its path before the job runs."""
+
+    promise: Literal["exact"]
+    """The form of the output."""
+
+    name: str
+    """The name of the node, a template."""
+
+    path: str | None = None
+    """The folder of the node, relative to the node of ``in``, a template. Only an
+    auxiliary node has none."""
+
+    @model_validator(mode="after")
+    def _only_an_auxiliary_node_has_no_path(self):
+        if (self.type == "auxiliary") != (self.path is None):
+            raise ValueError("an exact output has a path, and an auxiliary node has none")
+        return self
+
+
+class MaybeOutput(Output):
+    """A maybe output: the task creates no node, one node or many nodes of this
+    type and role. The task gives each name and each path when it runs."""
+
+    promise: Literal["maybe"]
+    """The form of the output."""
+
+
+class Resources(Model):
+    """What one job of a task needs, for the runner."""
+
+    cpus_per_task: int | None = None
+    """The number of CPUs."""
+
+    mem: int | None = None
+    """The memory, in megabytes."""
+
+    needs_gpu: bool = False
+    """True when the job needs a GPU."""
+
 
 class TaskDefinition(Model):
     """A task definition: what a task package declares about one task, for one
@@ -54,6 +193,12 @@ class TaskDefinition(Model):
     name: str
     """The name of the task in its task package."""
 
+    description: str | None = None
+    """A short text for a user."""
+
+    docs_info: str | None = None
+    """A longer text for a user, in Markdown."""
+
     command: str
     """The command that runs the task. The harness adds two arguments: the file
     of the task input and the file of the task output."""
@@ -61,9 +206,8 @@ class TaskDefinition(Model):
     ome_zarr_version: OmeZarrVersion
     """The OME-Zarr version that the task definition is for."""
 
-    converter: bool = False
-    """True when the task is a converter. A run can create the job of a converter
-    again while its nodes exist."""
+    resources: Resources | None = None
+    """What one job of the task needs."""
 
     primary: PrimaryArgument
     """The primary node argument of the task."""
@@ -74,10 +218,79 @@ class TaskDefinition(Model):
     parameters: dict[str, JsonValue]
     """The JSON Schema of the parameters of the task."""
 
+    outputs: dict[str, Annotated[ExactOutput | MaybeOutput, Field(discriminator="promise")]] = (
+        Field(default_factory=dict)
+    )
+    """The outputs of the task, by name."""
+
+    other_outputs: bool
+    """True when the task can create a node that ``outputs`` does not declare."""
+
     @model_validator(mode="after")
     def _a_name_is_one_node_argument(self):
         if self.primary.name in self.secondary:
             raise ValueError(f"{self.primary.name} is the primary and a secondary node argument")
+        return self
+
+    @model_validator(mode="after")
+    def _a_default_names_the_primary_node_argument(self):
+        for name, argument in self.secondary.items():
+            default = argument.default
+            if default is None:
+                continue
+            named = default.same_as or default.parent_of or default.ancestor_of
+            if named != self.primary.name:
+                raise ValueError(f"the default of {name} does not name the primary node argument")
+        return self
+
+    @model_validator(mode="after")
+    def _an_output_goes_inside_a_writable_node_argument(self):
+        writable = {name for name, argument in self.secondary.items() if argument.writable}
+        if self.primary.writable:
+            writable.add(self.primary.name)
+        for name, output in self.outputs.items():
+            if output.in_ not in writable:
+                raise ValueError(
+                    f"the output {name} is in {output.in_}, not a writable node argument"
+                )
+        return self
+
+    @model_validator(mode="after")
+    def _a_hash_from_the_node_is_for_a_task_on_the_dataset(self):
+        on_a_collection = self.primary.accepts.type == "collection"
+        for name, output in self.outputs.items():
+            if output.hash_from == "node" and not on_a_collection:
+                raise ValueError(
+                    f"the output {name} has its hash from the node, and the primary node "
+                    "argument does not accept the dataset"
+                )
+        return self
+
+    @model_validator(mode="after")
+    def _a_template_reads_what_the_engine_knows(self):
+        # A template reads the name of a node argument that always has one node,
+        # or a parameter that the schema requires as a string or an integer.
+        nodes = {self.primary.name + ".name"}
+        for name, argument in self.secondary.items():
+            if not argument.many and not argument.optional:
+                nodes.add(name + ".name")
+        properties = self.parameters.get("properties", {})
+        required = self.parameters.get("required", [])
+        for name, output in self.outputs.items():
+            if not isinstance(output, ExactOutput):
+                continue
+            for template in (output.name, output.path or ""):
+                if not TEMPLATE.fullmatch(template):
+                    raise ValueError(f"the output {name} has a template with a wrong brace")
+                for read in re.findall(r"\{(.*?)\}", template):
+                    if read in nodes:
+                        continue
+                    kind = properties.get(read, {}).get("type")
+                    if read not in required or kind not in ("string", "integer"):
+                        raise ValueError(
+                            f"the output {name} reads {read}, which is not the name of a node "
+                            "argument and not a required parameter that is a string or an integer"
+                        )
         return self
 
 

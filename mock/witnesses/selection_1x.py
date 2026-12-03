@@ -37,6 +37,8 @@ DEFINITION = TaskDefinition(
         "reference": SecondaryArgument(accepts=Accepts(type="multiscale"), optional=True),
     },
     parameters={"type": "object"},
+    # The mock declares no output yet, so the definition says nothing about them.
+    other_outputs=True,
 )
 
 # The step. The selections are the same in 0.5 and in 1.x.

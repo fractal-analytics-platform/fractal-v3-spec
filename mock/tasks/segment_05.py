@@ -34,6 +34,8 @@ DEFINITION = TaskDefinition(
     ome_zarr_version="0.5",
     primary=PrimaryArgument(name="image", accepts=Accepts(type="image")),
     parameters=SegmentParameters.model_json_schema(),
+    # The mock declares no output yet, so the definition says nothing about them.
+    other_outputs=True,
 )
 
 

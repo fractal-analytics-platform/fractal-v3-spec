@@ -38,6 +38,8 @@ DEFINITION = TaskDefinition(
     primary=PrimaryArgument(name="image", accepts=Accepts(type="image")),
     secondary={"well": SecondaryArgument(accepts=Accepts(type="well"), optional=True)},
     parameters=DescribeParameters.model_json_schema(),
+    # The mock declares no output yet, so the definition says nothing about them.
+    other_outputs=True,
 )
 
 

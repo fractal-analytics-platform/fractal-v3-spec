@@ -179,6 +179,8 @@ def test_task_a_node_argument_that_takes_many_nodes_gets_a_sorted_list(tmp_path)
         primary=PrimaryArgument(name="plate", accepts=Accepts(type="plate")),
         secondary=arguments,
         parameters={},
+        # The mock declares no output yet, so the definition says nothing about them.
+        other_outputs=True,
     )
     task = TaskRef(package="example-tasks", name="collect", version="1.0.0")
     run_id = uuid4()

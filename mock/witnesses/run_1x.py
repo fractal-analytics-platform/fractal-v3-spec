@@ -43,6 +43,8 @@ CONVERT = TaskDefinition(
     ome_zarr_version="1.0",
     primary=PrimaryArgument(name="dataset", accepts=Accepts(type="collection")),
     parameters={"type": "object"},
+    # The mock declares no output yet, so the definition says nothing about them.
+    other_outputs=True,
 )
 DEFINITIONS = {"convert": CONVERT, "segment": SEGMENT}
 
