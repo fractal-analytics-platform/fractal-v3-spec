@@ -1,8 +1,8 @@
 """The witness of the node chapter, for OME-Zarr 1.x.
 
 One dataset with a plate, a well and three images, and the records that describe
-it. The script writes every document directly on disk, as if a converter and the apply
-had run. The id of a node is its name here, which RFC-8 advises against. See
+it. The script writes every document directly on disk, as a probe of a scan
+``import`` and its apply leave it. The id of a node is its name here, which RFC-8 advises against. See
 ``docs/node.md``.
 
     uv run python -m mock.witnesses.node_1x
@@ -13,7 +13,7 @@ import json
 import shutil
 from pathlib import Path
 
-from fractal_spec.models.changeset.common import JobMark, Provenance
+from fractal_spec.models.changeset.common import JobMark, ProbeProvenance
 from fractal_spec.models.node.common import FractalTrait, NodeRef
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
 
@@ -54,37 +54,34 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
     text = json.dumps({"dataset": True, "scheme": 1}, sort_keys=True, separators=(",", ":"))
     dataset_hash = hashlib.sha256(text.encode()).hexdigest()
 
-    # b. The provenance that a ``convert`` step would leave on each node. Its
-    #    primary node is the dataset, named by its hash. The hash of the job is
-    #    the hash of the provenance.
+    # b. The provenance that a probe of a scan ``import`` leaves on each node.
+    #    It names the scan, and no node: a scan task takes no node.
     provenance = {
         "scheme": 1,
-        "task": {"package": "example-tasks", "name": "convert", "version": "1.0.0"},
+        "scan": "import",
+        "task": {"package": "example-tasks", "name": "import", "version": "1.0.0"},
         "parameters": {},
-        "primary": {"name": "dataset", "node": dataset_hash},
-        "secondary": {},
     }
-    text = json.dumps(provenance, sort_keys=True, separators=(",", ":"))
-    job_hash = hashlib.sha256(text.encode()).hexdigest()
 
-    # c. The hash of each node: the hash of the job, the output and the key.
-    #    No output of ``convert`` declares a path, so the key is the path.
+    # c. The hash of each node. A node of a scan takes its hash from the node:
+    #    its type, its role, its name, its path and no value. No output of
+    #    ``import`` declares a path, so the key is the path.
     made = {}
-    for output, path in [
-        ("plate", "plate"),
-        ("well", "plate/A1"),
-        ("image", "plate/A1/0.zarr"),
-        ("image", "plate/A1/1.zarr"),
-        ("image", "plate/A1/2.zarr"),
+    for output, type_, name, path in [
+        ("plate", "collection", "plate", "plate"),
+        ("well", "collection", "A1", "plate/A1"),
+        ("image", "multiscale", "0", "plate/A1/0.zarr"),
+        ("image", "multiscale", "1", "plate/A1/1.zarr"),
+        ("image", "multiscale", "2", "plate/A1/2.zarr"),
     ]:
-        node = {"job": job_hash, "output": output, "key": path}
-        text = json.dumps(node, sort_keys=True, separators=(",", ":"))
+        node = {"type": type_, "role": output, "name": name, "path": path, "value": None}
+        text = json.dumps({"scheme": 1, "node": node}, sort_keys=True, separators=(",", ":"))
         made[path] = {
             "hash": hashlib.sha256(text.encode()).hexdigest(),
             "output": output,
             "key": path,
         }
-    # The job mark that the same job would leave: the id of its run and its id.
+    # The job mark that the probe leaves: the id of its scan request and its id.
     job_mark = {
         "run": "0b0d3f6e-5a57-4a7c-9d53-0d6d2b1c8a11",
         "job": "6f1c2a9e-3b0f-4a43-8c5e-2f7d9e4b1c02",
@@ -227,7 +224,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             parent=NodeRef(path="."),
             fractal=FractalTrait(role="plate"),
             **made["plate"],
-            provenance=Provenance.model_validate(provenance),
+            provenance=ProbeProvenance.model_validate(provenance),
             job_mark=JobMark.model_validate(job_mark),
         ),
         NodeRecord(
@@ -237,7 +234,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             parent=NodeRef(path="plate"),
             fractal=FractalTrait(role="well", values={"row": "A", "column": "1"}),
             **made["plate/A1"],
-            provenance=Provenance.model_validate(provenance),
+            provenance=ProbeProvenance.model_validate(provenance),
             job_mark=JobMark.model_validate(job_mark),
         ),
         *[
@@ -248,7 +245,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                 parent=NodeRef(path="plate/A1"),
                 fractal=FractalTrait(role="image"),
                 **made[f"plate/A1/{name}.zarr"],
-                provenance=Provenance.model_validate(provenance),
+                provenance=ProbeProvenance.model_validate(provenance),
                 job_mark=JobMark.model_validate(job_mark),
             )
             for name in ["0", "1", "2"]

@@ -260,8 +260,8 @@ This is the document of the image, the attributes of `plate/A1/0.zarr/zarr.json`
 [`mock/witnesses/node_05.py`](../mock/witnesses/node_05.py) and
 [`mock/witnesses/node_1x.py`](../mock/witnesses/node_1x.py), one script for each
 OME-Zarr version. The scripts write every document directly, because the mock has no
-converter. Each node has the provenance and the job mark that a `convert` step would
-leave. Each script computes the hash of the dataset, of the job and of each node. A test
+converter. Each node has the provenance and the job mark that a probe of a scan
+`import` leaves. Each script computes the hash of the dataset and of each node. A test
 computes the hashes of the example of this page again.
 
 ```

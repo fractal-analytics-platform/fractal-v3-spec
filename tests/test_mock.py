@@ -132,8 +132,7 @@ def test_node_only_the_dataset_record_has_an_absolute_folder(tmp_path, version):
     assert first == second
     assert first[0].path == "."
     assert first[0].provenance is None
-    assert all(record.provenance.task.name == "convert" for record in first[1:])
-    assert all(record.provenance.primary.node == first[0].hash for record in first[1:])
+    assert all(record.provenance.scan == "import" for record in first[1:])
     assert len({record.hash for record in first}) == len(first)
     assert (here.folder, there.folder) == (str(tmp_path / "here"), str(tmp_path / "there"))
 
