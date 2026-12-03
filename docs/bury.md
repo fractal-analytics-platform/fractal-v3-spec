@@ -52,11 +52,17 @@ fractal/graveyard.json
       "name": "raw",
       "parent": {"path": "plate.zarr/A/1/0"},
       "fractal": {"role": "table", "values": {}},
+      "hash": "1e13cc16d6331a36d92eb638e6c30da5797491dd2fc324148660f9c73a9e5195",
+      "promise": "table",
+      "key": null,
       "provenance": {
-        "step": "measure",
+        "scheme": 1,
         "task": {"package": "example-tasks", "name": "measure", "version": "1.0.0"},
         "parameters": {},
-        "primary": {"name": "image", "node": {"path": "plate.zarr/A/1/0"}},
+        "primary": {
+          "name": "image",
+          "node": "7713964a0a8d82d2dce59414a38537bced4046fa8f3d0987b15025237c303a8c"
+        },
         "secondary": {}
       },
       "job_mark": {

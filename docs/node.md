@@ -4,9 +4,9 @@ Each shape lives in one of four places. The place says where the shape exists.
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/node/common.py) | every version and the server | `NodeRef`, `ResolvedNodeRef`, `FractalTrait`, `Kept`, `Path` | |
+| [`common.py`](../src/fractal_spec/models/node/common.py) | every version and the server | `NodeRef`, `ResolvedNodeRef`, `FractalTrait`, `Hash`, `Path` | |
 | [`v0x.py`](../src/fractal_spec/models/node/v0x.py) | a 0.x disk only | `DatasetDocument0x`, `Dataset0x`, `Entry0x`, `Role0x` | [`dataset-0x`](../schemas/dataset-0x.schema.json) |
-| [`v1x.py`](../src/fractal_spec/models/node/v1x.py) | a 1.x disk only | `CollectionDocument1x`, `Collection1x`, `Entry1x`, `NodeDocument1x`, `Node1x`, `Trait1x`, `FractalTrait1x`, `KeptTrait1x`, `Extension1x`, `ExtensionSchema1x` | [`collection-1x`](../schemas/collection-1x.schema.json), [`node-1x`](../schemas/node-1x.schema.json), [`fractal-trait-1x`](../schemas/fractal-trait-1x.schema.json), [`kept-trait-1x`](../schemas/kept-trait-1x.schema.json) |
+| [`v1x.py`](../src/fractal_spec/models/node/v1x.py) | a 1.x disk only | `CollectionDocument1x`, `Collection1x`, `Entry1x`, `NodeDocument1x`, `Node1x`, `Trait1x`, `FractalTrait1x`, `Extension1x`, `ExtensionSchema1x` | [`collection-1x`](../schemas/collection-1x.schema.json), [`node-1x`](../schemas/node-1x.schema.json), [`fractal-trait-1x`](../schemas/fractal-trait-1x.schema.json) |
 | [`db.py`](../src/fractal_spec/models/node/db.py) | the server only | `NodeRecord`, `DatasetRecord` | [`node-record`](../schemas/node-record.schema.json), [`dataset-record`](../schemas/dataset-record.schema.json) |
 
 The provenance and the job mark in a node record, `Provenance` and `JobMark`, are shapes
@@ -18,8 +18,8 @@ Fractal runs tasks that write OME-Zarr 0.5 or 1.x. The two versions store a data
 different ways. The framework describes both with one internal model, so that the server
 has one shape for every version.
 
-This chapter defines that model: the node, the node reference, the Fractal trait and the
-records. This chapter also defines the document of the dataset in each version.
+This chapter defines that model: the node, the node reference, the Fractal trait, the
+hash and the records. This chapter also defines the document of the dataset in each version.
 
 The implementer of the server uses the records. The implementer of a system task, of
 the harness or of a task uses the documents on disk.
@@ -29,8 +29,8 @@ words where the two agree.
 
 ## Mechanism
 
-The chapter has three parts: the node, the records in the database, and the dataset on
-disk. Only the dataset on disk depends on the OME-Zarr version.
+The chapter has four parts: the node, the hash, the records in the database, and the
+dataset on disk. Only the dataset on disk depends on the OME-Zarr version.
 
 ### The node
 
@@ -52,6 +52,65 @@ A dataset is a tree of nodes.
   framework writes and reads. The Fractal trait holds the role of the node and free
   values, for example the row of a well.
 
+### The hash
+
+The hash is the identity of a node. The engine computes the hash from what created the
+node, and not from the data of the node.
+
+A hash is the SHA-256 of the canonical form of a JSON document, as 64 hex characters in
+lower case. The canonical form is the form of RFC 8785: the keys are sorted, the text
+has no white space, and a number has one form. For example, `1` and `1.0` give the same
+text.
+
+The dataset, a job and a node have a hash:
+
+- **The dataset.** The dataset has no job. The hash of the dataset is the hash of
+  `{"dataset":true,"scheme":1}`. Every dataset has this hash. The hashes of a dataset
+  stay the same when a user moves or renames the dataset.
+- **A job.** The hash of a job is the hash of its provenance. The provenance holds the
+  task, the values of the parameters and the hash of each node of the job. See
+  [changeset](changeset.md).
+- **A node.** The hash of a node is the hash of a document with three fields: `job`,
+  `promise` and `key`. `job` is the hash of the job that created the node. `promise`
+  is the name of the promise of the node. `key` is the path key of the node.
+
+The path key is the path of the node, relative to the dataset, when the promise
+declares no path. For every other promise, the path key is `null`.
+
+`scheme` is the version of these rules. This specification defines the version `1`.
+
+The provenance holds no id of a step. No record and no document stores the step of a
+node. The engine computes the step of a node from the workflow.
+
+This is the provenance of the job of `segment` for one image. The primary node is the
+image, and `container` is the well of the image.
+
+```json
+{
+  "scheme": 1,
+  "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
+  "parameters": {"label_name": "nuclei", "threshold": 0.5},
+  "primary": {
+    "name": "image",
+    "node": "3369021edd6d2b9ae6e2df0c36874d0557aadcc8c378688cc8077f86901d5c76"
+  },
+  "secondary": {
+    "container": "9917a9ae7b85a38edda16ce60781c2b5c1fcc3730bd68d632a4f5598cfe2e563"
+  }
+}
+```
+
+The hash of the job is
+`4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448`. The task promises
+one node, with the promise `label` and a declared path. The document of this node is:
+
+```
+{"job":"4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448","key":null,"promise":"label"}
+```
+
+The hash of the node is
+`0e4e25cdf4593ac6986835a5bc783b528b9c81397b513108bee45ff147c032c8`.
+
 ### The records in the database
 
 The server stores the records in its database. The records have the same shape for every
@@ -59,9 +118,10 @@ OME-Zarr version. The [apply](apply.md) creates the node record of each new node
 the [sync](sync.md) returns the node records again from the disk.
 
 - A node record is what the server knows about one node: the node reference, the type,
-  the name, the parent, the Fractal trait, the provenance, the job mark and the kept
-  mark. The provenance and the job mark are empty only for the dataset. A node record
-  also says if the node is a buried node, see [bury](bury.md).
+  the name, the parent, the Fractal trait, the hash, the promise, the path key, the
+  provenance and the job mark. The promise, the provenance and the job mark are empty
+  only for the dataset. A node record also says if the node is a buried node, see
+  [bury](bury.md).
 - A dataset record is what the server knows about one dataset: the name, the absolute
   folder and the OME-Zarr version. The name is unique in a database. Only the dataset
   record holds an absolute folder.
@@ -140,12 +200,12 @@ plate/collection.json          collection  plate              role: plate
   collection with a `plate` trait, and a well is a collection with a `well` trait. Both
   traits are provisional.
 - **The label.** No list links a label to its image. The provenance of the label names
-  the image, and a `derived_from` selection finds the label. See
+  the hash of the image, and a `derived_from` selection finds the label. See
   [selection](selection.md).
 - **The Fractal trait.** The role is free, and it is in the Fractal trait, which is one
   trait of the node. The type of the trait is a custom type, so the document names the
   Fractal extension. Only a document that holds a trait of Fractal names it.
-  `FRACTAL_EXTENSION_1X` holds the id, the version and the four schemas of the extension.
+  `FRACTAL_EXTENSION_1X` holds the id, the version and the three schemas of the extension.
 - **The id.** A node reference can name an inlined node, with the path of the document
   and the id of the node. The framework writes no inlined node.
 
@@ -166,8 +226,7 @@ This is the document of the image, the attributes of `plate/A1/0.zarr/zarr.json`
         "schemas": [
           {"type": "jsonschema", "url": "https://fractal.design/v3/fractal-trait-1x.schema.json"},
           {"type": "jsonschema", "url": "https://fractal.design/v3/provenance-trait-1x.schema.json"},
-          {"type": "jsonschema", "url": "https://fractal.design/v3/job-mark-trait-1x.schema.json"},
-          {"type": "jsonschema", "url": "https://fractal.design/v3/kept-trait-1x.schema.json"}
+          {"type": "jsonschema", "url": "https://fractal.design/v3/job-mark-trait-1x.schema.json"}
         ]
       }
     ],
@@ -178,36 +237,14 @@ This is the document of the image, the attributes of `plate/A1/0.zarr/zarr.json`
 }
 ```
 
-### The kept node
-
-A user can keep a node. The user writes a kept mark on the node, with a reason in
-free text. A run does not delete a kept node. A kept node retains its provenance. The
-[run](run.md) chapter says which jobs a kept node freezes.
-
-In 0.5 the kept mark is the key `kept` in the Fractal block of the node, beside the
-provenance: `"kept": {"reason": "corrected by hand"}`.
-
-In 1.x the kept mark is one trait of the node, beside the Fractal trait:
-
-```json
-{"type": "https://fractal.design/v3/kept", "reason": "corrected by hand"}
-```
-
-The node record holds the kept mark. A task does not write a kept mark.
-
-A user keeps a node through the server. The server opens no file, so the server starts
-the keep. The keep is a system task that writes the kept mark in the document of a node, or
-removes it. Then the server writes the kept mark in the node record. The server refuses
-the keep while a run record of the dataset is `active`. A user can also write the
-kept mark directly on disk, see [delete](delete.md).
-
 ## Witness
 
 [`mock/witnesses/node_05.py`](../mock/witnesses/node_05.py) and
 [`mock/witnesses/node_1x.py`](../mock/witnesses/node_1x.py), one script for each
 OME-Zarr version. The scripts write every document directly, because the mock has no
 converter. Each node has the provenance and the job mark that a `convert` step would
-leave. A test checks the example of the kept mark against its model.
+leave. Each script computes the hash of the dataset, of the job and of each node. A test
+computes the hashes of the example of this page again.
 
 ```
 uv run python -m mock.witnesses.node_05

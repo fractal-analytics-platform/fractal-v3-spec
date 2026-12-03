@@ -23,7 +23,6 @@ from fractal_spec.models.node.v0x import DatasetDocument0x
 from fractal_spec.models.node.v1x import (
     CollectionDocument1x,
     FractalTrait1x,
-    KeptTrait1x,
     NodeDocument1x,
 )
 from fractal_spec.models.run.common import Plan, Preview, RunRequest, StepCounts
@@ -40,7 +39,6 @@ SCHEMAS = {
     "collection-1x": CollectionDocument1x,
     "node-1x": NodeDocument1x,
     "fractal-trait-1x": FractalTrait1x,
-    "kept-trait-1x": KeptTrait1x,
     "task-definition": TaskDefinition,
     "manifest": Manifest,
     "job": Job,

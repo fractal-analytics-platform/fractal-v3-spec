@@ -1,38 +1,9 @@
 {
   "$defs": {
     "JsonValue": {},
-    "NodeRef": {
+    "PrimaryHash": {
       "additionalProperties": false,
-      "description": "A node reference: where a node is.",
-      "properties": {
-        "path": {
-          "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
-          "title": "Path",
-          "type": "string"
-        },
-        "id": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.5.",
-          "title": "Id"
-        }
-      },
-      "required": [
-        "path"
-      ],
-      "title": "NodeRef",
-      "type": "object"
-    },
-    "PrimaryNode": {
-      "additionalProperties": false,
-      "description": "The node of the primary node argument, in a job and in a provenance.",
+      "description": "The node of the primary node argument, in a provenance.",
       "properties": {
         "name": {
           "description": "The name of the primary node argument.",
@@ -40,15 +11,76 @@
           "type": "string"
         },
         "node": {
-          "$ref": "#/$defs/NodeRef",
-          "description": "The node."
+          "description": "The hash of the node.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Node",
+          "type": "string"
         }
       },
       "required": [
         "name",
         "node"
       ],
-      "title": "PrimaryNode",
+      "title": "PrimaryHash",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "description": "The provenance of a node: the task that created the node, with its parameters and the hashes of its inputs. Every new node of a job has the same provenance.",
+      "properties": {
+        "scheme": {
+          "const": 1,
+          "description": "The version of the rules of the hash.",
+          "title": "Scheme",
+          "type": "integer"
+        },
+        "task": {
+          "$ref": "#/$defs/TaskRef",
+          "description": "The task that created the node."
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The values of the parameters of the job.",
+          "title": "Parameters",
+          "type": "object"
+        },
+        "primary": {
+          "$ref": "#/$defs/PrimaryHash",
+          "description": "The node of the primary node argument of the job."
+        },
+        "secondary": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "items": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "The hash, or the list of hashes, of the node of each secondary node argument of the job, by name. A list has the order of the task input.",
+          "title": "Secondary",
+          "type": "object"
+        }
+      },
+      "required": [
+        "scheme",
+        "task",
+        "parameters",
+        "primary"
+      ],
+      "title": "Provenance",
       "type": "object"
     },
     "TaskRef": {
@@ -81,63 +113,48 @@
     }
   },
   "additionalProperties": false,
-  "description": "The provenance, as one trait of a 1.x node.",
+  "description": "The provenance trait of a 1.x node: the hash of the node with the promise and the key, and the provenance.",
   "properties": {
-    "step": {
-      "description": "The id of the step that created the node.",
-      "title": "Step",
-      "type": "string"
-    },
-    "task": {
-      "$ref": "#/$defs/TaskRef",
-      "description": "The task that created the node."
-    },
-    "parameters": {
-      "additionalProperties": {
-        "$ref": "#/$defs/JsonValue"
-      },
-      "description": "The values of the parameters of the job.",
-      "title": "Parameters",
-      "type": "object"
-    },
-    "primary": {
-      "$ref": "#/$defs/PrimaryNode",
-      "description": "The node of the primary node argument of the job."
-    },
-    "secondary": {
-      "additionalProperties": {
-        "anyOf": [
-          {
-            "$ref": "#/$defs/NodeRef"
-          },
-          {
-            "items": {
-              "$ref": "#/$defs/NodeRef"
-            },
-            "type": "array"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "description": "The node, or the list of nodes, of each secondary node argument of the job, by name.",
-      "title": "Secondary",
-      "type": "object"
-    },
     "type": {
       "const": "https://fractal.design/v3/provenance",
       "description": "The type of the trait.",
       "title": "Type",
       "type": "string"
+    },
+    "hash": {
+      "description": "The hash of the node.",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Hash",
+      "type": "string"
+    },
+    "promise": {
+      "description": "The name of the promise of the node.",
+      "title": "Promise",
+      "type": "string"
+    },
+    "key": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The path of the node, when the promise does not declare the path.",
+      "title": "Key"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance",
+      "description": "The provenance of the node."
     }
   },
   "required": [
-    "step",
-    "task",
-    "parameters",
-    "primary",
-    "type"
+    "type",
+    "hash",
+    "promise",
+    "provenance"
   ],
   "title": "ProvenanceTrait1x",
   "type": "object"

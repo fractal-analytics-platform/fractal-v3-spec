@@ -5,10 +5,9 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from fractal_spec.models.changeset.common import JobMark, Provenance
+from fractal_spec.models.changeset.common import JobMark, PrimaryHash, Provenance
 from fractal_spec.models.changeset.v0x import FractalBlock0x
 from fractal_spec.models.changeset.v1x import Changeset1x, CreatedNode1x
-from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.db import NodeRecord
 from fractal_spec.models.node.v0x import Entry0x
 from fractal_spec.models.node.v1x import Entry1x, Node1x
@@ -18,7 +17,6 @@ from fractal_spec.models.task.common import (
     Accepts,
     Manifest,
     PrimaryArgument,
-    PrimaryNode,
     SecondaryArgument,
     TaskDefinition,
     TaskRef,
@@ -26,6 +24,7 @@ from fractal_spec.models.task.common import (
 from fractal_spec.models.workflow.common import Step, Workflow
 
 PATH = {"type": "zarr", "format": "relative", "href": "plate.zarr"}
+HASH = "0e4e25cdf4593ac6986835a5bc783b528b9c81397b513108bee45ff147c032c8"
 
 
 def test_a_1x_entry_needs_an_id_and_a_0x_entry_has_none():
@@ -81,19 +80,35 @@ def test_a_1x_changeset_always_names_the_collection():
 
 def test_the_0x_roles_are_a_closed_list():
     task = TaskRef(package="p", name="t", version="1")
-    primary = PrimaryNode(name="image", node=NodeRef(path="a"))
-    provenance = Provenance(step="segment", task=task, parameters={}, primary=primary)
-    job_mark = JobMark(run=uuid4(), job=uuid4())
-    FractalBlock0x(role="label", provenance=provenance, job_mark=job_mark)
+    primary = PrimaryHash(name="image", node=HASH)
+    made = {
+        "hash": HASH,
+        "promise": "label",
+        "provenance": Provenance(scheme=1, task=task, parameters={}, primary=primary),
+        "job_mark": JobMark(run=uuid4(), job=uuid4()),
+    }
+    FractalBlock0x(role="label", **made)
     for role in ["organoid", "image_container"]:
         with pytest.raises(ValidationError):
-            FractalBlock0x(role=role, provenance=provenance, job_mark=job_mark)
+            FractalBlock0x(role=role, **made)
 
 
 def test_only_the_dataset_has_a_node_record_without_provenance():
-    NodeRecord(path=".", type="collection", name="dataset")
+    NodeRecord(path=".", type="collection", name="dataset", hash=HASH)
     with pytest.raises(ValidationError, match="enters through a job"):
-        NodeRecord(path="plate.zarr", type="plate", name="plate")
+        NodeRecord(path="plate.zarr", type="plate", name="plate", hash=HASH)
+    with pytest.raises(ValidationError, match="the dataset has no promise"):
+        NodeRecord(path=".", type="collection", name="dataset", hash=HASH, promise="plate")
+
+
+def test_a_provenance_names_a_node_by_its_hash_and_has_no_step():
+    task = TaskRef(package="p", name="t", version="1")
+    primary = PrimaryHash(name="image", node=HASH)
+    Provenance(scheme=1, task=task, parameters={}, primary=primary, secondary={"many": [HASH]})
+    with pytest.raises(ValidationError):
+        Provenance(scheme=1, task=task, parameters={}, primary=primary, step="segment")
+    with pytest.raises(ValidationError):
+        Provenance(scheme=1, task=task, parameters={}, primary={"name": "image", "node": "a"})
 
 
 def test_a_1x_node_document_allows_other_fields_and_is_not_a_collection():
@@ -189,17 +204,15 @@ def test_a_run_request_names_a_dataset_and_has_no_scope():
         RunRequest(dataset="screen", scope={"nodes": [{"path": "plate.zarr/A/1"}]})
 
 
-def test_the_dataset_and_a_kept_node_are_never_buried():
+def test_the_dataset_is_never_buried():
     task = TaskRef(package="p", name="t", version="1")
-    primary = PrimaryNode(name="image", node=NodeRef(path="a"))
+    primary = PrimaryHash(name="image", node=HASH)
     made = {
-        "provenance": Provenance(step="s", task=task, parameters={}, primary=primary),
+        "hash": HASH,
+        "promise": "table",
+        "provenance": Provenance(scheme=1, task=task, parameters={}, primary=primary),
         "job_mark": JobMark(run=uuid4(), job=uuid4()),
     }
     NodeRecord(path="a/tables/t", type="table", name="t", buried=True, **made)
     with pytest.raises(ValidationError, match="never buried"):
-        NodeRecord(path=".", type="collection", name="dataset", buried=True)
-    with pytest.raises(ValidationError, match="never buried"):
-        NodeRecord(
-            path="a/tables/t", type="table", name="t", buried=True, kept={"reason": "x"}, **made
-        )
+        NodeRecord(path=".", type="collection", name="dataset", hash=HASH, buried=True)

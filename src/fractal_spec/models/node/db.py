@@ -7,7 +7,7 @@ from pydantic import model_validator
 
 from fractal_spec.models.base import Model
 from fractal_spec.models.changeset.common import JobMark, Provenance
-from fractal_spec.models.node.common import FractalTrait, Kept, NodeRef, NodeType, OmeZarrVersion
+from fractal_spec.models.node.common import FractalTrait, Hash, NodeRef, NodeType, OmeZarrVersion
 
 
 class DatasetRecord(Model):
@@ -39,14 +39,20 @@ class NodeRecord(NodeRef):
     fractal: FractalTrait = FractalTrait()
     """The Fractal trait of the node."""
 
+    hash: Hash
+    """The hash of the node."""
+
+    promise: str | None = None
+    """The name of the promise of the node. It is empty for the dataset only."""
+
+    key: str | None = None
+    """The path of the node, when the promise does not declare the path."""
+
     provenance: Provenance | None = None
     """The provenance of the node. It is empty for the dataset only."""
 
     job_mark: JobMark | None = None
     """The job mark of the node. It is empty for the dataset only."""
-
-    kept: Kept | None = None
-    """The kept mark of the node."""
 
     buried: bool = False
     """True for a buried node: the node has no data on disk, and the graveyard
@@ -55,12 +61,14 @@ class NodeRecord(NodeRef):
     @model_validator(mode="after")
     def _only_the_dataset_has_no_provenance(self) -> "NodeRecord":
         is_dataset = self.path == "." and self.id is None
-        if is_dataset and (self.provenance is not None or self.job_mark is not None):
-            raise ValueError("the dataset has no provenance and no job mark")
-        if self.buried and (is_dataset or self.kept is not None):
-            raise ValueError("the dataset and a kept node are never buried")
-        if not is_dataset and (self.provenance is None or self.job_mark is None):
+        made = (self.promise, self.provenance, self.job_mark)
+        if is_dataset and (any(part is not None for part in made) or self.key is not None):
+            raise ValueError("the dataset has no promise, no provenance and no job mark")
+        if is_dataset and self.buried:
+            raise ValueError("the dataset is never buried")
+        if not is_dataset and any(part is None for part in made):
             raise ValueError(
-                "a node record needs a provenance and a job mark: a node enters through a job"
+                "a node record needs a promise, a provenance and a job mark: "
+                "a node enters through a job"
             )
         return self

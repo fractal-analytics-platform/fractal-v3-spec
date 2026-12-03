@@ -101,11 +101,11 @@ A refused job fails, and has no job result.
 For each changeset, the harness writes the Fractal trait and the provenance on the new
 node. The provenance holds four kinds of data from the job:
 
-- the id of the step,
+- the version of the rules of the hash,
 - the task and the version of its task package,
 - the values of the parameters,
-- the inputs: the node of the primary node argument, and the node or the list of nodes
-  of each secondary node argument, by name.
+- the inputs: the hash of the node of the primary node argument, and the hash or the
+  list of hashes of each secondary node argument, by name.
 
 Every new node of a job has the same provenance, because the provenance is the job. The
 harness takes the provenance from the job, and the task output holds no provenance.
@@ -126,10 +126,13 @@ user moves the dataset. This is the job result of the same job of `segment`:
     "job": "6f1c2a9e-3b0f-4a43-8c5e-2f7d9e4b1c02"
   },
   "provenance": {
-    "step": "segment",
+    "scheme": 1,
     "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
     "parameters": {},
-    "primary": {"name": "image", "node": {"path": "plate.zarr/A/1/0"}},
+    "primary": {
+      "name": "image",
+      "node": "7713964a0a8d82d2dce59414a38537bced4046fa8f3d0987b15025237c303a8c"
+    },
     "secondary": {}
   },
   "changesets": [
@@ -175,8 +178,8 @@ So for a label the task receives the image only, and `inside` must be that image
 
 0.5 has no traits. The harness writes the Fractal block in the document of the new node,
 under the key `fractal` beside `ome`. The Fractal block holds the role, the free values,
-the provenance and the job mark. The Fractal block can also hold a kept mark, see
-[node](node.md). The harness takes the role from the type of the changeset.
+the hash, the promise, the path key, the provenance and the job mark. The harness takes
+the role from the type of the changeset.
 
 A 0.5 changeset can hold free values for the new node, for example
 `"values": {"row": "A", "column": "1"}` for a well. The harness writes them in the
@@ -186,11 +189,17 @@ Fractal block.
 "fractal": {
   "role": "label",
   "values": {},
+  "hash": "cd0a6310c9f14cc5793420e48fae46d685077ff4b01c7cc060eeb4efcbc4ddd9",
+  "promise": "label",
+  "key": null,
   "provenance": {
-    "step": "segment",
+    "scheme": 1,
     "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
     "parameters": {},
-    "primary": {"name": "image", "node": {"path": "plate.zarr/A/1/0", "id": null}},
+    "primary": {
+      "name": "image",
+      "node": "7713964a0a8d82d2dce59414a38537bced4046fa8f3d0987b15025237c303a8c"
+    },
     "secondary": {}
   },
   "job_mark": {
@@ -226,7 +235,9 @@ task writes the document of the node and the document holds the id.
 The harness writes three traits in the document of the new node:
 
 - the Fractal trait,
-- the provenance trait, with the type `https://fractal.design/v3/provenance`,
+- the provenance trait, with the type `https://fractal.design/v3/provenance`. It holds
+  the hash, the promise and the path key of the node, and the provenance under the key
+  `provenance`,
 - the job mark trait, with the type `https://fractal.design/v3/job-mark`.
 
 The harness also names the Fractal extension in the `extensionManifest` of the document.

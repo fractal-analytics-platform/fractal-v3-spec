@@ -151,7 +151,7 @@ apply, for short.
 | **Delete** | Removes each node of a list from the node that holds it, and removes its folder. Removes nothing when it finds a kept mark. See [delete](delete.md). | when no job and no apply runs on the dataset |
 | **Bury** | Removes the data of each node of a list, and stores its node record in the graveyard. See [bury](bury.md). | at the end of a complete run |
 | **Sync** | Reads the dataset on disk and returns the node records again. See [sync](sync.md). | when no run is active for the dataset |
-| **Keep** | Writes or removes the kept mark of a node on disk. See [node](node.md). | when no run is active for the dataset |
+| **Keep** | Writes or removes the kept mark of a node on disk. | when no run is active for the dataset |
 
 ## The external components
 
@@ -177,7 +177,7 @@ is an abstraction, and it is also an interface between components.
 | **Job** | One run of a task on the nodes that the job names. | [task](task.md) |
 | **Changeset** | What a task returns for one new node. | [changeset](changeset.md) |
 | **Provenance** | Where a node comes from. The harness writes it on each new node. | [changeset](changeset.md) |
-| **Kept node** | A node that a user marks. A run does not delete it, and freezes the jobs that it comes from. | [node](node.md), [run](run.md) |
+| **Kept node** | A node that a user marks. A run does not delete it, and freezes the jobs that it comes from. | [run](run.md) |
 | **Buried node** | A node of a temporary step with a node record and no data. A later job that takes it creates it again. | [bury](bury.md) |
 | **Workflow** | An ordered list of steps. A user writes it. | [workflow](workflow.md) |
 | **Step** | One task, its selections and its parameters. | [workflow](workflow.md) |

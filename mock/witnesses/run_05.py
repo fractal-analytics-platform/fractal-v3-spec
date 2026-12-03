@@ -22,7 +22,7 @@ import shutil
 from pathlib import Path
 from uuid import uuid4
 
-from fractal_spec.models.node.common import Kept
+from fractal_spec.models.delete.common import Kept
 from fractal_spec.models.run.common import Plan, Preview
 from fractal_spec.models.run.db import RunRecord
 from fractal_spec.models.task.common import Accepts, PrimaryArgument, TaskDefinition

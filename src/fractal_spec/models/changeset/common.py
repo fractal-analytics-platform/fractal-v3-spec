@@ -1,20 +1,32 @@
 """The changeset shapes that every version shares."""
 
+from typing import Literal
 from uuid import UUID
 
 from pydantic import Field, JsonValue
 
 from fractal_spec.models.base import Model
-from fractal_spec.models.node.common import NodeRef
-from fractal_spec.models.task.common import PrimaryNode, TaskRef
+from fractal_spec.models.node.common import Hash
+from fractal_spec.models.task.common import TaskRef
+
+
+class PrimaryHash(Model):
+    """The node of the primary node argument, in a provenance."""
+
+    name: str
+    """The name of the primary node argument."""
+
+    node: Hash
+    """The hash of the node."""
 
 
 class Provenance(Model):
-    """The provenance of a node: the step and the task that created the node, with
-    its parameters and its inputs. Every new node of a job has the same provenance."""
+    """The provenance of a node: the task that created the node, with its
+    parameters and the hashes of its inputs. Every new node of a job has the same
+    provenance."""
 
-    step: str
-    """The id of the step that created the node."""
+    scheme: Literal[1]
+    """The version of the rules of the hash."""
 
     task: TaskRef
     """The task that created the node."""
@@ -22,12 +34,12 @@ class Provenance(Model):
     parameters: dict[str, JsonValue]
     """The values of the parameters of the job."""
 
-    primary: PrimaryNode
+    primary: PrimaryHash
     """The node of the primary node argument of the job."""
 
-    secondary: dict[str, NodeRef | tuple[NodeRef, ...] | None] = Field(default_factory=dict)
-    """The node, or the list of nodes, of each secondary node argument of the
-    job, by name."""
+    secondary: dict[str, Hash | tuple[Hash, ...] | None] = Field(default_factory=dict)
+    """The hash, or the list of hashes, of the node of each secondary node
+    argument of the job, by name. A list has the order of the task input."""
 
 
 class JobMark(Model):

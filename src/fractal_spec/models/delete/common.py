@@ -1,7 +1,15 @@
 """The delete shapes that every version shares."""
 
 from fractal_spec.models.base import Model
-from fractal_spec.models.node.common import Kept, NodeRef
+from fractal_spec.models.node.common import NodeRef
+
+
+class Kept(Model):
+    """The kept mark of a node. A user writes it, and a run does not delete the
+    node."""
+
+    reason: str
+    """Why the user keeps the node, in free text."""
 
 
 class KeptNode(Model):

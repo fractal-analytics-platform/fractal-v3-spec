@@ -2,7 +2,7 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/delete/common.py) | every version | `DeleteResult`, `KeptNode` | [`delete-result`](../schemas/delete-result.schema.json) |
+| [`common.py`](../src/fractal_spec/models/delete/common.py) | every version | `DeleteResult`, `KeptNode`, `Kept` | [`delete-result`](../schemas/delete-result.schema.json) |
 
 The delete removes nodes that the [apply](apply.md) listed, and reads the kept mark of
 the [node](node.md) chapter on disk.

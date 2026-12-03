@@ -59,7 +59,14 @@ data.
 
 ```json
 {
-  "records": [{"path": ".", "type": "collection", "name": "screen"}],
+  "records": [
+    {
+      "path": ".",
+      "type": "collection",
+      "name": "screen",
+      "hash": "76136dee758e894146c620e9cc38a53313bc470daacca979fd856e2f905bc3e1"
+    }
+  ],
   "missing": [{"path": "plate.zarr/A/1/1/labels/nuclei"}],
   "unlisted": ["plate.zarr/A/1/2/labels/nuclei"]
 }

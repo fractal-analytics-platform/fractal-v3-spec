@@ -110,16 +110,19 @@ page before a text uses it.
   can make a converter run again while its nodes exist.
 - **Changeset**: what a task returns for one new node: what the node is, where the task
   wrote it, and which node the new node goes inside.
-- **Provenance**: where a node comes from: the step and the task that created it, with the
-  values of the parameters and the inputs of the job.
-- **Hash**: the identity of a node. The engine computes the hash from the task, the
-  parameters, the nodes of the job and the promise, and not from the data.
+- **Provenance**: where a node comes from: the task that created it, with the values of
+  the parameters and the hash of each node of the job.
+- **Hash**: the identity of a node, 64 hex characters. The engine computes the hash from
+  the provenance, the promise and the path key of the node, and not from the data.
+- **Path key**: the path of a node as a part of its hash, when the promise of the node
+  declares no path. The field is `key`.
 - **Ledger**: the text files of a dataset that hold one entry, with its hash, for each
   node that a job of the dataset created.
 - **Job mark**: the id of the run and the id of the job that created a node. The harness
   writes it on each new node, apart from the provenance.
 - **Fractal block**: the key `fractal` in the document of a 0.5 node. The Fractal block
-  holds the Fractal trait, the provenance, the job mark and the kept mark.
+  holds the Fractal trait, the hash, the promise, the path key, the provenance and the
+  job mark.
 - **Job result**: the document that the harness writes for one job: the job mark, the
   provenance, the changesets and the warnings of the task.
 - **Workflow**: an ordered list of steps.

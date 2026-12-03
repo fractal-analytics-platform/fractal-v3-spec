@@ -9,7 +9,7 @@ from typing import Literal
 
 from fractal_spec.models.base import Model
 from fractal_spec.models.changeset.common import JobMark, Provenance
-from fractal_spec.models.node.common import FractalTrait, NodeRef, NodeType
+from fractal_spec.models.node.common import FractalTrait, Hash, NodeRef, NodeType
 from fractal_spec.models.node.v1x import FRACTAL_EXTENSION
 
 FRACTAL_PROVENANCE = FRACTAL_EXTENSION + "provenance"
@@ -82,11 +82,24 @@ class JobResult1x(Model):
     """The warnings of the task, each a text for a user."""
 
 
-class ProvenanceTrait1x(Provenance):
-    """The provenance, as one trait of a 1.x node."""
+class ProvenanceTrait1x(Model):
+    """The provenance trait of a 1.x node: the hash of the node with the promise
+    and the key, and the provenance."""
 
     type: Literal["https://fractal.design/v3/provenance"]
     """The type of the trait."""
+
+    hash: Hash
+    """The hash of the node."""
+
+    promise: str
+    """The name of the promise of the node."""
+
+    key: str | None = None
+    """The path of the node, when the promise does not declare the path."""
+
+    provenance: Provenance
+    """The provenance of the node."""
 
 
 class JobMarkTrait1x(JobMark):

@@ -1,5 +1,6 @@
 """The examples in the pages follow the models."""
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -8,6 +9,7 @@ import pytest
 from pydantic import ValidationError
 
 from fractal_spec.generate import SCHEMAS
+from fractal_spec.models.changeset.common import Provenance
 from fractal_spec.models.changeset.v0x import Changeset0x
 from fractal_spec.models.changeset.v1x import Changeset1x
 from fractal_spec.models.node.v1x import Entry1x
@@ -20,6 +22,7 @@ MODELS = [
     Changeset0x,
     Changeset1x,
     Entry1x,
+    Provenance,
     Step,
     FromSelection,
     RelatedSelection,
@@ -75,3 +78,24 @@ def test_the_examples_of_the_selection_chapter_follow_the_new_models():
     assert any(follows(SCHEMAS["selection-counts"], block) for block in counts)
     derived = [block for block in blocks if "has_derived" in json.dumps(block)]
     assert derived and all(follows(FromSelection, block) for block in derived)
+
+
+def test_the_hashes_of_the_node_chapter_follow_the_rules_of_the_chapter():
+    page = (DOCS / "node.md").read_text()
+    blocks = [json.loads(block) for name, block in EXAMPLES if name == "node.md"]
+    (provenance,) = [block for block in blocks if "scheme" in block]
+    # The values of the example have one form, so sorted keys and no white space
+    # give the canonical form of RFC 8785.
+    # 1. The dataset.
+    text = json.dumps({"dataset": True, "scheme": 1}, sort_keys=True, separators=(",", ":"))
+    assert text in page
+    assert hashlib.sha256(text.encode()).hexdigest() in (DOCS / "sync.md").read_text()
+    # 2. The job: the hash of the provenance.
+    text = json.dumps(provenance, sort_keys=True, separators=(",", ":"))
+    job = hashlib.sha256(text.encode()).hexdigest()
+    assert f"The hash of the job is\n`{job}`" in page
+    # 3. The node: the hash of the job, the promise and the path key.
+    node = {"job": job, "promise": "label", "key": None}
+    text = json.dumps(node, sort_keys=True, separators=(",", ":"))
+    assert text in page
+    assert f"The hash of the node is\n`{hashlib.sha256(text.encode()).hexdigest()}`" in page

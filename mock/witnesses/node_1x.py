@@ -8,6 +8,7 @@ had run. The id of a node is its name here, which RFC-8 advises against. See
     uv run python -m mock.witnesses.node_1x
 """
 
+import hashlib
 import json
 import shutil
 from pathlib import Path
@@ -43,22 +44,46 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                 "type": "jsonschema",
                 "url": "https://fractal.design/v3/job-mark-trait-1x.schema.json",
             },
-            {
-                "type": "jsonschema",
-                "url": "https://fractal.design/v3/kept-trait-1x.schema.json",
-            },
         ],
     }
 
-    # The provenance that a ``convert`` step would leave on each node. Its
-    # primary node is the dataset.
+    # The hash. The canonical form of a document is RFC 8785. For the values of
+    # this witness, ``json.dumps`` with sorted keys and no white space writes the
+    # same text.
+    # a. The dataset has no job. Its hash is the hash of one fixed document.
+    text = json.dumps({"dataset": True, "scheme": 1}, sort_keys=True, separators=(",", ":"))
+    dataset_hash = hashlib.sha256(text.encode()).hexdigest()
+
+    # b. The provenance that a ``convert`` step would leave on each node. Its
+    #    primary node is the dataset, named by its hash. The hash of the job is
+    #    the hash of the provenance.
     provenance = {
-        "step": "convert",
+        "scheme": 1,
         "task": {"package": "example-tasks", "name": "convert", "version": "1.0.0"},
         "parameters": {},
-        "primary": {"name": "dataset", "node": {"path": ".", "id": None}},
+        "primary": {"name": "dataset", "node": dataset_hash},
         "secondary": {},
     }
+    text = json.dumps(provenance, sort_keys=True, separators=(",", ":"))
+    job_hash = hashlib.sha256(text.encode()).hexdigest()
+
+    # c. The hash of each node: the hash of the job, the promise and the key.
+    #    No promise of ``convert`` declares a path, so the key is the path.
+    made = {}
+    for promise, path in [
+        ("plate", "plate"),
+        ("well", "plate/A1"),
+        ("image", "plate/A1/0.zarr"),
+        ("image", "plate/A1/1.zarr"),
+        ("image", "plate/A1/2.zarr"),
+    ]:
+        node = {"job": job_hash, "promise": promise, "key": path}
+        text = json.dumps(node, sort_keys=True, separators=(",", ":"))
+        made[path] = {
+            "hash": hashlib.sha256(text.encode()).hexdigest(),
+            "promise": promise,
+            "key": path,
+        }
     # The job mark that the same job would leave: the id of its run and its id.
     job_mark = {
         "run": "0b0d3f6e-5a57-4a7c-9d53-0d6d2b1c8a11",
@@ -91,7 +116,8 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
     (folder / "collection.json").write_text(json.dumps(dataset_document, indent=2) + "\n")
 
     # 2. The plate is a collection with a ``plate`` trait and a Fractal trait.
-    #    It lists the well. Each node has the provenance as one more trait.
+    #    It lists the well. Each node has the provenance trait: its hash, its
+    #    promise, its key and the provenance.
     plate_document = {
         "ome": {
             "version": "1.0",
@@ -102,7 +128,11 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             "traits": [
                 {"type": "plate", "rows": [{"name": "A"}], "columns": [{"name": "1"}]},
                 {"type": "https://fractal.design/v3/trait", "role": "plate", "values": {}},
-                {"type": "https://fractal.design/v3/provenance", **provenance},
+                {
+                    "type": "https://fractal.design/v3/provenance",
+                    **made["plate"],
+                    "provenance": provenance,
+                },
                 {"type": "https://fractal.design/v3/job-mark", **job_mark},
             ],
             "nodes": [
@@ -134,7 +164,11 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                     "role": "well",
                     "values": {"row": "A", "column": "1"},
                 },
-                {"type": "https://fractal.design/v3/provenance", **provenance},
+                {
+                    "type": "https://fractal.design/v3/provenance",
+                    **made["plate/A1"],
+                    "provenance": provenance,
+                },
                 {"type": "https://fractal.design/v3/job-mark", **job_mark},
             ],
             "nodes": [
@@ -166,7 +200,11 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                     "extensionManifest": [extension],
                     "traits": [
                         {"type": "https://fractal.design/v3/trait", "role": "image", "values": {}},
-                        {"type": "https://fractal.design/v3/provenance", **provenance},
+                        {
+                            "type": "https://fractal.design/v3/provenance",
+                            **made[f"plate/A1/{name}.zarr"],
+                            "provenance": provenance,
+                        },
                         {"type": "https://fractal.design/v3/job-mark", **job_mark},
                     ],
                 }
@@ -181,13 +219,14 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
     #    records have the same shape as the 0.5 records.
     dataset = DatasetRecord(name="dataset", folder=root, ome_zarr_version="1.0")
     records = [
-        NodeRecord(path=".", type="collection", name="dataset"),
+        NodeRecord(path=".", type="collection", name="dataset", hash=dataset_hash),
         NodeRecord(
             path="plate",
             type="collection",
             name="plate",
             parent=NodeRef(path="."),
             fractal=FractalTrait(role="plate"),
+            **made["plate"],
             provenance=Provenance.model_validate(provenance),
             job_mark=JobMark.model_validate(job_mark),
         ),
@@ -197,6 +236,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
             name="A1",
             parent=NodeRef(path="plate"),
             fractal=FractalTrait(role="well", values={"row": "A", "column": "1"}),
+            **made["plate/A1"],
             provenance=Provenance.model_validate(provenance),
             job_mark=JobMark.model_validate(job_mark),
         ),
@@ -207,6 +247,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                 name=name,
                 parent=NodeRef(path="plate/A1"),
                 fractal=FractalTrait(role="image"),
+                **made[f"plate/A1/{name}.zarr"],
                 provenance=Provenance.model_validate(provenance),
                 job_mark=JobMark.model_validate(job_mark),
             )
@@ -227,4 +268,6 @@ if __name__ == "__main__":
         print(f"  {file.relative_to(OUT)}")
     print("node records:")
     for record in records:
-        print(f"  {record.type:11} {record.path:18} role: {record.fractal.role or '-'}")
+        print(
+            f"  {record.type:11} {record.path:18} role: {record.fractal.role or '-':6} hash: {record.hash[:12]}"
+        )

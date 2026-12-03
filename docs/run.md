@@ -101,7 +101,7 @@ labels, the 384 tables that `measure` created from them, and the 96 tables that
 
 ### The frozen job
 
-A run does not delete a kept node, see [node](node.md). A kept node comes from other
+A run does not delete a kept node. A kept node comes from other
 nodes: the nodes that its job took, and the node that holds it. A kept label is wrong
 when a run creates its image again.
 

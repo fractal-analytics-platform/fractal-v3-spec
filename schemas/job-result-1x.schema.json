@@ -159,9 +159,9 @@
       "title": "NodeRef",
       "type": "object"
     },
-    "PrimaryNode": {
+    "PrimaryHash": {
       "additionalProperties": false,
-      "description": "The node of the primary node argument, in a job and in a provenance.",
+      "description": "The node of the primary node argument, in a provenance.",
       "properties": {
         "name": {
           "description": "The name of the primary node argument.",
@@ -169,25 +169,28 @@
           "type": "string"
         },
         "node": {
-          "$ref": "#/$defs/NodeRef",
-          "description": "The node."
+          "description": "The hash of the node.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Node",
+          "type": "string"
         }
       },
       "required": [
         "name",
         "node"
       ],
-      "title": "PrimaryNode",
+      "title": "PrimaryHash",
       "type": "object"
     },
     "Provenance": {
       "additionalProperties": false,
-      "description": "The provenance of a node: the step and the task that created the node, with its parameters and its inputs. Every new node of a job has the same provenance.",
+      "description": "The provenance of a node: the task that created the node, with its parameters and the hashes of its inputs. Every new node of a job has the same provenance.",
       "properties": {
-        "step": {
-          "description": "The id of the step that created the node.",
-          "title": "Step",
-          "type": "string"
+        "scheme": {
+          "const": 1,
+          "description": "The version of the rules of the hash.",
+          "title": "Scheme",
+          "type": "integer"
         },
         "task": {
           "$ref": "#/$defs/TaskRef",
@@ -202,18 +205,20 @@
           "type": "object"
         },
         "primary": {
-          "$ref": "#/$defs/PrimaryNode",
+          "$ref": "#/$defs/PrimaryHash",
           "description": "The node of the primary node argument of the job."
         },
         "secondary": {
           "additionalProperties": {
             "anyOf": [
               {
-                "$ref": "#/$defs/NodeRef"
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
               },
               {
                 "items": {
-                  "$ref": "#/$defs/NodeRef"
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
                 },
                 "type": "array"
               },
@@ -222,13 +227,13 @@
               }
             ]
           },
-          "description": "The node, or the list of nodes, of each secondary node argument of the job, by name.",
+          "description": "The hash, or the list of hashes, of the node of each secondary node argument of the job, by name. A list has the order of the task input.",
           "title": "Secondary",
           "type": "object"
         }
       },
       "required": [
-        "step",
+        "scheme",
         "task",
         "parameters",
         "primary"

@@ -1,6 +1,6 @@
 """The node shapes that every version and the server share."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, JsonValue
 
@@ -11,6 +11,10 @@ OmeZarrVersion = Literal["0.5", "1.0"]
 
 NodeType = str
 """``collection``, ``multiscale`` or the URI of a custom type. In 1.x, any type."""
+
+Hash = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+"""A hash: the SHA-256 of the canonical form of a JSON document, as 64 hex
+characters in lower case."""
 
 
 class NodeRef(Model):
@@ -46,14 +50,6 @@ class FractalTrait(Model):
 
     values: dict[str, JsonValue] = Field(default_factory=dict)
     """Free values of the node, for example the row of a well."""
-
-
-class Kept(Model):
-    """The kept mark of a node. A user writes it, and a run does not delete the
-    node."""
-
-    reason: str
-    """Why the user keeps the node, in free text."""
 
 
 class Path(Model):

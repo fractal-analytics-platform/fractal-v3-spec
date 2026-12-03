@@ -61,7 +61,7 @@ each place has one runner. The server starts a system task through that runner, 
 | start a run | Creates the run record and starts the loop. See "Start a run". |
 | stop a run | Tells the loop to cancel. See [runner](runner.md). |
 | delete nodes | Starts the delete. See [delete](delete.md). |
-| keep a node, remove a kept mark | Starts the keep. See [node](node.md). |
+| keep a node, remove a kept mark | Starts the keep. |
 | sync | Starts the sync. See [sync](sync.md). |
 
 The last three requests change the disk outside a run. The server refuses each of them

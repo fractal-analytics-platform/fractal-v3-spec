@@ -10,7 +10,7 @@ from pydantic import Field, JsonValue
 
 from fractal_spec.models.base import Model
 from fractal_spec.models.changeset.common import JobMark, Provenance
-from fractal_spec.models.node.common import FractalTrait, Kept, NodeRef
+from fractal_spec.models.node.common import FractalTrait, Hash, NodeRef
 from fractal_spec.models.node.v0x import Role0x
 
 
@@ -67,17 +67,23 @@ class JobResult0x(Model):
 
 class FractalBlock0x(FractalTrait):
     """The Fractal block: what the key ``fractal`` holds in the document of a
-    0.5 node. It is the Fractal trait, the provenance, the job mark and the kept
-    mark."""
+    0.5 node. It is the Fractal trait, the hash with the promise and the key, the
+    provenance and the job mark."""
 
     role: Role0x
     """What the node is for the framework. The list of 0.5 roles is closed."""
+
+    hash: Hash
+    """The hash of the node."""
+
+    promise: str
+    """The name of the promise of the node."""
+
+    key: str | None = None
+    """The path of the node, when the promise does not declare the path."""
 
     provenance: Provenance
     """The provenance of the node."""
 
     job_mark: JobMark
     """The job mark of the node."""
-
-    kept: Kept | None = None
-    """The kept mark of the node."""
