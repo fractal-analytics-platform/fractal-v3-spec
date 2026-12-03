@@ -180,21 +180,21 @@ node only when the workflow requires the node and none of the nodes inside it.
 delete removes the entry that names the node from the `nodes` of the collection that
 holds it.
 
-## Witness
+## Examples
 
-The examples of the delete input and of the delete result are the witness. A test
-checks each one against its model.
+A test checks each example of the delete input and of the delete result against its
+model.
 
 ```
 uv run pytest tests/test_documents.py
 ```
 
-[`mock/witnesses/delete_05.py`](../mock/witnesses/delete_05.py) and
-[`mock/witnesses/delete_1x.py`](../mock/witnesses/delete_1x.py) delete one label in each
+[`mock/examples/delete_05.py`](../mock/examples/delete_05.py) and
+[`mock/examples/delete_1x.py`](../mock/examples/delete_1x.py) delete one label in each
 OME-Zarr version, two times: the ledger, the list, the folder, and the job that is no
 longer applied. The delete of the mock has one 0.5 rule, for a label.
 
 ```
-uv run python -m mock.witnesses.delete_05
-uv run python -m mock.witnesses.delete_1x
+uv run python -m mock.examples.delete_05
+uv run python -m mock.examples.delete_1x
 ```

@@ -181,10 +181,9 @@ node with no data, the delete writes the state `gone` and nothing else.
 
 A user can also start a delete for a node with no data.
 
-## Witness
+## Examples
 
-The examples of this page are the witness. A test checks each example against its
-model. The mock has no clear.
+A test checks each example of this page against its model. The mock has no clear.
 
 ```
 uv run pytest tests/test_documents.py

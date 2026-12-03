@@ -15,7 +15,7 @@ and every document.
 | `docs/` | yes | the documents: the overview, the glossary, one for each chapter, the stories |
 | `src/fractal_spec/models/` | yes | the shapes, one folder for each chapter |
 | `schemas/` | yes | the JSON Schemas, generated from the models |
-| `mock/` | no | a mock of the framework and of a task package, and one witness for each chapter |
+| `mock/` | no | a mock of the framework and of a task package, and the example scripts of the chapters |
 | `tests/` | no | the checks of the schemas, the models and the mock |
 | `.claude/skills/` | | `spec-style`, the language, and `admit`, how an item enters |
 
@@ -24,7 +24,7 @@ and every document.
 ```
 uv sync
 uv run pytest                           # the checks
-uv run python -m mock.witnesses.apply_05   # a witness: node, task, changeset, apply, delete or scan, _05 or _1x, and rounds
+uv run python -m mock.examples.apply_05   # an example script: node, task, changeset, apply, delete or scan, _05 or _1x, and rounds
 uv run python -m fractal_spec.generate  # write schemas/ after a model changes
 ```
 

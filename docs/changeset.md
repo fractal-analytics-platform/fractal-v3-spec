@@ -288,13 +288,13 @@ The harness writes three traits in the document of the new node:
 
 The harness also names the Fractal extension in the `extensionManifest` of the document.
 
-## Witness
+## Examples
 
-[`mock/witnesses/changeset_05.py`](../mock/witnesses/changeset_05.py) and
-[`mock/witnesses/changeset_1x.py`](../mock/witnesses/changeset_1x.py), one script for each
+[`mock/examples/changeset_05.py`](../mock/examples/changeset_05.py) and
+[`mock/examples/changeset_1x.py`](../mock/examples/changeset_1x.py), one script for each
 OME-Zarr version.
 
 ```
-uv run python -m mock.witnesses.changeset_05
-uv run python -m mock.witnesses.changeset_1x
+uv run python -m mock.examples.changeset_05
+uv run python -m mock.examples.changeset_1x
 ```

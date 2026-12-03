@@ -291,11 +291,11 @@ No job runs on row H in any of the three steps, and no job failed. The run is co
 A later step that takes only the image has its input, and has one job for each image of
 row H. The user names the same filter in that step to leave row H out.
 
-## Witness
+## Examples
 
-The examples of this chapter are the witness. A test checks them against the
-`Workflow` model, the `Step` model and the `FromSelection` model. Other tests check the
-filters, the sources and the order of the steps.
+A test checks the examples of this chapter against the `Workflow` model, the `Step`
+model and the `FromSelection` model. Other tests check the filters, the sources and the
+order of the steps.
 
 ```
 uv run pytest tests/test_documents.py tests/test_models.py

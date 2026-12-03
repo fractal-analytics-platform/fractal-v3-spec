@@ -148,10 +148,9 @@ When the server starts again, no loop holds the active run. The server ends that
 `stopped` when each of its jobs has ended. The next run continues the work, see
 [records of a run](run-records.md).
 
-## Witness
+## Examples
 
-The example of the run request is the witness. A test checks it against the
-`RunRequest` model.
+A test checks the example of the run request against the `RunRequest` model.
 
 ```
 uv run pytest tests/test_documents.py

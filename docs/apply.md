@@ -327,22 +327,22 @@ path of the node.
 }
 ```
 
-## Witness
+## Examples
 
-The examples of the apply input and of the apply result are the witness. A test checks
-each one against its model.
+A test checks each example of the apply input and of the apply result against its
+model.
 
 ```
 uv run pytest tests/test_documents.py
 ```
 
-[`mock/witnesses/apply_05.py`](../mock/witnesses/apply_05.py) and
-[`mock/witnesses/apply_1x.py`](../mock/witnesses/apply_1x.py) apply three jobs in each
+[`mock/examples/apply_05.py`](../mock/examples/apply_05.py) and
+[`mock/examples/apply_1x.py`](../mock/examples/apply_1x.py) apply three jobs in each
 OME-Zarr version: one job is applied, one has a refusal with the reason `not_exact`,
 and one failed. The apply of the mock has one 0.5 rule, for a label, and no foreign
 node and no probe.
 
 ```
-uv run python -m mock.witnesses.apply_05
-uv run python -m mock.witnesses.apply_1x
+uv run python -m mock.examples.apply_05
+uv run python -m mock.examples.apply_1x
 ```

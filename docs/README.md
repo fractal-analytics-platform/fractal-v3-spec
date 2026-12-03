@@ -26,7 +26,7 @@ records, and opens no file of the dataset.
 
 ## One run, from start to end
 
-The pages use one example. The dataset `screen` has one plate with 96 wells, and each
+The pages use one running dataset, `screen`. It has one plate with 96 wells, and each
 well has 4 images. The user writes a workflow with one scan and four steps. The scan
 `convert_init` looks at the raw data. Its probe returns the plate, the 96 wells and 384
 units, one for each image to convert.
@@ -311,5 +311,6 @@ exists.
 The specification has three parts: the pages, the models and the schemas. The models
 are the source of every shape. The mock in `mock/` only shows that the shapes fit
 together. Nothing in the mock binds an implementation, and a rule of a page holds also
-when the mock does not show it. Each chapter names its witness: a script of the mock that
-shows the chapter at work, or an example that a test checks against its model.
+when the mock does not show it. Each chapter names its examples: an
+example document that a test checks against its model, or a script of the mock that
+shows the chapter at work.

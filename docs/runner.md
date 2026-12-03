@@ -128,10 +128,9 @@ When every job of the run has ended, the server ends the run as `stopped`. A use
 does not want to wait can stop the run. Then the server cancels the jobs that still
 run.
 
-## Witness
+## Examples
 
-The example of the job update is the witness. A test checks it against the `JobUpdate`
-model.
+A test checks the example of the job update against the `JobUpdate` model.
 
 ```
 uv run pytest tests/test_documents.py

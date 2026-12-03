@@ -207,10 +207,10 @@ example a parameter that a template reads and the step does not write.
 {"refused": "the template of the output label reads label_name, and the step does not write it"}
 ```
 
-## Witness
+## Examples
 
-The examples of this page are the witness. A test checks each example against its
-model, and computes the two hashes of the prediction again from the predict request.
+A test checks each example of this page against its model, and computes the two hashes
+of the prediction again from the predict request.
 
 ```
 uv run pytest tests/test_documents.py

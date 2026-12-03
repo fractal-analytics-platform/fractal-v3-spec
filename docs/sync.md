@@ -215,10 +215,10 @@ Fractal has no operation to rename or to move a node inside a dataset. When a us
 moves a node without Fractal, the sync names the old path as a missing node and the new
 folder as unlisted data.
 
-## Witness
+## Examples
 
-The examples of the sync input and of the sync result are the witness. A test checks
-each one against its model. The mock has no sync.
+A test checks each example of the sync input and of the sync result against its
+model. The mock has no sync.
 
 ```
 uv run pytest tests/test_documents.py

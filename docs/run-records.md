@@ -183,10 +183,9 @@ The second rule only saves work. Without the job records, for example on another
 server, the nodes of these jobs are on disk and no list names them. The engine creates
 the jobs again.
 
-## Witness
+## Examples
 
-The example of the probe record is the witness. A test checks it against the
-`ProbeRecord` model.
+A test checks the example of the probe record against the `ProbeRecord` model.
 
 ```
 uv run pytest tests/test_documents.py

@@ -178,10 +178,9 @@ returns a unit with a stamp, and the output of the step has `"foreign": true`.
 A node that a person makes by hand has the same mark, in one task with one exact
 output. The job of that task fails until the data is there. See [output](output.md).
 
-## Witness
+## Examples
 
-The examples of this page are the witness. A test checks each example against its
-model.
+A test checks each example of this page against its model.
 
 ```
 uv run pytest tests/test_documents.py

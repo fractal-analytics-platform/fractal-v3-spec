@@ -36,10 +36,7 @@ from fractal_spec.models.task.common import (
     TaskRef,
 )
 from fractal_spec.models.workflow.common import Workflow
-from mock.framework import harness_05, harness_1x
-from mock.framework.job import InvalidJob, make_job
-from mock.framework.plan import make_plan
-from mock.witnesses import (
+from mock.examples import (
     apply_05,
     apply_1x,
     changeset_05,
@@ -54,6 +51,9 @@ from mock.witnesses import (
     task_05,
     task_1x,
 )
+from mock.framework import harness_05, harness_1x
+from mock.framework.job import InvalidJob, make_job
+from mock.framework.plan import make_plan
 
 VERSIONS = ["0.5", "1.0"]
 NODE = {"0.5": node_05, "1.0": node_1x}
@@ -335,7 +335,7 @@ def test_apply_a_second_apply_with_the_same_input_changes_nothing(tmp_path, vers
 
 @pytest.mark.parametrize("version", VERSIONS)
 def test_changeset_a_task_does_not_write_over_a_listed_node(tmp_path, version):
-    # The apply witness leaves one listed label. The same job runs again: the
+    # The apply example leaves one listed label. The same job runs again: the
     # task reads the list, finds the label, and ends with an error.
     dataset, apply_input, applied = APPLY[version].run(str(tmp_path))
     (label,) = applied.records

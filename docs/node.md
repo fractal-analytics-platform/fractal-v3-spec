@@ -255,16 +255,16 @@ This is the document of the image, the attributes of `plate/A1/0.zarr/zarr.json`
 }
 ```
 
-## Witness
+## Examples
 
-[`mock/witnesses/node_05.py`](../mock/witnesses/node_05.py) and
-[`mock/witnesses/node_1x.py`](../mock/witnesses/node_1x.py), one script for each
+[`mock/examples/node_05.py`](../mock/examples/node_05.py) and
+[`mock/examples/node_1x.py`](../mock/examples/node_1x.py), one script for each
 OME-Zarr version. The scripts write every document directly, because the mock has no
 converter. Each node has the provenance and the job mark that a probe of a scan
 `import` leaves. Each script computes the hash of the dataset and of each node. A test
 computes the hashes of the example of this page again.
 
 ```
-uv run python -m mock.witnesses.node_05
-uv run python -m mock.witnesses.node_1x
+uv run python -m mock.examples.node_05
+uv run python -m mock.examples.node_1x
 ```

@@ -305,9 +305,9 @@ The engine reports facts. A blocked candidate names its primary node and the nod
 argument that got no node. The engine does not say if a failed job or a mistake in the
 workflow is the cause.
 
-## Witness
+## Examples
 
-[`mock/witnesses/rounds.py`](../mock/witnesses/rounds.py), one script for every
+[`mock/examples/rounds.py`](../mock/examples/rounds.py), one script for every
 OME-Zarr version. The script holds only records. It takes the part of the loop, of the
 harness and of the apply, and opens no file. It does four runs: a run with a failed job,
 the run that continues the work, a run that changes nothing, and a run after a new
@@ -317,7 +317,7 @@ The plan of the mock waits for more jobs than an answer needs: a job that takes 
 waits until each step that its selection names is closed.
 
 ```
-uv run python -m mock.witnesses.rounds
+uv run python -m mock.examples.rounds
 ```
 
 The examples of the plan and of the preview are checked against the `Plan` model and

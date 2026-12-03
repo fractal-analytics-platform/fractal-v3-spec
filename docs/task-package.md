@@ -142,11 +142,11 @@ The task library does six actions for the developer:
 When the function raises an error, the command ends with an error and prints a short
 text of the error last (T9). The harness returns this text as the error text of the job.
 
-## Witness
+## Examples
 
-The example of the manifest is the witness. A test checks it against the `Manifest`
-model. The tasks of the mock are functions, and `mock/tasks/cli.py` takes the part of
-the task library for the command.
+A test checks the example of the manifest against the `Manifest` model. The tasks of
+the mock are functions, and `mock/tasks/cli.py` takes the part of the task library for
+the command.
 
 ```
 uv run pytest tests/test_documents.py

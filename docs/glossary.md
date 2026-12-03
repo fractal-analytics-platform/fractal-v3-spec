@@ -33,7 +33,7 @@ page before a text uses it.
   the other components.
 - **External component**: a part that a task developer writes and the framework runs: a
   task, a scan task or a task package.
-- **Chapter**: one unit of the specification: its models, its page and its witness.
+- **Chapter**: one unit of the specification: its models, its page and its examples.
   The chapters are node, task, changeset, apply, delete, clear, ledger, sync, workflow,
   selection, run, runner and server.
 - **Concept**: an object that the components handle. A concept has a schema.
@@ -257,8 +257,8 @@ page before a text uses it.
   the folders of unlisted data.
 - **Missing node**: a node that a list names and that has no document on disk.
 - **Unlisted data**: a document on disk that no list names, with its folder.
-- **Witness**: what shows a chapter at work: a script in `mock/witnesses/`, for one
-  OME-Zarr version, or an example that a test checks against its model.
+- **Examples**: what shows a chapter at work: an example document that a test checks
+  against its model, or a script in `mock/examples/` for one OME-Zarr version.
 - **0.x**: an OME-Zarr version before 1.0. The specification covers 0.5, and the text
   says 0.5. The names of the models say `0x`.
 - **1.x**: OME-Zarr with collections, as the revision of RFC-8 defines them. The models

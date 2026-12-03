@@ -287,22 +287,21 @@ for the node and returns its changeset. The apply checks that the data is there,
 refuses a document that holds another hash, see [apply](apply.md). An import uses this
 mark, see [converter](converter.md).
 
-## Witness
+## Examples
 
-The examples of this page are the witness. A test checks each example against its
-model.
+A test checks each example of this page against its model.
 
 ```
 uv run pytest tests/test_documents.py
 ```
 
-[`mock/witnesses/scan_05.py`](../mock/witnesses/scan_05.py) and
-[`mock/witnesses/scan_1x.py`](../mock/witnesses/scan_1x.py) probe one scan two times, in
+[`mock/examples/scan_05.py`](../mock/examples/scan_05.py) and
+[`mock/examples/scan_1x.py`](../mock/examples/scan_1x.py) probe one scan two times, in
 each OME-Zarr version. The scan task `find_units` returns one unit for each file of a
 folder. The second probe shows a new node, the same node, a changed node and a node
 that is not seen. The mock has no node of a scan with a folder.
 
 ```
-uv run python -m mock.witnesses.scan_05
-uv run python -m mock.witnesses.scan_1x
+uv run python -m mock.examples.scan_05
+uv run python -m mock.examples.scan_1x
 ```

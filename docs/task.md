@@ -353,13 +353,13 @@ TaskDefinition(
 A node argument accepts a `collection`, a `multiscale` or a custom type. A 1.x node
 reference can name an inlined node, with the id of the node.
 
-## Witness
+## Examples
 
-[`mock/witnesses/task_05.py`](../mock/witnesses/task_05.py) and
-[`mock/witnesses/task_1x.py`](../mock/witnesses/task_1x.py), one script for each
+[`mock/examples/task_05.py`](../mock/examples/task_05.py) and
+[`mock/examples/task_1x.py`](../mock/examples/task_1x.py), one script for each
 OME-Zarr version.
 
 ```
-uv run python -m mock.witnesses.task_05
-uv run python -m mock.witnesses.task_1x
+uv run python -m mock.examples.task_05
+uv run python -m mock.examples.task_1x
 ```

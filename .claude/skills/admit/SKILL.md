@@ -53,9 +53,9 @@ A chapter is two things that bind, and one that does not:
 
 - the models, in `src/fractal_spec/models/<chapter>/`, registered in `generate.py`,
 - one document, `docs/<chapter>.md`, with the sections Purpose, Mechanism and
-  Witness,
-- a witness: example documents, or a small script in `mock/witnesses/`. The witness shows
-  the chapter. It does not bind, and it does not need to show every rule.
+  Examples,
+- the examples: example documents, or a small script in `mock/examples/`. The examples
+  show the chapter. They do not bind, and they do not need to show every rule.
 
 The folder of the models has one module for each place where a shape exists. Create only
 the modules that the chapter needs:

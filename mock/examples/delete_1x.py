@@ -1,6 +1,6 @@
-"""The witness of the delete chapter, for OME-Zarr 0.5.
+"""The example script of the delete chapter, for OME-Zarr 1.x.
 
-The dataset of the apply witness has one label with a ledger entry and one
+The dataset of the apply example has one label with a ledger entry and one
 applied job. The delete receives that label in its delete input, two times:
 
 - The delete writes the state ``gone`` in the ledger, removes the label from its
@@ -11,7 +11,7 @@ applied job. The delete receives that label in its delete input, two times:
 
 See ``docs/delete.md``.
 
-    uv run python -m mock.witnesses.delete_05
+    uv run python -m mock.examples.delete_1x
 """
 
 import json
@@ -22,17 +22,17 @@ from fractal_spec.models.apply.common import ApplyResult
 from fractal_spec.models.delete.common import DeleteInput, DeleteResult
 from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.db import DatasetRecord
-from mock.framework.delete_05 import delete_nodes
-from mock.witnesses import apply_05
+from mock.examples import apply_1x
+from mock.framework.delete_1x import delete_nodes
 
-OUT = Path(__file__).parent / "out" / "delete_05"
+OUT = Path(__file__).parent / "out" / "delete_1x"
 
 
 def run(root: str) -> tuple[DatasetRecord, ApplyResult, list[DeleteResult]]:
-    """Write the dataset of the apply witness in ``<root>/dataset``, then delete
+    """Write the dataset of the apply example in ``<root>/dataset``, then delete
     its label two times. Return the dataset record, the apply result and the two
     delete results."""
-    dataset, _, applied = apply_05.run(root)
+    dataset, _, applied = apply_1x.run(root)
     (label,) = applied.records
     ledger = Path(dataset.folder) / "fractal" / "ledger.jsonl"
 

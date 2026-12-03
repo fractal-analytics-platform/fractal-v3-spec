@@ -1,10 +1,10 @@
-"""The witness of the node chapter, for OME-Zarr 0.5.
+"""The example script of the node chapter, for OME-Zarr 0.5.
 
 One dataset with a plate, a well and three images, and the records that describe
 it. The script writes every document directly on disk, as a probe of a scan
 ``import`` and its apply leave it. See ``docs/node.md``.
 
-    uv run python -m mock.witnesses.node_05
+    uv run python -m mock.examples.node_05
 """
 
 import hashlib
@@ -25,7 +25,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
     folder = Path(root)
 
     # The hash. The canonical form of a document is RFC 8785. For the values of
-    # this witness, ``json.dumps`` with sorted keys and no white space writes the
+    # this script, ``json.dumps`` with sorted keys and no white space writes the
     # same text.
     # a. The dataset has no job. Its hash is the hash of one fixed document.
     text = json.dumps({"dataset": True, "scheme": 1}, sort_keys=True, separators=(",", ":"))

@@ -1,12 +1,12 @@
-"""The witness of the task chapter, for OME-Zarr 0.5.
+"""The example script of the task chapter, for OME-Zarr 1.x.
 
-The ``describe`` task runs on the dataset of the node witness. One job has a node for
+The ``describe`` task runs on the dataset of the node example. One job has a node for
 the optional secondary node argument. One job does not, and sets a parameter. The
 harness runs the task as a command-line program. The task creates no node and has no
 exact output, so each job result is valid and holds no changeset. Three more jobs are
 refused before they run, because the task definition does not allow them. See ``docs/task.md``.
 
-    uv run python -m mock.witnesses.task_05
+    uv run python -m mock.examples.task_1x
 """
 
 import json
@@ -15,12 +15,12 @@ from pathlib import Path
 from uuid import uuid4
 
 from fractal_spec.models.task.common import Job, TaskRef
-from mock.framework.harness_05 import run_job
+from mock.examples.node_1x import build
+from mock.framework.harness_1x import run_job
 from mock.framework.job import InvalidJob, make_job
-from mock.tasks.describe_05 import DEFINITION
-from mock.witnesses.node_05 import build
+from mock.tasks.describe_1x import DEFINITION
 
-OUT = Path(__file__).parent / "out" / "task_05"
+OUT = Path(__file__).parent / "out" / "task_1x"
 
 
 def run(root: str) -> tuple[list[tuple[Job, dict, str]], list[str]]:

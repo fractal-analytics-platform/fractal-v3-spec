@@ -1,11 +1,11 @@
-"""The witness of the node chapter, for OME-Zarr 1.x.
+"""The example script of the node chapter, for OME-Zarr 1.x.
 
 One dataset with a plate, a well and three images, and the records that describe
 it. The script writes every document directly on disk, as a probe of a scan
 ``import`` and its apply leave it. The id of a node is its name here, which RFC-8 advises against. See
 ``docs/node.md``.
 
-    uv run python -m mock.witnesses.node_1x
+    uv run python -m mock.examples.node_1x
 """
 
 import hashlib
@@ -48,7 +48,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
     }
 
     # The hash. The canonical form of a document is RFC 8785. For the values of
-    # this witness, ``json.dumps`` with sorted keys and no white space writes the
+    # this script, ``json.dumps`` with sorted keys and no white space writes the
     # same text.
     # a. The dataset has no job. Its hash is the hash of one fixed document.
     text = json.dumps({"dataset": True, "scheme": 1}, sort_keys=True, separators=(",", ":"))

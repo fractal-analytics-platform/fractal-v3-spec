@@ -1,4 +1,4 @@
-"""The witness of the scan page, for OME-Zarr 0.5.
+"""The example script of the scan page, for OME-Zarr 0.5.
 
 The scan ``find_units`` returns one unit for each file of a folder outside the
 dataset. The scan probes two times:
@@ -11,7 +11,7 @@ dataset. The scan probes two times:
 The list of the scan is read from the job lines of the ledger. See
 ``docs/scan.md`` and ``docs/apply.md``.
 
-    uv run python -m mock.witnesses.scan_05
+    uv run python -m mock.examples.scan_05
 """
 
 import hashlib
@@ -22,10 +22,10 @@ from uuid import uuid4
 
 from fractal_spec.models.apply.common import ApplyInput, ApplyResult, JobToApply
 from fractal_spec.models.task.common import ProbeJob, TaskRef
+from mock.examples.node_05 import build
 from mock.framework.apply_05 import apply_probe
 from mock.framework.harness_05 import run_probe
 from mock.tasks.find_units_05 import DEFINITION
-from mock.witnesses.node_05 import build
 
 OUT = Path(__file__).parent / "out" / "scan_05"
 

@@ -1,13 +1,13 @@
-"""The witness of the run chapter: the plan in rounds.
+"""The example script of the run chapter: the plan in rounds.
 
-The witness holds only records, so it serves every OME-Zarr version. It takes
+The script holds only records, so it serves every OME-Zarr version. It takes
 the part of the loop, of the harness and of the apply: for each job of a plan,
 it writes the node record that the job creates. It opens no file.
 
 A scan ``import`` returned two wells and three images. The workflow has three
 steps: ``segment`` creates a label from each image, ``measure`` creates a table
 from each image and its label, and ``well_table`` creates one table from the
-tables of each well. The witness does four runs.
+tables of each well. The script does four runs.
 
 - Run 1: ``segment`` fails on the image of the well ``B3``. The other jobs run.
   The job of ``measure`` for that image waits, and so do the jobs of
@@ -20,7 +20,7 @@ tables of each well. The witness does four runs.
 
 See ``docs/run.md``.
 
-    uv run python -m mock.witnesses.rounds
+    uv run python -m mock.examples.rounds
 """
 
 import hashlib

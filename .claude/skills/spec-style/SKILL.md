@@ -64,8 +64,8 @@ is not a record of the decisions.
     paragraph. The first sentence names what the user loses.
 23. Do not write the state of this design: "today", "not yet", "the team did not
     confirm". The state of OME-Zarr is a fact.
-24. Name the mock only in the Witness section. Use the names of the running example of
-    the overview. Another name is permitted when a witness script runs that task.
+24. Name the mock only in the Examples section. Use the names of the running dataset of
+    the overview. Another name is permitted when an example script runs that task.
 
 ## Review a file
 

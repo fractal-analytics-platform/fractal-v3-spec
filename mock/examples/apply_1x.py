@@ -1,6 +1,6 @@
-"""The witness of the apply chapter, for OME-Zarr 1.x.
+"""The example script of the apply chapter, for OME-Zarr 1.x.
 
-Three jobs of ``segment`` run on the dataset of the node witness, one for each
+Three jobs of ``segment`` run on the dataset of the node example, one for each
 image:
 
 - ``j1`` creates a label. The apply lists the label, writes its node line and the
@@ -12,7 +12,7 @@ image:
 
 See ``docs/apply.md``.
 
-    uv run python -m mock.witnesses.apply_1x
+    uv run python -m mock.examples.apply_1x
 """
 
 import hashlib
@@ -25,11 +25,11 @@ from fractal_spec.models.apply.common import ApplyInput, ApplyResult, JobToApply
 from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.db import DatasetRecord
 from fractal_spec.models.task.common import PredictedNode, TaskRef
+from mock.examples.node_1x import build
 from mock.framework.apply_1x import apply_jobs
 from mock.framework.harness_1x import TaskFailed, run_job
 from mock.framework.job import make_job
 from mock.tasks.segment_1x import DEFINITION
-from mock.witnesses.node_1x import build
 
 OUT = Path(__file__).parent / "out" / "apply_1x"
 

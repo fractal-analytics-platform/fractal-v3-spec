@@ -1,11 +1,11 @@
-"""The witness of the changeset chapter, for OME-Zarr 1.x.
+"""The example script of the changeset chapter, for OME-Zarr 1.x.
 
 The ``segment`` task creates a label of the image, on the dataset of the node
-witness. The label goes inside the well. The script shows the changeset that
+example. The label goes inside the well. The script shows the changeset that
 the task returns and what the harness writes on the new node. Nothing lists
-the label yet: see the apply witness. See ``docs/changeset.md``.
+the label yet: see the apply example. See ``docs/changeset.md``.
 
-    uv run python -m mock.witnesses.changeset_1x
+    uv run python -m mock.examples.changeset_1x
 """
 
 import json
@@ -15,10 +15,10 @@ from uuid import uuid4
 
 from fractal_spec.models.changeset.v1x import JobResult1x
 from fractal_spec.models.task.common import TaskRef
+from mock.examples.node_1x import build
 from mock.framework.harness_1x import run_job
 from mock.framework.job import make_job
 from mock.tasks.segment_1x import DEFINITION
-from mock.witnesses.node_1x import build
 
 OUT = Path(__file__).parent / "out" / "changeset_1x"
 

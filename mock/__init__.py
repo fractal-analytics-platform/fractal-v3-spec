@@ -10,5 +10,5 @@ a reader follows from top to bottom. The files repeat each other on purpose.
 
 - ``framework``: what the framework runs. It never imports ``tasks``.
 - ``tasks``: what a task package ships. It never imports ``framework``.
-- ``witnesses``: one script for each chapter of the specification.
+- ``examples``: one script for each chapter of the specification.
 """

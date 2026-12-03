@@ -300,12 +300,12 @@ many nodes, or none. A node argument that takes one node needs one node for ever
 primary node. The selection counts are zero for a step that selects from a step with no
 node. The preview holds the state of each step, see [run](run.md).
 
-## Witness
+## Examples
 
-The examples of this chapter are the witness. A test checks them against the `Step`
-model, the `FromSelection` model, the `RelatedSelection` model and the
-`SelectionCounts` model. Other tests check the tree of a condition, the entries of
-`from` and the order of the steps.
+A test checks the examples of this chapter against the `Step` model, the
+`FromSelection` model, the `RelatedSelection` model and the `SelectionCounts` model.
+Other tests check the tree of a condition, the entries of `from` and the order of the
+steps.
 
 ```
 uv run pytest tests/test_documents.py tests/test_models.py

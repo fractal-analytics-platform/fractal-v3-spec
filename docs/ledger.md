@@ -235,11 +235,11 @@ returns this node record only when the sync returns the node record of the paren
 The sync also returns the job line of each applied job, and the list and the last
 probe of each scan. See [sync](sync.md), also for a dataset that lost its ledger.
 
-## Witness
+## Examples
 
-The examples of the ledger lines are the witness. A test checks each example against
-the `LedgerLine` model. The witnesses of the [apply](apply.md) and of the
-[delete](delete.md) write the three kinds of line.
+A test checks each example of a ledger line against the `LedgerLine` model. The
+example scripts of the [apply](apply.md) and of the [delete](delete.md) write the three
+kinds of line.
 
 ```
 uv run pytest tests/test_documents.py
