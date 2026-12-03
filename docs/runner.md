@@ -42,6 +42,10 @@ the environment of the task package of the job, so that the harness finds the co
 of the task. The runner stores the environment of each task package at each version, see
 [task package](task-package.md).
 
+For the job of a probe, the harness writes the scan input. No loop takes part: the
+server writes each job update in the probe record, and starts the apply when the job is
+`done`.
+
 The jobs of one plan are independent of each other. So the runner decides when each
 process starts, and how many processes run at the same time.
 
@@ -60,6 +64,10 @@ text. The loop writes each job update in the job record.
 | `running` | the process started |
 | `done` | the harness ended with no error, and the job result exists |
 | `failed` | the process ended in another way |
+
+With `done`, the apply can find the job result from the id of the run and the id of the
+job. Where the job result is until its apply is for the implementation, see
+[changeset](changeset.md).
 
 ```json
 {
@@ -111,10 +119,10 @@ again. So the runner stores what it needs to find a process in a place that outl
 server.
 
 When the server starts again, the server requests from the runner the state of each job
-record that is `submitted` or `running`. The runner answers with a job update. When the
-runner cannot find the process and the job has no job result, the state is `failed` and
-the error text is `the process is gone`. So no job record stays `running` with no
-process.
+record and each probe record that is `submitted` or `running`. The runner answers with
+a job update. When the runner cannot find the process and the job has no job result,
+the state is `failed` and the error text is `the process is gone`. So no job record
+stays `running` with no process.
 
 When every job of the run has ended, the server ends the run as `stopped`. A user who
 does not want to wait can stop the run. Then the server cancels the jobs that still
@@ -123,12 +131,8 @@ run.
 ## Witness
 
 The example of the job update is the witness. A test checks it against the `JobUpdate`
-model. The loop of the mock takes the part of a local runner. It runs each job in a
-process of its own, one after the other. It writes the state and the times of each job
-in its job record.
+model.
 
 ```
 uv run pytest tests/test_documents.py
-uv run python -m mock.witnesses.run_records_05
-uv run python -m mock.witnesses.run_records_1x
 ```
