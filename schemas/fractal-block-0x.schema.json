@@ -166,9 +166,17 @@
       "type": "string"
     },
     "output": {
-      "description": "The name of the output of the node, in the task definition.",
-      "title": "Output",
-      "type": "string"
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The name of the output of the node, in the task definition. It is empty for a node that no output declares.",
+      "title": "Output"
     },
     "key": {
       "anyOf": [
@@ -195,7 +203,6 @@
   "required": [
     "role",
     "hash",
-    "output",
     "provenance",
     "job_mark"
   ],

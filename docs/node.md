@@ -46,6 +46,8 @@ A dataset is a tree of nodes.
 - A node reference names a node: the folder of its document and, for an inlined node, its
   id in that document. The folder is relative to the dataset, and the dataset is `.`. So
   the node records stay true when the user moves the dataset.
+- An auxiliary node is a small JSON value, and has no folder. Its node reference is the
+  folder of its parent and the id `<output>/<key>`. See [changeset](changeset.md).
 - A resolved node reference is a node reference with the folder of the dataset and the
   two joined. Only the task input holds it. See [task](task.md).
 - A trait states what a node is for. The Fractal trait is the one trait that the
@@ -73,6 +75,12 @@ The dataset, a job and a node have a hash:
 - **A node.** The hash of a node is the hash of a document with three fields: `job`,
   `output` and `key`. `job` is the hash of the job that created the node. `output`
   is the name of the output in the task definition. `key` is the path key of the node.
+
+- **A node with its hash from the node.** An output of a task definition can say
+  `"hash_from": "node"`. Then the hash of the node is the hash of a document with the
+  type, the role, the name, the path and the value of the node. The value is `null`
+  for a node that is not an auxiliary node. The task and its parameters are not in
+  this hash. See [converter](converter.md).
 
 The path key is the path of the node, relative to the dataset, when the output
 declares no path. For every other output, the path key is `null`.
@@ -111,6 +119,15 @@ one output, `label`, with a path. The document of this node is:
 The hash of the node is
 `c100d623c54de1b3fbe8e9e365c00e58371c869be0841aa2dff7f6c5eeecd708`.
 
+This is the document of a well with its hash from the node:
+
+```
+{"node":{"name":"A1","path":"plate/A1","role":"well","type":"collection","value":null},"scheme":1}
+```
+
+The hash of the well is
+`c35d71304455357df27fbe12e8d8dcb34e24b22b528ed38929bc4c413ac3bf05`.
+
 ### The records in the database
 
 The server stores the records in its database. The records have the same shape for every
@@ -119,8 +136,9 @@ the [sync](sync.md) returns the node records again from the disk.
 
 - A node record is what the server knows about one node: the node reference, the type,
   the name, the parent, the Fractal trait, the hash, the output, the path key, the
-  provenance and the job mark. The output, the provenance and the job mark are empty
-  only for the dataset. A node record also says if the node is a buried node, see
+  provenance and the job mark. The provenance and the job mark are empty only for the
+  dataset. The output is also empty for a node that no output declares. The node
+  record of an auxiliary node holds its value. A node record also says if the node is a buried node, see
   [bury](bury.md).
 - A dataset record is what the server knows about one dataset: the name, the absolute
   folder and the OME-Zarr version. The name is unique in a database. Only the dataset
@@ -167,8 +185,8 @@ plate.zarr/                    plate       plate.zarr         role: plate
 - **The traits.** 0.5 has no traits. The plate group and the well group retain their
   native 0.5 metadata. The Fractal trait of a 0.5 node is in the Fractal block of the
   node. See [changeset](changeset.md).
-- **The id.** A 0.5 node has no id, so an entry has none. 0.5 inlines nothing, so the id
-  of a node reference is always empty.
+- **The id.** A 0.5 node has no id, so an entry has none. 0.5 inlines nothing, so only
+  the node reference of an auxiliary node has an id.
 - **The other 0.x versions.** The 0.x shapes are for 0.5. A later 0.x version can take
   them when it lists its nodes as 0.5 does. The specification does not cover 0.4.
 

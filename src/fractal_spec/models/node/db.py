@@ -3,7 +3,7 @@
 The records have the same shape for every OME-Zarr version.
 """
 
-from pydantic import model_validator
+from pydantic import JsonValue, model_validator
 
 from fractal_spec.models.base import Model
 from fractal_spec.models.changeset.common import JobMark, Provenance
@@ -44,10 +44,13 @@ class NodeRecord(NodeRef):
 
     output: str | None = None
     """The name of the output of the node, in the task definition. It is empty for
-    the dataset only."""
+    the dataset, and for a node that no output declares."""
 
     key: str | None = None
     """The path of the node, when the output declares no path."""
+
+    value: dict[str, JsonValue] | None = None
+    """The value of an auxiliary node. It is empty for every other node."""
 
     provenance: Provenance | None = None
     """The provenance of the node. It is empty for the dataset only."""
@@ -62,14 +65,14 @@ class NodeRecord(NodeRef):
     @model_validator(mode="after")
     def _only_the_dataset_has_no_provenance(self) -> "NodeRecord":
         is_dataset = self.path == "." and self.id is None
-        made = (self.output, self.provenance, self.job_mark)
-        if is_dataset and (any(part is not None for part in made) or self.key is not None):
+        made = (self.provenance, self.job_mark)
+        named = (self.output, self.key, self.value)
+        if is_dataset and any(part is not None for part in made + named):
             raise ValueError("the dataset has no output, no provenance and no job mark")
         if is_dataset and self.buried:
             raise ValueError("the dataset is never buried")
         if not is_dataset and any(part is None for part in made):
             raise ValueError(
-                "a node record needs an output, a provenance and a job mark: "
-                "a node enters through a job"
+                "a node record needs a provenance and a job mark: a node enters through a job"
             )
         return self

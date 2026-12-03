@@ -1,5 +1,48 @@
 {
   "$defs": {
+    "AddValue": {
+      "additionalProperties": false,
+      "description": "The changeset of an auxiliary node: the task created a small JSON value, and no folder. It is the same in every OME-Zarr version.",
+      "properties": {
+        "type": {
+          "const": "add_value",
+          "description": "The type of the changeset.",
+          "title": "Type",
+          "type": "string"
+        },
+        "output": {
+          "description": "The name of the output of the node, in the task definition.",
+          "title": "Output",
+          "type": "string"
+        },
+        "key": {
+          "description": "The key of the node. It is unique in one job among the nodes of one output, and it is the name of the node.",
+          "title": "Key",
+          "type": "string"
+        },
+        "inside": {
+          "$ref": "#/$defs/NodeRef",
+          "description": "The node that the new node goes inside."
+        },
+        "value": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The value of the node, a JSON object.",
+          "title": "Value",
+          "type": "object"
+        }
+      },
+      "required": [
+        "type",
+        "output",
+        "key",
+        "inside",
+        "value"
+      ],
+      "title": "AddValue",
+      "type": "object"
+    },
     "Changeset0x": {
       "additionalProperties": false,
       "description": "A 0.5 changeset: the task created one node with a 0.5 role.",
@@ -15,6 +58,19 @@
           ],
           "title": "Type",
           "type": "string"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of the output of the node, in the task definition. It is empty for a node that no output declares.",
+          "title": "Output"
         },
         "name": {
           "description": "The name of the new node.",
@@ -92,7 +148,7 @@
             }
           ],
           "default": null,
-          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.5.",
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about. For an auxiliary node, ``path`` is the folder of its parent and the id is ``<output>/<key>``. In 0.5 only an auxiliary node has an id.",
           "title": "Id"
         }
       },
@@ -227,7 +283,14 @@
     "changesets": {
       "description": "One changeset for each new node. Only the job of a converter that runs again can have none.",
       "items": {
-        "$ref": "#/$defs/Changeset0x"
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Changeset0x"
+          },
+          {
+            "$ref": "#/$defs/AddValue"
+          }
+        ]
       },
       "title": "Changesets",
       "type": "array"

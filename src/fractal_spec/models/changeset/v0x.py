@@ -9,7 +9,7 @@ from typing import Literal
 from pydantic import Field, JsonValue
 
 from fractal_spec.models.base import Model
-from fractal_spec.models.changeset.common import JobMark, Provenance
+from fractal_spec.models.changeset.common import AddValue, JobMark, Provenance
 from fractal_spec.models.node.common import FractalTrait, Hash, NodeRef
 from fractal_spec.models.node.v0x import Role0x
 
@@ -19,6 +19,10 @@ class Changeset0x(Model):
 
     type: Literal["add_plate", "add_well", "add_image", "add_label", "add_table"]
     """What the new node is. The role is the type without ``add_``."""
+
+    output: str | None = None
+    """The name of the output of the node, in the task definition. It is empty for
+    a node that no output declares."""
 
     name: str
     """The name of the new node."""
@@ -39,7 +43,7 @@ class TaskOutput0x(Model):
     """The task output of a task on a 0.5 dataset: the document that the task
     writes for the harness."""
 
-    changesets: tuple[Changeset0x, ...]
+    changesets: tuple[Changeset0x | AddValue, ...]
     """One changeset for each new node. Only the job of a converter that runs
     again can have none."""
 
@@ -57,7 +61,7 @@ class JobResult0x(Model):
     provenance: Provenance
     """The provenance that the harness wrote on each new node of the job."""
 
-    changesets: tuple[Changeset0x, ...]
+    changesets: tuple[Changeset0x | AddValue, ...]
     """One changeset for each new node. Only the job of a converter that runs
     again can have none."""
 
@@ -76,8 +80,9 @@ class FractalBlock0x(FractalTrait):
     hash: Hash
     """The hash of the node."""
 
-    output: str
-    """The name of the output of the node, in the task definition."""
+    output: str | None = None
+    """The name of the output of the node, in the task definition. It is empty for
+    a node that no output declares."""
 
     key: str | None = None
     """The path of the node, when the output declares no path."""

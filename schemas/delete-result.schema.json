@@ -55,7 +55,7 @@
             }
           ],
           "default": null,
-          "description": "The id of an inlined node in that document. It is empty for the node that the document is about, and always empty in 0.5.",
+          "description": "The id of an inlined node in that document. It is empty for the node that the document is about. For an auxiliary node, ``path`` is the folder of its parent and the id is ``<output>/<key>``. In 0.5 only an auxiliary node has an id.",
           "title": "Id"
         }
       },

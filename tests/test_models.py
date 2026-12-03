@@ -5,7 +5,7 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from fractal_spec.models.changeset.common import JobMark, PrimaryHash, Provenance
+from fractal_spec.models.changeset.common import AddValue, JobMark, PrimaryHash, Provenance
 from fractal_spec.models.changeset.v0x import FractalBlock0x
 from fractal_spec.models.changeset.v1x import Changeset1x, CreatedNode1x
 from fractal_spec.models.node.db import NodeRecord
@@ -100,6 +100,26 @@ def test_only_the_dataset_has_a_node_record_without_provenance():
         NodeRecord(path="plate.zarr", type="plate", name="plate", hash=HASH)
     with pytest.raises(ValidationError, match="the dataset has no output"):
         NodeRecord(path=".", type="collection", name="dataset", hash=HASH, output="plate")
+
+
+def test_an_auxiliary_node_is_a_small_value_with_no_folder():
+    region = {"type": "add_value", "output": "region", "key": "t0", "inside": {"path": "a"}}
+    AddValue(**region, value={"t": 0})
+    with pytest.raises(ValidationError, match="at most"):
+        AddValue(**region, value={"text": "a" * 20000})
+    with pytest.raises(ValidationError):
+        AddValue(**region, value=[0])
+    task = TaskRef(package="p", name="t", version="1")
+    made = {
+        "hash": HASH,
+        "provenance": Provenance(
+            scheme=1, task=task, parameters={}, primary=PrimaryHash(name="image", node=HASH)
+        ),
+        "job_mark": JobMark(run=uuid4(), job=uuid4()),
+    }
+    # The node record holds the value. A node that no output declares has no output.
+    NodeRecord(path="a", id="region/t0", type="auxiliary", name="t0", value={"t": 0}, **made)
+    NodeRecord(path="a/b.zarr", type="multiscale", name="b", **made)
 
 
 def test_a_provenance_names_a_node_by_its_hash_and_has_no_step():

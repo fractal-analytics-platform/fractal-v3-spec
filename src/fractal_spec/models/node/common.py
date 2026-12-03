@@ -26,7 +26,9 @@ class NodeRef(Model):
 
     id: str | None = None
     """The id of an inlined node in that document. It is empty for the node that
-    the document is about, and always empty in 0.5."""
+    the document is about. For an auxiliary node, ``path`` is the folder of its
+    parent and the id is ``<output>/<key>``. In 0.5 only an auxiliary node has an
+    id."""
 
 
 class ResolvedNodeRef(NodeRef):
@@ -39,6 +41,9 @@ class ResolvedNodeRef(NodeRef):
     absolute_path: str
     """The absolute folder of the document that holds the node: the folder of
     the dataset and the path, joined."""
+
+    value: dict[str, JsonValue] | None = None
+    """The value of an auxiliary node. It is empty for every other node."""
 
 
 class FractalTrait(Model):

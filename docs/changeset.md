@@ -2,7 +2,7 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/changeset/common.py) | every version | `Provenance`, `JobMark` | |
+| [`common.py`](../src/fractal_spec/models/changeset/common.py) | every version | `Provenance`, `JobMark`, `AddValue` | |
 | [`v0x.py`](../src/fractal_spec/models/changeset/v0x.py) | a 0.x dataset only | `Changeset0x`, `TaskOutput0x` | [`task-output-0x`](../schemas/task-output-0x.schema.json) |
 | | | `JobResult0x` | [`job-result-0x`](../schemas/job-result-0x.schema.json) |
 | | | `FractalBlock0x` | [`fractal-block-0x`](../schemas/fractal-block-0x.schema.json) |
@@ -52,6 +52,7 @@ path in a changeset is relative to the dataset. This is the task output of one j
   "changesets": [
     {
       "type": "add_label",
+      "output": "label",
       "name": "nuclei",
       "path": "plate.zarr/A/1/0/labels/nuclei",
       "inside": {"path": "plate.zarr/A/1/0"}
@@ -60,6 +61,10 @@ path in a changeset is relative to the dataset. This is the task output of one j
   "warnings": []
 }
 ```
+
+A changeset names the output of the new node, in `output`. The name is a key of
+`outputs` in the task definition. A task with `other_outputs` can create a node that no
+output declares, and the changeset of such a node has no `output`.
 
 A task output can also hold warnings. A warning is a text for a user, from a task
 that did not fail. The framework decides nothing from a warning.
@@ -87,6 +92,32 @@ changeset, in that version.
 The task chooses the folder of each new node, by the rule of the version. In 0.5 the role
 of the node fixes the folder. In 1.x the folder is free.
 
+### The auxiliary node
+
+An auxiliary node is a small JSON value that one task gives to a later task, for
+example one time point of an image. It is a node, so a step can select it. It has no
+folder, so the task writes nothing on disk for it. The task returns the value in a
+changeset of the type `add_value`, which is the same in 0.5 and in 1.x:
+
+```json
+{
+  "type": "add_value",
+  "output": "region",
+  "key": "t0",
+  "inside": {"path": "plate/A1/0.zarr"},
+  "value": {"t": 0}
+}
+```
+
+- The value is a JSON object. Its canonical form has at most 16 KiB. A task writes a
+  larger list in a file, and the value holds the path of the file.
+- The key is unique in one job among the nodes of one output. The key is the name of the
+  node.
+- The node reference of the node is the path of `inside` and the id `<output>/<key>`,
+  here `region/t0`.
+- The node record holds the value. A task that takes the node receives the value in the
+  task input, in the resolved node reference.
+
 ### The harness
 
 The harness runs the command of the task and then reads the task output. The harness
@@ -99,7 +130,7 @@ refuses the task output in three cases:
 A refused job fails, and has no job result.
 
 For each changeset, the harness writes the Fractal trait and the provenance on the new
-node. The provenance holds four kinds of data from the job:
+node. For a changeset of the type `add_value`, the harness writes nothing on disk. The provenance holds four kinds of data from the job:
 
 - the version of the rules of the hash,
 - the task and the version of its task package,
@@ -138,6 +169,7 @@ user moves the dataset. This is the job result of the same job of `segment`:
   "changesets": [
     {
       "type": "add_label",
+      "output": "label",
       "name": "nuclei",
       "path": "plate.zarr/A/1/0/labels/nuclei",
       "inside": {"path": "plate.zarr/A/1/0"}
@@ -170,6 +202,7 @@ So for a label the task receives the image only, and `inside` must be that image
 ```json
 {
   "type": "add_label",
+  "output": "label",
   "name": "nuclei",
   "path": "plate.zarr/A/1/0/labels/nuclei",
   "inside": {"path": "plate.zarr/A/1/0"}
@@ -218,6 +251,7 @@ example, a label can go inside the well of its image.
 ```json
 {
   "type": "add_node",
+  "output": "label",
   "node": {
     "type": "multiscale",
     "id": "9d64ac2c-9a8c-4208-8b61-ca8921561ba2",

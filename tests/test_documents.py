@@ -9,7 +9,7 @@ import pytest
 from pydantic import ValidationError
 
 from fractal_spec.generate import SCHEMAS
-from fractal_spec.models.changeset.common import Provenance
+from fractal_spec.models.changeset.common import AddValue, Provenance
 from fractal_spec.models.changeset.v0x import Changeset0x
 from fractal_spec.models.changeset.v1x import Changeset1x
 from fractal_spec.models.node.v1x import Entry1x
@@ -23,6 +23,7 @@ MODELS = [
     Changeset1x,
     Entry1x,
     Provenance,
+    AddValue,
     Step,
     FromSelection,
     RelatedSelection,
@@ -99,3 +100,8 @@ def test_the_hashes_of_the_node_chapter_follow_the_rules_of_the_chapter():
     text = json.dumps(node, sort_keys=True, separators=(",", ":"))
     assert text in page
     assert f"The hash of the node is\n`{hashlib.sha256(text.encode()).hexdigest()}`" in page
+    # 4. A node with its hash from the node: what the node is, and no job.
+    well = {"type": "collection", "role": "well", "name": "A1", "path": "plate/A1", "value": None}
+    text = json.dumps({"scheme": 1, "node": well}, sort_keys=True, separators=(",", ":"))
+    assert text in page
+    assert f"The hash of the well is\n`{hashlib.sha256(text.encode()).hexdigest()}`" in page

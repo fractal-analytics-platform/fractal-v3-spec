@@ -1,13 +1,45 @@
 """The changeset shapes that every version shares."""
 
+import json
 from typing import Literal
 from uuid import UUID
 
-from pydantic import Field, JsonValue
+from pydantic import Field, JsonValue, model_validator
 
 from fractal_spec.models.base import Model
-from fractal_spec.models.node.common import Hash
+from fractal_spec.models.node.common import Hash, NodeRef
 from fractal_spec.models.task.common import TaskRef
+
+VALUE_LIMIT = 16 * 1024
+"""The largest value of an auxiliary node, in bytes of its canonical form."""
+
+
+class AddValue(Model):
+    """The changeset of an auxiliary node: the task created a small JSON value,
+    and no folder. It is the same in every OME-Zarr version."""
+
+    type: Literal["add_value"]
+    """The type of the changeset."""
+
+    output: str
+    """The name of the output of the node, in the task definition."""
+
+    key: str
+    """The key of the node. It is unique in one job among the nodes of one output,
+    and it is the name of the node."""
+
+    inside: NodeRef
+    """The node that the new node goes inside."""
+
+    value: dict[str, JsonValue]
+    """The value of the node, a JSON object."""
+
+    @model_validator(mode="after")
+    def _a_value_is_small(self):
+        text = json.dumps(self.value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        if len(text.encode()) > VALUE_LIMIT:
+            raise ValueError(f"the value of an auxiliary node has at most {VALUE_LIMIT} bytes")
+        return self
 
 
 class PrimaryHash(Model):
