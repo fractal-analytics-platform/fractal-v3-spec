@@ -88,7 +88,8 @@ value. A template can read two kinds of name:
 - a [parameter](glossary.md#parameter) that the JSON Schema of the [task](glossary.md#task) requires, as a string or an integer.
 
 A template has no nesting, no filter and no literal brace. A filled `path` is a relative
-path below the node of `in`.
+path below the node of `in`. The path of the new node is the folder of the node of `in`,
+a `/` and the filled `path`, for example `plate/A1` and `0_nuclei.zarr`.
 
 A [step](glossary.md#step) can write a template as the value of a parameter, when a template of an [output](glossary.md#output)
 reads that parameter. Such a value reads only names of the first kind. For example, a
@@ -168,6 +169,17 @@ argument](glossary.md#secondary-node-argument).
   ]
 }
 ```
+
+The predictor works in five steps, because each step reads the result of the step
+before:
+
+1. The predictor finds the node of each secondary node argument: the node that the step
+   binds, or the default node.
+2. The predictor fills each value of a parameter that is a template.
+3. The predictor fills the `name` and the `path` of each exact output.
+4. The predictor computes the hash of the job, from the task, the filled values and the
+   hash of each node.
+5. The predictor computes the hash of the node of each exact output.
 
 The [prediction](glossary.md#prediction) holds five kinds of data:
 
