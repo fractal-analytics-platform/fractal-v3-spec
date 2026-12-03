@@ -116,7 +116,7 @@ the scan request, the server creates one [job](glossary.md#job) and one [probe r
   "scan": {
     "id": "convert_init",
     "task": {"package": "example-tasks", "name": "convert_init", "version": "1.0.0"},
-    "parameters": {"raw_path": "/raw/screen", "plate_name": "screen"}
+    "parameters": {"raw_path": "/raw/scan1", "plate_name": "plate"}
   },
   "state": "done",
   "applied": true,

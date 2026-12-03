@@ -70,7 +70,7 @@ each step has an id.
     {
       "id": "convert_init",
       "task": {"package": "example-tasks", "name": "convert_init", "version": "1.0.0"},
-      "parameters": {"raw_path": "/raw/screen", "plate_name": "plate"}
+      "parameters": {"raw_path": "/raw/scan1", "plate_name": "plate"}
     }
   ],
   "steps": [
@@ -182,7 +182,7 @@ images, and the user provides a lower threshold for these two images.
     {
       "id": "convert_init",
       "task": {"package": "example-tasks", "name": "convert_init", "version": "1.0.0"},
-      "parameters": {"raw_path": "/raw/screen", "plate_name": "plate"}
+      "parameters": {"raw_path": "/raw/scan1", "plate_name": "plate"}
     }
   ],
   "steps": [

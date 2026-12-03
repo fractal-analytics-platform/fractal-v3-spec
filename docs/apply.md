@@ -322,7 +322,7 @@ path of the node.
 {
   "type": "multiscale",
   "id": "9d64ac2c-9a8c-4208-8b61-ca8921561ba2",
-  "name": "nuclei",
+  "name": "0_nuclei",
   "path": {"type": "zarr", "format": "relative", "href": "0_nuclei.zarr"}
 }
 ```

@@ -43,7 +43,7 @@ holds the scan tasks in `scan_tasks`, beside `tasks`.
                                 "plate_name": {"type": "string"}}},
   "outputs": {
     "plate": {"promise": "exact", "type": "collection", "role": "plate",
-              "name": "{plate_name}", "path": "{plate_name}.zarr"},
+              "name": "{plate_name}", "path": "{plate_name}"},
     "well": {"promise": "maybe", "type": "collection", "role": "well"},
     "unit": {"promise": "maybe", "type": "auxiliary", "role": "unit"}
   },
@@ -68,7 +68,7 @@ the file of the scan input, and the file where the scan task writes its [task ou
 ```json
 {
   "dataset_folder": "/data/screen",
-  "parameters": {"raw_path": "/raw/screen", "plate_name": "screen"}
+  "parameters": {"raw_path": "/raw/scan1", "plate_name": "plate"}
 }
 ```
 
@@ -84,8 +84,8 @@ names the [node](glossary.md#node) that the new node goes inside, in `parent`. T
   "node": {
     "type": "collection",
     "id": "5c1e0f7a-8d2b-4f6e-9a3c-1b2d3e4f5a6b",
-    "name": "screen",
-    "path": "screen.zarr",
+    "name": "plate",
+    "path": "plate",
     "fractal": {"role": "plate"}
   },
   "parent": {"path": "."}
@@ -97,9 +97,9 @@ names the [node](glossary.md#node) that the new node goes inside, in `parent`. T
   "type": "add_value",
   "output": "unit",
   "key": "0",
-  "parent": {"path": "screen.zarr/B3"},
+  "parent": {"path": "plate/B3"},
   "fractal": {"role": "unit"},
-  "value": {"files": "/raw/screen/B3_f0", "stamp": "2026-11-30T10:12:00"}
+  "value": {"files": "/raw/scan1/B3_f0", "stamp": "2026-11-30T10:12:00"}
 }
 ```
 
@@ -133,7 +133,7 @@ A [scan](glossary.md#scan) is one use of a [scan task](glossary.md#scan-task) in
     {
       "id": "convert_init",
       "task": {"package": "example-tasks", "name": "convert_init", "version": "1.0.0"},
-      "parameters": {"raw_path": "/raw/screen", "plate_name": "screen"}
+      "parameters": {"raw_path": "/raw/scan1", "plate_name": "plate"}
     }
   ],
   "steps": [
@@ -188,7 +188,7 @@ probe names its scan, and has no [step](glossary.md#step) and no node:
   "task": {"package": "example-tasks", "name": "convert_init", "version": "1.0.0"},
   "command": "convert_init",
   "exact": ["plate"],
-  "parameters": {"raw_path": "/raw/screen", "plate_name": "screen"}
+  "parameters": {"raw_path": "/raw/scan1", "plate_name": "plate"}
 }
 ```
 
@@ -229,7 +229,7 @@ The [ledger](glossary.md#ledger) stores the list, see [ledger](ledger.md). Each 
   "scheme": 1,
   "scan": "convert_init",
   "task": {"package": "example-tasks", "name": "convert_init", "version": "1.0.0"},
-  "parameters": {"raw_path": "/raw/screen", "plate_name": "screen"}
+  "parameters": {"raw_path": "/raw/scan1", "plate_name": "plate"}
 }
 ```
 
@@ -245,12 +245,12 @@ scan result, which says what the probe changed in the [list](glossary.md#list-of
 {
   "scan": "convert_init",
   "new": [
-    {"path": "screen.zarr/B4"},
-    {"path": "screen.zarr/B4", "id": "unit/0"}
+    {"path": "plate/B4"},
+    {"path": "plate/B4", "id": "unit/0"}
   ],
-  "changed": [{"path": "screen.zarr/B3", "id": "unit/0"}],
+  "changed": [{"path": "plate/B3", "id": "unit/0"}],
   "same": 369,
-  "not_seen": [{"path": "screen.zarr/H12", "id": "unit/1"}]
+  "not_seen": [{"path": "plate/H12", "id": "unit/1"}]
 }
 ```
 

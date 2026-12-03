@@ -68,9 +68,12 @@ provides about itself: its name, its version, its [task definitions](glossary.md
       "name": "convert_init",
       "command": "convert_init",
       "ome_zarr_version": "1.0",
-      "parameters": {"type": "object", "required": ["raw_path"],
-                     "properties": {"raw_path": {"type": "string"}}},
+      "parameters": {"type": "object", "required": ["raw_path", "plate_name"],
+                     "properties": {"raw_path": {"type": "string"},
+                                    "plate_name": {"type": "string"}}},
       "outputs": {
+        "plate": {"promise": "exact", "type": "collection", "role": "plate",
+                  "name": "{plate_name}", "path": "{plate_name}"},
         "well": {"promise": "maybe", "type": "collection", "role": "well"},
         "unit": {"promise": "maybe", "type": "auxiliary", "role": "unit"}
       },
