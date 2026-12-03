@@ -190,6 +190,11 @@ uv run pytest tests/test_documents.py
 ```
 
 [`mock/witnesses/delete_05.py`](../mock/witnesses/delete_05.py) and
-[`mock/witnesses/delete_1x.py`](../mock/witnesses/delete_1x.py) remove a node from its
-list and remove its folder, in each OME-Zarr version. The delete of the mock writes no
-ledger.
+[`mock/witnesses/delete_1x.py`](../mock/witnesses/delete_1x.py) delete one label in each
+OME-Zarr version, two times: the ledger, the list, the folder, and the job that is no
+longer applied. The delete of the mock has one 0.5 rule, for a label.
+
+```
+uv run python -m mock.witnesses.delete_05
+uv run python -m mock.witnesses.delete_1x
+```

@@ -208,6 +208,8 @@ def run() -> list[dict]:
             )
         )
     applied = set()
+    # The list of the scan: the hash of each node that its probe returned.
+    lists = {"import": {record.hash for record in records[1:]}}
 
     # 2. The four runs. In run 1, the job of ``segment`` for the image of the
     #    well ``B3`` fails. In run 4, the workflow has a new parameter.
@@ -222,7 +224,7 @@ def run() -> list[dict]:
         # 3. The rounds: plan, delete, jobs, apply. The run ends when the plan
         #    holds no delete and no job that the loop can start.
         while True:
-            plan = make_plan(workflow, DEFINITIONS, run_id, dataset, records, applied)
+            plan = make_plan(workflow, DEFINITIONS, run_id, dataset, records, applied, lists)
             assert Plan.model_validate_json(plan.model_dump_json()) == plan
             # A failed job is in the next plan again. The loop starts a job with
             # one hash only one time in a run.

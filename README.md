@@ -24,7 +24,7 @@ and every document.
 ```
 uv sync
 uv run pytest                           # the checks
-uv run python -m mock.witnesses.apply_05   # a witness: node, task, changeset, apply, delete, selection, run or run_records, _05 or _1x
+uv run python -m mock.witnesses.apply_05   # a witness: node, task, changeset, apply, delete or scan, _05 or _1x, and rounds
 uv run python -m fractal_spec.generate  # write schemas/ after a model changes
 ```
 

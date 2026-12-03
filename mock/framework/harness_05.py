@@ -16,10 +16,21 @@ from pathlib import Path, PurePosixPath
 
 from pydantic import ValidationError
 
-from fractal_spec.models.changeset.common import JobMark, PrimaryHash, Provenance
+from fractal_spec.models.changeset.common import (
+    JobMark,
+    PrimaryHash,
+    ProbeProvenance,
+    Provenance,
+)
 from fractal_spec.models.changeset.v0x import FractalBlock0x, JobResult0x, TaskOutput0x
 from fractal_spec.models.node.common import ResolvedNodeRef
-from fractal_spec.models.task.common import Job, ResolvedPrimaryNode, TaskInput
+from fractal_spec.models.task.common import (
+    Job,
+    ProbeJob,
+    ResolvedPrimaryNode,
+    ScanInput,
+    TaskInput,
+)
 
 
 class TaskFailed(Exception):
@@ -160,6 +171,57 @@ def run_job(job: Job, work: str) -> JobResult0x:
     #    one document.
     #    The apply finds it from the id of the run and the id of the job. Here
     #    the place of the file is <work>/results/<id of the run>/<id of the job>.json
+    job_result = JobResult0x(
+        job_mark=job_mark, provenance=provenance, changesets=task_output.changesets
+    )
+    folder = Path(work) / "results" / str(job.run)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{job.job}.json").write_text(job_result.model_dump_json(indent=2) + "\n")
+    return job_result
+
+
+def run_probe(job: ProbeJob, work: str) -> JobResult0x:
+    """Run the scan task of ``job``, the job of a probe. The files go in the same
+    places as the files of ``run_job``. See ``docs/scan.md``."""
+
+    # 1. Write the scan input: the folder of the dataset and the values of the
+    #    parameters. A scan task takes no node.
+    scan_input = ScanInput(dataset=job.dataset, parameters=job.parameters)
+    folder = Path(work) / "jobs" / str(job.job)
+    folder.mkdir(parents=True, exist_ok=True)
+    input_file = folder / "input.json"
+    output_file = folder / "output.json"
+    log_file = folder / "log.txt"
+    input_file.write_text(scan_input.model_dump_json(indent=2) + "\n")
+
+    # 2. Run the command of the scan task with two more arguments: the file of
+    #    the scan input and the file of the task output.
+    command = [*shlex.split(job.command), str(input_file), str(output_file)]
+    environment = {**os.environ, "PATH": f"{Path(sys.executable).parent}:{os.environ['PATH']}"}
+    with open(log_file, "w") as log:
+        done = subprocess.run(
+            command, stdout=log, stderr=subprocess.STDOUT, env=environment, check=False
+        )
+    if done.returncode != 0:
+        raise TaskFailed(f"{job.task.name} ended with the code {done.returncode}: see {log_file}")
+
+    # 3. Read the task output. A scan task that sees nothing returns no
+    #    changeset.
+    try:
+        task_output = TaskOutput0x.model_validate_json(output_file.read_text())
+    except (FileNotFoundError, ValidationError):
+        raise InvalidResult(f"{job.task.name} gave no valid task output") from None
+
+    # 4. The harness writes nothing on disk for an auxiliary node. The scan task
+    #    of the mock returns only auxiliary nodes, so this step is empty here.
+    for change in task_output.changesets:
+        if change.type != "add_value":
+            raise InvalidResult("the harness of the mock writes on no node of a probe")
+
+    # 5. Return the job result. The provenance of a probe names the scan, and no
+    #    node. The id of the run in the job mark is the id of the scan request.
+    provenance = ProbeProvenance(scheme=1, scan=job.scan, task=job.task, parameters=job.parameters)
+    job_mark = JobMark(run=job.run, job=job.job)
     job_result = JobResult0x(
         job_mark=job_mark, provenance=provenance, changesets=task_output.changesets
     )

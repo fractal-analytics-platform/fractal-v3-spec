@@ -337,5 +337,12 @@ uv run pytest tests/test_documents.py
 ```
 
 [`mock/witnesses/apply_05.py`](../mock/witnesses/apply_05.py) and
-[`mock/witnesses/apply_1x.py`](../mock/witnesses/apply_1x.py) list a new node in each
-OME-Zarr version. The apply of the mock reads no ledger and receives the node records.
+[`mock/witnesses/apply_1x.py`](../mock/witnesses/apply_1x.py) apply three jobs in each
+OME-Zarr version: one job is applied, one has a refusal with the reason `not_exact`,
+and one failed. The apply of the mock has one 0.5 rule, for a label, and no foreign
+node and no probe.
+
+```
+uv run python -m mock.witnesses.apply_05
+uv run python -m mock.witnesses.apply_1x
+```

@@ -1,8 +1,8 @@
 """The plan of the engine: the nodes to delete and the jobs to run, for one round.
 
 The plan is a function on documents: the workflow, the task definitions, the
-records and the hashes of the applied jobs. It opens no file and reads no state
-of a run. The records have the same shape for every OME-Zarr version, so one
+records, the hashes of the applied jobs and the list of each scan. It opens no
+file and reads no state of a run. The records have the same shape for every OME-Zarr version, so one
 file serves both. See ``docs/run.md``.
 
 The mock reads a small part of a selection. A primary selection is a ``from``
@@ -34,10 +34,12 @@ def make_plan(
     dataset: DatasetRecord,
     records: list[NodeRecord],
     applied: set[str],
+    lists: dict[str, set[str]],
 ) -> Plan:
     """The plan of one round for ``records`` as they are now. ``definitions`` has
-    one task definition for each task name, and ``applied`` has the hash of each
-    applied job."""
+    one task definition for each task name, ``applied`` has the hash of each
+    applied job, and ``lists`` has the hashes of the list of each scan, by the id
+    of the scan."""
     by_place = {(record.path, record.id): record for record in records}
 
     # 1. The hash of the job of each node: the hash of its provenance. A node of
@@ -51,16 +53,15 @@ def make_plan(
         )
         job_of[record.hash] = hashlib.sha256(text.encode()).hexdigest()
 
-    # 2. The nodes of each scan of the workflow. A run starts no probe, so a
-    #    scan is always closed.
+    # 2. The nodes of each scan of the workflow: the nodes of its list. The
+    #    provenance of a node names only the first scan that returned it, so the
+    #    plan reads the list. A run starts no probe, so a scan is always closed.
     nodes_of, closed = {}, {}
     for scan in workflow.scans:
-        nodes_of[scan.id] = [
-            record
-            for record in records
-            if isinstance(record.provenance, ProbeProvenance) and record.provenance.scan == scan.id
-        ]
+        listed = lists.get(scan.id, set())
+        nodes_of[scan.id] = [record for record in records if record.hash in listed]
         closed[scan.id] = True
+    in_a_list = set().union(*[lists.get(scan.id, set()) for scan in workflow.scans])
 
     # 3. The steps, in the order of the workflow. A selection names only earlier
     #    steps, so the nodes of each named step are known here.
@@ -200,13 +201,13 @@ def make_plan(
     # 4. The nodes that are not current. A node of a job is current when the
     #    workflow requires its job. The answer is not final while a step with
     #    the task of the node can still get a job. A node of a scan is current
-    #    when the workflow holds the scan.
+    #    when the list of a scan of the workflow holds it.
     deletes = set()
     for record in records:
         if record.provenance is None:
             continue
         if isinstance(record.provenance, ProbeProvenance):
-            if record.provenance.scan not in nodes_of:
+            if record.hash not in in_a_list:
                 deletes.add((record.path, record.id))
         elif job_of[record.hash] not in required and record.provenance.task.name not in not_final:
             deletes.add((record.path, record.id))

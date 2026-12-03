@@ -11,7 +11,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from fractal_spec.models.task.common import TaskInput
+from fractal_spec.models.task.common import ScanInput, TaskInput
 
 
 def run_task(function: Callable) -> None:
@@ -24,5 +24,15 @@ def run_task(function: Callable) -> None:
         **task_input.secondary,
         parameters=task_input.parameters,
     )
+    output = {"changesets": [change.model_dump() for change in changesets]}
+    Path(output_file).write_text(json.dumps(output, indent=2) + "\n")
+
+
+def run_scan(function: Callable) -> None:
+    """Run ``function`` as the command-line program of a scan task. The last two arguments of
+    the command are the file of the scan input and the file of the task output."""
+    input_file, output_file = sys.argv[-2:]
+    scan_input = ScanInput.model_validate_json(Path(input_file).read_text())
+    changesets = function(dataset=scan_input.dataset, parameters=scan_input.parameters)
     output = {"changesets": [change.model_dump() for change in changesets]}
     Path(output_file).write_text(json.dumps(output, indent=2) + "\n")

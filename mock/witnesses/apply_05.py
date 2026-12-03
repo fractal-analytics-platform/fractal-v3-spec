@@ -1,27 +1,31 @@
 """The witness of the apply chapter, for OME-Zarr 0.5.
 
-The three jobs of one step run on the dataset of the node witness, one for
-each image:
+Three jobs of ``segment`` run on the dataset of the node witness, one for each
+image:
 
-- ``j1`` creates a label. The apply lists the label and creates its node record.
+- ``j1`` creates a label. The apply lists the label, writes its node line and the
+  job line of the job, and creates its node record.
 - ``j2`` creates a label, and its job result says that the label goes inside a
-  node that the dataset does not have. The apply refuses its changeset.
-- ``j3`` fails. It leaves no job result, so the apply does not see it.
+  node that the dataset does not have. The label is the node of an exact output,
+  so the apply refuses the changeset with the reason ``not_exact``.
+- ``j3`` fails. It leaves no job result, so the apply does not read it.
 
 See ``docs/apply.md``.
 
     uv run python -m mock.witnesses.apply_05
 """
 
+import hashlib
 import json
 import shutil
 from pathlib import Path
 from uuid import uuid4
 
-from fractal_spec.models.apply.common import ApplyResult
-from fractal_spec.models.node.db import DatasetRecord, NodeRecord
-from fractal_spec.models.task.common import TaskRef
-from mock.framework.apply_05 import apply_step
+from fractal_spec.models.apply.common import ApplyInput, ApplyResult, JobToApply
+from fractal_spec.models.node.common import NodeRef
+from fractal_spec.models.node.db import DatasetRecord
+from fractal_spec.models.task.common import PredictedNode, TaskRef
+from mock.framework.apply_05 import apply_jobs
 from mock.framework.harness_05 import TaskFailed, run_job
 from mock.framework.job import make_job
 from mock.tasks.segment_05 import DEFINITION
@@ -30,55 +34,83 @@ from mock.witnesses.node_05 import build
 OUT = Path(__file__).parent / "out" / "apply_05"
 
 
-def run(root: str) -> tuple[DatasetRecord, list[NodeRecord], ApplyResult]:
-    """Write the dataset in ``<root>/dataset``, run the three jobs of the step,
-    then apply the step. Return the dataset record, the node records before
-    the step, and the apply result."""
+def run(root: str) -> tuple[DatasetRecord, ApplyInput, ApplyResult]:
+    """Write the dataset in ``<root>/dataset``, run the three jobs, then apply
+    them. Return the dataset record, the apply input and the apply result."""
     dataset, records = build(f"{root}/dataset")
-    first, second, third = [record for record in records if record.fractal.role == "image"]
+    images = [record for record in records if record.fractal.role == "image"]
     task = TaskRef(package="example-tasks", name="segment", version="1.0.0")
     run_id = uuid4()
     work = f"{root}/work"
 
-    # 1. j1, the job of the first image, creates the label ``nuclei``.
-    j1 = make_job(DEFINITION, task, run_id, "segment", dataset, {"image": first})
+    # 1. The three jobs, one for each image. For each job, the script also
+    #    writes the node of the exact output ``label``, as a prediction states
+    #    it: the filled templates, the node of ``in`` and the hash. The third
+    #    job has a command that ends with an error.
+    fails = DEFINITION.model_copy(
+        update={"command": "python -c \"raise SystemExit('the task failed')\""}
+    )
+    jobs = []
+    for image, definition in zip(images, [DEFINITION, DEFINITION, fails], strict=True):
+        nodes = {"image": image}
+        job = make_job(
+            definition, task, run_id, "segment", dataset, nodes, {"label_name": "nuclei"}
+        )
+        name, inside = "nuclei", image.path
+        path = f"{inside}/labels/{name}"
+        kind = "label"
+        text = json.dumps(
+            {"job": job.hash, "output": "label", "key": None}, sort_keys=True, separators=(",", ":")
+        )
+        label = PredictedNode(
+            type=kind,
+            role="label",
+            name=name,
+            path=path,
+            inside=NodeRef(path=inside),
+            hash=hashlib.sha256(text.encode()).hexdigest(),
+        )
+        jobs.append(JobToApply(job=job, outputs={"label": label}))
+    j1, j2, j3 = [one.job for one in jobs]
+
+    # 2. j1 creates its label.
     run_job(j1, work)
 
-    # 2. j2, the job of the second image, creates its label ``nuclei``. Then the
-    #    script changes its job result directly on disk, as if the task had named a node
-    #    that is not in the dataset.
-    j2 = make_job(DEFINITION, task, run_id, "segment", dataset, {"image": second})
+    # 3. j2 creates its label. Then the script changes its job result directly,
+    #    as if the task had named a node that is not in the dataset.
     run_job(j2, work)
-    file = Path(dataset.folder) / "fractal/job-results" / str(run_id) / f"{j2.job}.json"
+    file = Path(work) / "results" / str(run_id) / f"{j2.job}.json"
     job_result = json.loads(file.read_text())
     job_result["changesets"][0]["inside"]["path"] = "nowhere"
     file.write_text(json.dumps(job_result, indent=2) + "\n")
 
-    # 3. j3, the job of the third image, fails: its command ends with an error.
-    #    A job that fails leaves no job result.
-    fails = DEFINITION.model_copy(
-        update={"command": "python -c \"raise SystemExit('the task failed')\""}
-    )
-    j3 = make_job(fails, task, run_id, "segment", dataset, {"image": third})
+    # 4. j3 fails: its command ends with an error. A job that fails leaves no
+    #    job result.
     try:
         run_job(j3, work)
     except TaskFailed as error:
         print(f"j3 failed: {error}")
 
-    # 4. The apply runs once, after the jobs of the step. It receives the id of
-    #    the run and the ids of the three jobs, and reads the job results that
-    #    exist.
-    result = apply_step(dataset, records, run_id, [j1.job, j2.job, j3.job])
+    # 5. The apply runs once, after the three jobs. It receives the apply input:
+    #    the dataset record and, for each job, the job and the node of its exact
+    #    output. It reads the job results that exist.
+    apply_input = ApplyInput(dataset=dataset, jobs=jobs)
+    result = apply_jobs(apply_input, work)
 
-    # 5. What the apply did: the list on disk, the new record, the refusal.
-    labels = json.loads(Path(f"{dataset.folder}/{first.path}/labels/zarr.json").read_text())
+    # 6. What the apply did: the list on disk, the ledger, the new record, the
+    #    job line and the refusal.
+    labels = json.loads(Path(f"{dataset.folder}/{images[0].path}/labels/zarr.json").read_text())
     print(f"the first image lists the labels {labels['attributes']['ome']['labels']}")
+    ledger = Path(dataset.folder) / "fractal" / "ledger.jsonl"
+    print(f"the ledger has the lines {[json.loads(line)['line'] for line in ledger.open()]}")
     for record in result.records:
         print(f"new node record: {record.type} {record.path}, parent {record.parent.path}")
+    for line in result.jobs:
+        print(f"applied job: {line.hash[:12]}, with {len(line.nodes)} node")
     for refusal in result.refused:
-        print(f"refused, {refusal.step} on {refusal.primary.path}: {refusal.reason}")
+        print(f"refused, {refusal.node.path}: {refusal.reason}, {refusal.text}")
 
-    return dataset, records, result
+    return dataset, apply_input, result
 
 
 if __name__ == "__main__":

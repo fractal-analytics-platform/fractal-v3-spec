@@ -1,13 +1,13 @@
 """The witness of the delete chapter, for OME-Zarr 1.x.
 
-The dataset of the apply witness has one label with a node record. The delete
-receives that label as the node to delete, three times:
+The dataset of the apply witness has one label with a ledger entry and one
+applied job. The delete receives that label in its delete input, two times:
 
-- A user wrote a kept mark directly in the document of the label, without
-  Fractal. The delete finds the kept mark and removes nothing.
-- The user removed the kept mark. The delete removes the label from its list
-  and removes its folder.
-- The delete runs again with the same node to delete. The disk does not change.
+- The delete writes the state ``gone`` in the ledger, removes the label from its
+  list and removes its folder. The delete result names the label, and the job
+  that is no longer applied.
+- The delete runs again with the same delete input. The dataset does not change,
+  and the delete result is the same.
 
 See ``docs/delete.md``.
 
@@ -18,51 +18,41 @@ import json
 import shutil
 from pathlib import Path
 
-from fractal_spec.models.delete.common import DeleteResult
+from fractal_spec.models.apply.common import ApplyResult
+from fractal_spec.models.delete.common import DeleteInput, DeleteResult
 from fractal_spec.models.node.common import NodeRef
-from fractal_spec.models.node.db import DatasetRecord, NodeRecord
+from fractal_spec.models.node.db import DatasetRecord
 from mock.framework.delete_1x import delete_nodes
 from mock.witnesses import apply_1x
 
 OUT = Path(__file__).parent / "out" / "delete_1x"
 
 
-def run(root: str) -> tuple[DatasetRecord, NodeRecord, list[DeleteResult]]:
-    """Write the dataset of the apply witness in ``<root>/dataset``, then
-    delete its label three times. Return the dataset record, the node record
-    of the label, and the three delete results."""
-    dataset, records, applied = apply_1x.run(root)
+def run(root: str) -> tuple[DatasetRecord, ApplyResult, list[DeleteResult]]:
+    """Write the dataset of the apply witness in ``<root>/dataset``, then delete
+    its label two times. Return the dataset record, the apply result and the two
+    delete results."""
+    dataset, _, applied = apply_1x.run(root)
     (label,) = applied.records
-    records = [*records, label]
-    nodes = [NodeRef(path=label.path, id=label.id)]
-    file = Path(dataset.folder) / label.path / "zarr.json"
+    ledger = Path(dataset.folder) / "fractal" / "ledger.jsonl"
 
-    # 1. A user writes a kept mark directly in the document of the label,
-    #    without Fractal. The node record does not have the kept mark. The
-    #    delete finds it on disk and removes nothing.
-    document = json.loads(file.read_text())
-    document["attributes"]["ome"]["traits"].append(
-        {"type": "https://fractal.example.org/v3/kept", "reason": "corrected by hand"}
-    )
-    file.write_text(json.dumps(document, indent=2) + "\n")
-    first = delete_nodes(dataset, records, nodes)
-    print(f"kept: {[(kept.node.path, kept.kept.reason) for kept in first.kept]}")
+    # 1. The delete input: the dataset record and the node reference of the
+    #    label. The delete receives no node record.
+    delete_input = DeleteInput(dataset=dataset, nodes=[NodeRef(path=label.path, id=label.id)])
+
+    # 2. The delete removes the label. The job of the label is no longer applied.
+    first = delete_nodes(delete_input)
     print(f"removed: {[node.path for node in first.removed]}")
+    print(f"no longer applied: {[job[:12] for job in first.jobs]}")
+    print(f"the last line of the ledger: {json.loads(ledger.read_text().splitlines()[-1])}")
+    print(f"the folder of the label exists: {(Path(dataset.folder) / label.path).exists()}")
 
-    # 2. The user removes the kept mark. The delete removes the label.
-    document = json.loads(file.read_text())
-    document["attributes"]["ome"]["traits"].pop()
-    file.write_text(json.dumps(document, indent=2) + "\n")
-    second = delete_nodes(dataset, records, nodes)
-    print(f"removed: {[node.path for node in second.removed]}")
-    print(f"the folder of the label exists: {file.parent.exists()}")
+    # 3. The delete runs again with the same delete input. The label already no
+    #    longer exists, and the delete writes nothing.
+    second = delete_nodes(delete_input)
+    print(f"removed again: {[node.path for node in second.removed]}")
 
-    # 3. The delete runs again with the same node to delete and the same records.
-    #    The label already no longer exists, and the disk does not change.
-    third = delete_nodes(dataset, records, nodes)
-    print(f"removed again: {[node.path for node in third.removed]}")
-
-    return dataset, label, [first, second, third]
+    return dataset, applied, [first, second]
 
 
 if __name__ == "__main__":

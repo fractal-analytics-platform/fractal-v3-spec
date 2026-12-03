@@ -98,6 +98,7 @@ names the node that the new node goes inside, in `inside`. That node is the data
   "output": "unit",
   "key": "0",
   "inside": {"path": "screen.zarr/B3"},
+  "fractal": {"role": "unit"},
   "value": {"files": "/raw/screen/B3_f0", "stamp": "2026-11-30T10:12:00"}
 }
 ```
@@ -293,4 +294,15 @@ model.
 
 ```
 uv run pytest tests/test_documents.py
+```
+
+[`mock/witnesses/scan_05.py`](../mock/witnesses/scan_05.py) and
+[`mock/witnesses/scan_1x.py`](../mock/witnesses/scan_1x.py) probe one scan two times, in
+each OME-Zarr version. The scan task `find_units` returns one unit for each file of a
+folder. The second probe shows a new node, the same node, a changed node and a node
+that is not seen. The mock has no node of a scan with a folder.
+
+```
+uv run python -m mock.witnesses.scan_05
+uv run python -m mock.witnesses.scan_1x
 ```

@@ -238,7 +238,8 @@ probe of each scan. See [sync](sync.md), also for a dataset that lost its ledger
 ## Witness
 
 The examples of the ledger lines are the witness. A test checks each example against
-the `LedgerLine` model. The mock has no ledger.
+the `LedgerLine` model. The witnesses of the [apply](apply.md) and of the
+[delete](delete.md) write the three kinds of line.
 
 ```
 uv run pytest tests/test_documents.py
