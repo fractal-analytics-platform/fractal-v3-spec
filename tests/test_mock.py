@@ -1,6 +1,7 @@
 """The mock runs from start to end, for OME-Zarr 0.5 and 1.x, and every
 document that it writes follows its model."""
 
+import hashlib
 import json
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -87,7 +88,6 @@ OLD_LOOP = (
     "the loop, the selection and the preview of the mock follow the plan in rounds in stage 9"
 )
 STAGE_9 = "the harness of the mock follows the hash in stage 9 of the roadmap"
-NO_AGAIN = "the harness of the mock reads the field again of a job until stage 9 of the roadmap"
 
 
 def read(file: Path) -> dict:
@@ -140,13 +140,14 @@ def test_node_only_the_dataset_record_has_an_absolute_folder(tmp_path, version):
 # --- task ----------------------------------------------------------------------
 
 
-@pytest.mark.skip(reason=NO_AGAIN)
 @pytest.mark.parametrize("version", VERSIONS)
 def test_task_the_harness_runs_the_command_with_a_task_input(tmp_path, version):
     done, _ = TASK[version].run(str(tmp_path))
     (job, with_well, printed), (_, without_well, printed_2) = done
     assert Job.model_validate_json(job.model_dump_json()) == job
-    assert job.primary == PrimaryNode(name="image", node=NodeRef(path=IMAGE[version]))
+    assert (job.primary.name, job.primary.node.path) == ("image", IMAGE[version])
+    # The task has no exact output, so the job names none.
+    assert job.exact == ()
 
     image = TaskInput.model_validate(with_well).primary.node
     assert image.absolute_path == f"{tmp_path}/dataset/{IMAGE[version]}"
@@ -157,7 +158,6 @@ def test_task_the_harness_runs_the_command_with_a_task_input(tmp_path, version):
     assert printed_2 == f"picture 0 is OME-Zarr {version}, no well given"
 
 
-@pytest.mark.skip(reason=NO_AGAIN)
 @pytest.mark.parametrize("version", VERSIONS)
 def test_task_a_job_that_the_definition_does_not_allow_is_refused(tmp_path, version):
     _, reasons = TASK[version].run(str(tmp_path))
@@ -183,8 +183,7 @@ def test_task_a_node_argument_that_takes_many_nodes_gets_a_sorted_list(tmp_path)
         primary=PrimaryArgument(name="plate", accepts=Accepts(type="plate")),
         secondary=arguments,
         parameters={},
-        # The mock declares no output yet, so the definition says nothing about them.
-        other_outputs=True,
+        other_outputs=False,
     )
     task = TaskRef(package="example-tasks", name="collect", version="1.0.0")
     run_id = uuid4()
@@ -210,13 +209,13 @@ def test_task_a_node_argument_that_takes_many_nodes_gets_a_sorted_list(tmp_path)
 # --- changeset -----------------------------------------------------------------
 
 
-@pytest.mark.skip(reason=STAGE_9)
 @pytest.mark.parametrize("version", VERSIONS)
 def test_changeset_the_task_returns_one_changeset_and_lists_nothing(tmp_path, version):
     result = CHANGESET[version].run(str(tmp_path))
     (change,) = result.changesets
     assert change.inside == NodeRef(path=INSIDE[version])
     assert (change.path if version == "0.5" else change.node.path) == LABEL[version]
+    assert change.output == "label"
     assert result.provenance.primary.name == "image"
     assert set(result.provenance.secondary) == (set() if version == "0.5" else {"container"})
 
@@ -226,7 +225,7 @@ def test_changeset_the_task_returns_one_changeset_and_lists_nothing(tmp_path, ve
     assert output.model_validate(read(work / "jobs" / job / "output.json")).changesets == (change,)
     job_result = JobResult0x if version == "0.5" else JobResult1x
     dataset = tmp_path / "dataset"
-    place = dataset / "fractal/job-results" / str(result.job_mark.run) / f"{job}.json"
+    place = work / "results" / str(result.job_mark.run) / f"{job}.json"
     assert job_result.model_validate(read(place)) == result
 
     assert (dataset / LABEL[version] / "zarr.json").exists()
@@ -237,7 +236,6 @@ def test_changeset_the_task_returns_one_changeset_and_lists_nothing(tmp_path, ve
         assert [entry["name"] for entry in well["ome"]["nodes"]] == ["0", "1", "2"]
 
 
-@pytest.mark.skip(reason=STAGE_9)
 @pytest.mark.parametrize("version", VERSIONS)
 def test_changeset_the_harness_writes_the_provenance_on_the_new_node(tmp_path, version):
     result = CHANGESET[version].run(str(tmp_path))
@@ -245,6 +243,7 @@ def test_changeset_the_harness_writes_the_provenance_on_the_new_node(tmp_path, v
     if version == "0.5":
         block = FractalBlock0x.model_validate(attributes["fractal"])
         role, provenance, job_mark = block.role, block.provenance, block.job_mark
+        on_node = block
     else:
         label = NodeDocument1x.model_validate(attributes)
         assert label.ome.extensionManifest == (FRACTAL_EXTENSION_1X,)
@@ -256,13 +255,21 @@ def test_changeset_the_harness_writes_the_provenance_on_the_new_node(tmp_path, v
             "https://fractal.example.org/v3/job-mark",
         ]
         role = FractalTrait1x.model_validate(traits[1]).role
-        provenance = ProvenanceTrait1x.model_validate(traits[2])
+        on_node = ProvenanceTrait1x.model_validate(traits[2])
+        provenance = on_node.provenance
         job_mark = JobMarkTrait1x.model_validate(traits[3])
     assert role == "label"
-    assert provenance.task == result.provenance.task
-    assert provenance.step == result.provenance.step == "segment"
-    assert provenance.primary == result.provenance.primary
-    assert provenance.secondary == result.provenance.secondary
+    assert provenance == result.provenance
+    # The hash of the job is the hash of the provenance. The hash of the node is
+    # the hash of the job, the output and no path key: the output is exact.
+    text = json.dumps(provenance.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+    node = {"job": hashlib.sha256(text.encode()).hexdigest(), "output": "label", "key": None}
+    text = json.dumps(node, sort_keys=True, separators=(",", ":"))
+    assert (on_node.hash, on_node.output, on_node.key) == (
+        hashlib.sha256(text.encode()).hexdigest(),
+        "label",
+        None,
+    )
     assert (job_mark.run, job_mark.job) == (result.job_mark.run, result.job_mark.job)
 
 

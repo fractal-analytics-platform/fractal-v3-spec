@@ -6,6 +6,7 @@ writes. The body of ``run_job`` is in the order of ``docs/task.md`` and
 ``docs/changeset.md``.
 """
 
+import hashlib
 import json
 import os
 import shlex
@@ -15,7 +16,7 @@ from pathlib import Path, PurePosixPath
 
 from pydantic import ValidationError
 
-from fractal_spec.models.changeset.common import JobMark, Provenance
+from fractal_spec.models.changeset.common import JobMark, PrimaryHash, Provenance
 from fractal_spec.models.changeset.v0x import FractalBlock0x, JobResult0x, TaskOutput0x
 from fractal_spec.models.node.common import ResolvedNodeRef
 from fractal_spec.models.task.common import Job, ResolvedPrimaryNode, TaskInput
@@ -31,12 +32,13 @@ class InvalidResult(Exception):
 
 def run_job(job: Job, work: str) -> JobResult0x:
     """Run the task of ``job``. The task input, the task output and the log go in
-    ``<work>/jobs/<id of the job>``, because no page defines a place for these
-    files. The job result goes in the dataset."""
+    ``<work>/jobs/<id of the job>``, and the job result goes in
+    ``<work>/results``, because no page defines a place for these files."""
 
     # 1. Write the task input: a resolved node reference for the primary node
-    #    argument and for each secondary one, and the values of the parameters. A resolved node reference
-    #    is the node reference, the folder of the dataset, and the two joined.
+    #    argument and for each secondary one, and the values of the parameters.
+    #    A resolved node reference is the node reference, the folder of the
+    #    dataset, and the two joined. An auxiliary node also has its value.
     node = job.primary.node
     primary = ResolvedPrimaryNode(
         name=job.primary.name,
@@ -45,6 +47,7 @@ def run_job(job: Job, work: str) -> JobResult0x:
             id=node.id,
             dataset=job.dataset,
             absolute_path=str(PurePosixPath(job.dataset) / node.path),
+            value=node.value,
         ),
     )
     secondary = {}
@@ -59,6 +62,7 @@ def run_job(job: Job, work: str) -> JobResult0x:
                     id=one.id,
                     dataset=job.dataset,
                     absolute_path=str(PurePosixPath(job.dataset) / one.path),
+                    value=one.value,
                 )
                 for one in node
             ]
@@ -68,6 +72,7 @@ def run_job(job: Job, work: str) -> JobResult0x:
                 id=node.id,
                 dataset=job.dataset,
                 absolute_path=str(PurePosixPath(job.dataset) / node.path),
+                value=node.value,
             )
     task_input = TaskInput(primary=primary, secondary=secondary, parameters=job.parameters)
 
@@ -95,44 +100,70 @@ def run_job(job: Job, work: str) -> JobResult0x:
         task_output = TaskOutput0x.model_validate_json(output_file.read_text())
     except (FileNotFoundError, ValidationError):
         raise InvalidResult(f"{job.task.name} gave no valid 0.x task output") from None
-    #    A task must return at least one changeset. Only the job of a converter
-    #    that runs again can return none.
-    if not task_output.changesets and not job.again:
-        raise InvalidResult(f"{job.task.name} gave no valid 0.x task output")
+    #    A task with no exact output can return no changeset. The apply checks
+    #    each exact output, and not the harness.
 
     # 4. Write the Fractal block on each new node, under the key ``fractal``
     #    beside ``ome``. The role comes from the type of the changeset. The
-    #    provenance is the job, so it is the same for every new node.
+    #    provenance is the job, so it is the same for every new node. The block
+    #    also holds the hash, the output and the path key of the node.
+    #    The provenance names each node of the job by its hash, and the job
+    #    holds each hash. The hash of the provenance is the hash of the job.
+    hashes = {}
+    for name, node in job.secondary.items():
+        if node is None:
+            hashes[name] = None
+        elif isinstance(node, tuple):
+            hashes[name] = [one.hash for one in node]
+        else:
+            hashes[name] = node.hash
     provenance = Provenance(
-        step=job.step,
+        scheme=1,
         task=job.task,
         parameters=job.parameters,
-        primary=job.primary,
-        secondary=job.secondary,
+        primary=PrimaryHash(name=job.primary.name, node=job.primary.node.hash),
+        secondary=hashes,
     )
     # The job mark is the id of the run and the id of the job. It is apart from
     # the provenance, because the engine compares no id of a run or of a job.
     job_mark = JobMark(run=job.run, job=job.job)
     for change in task_output.changesets:
+        #    An auxiliary node has no folder, so the harness writes nothing for it.
+        if change.type == "add_value":
+            continue
         file = Path(job.dataset) / change.path / "zarr.json"
         if not file.exists():
             raise InvalidResult(f"{job.task.name} did not write the node {change.path}")
+        #    The hash of the node: the hash of the job, the output and the path
+        #    key. The path key is the path, and it is empty for an exact output.
+        key = None if change.output in job.exact else change.path
+        node = {"job": job.hash, "output": change.output, "key": key}
+        text = json.dumps(node, sort_keys=True, separators=(",", ":"))
+        node_hash = hashlib.sha256(text.encode()).hexdigest()
         block = FractalBlock0x(
-            role=change.type.removeprefix("add_"), provenance=provenance, job_mark=job_mark
+            role=change.type.removeprefix("add_"),
+            values=change.values,
+            hash=node_hash,
+            output=change.output,
+            key=key,
+            provenance=provenance,
+            job_mark=job_mark,
         )
         document = json.loads(file.read_text())
+        #    The harness changes no document that already holds a hash.
+        if "fractal" in document["attributes"]:
+            continue
         document["attributes"]["fractal"] = block.model_dump(mode="json")
         file.write_text(json.dumps(document, indent=2) + "\n")
 
     # 5. Return the job result: the job mark, the provenance and the changesets, in
     #    one document.
-    #    The harness writes it in the dataset, in one file for each job. The id
-    #    of the run and the id of the job give the place of the file:
-    #    fractal/job-results/<id of the run>/<id of the job>.json
+    #    The apply finds it from the id of the run and the id of the job. Here
+    #    the place of the file is <work>/results/<id of the run>/<id of the job>.json
     job_result = JobResult0x(
         job_mark=job_mark, provenance=provenance, changesets=task_output.changesets
     )
-    folder = Path(job.dataset) / "fractal" / "job-results" / str(job.run)
+    folder = Path(work) / "results" / str(job.run)
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"{job.job}.json").write_text(job_result.model_dump_json(indent=2) + "\n")
     return job_result

@@ -1,8 +1,8 @@
 """An example task for OME-Zarr 0.5: read an image and print one line of text.
 
 The task has the primary node argument, one optional secondary node argument and one
-parameter. It creates no node, so it returns no changeset, and the harness refuses
-its job. The task shows the task input only.
+parameter. It creates no node, so it returns no changeset. The task has no exact
+output, so its job is valid. The task shows the task input only.
 
     python -m mock.tasks.describe_05 <task input> <task output>
 """
@@ -38,8 +38,8 @@ DEFINITION = TaskDefinition(
     primary=PrimaryArgument(name="image", accepts=Accepts(type="image")),
     secondary={"well": SecondaryArgument(accepts=Accepts(type="well"), optional=True)},
     parameters=DescribeParameters.model_json_schema(),
-    # The mock declares no output yet, so the definition says nothing about them.
-    other_outputs=True,
+    # The task declares no output, and creates no node that no output declares.
+    other_outputs=False,
 )
 
 
@@ -64,8 +64,7 @@ def describe(
         is_well = "well" in document["attributes"]["ome"]
         print(f"{text}, {'in a well' if is_well else 'not in a well'}")
 
-    # 3. The task created no node, so it returns no changeset. The harness refuses
-    #    the job for this.
+    # 3. The task created no node, so it returns no changeset.
     return []
 
 

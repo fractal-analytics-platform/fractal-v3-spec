@@ -35,11 +35,18 @@ def run(root: str) -> JobResult1x:
     task = TaskRef(package="example-tasks", name="segment", version="1.0.0")
     run_id = uuid4()
     job = make_job(
-        DEFINITION, task, run_id, "segment", dataset, {"image": image, "container": well}
+        DEFINITION,
+        task,
+        run_id,
+        "segment",
+        dataset,
+        {"image": image, "container": well},
+        {"label_name": "nuclei"},
     )
 
     # 2. The harness runs the job. The task writes the label and returns one
-    #    changeset. The harness writes two traits on the label.
+    #    changeset. The harness writes three traits on the label. The provenance trait
+    #    holds its hash.
     job_result = run_job(job, f"{root}/work")
     changeset = job_result.changesets[0]
     print("the changeset:")
@@ -51,7 +58,7 @@ def run(root: str) -> JobResult1x:
     for trait in document["attributes"]["ome"]["traits"]:
         if trait["type"].startswith("https://fractal.example.org/v3/"):
             print(json.dumps(trait, indent=2))
-    print(f"the job result is in fractal/job-results/{job.run}/{job.job}.json")
+    print(f"the job result is in work/results/{job.run}/{job.job}.json")
 
     return job_result
 

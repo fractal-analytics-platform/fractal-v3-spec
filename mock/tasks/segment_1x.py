@@ -19,6 +19,7 @@ from fractal_spec.models.changeset.v1x import Changeset1x, CreatedNode1x
 from fractal_spec.models.node.common import FractalTrait, NodeRef, ResolvedNodeRef
 from fractal_spec.models.task.common import (
     Accepts,
+    ExactOutput,
     PrimaryArgument,
     SecondaryArgument,
     TaskDefinition,
@@ -29,8 +30,9 @@ from mock.tasks.cli import run_task
 class SegmentParameters(Model):
     """The parameters of the ``segment`` task."""
 
-    label_name: str = "nuclei"
-    """The name of the new label."""
+    label_name: str
+    """The name of the new label. The template of the output reads it, so it has
+    no default value."""
 
 
 # What the task package declares about this task.
@@ -39,10 +41,21 @@ DEFINITION = TaskDefinition(
     command="python -m mock.tasks.segment_1x",
     ome_zarr_version="1.0",
     primary=PrimaryArgument(name="image", accepts=Accepts(type="multiscale")),
-    secondary={"container": SecondaryArgument(accepts=Accepts(type="collection"))},
+    # The label goes inside ``container``, so the node argument is writable.
+    secondary={"container": SecondaryArgument(accepts=Accepts(type="collection"), writable=True)},
     parameters=SegmentParameters.model_json_schema(),
-    # The mock declares no output yet, so the definition says nothing about them.
-    other_outputs=True,
+    # One exact output: the task creates exactly this label for each job.
+    outputs={
+        "label": ExactOutput(
+            promise="exact",
+            type="multiscale",
+            role="label",
+            in_="container",
+            name="{image.name}_{label_name}",
+            path="{image.name}_{label_name}.zarr",
+        )
+    },
+    other_outputs=False,
 )
 
 
@@ -50,13 +63,15 @@ DEFINITION = TaskDefinition(
 def segment(
     *, image: ResolvedNodeRef, container: ResolvedNodeRef, parameters: SegmentParameters
 ) -> list[Changeset1x]:
-    name = parameters.label_name
+    label_name = parameters.label_name
 
     # 1. Write the new node. The label goes inside ``container``. In 1.x the
     #    folder of a label is free. Here it is in the folder of the collection.
     #    The path is relative to the dataset. The task creates the id.
+    #    The name and the folder are the ones that the output declares.
     image_name = PurePosixPath(image.path).stem
-    path = f"{container.path}/{image_name}_{name}.zarr"
+    name = f"{image_name}_{label_name}"
+    path = f"{container.path}/{name}.zarr"
     id = str(uuid.uuid4())
     folder = Path(image.dataset) / path
 
@@ -67,7 +82,7 @@ def segment(
     if folder.exists():
         document = json.loads((Path(container.absolute_path) / "collection.json").read_text())
         hrefs = [entry["path"]["href"] for entry in document["ome"]["nodes"]]
-        if f"{image_name}_{name}.zarr" in hrefs:
+        if f"{name}.zarr" in hrefs:
             raise SystemExit(f"{path} is a node of the dataset already")
         shutil.rmtree(folder)
     folder.mkdir(parents=True)
@@ -95,6 +110,7 @@ def segment(
     return [
         Changeset1x(
             type="add_node",
+            output="label",
             node=CreatedNode1x(
                 type="multiscale",
                 id=id,

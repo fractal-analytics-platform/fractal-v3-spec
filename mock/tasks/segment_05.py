@@ -16,15 +16,21 @@ from pydantic import validate_call
 from fractal_spec.models.base import Model
 from fractal_spec.models.changeset.v0x import Changeset0x
 from fractal_spec.models.node.common import NodeRef, ResolvedNodeRef
-from fractal_spec.models.task.common import Accepts, PrimaryArgument, TaskDefinition
+from fractal_spec.models.task.common import (
+    Accepts,
+    ExactOutput,
+    PrimaryArgument,
+    TaskDefinition,
+)
 from mock.tasks.cli import run_task
 
 
 class SegmentParameters(Model):
     """The parameters of the ``segment`` task."""
 
-    label_name: str = "nuclei"
-    """The name of the new label."""
+    label_name: str
+    """The name of the new label. The template of the output reads it, so it has
+    no default value."""
 
 
 # What the task package declares about this task.
@@ -32,10 +38,21 @@ DEFINITION = TaskDefinition(
     name="segment",
     command="python -m mock.tasks.segment_05",
     ome_zarr_version="0.5",
-    primary=PrimaryArgument(name="image", accepts=Accepts(type="image")),
+    # In 0.5 a label goes inside its image, so the image is writable.
+    primary=PrimaryArgument(name="image", accepts=Accepts(type="image"), writable=True),
     parameters=SegmentParameters.model_json_schema(),
-    # The mock declares no output yet, so the definition says nothing about them.
-    other_outputs=True,
+    # One exact output: the task creates exactly this label for each job.
+    outputs={
+        "label": ExactOutput(
+            promise="exact",
+            type="label",
+            role="label",
+            in_="image",
+            name="{label_name}",
+            path="labels/{label_name}",
+        )
+    },
+    other_outputs=False,
 )
 
 
@@ -107,6 +124,7 @@ def segment(*, image: ResolvedNodeRef, parameters: SegmentParameters) -> list[Ch
     return [
         Changeset0x(
             type="add_label",
+            output="label",
             name=name,
             path=path,
             inside=NodeRef(path=image.path),

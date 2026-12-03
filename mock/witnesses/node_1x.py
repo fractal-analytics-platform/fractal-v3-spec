@@ -196,7 +196,11 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
                     "name": name,
                     "extensionManifest": [extension],
                     "traits": [
-                        {"type": "https://fractal.example.org/v3/trait", "role": "image", "values": {}},
+                        {
+                            "type": "https://fractal.example.org/v3/trait",
+                            "role": "image",
+                            "values": {},
+                        },
                         {
                             "type": "https://fractal.example.org/v3/provenance",
                             **made[f"plate/A1/{name}.zarr"],

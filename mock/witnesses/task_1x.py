@@ -2,9 +2,9 @@
 
 The ``describe`` task runs on the dataset of the node witness. One job has a node for
 the optional secondary node argument. One job does not, and sets a parameter. The
-harness runs the task as a command-line program, and then refuses the job, because
-the task created no node. Three more jobs are refused before they run, because the task
-definition does not allow them. See ``docs/task.md``.
+harness runs the task as a command-line program. The task creates no node and has no
+exact output, so each job result is valid and holds no changeset. Three more jobs are
+refused before they run, because the task definition does not allow them. See ``docs/task.md``.
 
     uv run python -m mock.witnesses.task_1x
 """
@@ -15,7 +15,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from fractal_spec.models.task.common import Job, TaskRef
-from mock.framework.harness_1x import InvalidResult, run_job
+from mock.framework.harness_1x import run_job
 from mock.framework.job import InvalidJob, make_job
 from mock.tasks.describe_1x import DEFINITION
 from mock.witnesses.node_1x import build
@@ -47,20 +47,17 @@ def run(root: str) -> tuple[list[tuple[Job, dict, str]], list[str]]:
     ]
 
     # 3. The harness runs each job. It leaves the task input and the log in the
-    #    folder of the job. Then the harness refuses the job: the task returns
-    #    no changeset, and a task must return at least one.
+    #    folder of the job. The task returns no changeset, and the job result
+    #    holds none.
     done = []
     for name, job in zip(["j1", "j2"], jobs, strict=True):
-        try:
-            run_job(job, f"{root}/work")
-        except InvalidResult as error:
-            refused = str(error)
+        job_result = run_job(job, f"{root}/work")
         task_input = json.loads(Path(f"{root}/work/jobs/{job.job}/input.json").read_text())
         printed = Path(f"{root}/work/jobs/{job.job}/log.txt").read_text().strip()
         print(f"{name}: {job.command} <task input> <task output>")
         print(f"  task input: {json.dumps(task_input)}")
         print(f"  the task printed: {printed}")
-        print(f"  refused after the task ran: {refused}")
+        print(f"  changesets in the job result: {len(job_result.changesets)}")
         done.append((job, task_input, printed))
 
     # 4. Three jobs that the task definition does not allow: no node for the
