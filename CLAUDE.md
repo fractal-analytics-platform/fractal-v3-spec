@@ -28,6 +28,9 @@ The user must be able to read every change. Write dry and short text.
   not make a sentence ambiguous.
 - A chapter has no Rejected section and no Open section. Do not write a list of rejected
   alternatives or a list of open questions in a document.
+- The overview has one section for the design goals outside the specification. An entry
+  names a part that the developers want, in at most four sentences. It holds no shape
+  and no open question. Add an entry only when the user decides it.
 - A change adds text only for what the user decided. A short answer of the user does not
   become a new section.
 - Show the user the diff or the changed text of a change, not only a summary.

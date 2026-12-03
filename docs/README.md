@@ -256,6 +256,20 @@ principles 1, 2 and 4 are quoted word for word from the Fractal developers.
     by its record. A job needs the data only of the nodes that it takes. So the
     framework can remove the data of a node and leave the record, see [clear](clear.md).
 
+## The design goals outside the specification
+
+The Fractal developers want two more parts. The specification defines no shape and no
+rule for them.
+
+- **The block.** A block is several steps that a workflow uses as one step, for example
+  the three tasks that segment one image in parts. The engine expands a block to normal
+  jobs, and no hash holds the block. So the same steps, written as plain steps, create
+  the same nodes. A user writes such a chain as plain steps of the workflow.
+- **A clear for each primary node.** The plan clears a node of a temporary step when
+  each step that can take the node is closed, see [clear](clear.md). So the data of a
+  temporary node stays on disk until these steps are closed for every node. A clear
+  that follows the jobs of one primary node removes the data earlier.
+
 ## The pages
 
 | group | page | content |

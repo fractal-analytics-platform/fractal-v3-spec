@@ -174,7 +174,8 @@ page before a text uses it.
   `where` names the filter.
 - **Source**: a named list of entries of `from`. A workflow declares the source one
   time, and a `from` names the source.
-- **Block**: several steps that a workflow uses as one step.
+- **Block**: several steps that a workflow uses as one step. A block is a design goal,
+  and the specification defines no shape for it.
 - **Selection**: how a step finds the node of one node argument.
 - **Attribute**: a field of the node record that a predicate reads: the type, the name,
   the role, the path or a free value.
