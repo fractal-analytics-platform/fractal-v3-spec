@@ -278,10 +278,10 @@ task writes the document of the node and the document holds the id.
 The harness writes three traits in the document of the new node:
 
 - the Fractal trait,
-- the provenance trait, with the type `https://fractal.design/v3/provenance`. It holds
+- the provenance trait, with the type `https://fractal.example.org/v3/provenance`. It holds
   the hash, the output and the path key of the node, and the provenance under the key
   `provenance`,
-- the job mark trait, with the type `https://fractal.design/v3/job-mark`.
+- the job mark trait, with the type `https://fractal.example.org/v3/job-mark`.
 
 The harness also names the Fractal extension in the `extensionManifest` of the document.
 

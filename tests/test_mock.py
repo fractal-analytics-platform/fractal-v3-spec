@@ -116,9 +116,9 @@ def test_node_1x_every_collection_follows_the_model(tmp_path):
     well = read(dataset / "plate/A1/collection.json")["ome"]
     assert [trait["type"] for trait in well["traits"]] == [
         "well",
-        "https://fractal.design/v3/trait",
-        "https://fractal.design/v3/provenance",
-        "https://fractal.design/v3/job-mark",
+        "https://fractal.example.org/v3/trait",
+        "https://fractal.example.org/v3/provenance",
+        "https://fractal.example.org/v3/job-mark",
     ]
     image = NodeDocument1x.model_validate(read(dataset / "plate/A1/0.zarr/zarr.json")["attributes"])
     assert image.ome.extensionManifest == (FRACTAL_EXTENSION_1X,)
@@ -252,9 +252,9 @@ def test_changeset_the_harness_writes_the_provenance_on_the_new_node(tmp_path, v
         traits = attributes["ome"]["traits"]
         assert [trait["type"] for trait in traits] == [
             "labels",
-            "https://fractal.design/v3/trait",
-            "https://fractal.design/v3/provenance",
-            "https://fractal.design/v3/job-mark",
+            "https://fractal.example.org/v3/trait",
+            "https://fractal.example.org/v3/provenance",
+            "https://fractal.example.org/v3/job-mark",
         ]
         role = FractalTrait1x.model_validate(traits[1]).role
         provenance = ProvenanceTrait1x.model_validate(traits[2])

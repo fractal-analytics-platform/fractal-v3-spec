@@ -11,7 +11,7 @@ from pydantic import ConfigDict, Field, field_validator
 from fractal_spec.models.base import Model
 from fractal_spec.models.node.common import FractalTrait, NodeType, Path
 
-FRACTAL_EXTENSION = "https://fractal.design/v3/"
+FRACTAL_EXTENSION = "https://fractal.example.org/v3/"
 """The id of the Fractal extension. The id starts the name of each custom type
 of Fractal."""
 
@@ -32,7 +32,7 @@ class Trait1x(Model):
 class FractalTrait1x(FractalTrait):
     """The Fractal trait, as one trait of a 1.x node."""
 
-    type: Literal["https://fractal.design/v3/trait"]
+    type: Literal["https://fractal.example.org/v3/trait"]
     """The type of the trait."""
 
 

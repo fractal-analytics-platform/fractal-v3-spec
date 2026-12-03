@@ -128,7 +128,7 @@ def run(root: str) -> tuple[list[RunRecord], Plan, Preview]:
     file = Path(dataset.folder) / label.path / "zarr.json"
     document = json.loads(file.read_text())
     document["attributes"]["ome"]["traits"].append(
-        {"type": "https://fractal.design/v3/kept", "reason": "corrected by hand"}
+        {"type": "https://fractal.example.org/v3/kept", "reason": "corrected by hand"}
     )
     file.write_text(json.dumps(document, indent=2) + "\n")
     kept = label.model_copy(update={"kept": {"reason": "corrected by hand"}})

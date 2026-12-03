@@ -15,7 +15,7 @@
       "type": "string"
     },
     "type": {
-      "const": "https://fractal.design/v3/job-mark",
+      "const": "https://fractal.example.org/v3/job-mark",
       "description": "The type of the trait.",
       "title": "Type",
       "type": "string"

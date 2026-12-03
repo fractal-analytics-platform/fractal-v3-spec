@@ -90,7 +90,7 @@ class ProvenanceTrait1x(Model):
     """The provenance trait of a 1.x node: the hash of the node with the output
     and the key, and the provenance."""
 
-    type: Literal["https://fractal.design/v3/provenance"]
+    type: Literal["https://fractal.example.org/v3/provenance"]
     """The type of the trait."""
 
     hash: Hash
@@ -110,5 +110,5 @@ class ProvenanceTrait1x(Model):
 class JobMarkTrait1x(JobMark):
     """The job mark, as one trait of a 1.x node."""
 
-    type: Literal["https://fractal.design/v3/job-mark"]
+    type: Literal["https://fractal.example.org/v3/job-mark"]
     """The type of the trait."""

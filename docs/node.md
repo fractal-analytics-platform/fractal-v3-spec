@@ -238,18 +238,18 @@ This is the document of the image, the attributes of `plate/A1/0.zarr/zarr.json`
     "name": "0",
     "extensionManifest": [
       {
-        "id": "https://fractal.design/v3/",
+        "id": "https://fractal.example.org/v3/",
         "version": "1.0",
         "name": "Fractal",
         "schemas": [
-          {"type": "jsonschema", "url": "https://fractal.design/v3/fractal-trait-1x.schema.json"},
-          {"type": "jsonschema", "url": "https://fractal.design/v3/provenance-trait-1x.schema.json"},
-          {"type": "jsonschema", "url": "https://fractal.design/v3/job-mark-trait-1x.schema.json"}
+          {"type": "jsonschema", "url": "https://fractal.example.org/v3/fractal-trait-1x.schema.json"},
+          {"type": "jsonschema", "url": "https://fractal.example.org/v3/provenance-trait-1x.schema.json"},
+          {"type": "jsonschema", "url": "https://fractal.example.org/v3/job-mark-trait-1x.schema.json"}
         ]
       }
     ],
     "traits": [
-      {"type": "https://fractal.design/v3/trait", "role": "image", "values": {}}
+      {"type": "https://fractal.example.org/v3/trait", "role": "image", "values": {}}
     ]
   }
 }

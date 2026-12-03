@@ -153,7 +153,7 @@
   "description": "The provenance trait of a 1.x node: the hash of the node with the output and the key, and the provenance.",
   "properties": {
     "type": {
-      "const": "https://fractal.design/v3/provenance",
+      "const": "https://fractal.example.org/v3/provenance",
       "description": "The type of the trait.",
       "title": "Type",
       "type": "string"

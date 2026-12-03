@@ -27,7 +27,7 @@
       "type": "object"
     },
     "type": {
-      "const": "https://fractal.design/v3/trait",
+      "const": "https://fractal.example.org/v3/trait",
       "description": "The type of the trait.",
       "title": "Type",
       "type": "string"
