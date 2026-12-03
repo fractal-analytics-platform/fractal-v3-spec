@@ -2,7 +2,7 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/selection/common.py) | every version and the server | `Selection`, `FromSelection`, `RelatedSelection`, `StepEntry`, `DatasetEntry`, `AllOf`, `AnyOf`, `Not`, `Exists`, `Equals`, `HasDerived`, `SiblingOf`, `DescendantOf`, `AncestorOf`, `DerivedFrom` | [`workflow`](../schemas/workflow.schema.json) |
+| [`common.py`](../src/fractal_spec/models/selection/common.py) | every version and the server | `Selection`, `FromSelection`, `RelatedSelection`, `StepEntry`, `DatasetEntry`, `SourceEntry`, `AllOf`, `AnyOf`, `Not`, `FilterRef`, `Exists`, `Equals`, `HasDerived`, `SiblingOf`, `DescendantOf`, `AncestorOf`, `DerivedFrom` | [`workflow`](../schemas/workflow.schema.json) |
 | | | `SelectionCounts`, `NodeCounts` | [`selection-counts`](../schemas/selection-counts.schema.json) |
 
 The shapes are the same for every OME-Zarr version. A selection is a part of a step, so
@@ -44,13 +44,14 @@ A selection has one of two forms. The key `from` or the key `related` names the 
 ### The entries of `from`
 
 The field `from` is a list of entries. The selection takes the nodes of all the
-entries. An entry has one of three forms:
+entries. An entry has one of four forms:
 
 | entry | gives |
 | --- | --- |
 | `{"step": "convert"}` | every node that the step created |
 | `{"step": "segment", "output": "label"}` | the nodes of one [output](output.md) of the task of the step |
 | `{"dataset": true}` | the dataset itself, which is one node |
+| `{"source": "labels"}` | the nodes of every entry of a source of the [workflow](workflow.md) |
 
 A node record holds the name of its output. The model refuses one entry twice in a
 selection. The server has the task definitions. When a user saves a workflow, the
@@ -66,7 +67,7 @@ primary selection, so it has one job. The step `segment` has this primary select
 }
 ```
 
-The same list `from` is in three places: in a selection, in a filter of a `related`
+The same list `from` is in three places: in a selection, in a relation of a `related`
 selection and in the predicate `has_derived`. Only a selection takes the entry of the
 dataset.
 
@@ -76,13 +77,14 @@ The step `convert` created the plate, the wells and the images. The `where` of a
 selection is a condition that says which of these nodes the selection selects. The
 example above selects only the images.
 
-A condition is a tree. A part of the tree has one of four forms:
+A condition is a tree. A part of the tree has one of five forms:
 
 | form | holds when |
 | --- | --- |
 | `{"all": [...]}` | every condition of the list holds |
 | `{"any": [...]}` | at least one condition of the list holds |
 | `{"not": {...}}` | the condition inside does not hold |
+| `{"filter": "low_signal"}` | the condition of a filter of the [workflow](workflow.md) holds |
 | a predicate | see below |
 
 A `where` can also be a list of conditions. Then every condition of the list must
@@ -152,25 +154,25 @@ selection cannot select this node, because a `from` selection does not read the 
 node of the job. A `related` selection can, because a `related` selection is a walk
 from a node of the job.
 
-A `related` selection has a list of filters, `related`, and can have an anchor.
+A `related` selection has a list of relations, `related`, and can have an anchor.
 
 - The anchor is where the walk starts. With no anchor, the walk starts at the primary
   node of the job. An anchor can also be the name of another secondary node argument of
   the step. Then the engine resolves that argument first, and the walk starts at its
   node.
-- Each filter maps a set of nodes to a set of nodes.
+- Each relation maps a set of nodes to a set of nodes.
 
-| filter | returns |
+| relation | returns |
 | --- | --- |
 | `sibling_of` | the other nodes with the same parent |
 | `descendant_of` | every node under the node, at every level |
 | `ancestor_of` | every node above the node, at every level |
 | `derived_from` | the nodes whose provenance has the node as an input, primary or secondary |
 
-Each filter has `from` and can have `where`. The two fields limit the set that the
-filter returns: a node stays when an entry of `from` gives it and the condition holds.
-The next filter starts from the nodes that stay. The selection selects the nodes that
-stay after the last filter. Every filter names its steps, so a step of the workflow
+Each relation has `from` and can have `where`. The two fields limit the set that the
+relation returns: a node stays when an entry of `from` gives it and the condition holds.
+The next relation starts from the nodes that stay. The selection selects the nodes that
+stay after the last relation. Every relation names its steps, so a step of the workflow
 depends only on steps that its selections name.
 
 This selection selects the label that the step `segment` created from the image of the
@@ -185,7 +187,7 @@ the tree:
 }
 ```
 
-A filter in the middle of a walk says which node the walk goes through. This selection
+A relation in the middle of a walk says which node the walk goes through. This selection
 selects the table that the step `measure` created from the image with acquisition 0 in
 the well of the job:
 
@@ -251,8 +253,8 @@ The engine creates a job only when every answer of its selections is final. See
 ### The order of the steps
 
 A selection names only earlier steps of the workflow: in the entries of a `from`
-selection, of a filter and of a `has_derived`. The condition of an arm follows the same
-rule. The workflow model refuses three ids:
+selection, of a relation and of a `has_derived`. A filter and a source that a selection
+names follow the same rule. The workflow model refuses three ids:
 
 - an id that no step has,
 - the id of the step itself,
@@ -266,11 +268,10 @@ A user who writes a step must see what its selections select, before a run (U1).
 engine returns the selection counts of a step, from the workflow and the node records as
 they are now. The selection counts change nothing.
 
-- For the primary selection, the selection counts hold the number of candidates, and
-  the number of nodes that the `exclude` of the step takes out.
+- For the primary selection, the selection counts hold the number of candidates.
 - For each secondary selection, the selection counts hold three numbers: the
   candidates that get no node, one node, and two or more nodes.
-- A `related` selection has these three numbers after each filter of its walk.
+- A `related` selection has these three numbers after each relation of its walk.
 - The field `final` is true when every answer of the selections of the step is final.
   When it is false, a later apply can change a count.
 
@@ -283,7 +284,7 @@ they are now. The selection counts change nothing.
 }
 ```
 
-With the numbers after each filter, the user sees which filter of a walk returns too
+With the numbers after each relation, the user sees which relation of a walk returns too
 many nodes, or none. A node argument that takes one node needs one node for every
 primary node. The selection counts are zero for a step that selects from a step with no
 node. The preview holds the number of jobs of each step, see [run](run.md).

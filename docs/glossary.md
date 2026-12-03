@@ -109,9 +109,8 @@ page before a text uses it.
 - **Job**: one execution of a task on the nodes that the job names.
 - **UUID**: an identifier of 128 bits that is unique with no registry, as RFC 9562
   defines it. The id of a run and the id of a job are UUIDs.
-- **Candidate**: a node that a step works on: the primary selection selects the node,
-  and the `exclude` of the step does not take it out. A step has a job for each
-  candidate, or a reason for no job.
+- **Candidate**: a node that a step works on: the primary selection selects the node.
+  A step has a job for each candidate, or a reason for no job.
 - **Blocked candidate**: a candidate with no job, because a required node argument got
   no node.
 - **Converter**: two tasks that create nodes from data outside the dataset. The first
@@ -138,12 +137,11 @@ page before a text uses it.
 - **Workflow**: an ordered list of steps.
 - **Step**: one entry of a workflow: a task, its selections and its parameters. A user
   writes the step.
-- **Set**: a named condition on nodes. A workflow declares the set one time, and a
-  selection names the set.
+- **Filter**: a named condition on nodes. A workflow declares the filter one time, and a
+  `where` names the filter.
+- **Source**: a named list of entries of `from`. A workflow declares the source one
+  time, and a `from` names the source.
 - **Block**: several steps that a workflow uses as one step.
-- **Arm**: a condition on the primary node of a job, with values of the parameters. A
-  step can have an ordered list of arms.
-- **Exclude**: the conditions of a step that take nodes out of its primary selection.
 - **Selection**: how a step finds the node of one node argument.
 - **Attribute**: a field of the node record that a predicate reads: the type, the name,
   the role, the path or a free value.
@@ -156,7 +154,7 @@ page before a text uses it.
 - **Selection counts**: what the engine returns for one step before a run: how many
   nodes each selection of the step selects.
 - **Anchor**: the node where the walk of a `related` selection starts.
-- **Filter**: one part of the walk of a `related` selection. A filter maps a set of
+- **Relation**: one part of the walk of a `related` selection. A relation maps a set of
   nodes to a set of nodes.
 - **Run**: one execution of the workflow on a dataset.
 - **Run request**: what a user sends to the server to start a run: the dataset, and
