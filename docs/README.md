@@ -18,10 +18,11 @@ node is one element of the dataset that has a type and a name, for example a pla
 well, an image, a label or a table. A node lists the nodes that it holds: the plate
 lists its wells, and a well lists its images.
 
-Each node that a task created states its provenance on disk: the step, the task, the
-values of the parameters and the inputs that created the node. The server stores one
-node record for each node in its database. The engine reads the node records, and opens
-no file of the dataset.
+Each node that a job created states its hash and its provenance on disk. The
+provenance holds the task, the values of the parameters and the hash of each node that
+the job took. A node of a scan states the scan in the place of these nodes. The server
+stores one node record for each node in its database. The engine reads the node
+records, and opens no file of the dataset.
 
 ## One run, from start to end
 
@@ -49,7 +50,7 @@ system tasks. See "The components".
 The user sends a scan request to the server, and the scan probes. Then the user sends
 a run request. The server creates a run record with the
 state `active` and starts the loop of the engine. The run is a sequence of rounds, and
-a round has four actions. See [run](run.md).
+a round has five actions. See [run](run.md).
 
 1. **Plan.** The engine reads the workflow, the task definitions and the records. The
    engine returns the plan: the nodes to delete and the jobs that are ready, for every
@@ -57,11 +58,13 @@ a round has four actions. See [run](run.md).
    hash.
 2. **Delete.** The delete removes the nodes of the plan from the disk. The server
    removes their node records.
-3. **Jobs.** The runner starts one process of the harness for each job, where the
+3. **Clear.** The clear removes the data of the nodes of a temporary step that no
+   later job needs. See "A temporary step".
+4. **Jobs.** The runner starts one process of the harness for each job, where the
    dataset is. The harness runs the task. The task writes each new node in the folder
    of the node and returns one changeset for each new node. The harness writes the
    provenance on each new node, and writes one job result.
-4. **Apply.** The apply reads the job results. For each new node, the apply lists the
+5. **Apply.** The apply reads the job results. For each new node, the apply lists the
    node in the node that holds it and creates its node record. The server adds the new
    node records.
 
@@ -105,9 +108,10 @@ the engine first creates the job of that node again, as a job like any other. Se
 
 ### Outside a run
 
-Two requests start a system task outside a run: a delete that a user starts, and the
-sync. The sync reads the dataset on disk and returns the node records again. The server
-refuses each of the two while a run record of the dataset is `active`.
+Three requests change a dataset outside a run: a scan request, a delete that a user
+starts, and a sync. The sync reads the dataset on disk and returns the node records
+again. Only one of the three, or one run, works on a dataset at one time. See
+[server](server.md).
 
 ## The components
 
@@ -242,15 +246,17 @@ principles 1, 2 and 4 are quoted word for word from the Fractal developers.
    returns a node that exists, and leaves its folder as it is. See [scan](scan.md).
 8. **A node enters the database only through a job.** Data without provenance can be on
    disk, and the framework does not know it.
-9. **Of the identifiers on disk, the framework compares only the four of a provenance.**
-   A provenance holds four identifiers: the id of a step, the task with its package and
-   its version, the name of a node argument, and a node reference. A node also holds the
-   id of the run and the id of the job that created the node. The two ids state which
-   run and which job created the node, and the framework compares them with nothing.
-   The provenance of a probe holds the id of its scan, and the framework compares it. A
-   record has no identifier on disk. With the same workflow and the same task packages,
-   a second server can then work on the dataset. The two servers must not work on the
-   dataset at the same time.
+9. **Of the identifiers on disk, the framework compares only the hash and the id of a
+   scan.** The hash is the identity of a node. The hash of a node of a job comes from
+   its provenance: the task with its package and its version, the values of the
+   parameters and the hash of each node that the job took. The id of a step is in no
+   hash and in no provenance. So a user can change the id of a step, and no node
+   changes. The provenance of a probe holds the id of its scan, and the framework
+   compares it. A node also holds the id of the run and the id of the job that created
+   the node. The two ids state which run and which job created the node, and the
+   framework compares them with nothing. A record has no identifier on disk. With the
+   same workflow and the same task packages, a second server can then work on the
+   dataset. The two servers must not work on the dataset at the same time.
 10. **A node is a record and its data.** The record states what the node is and what
     created it. The data is the folder of the node on disk. A node exists and is current
     by its record. A job needs the data only of the nodes that it takes. So the
