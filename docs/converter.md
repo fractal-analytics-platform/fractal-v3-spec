@@ -1,8 +1,8 @@
 # The converter
 
 This page is a part of the [task](task.md) chapter. The task definition is a shape of
-that chapter, and its outputs are on the page [output](output.md). The run request,
-`RunRequest`, is a shape of the [server](server.md) chapter.
+that chapter, and its outputs are on the page [output](output.md). The scan task, the
+scan and the scan request are shapes of the page [scan](scan.md).
 
 ## Purpose
 
@@ -17,20 +17,22 @@ page to write a converter.
 
 ### The converter
 
-A converter is two tasks that create nodes from data outside the dataset.
+A converter is a scan and a step that create nodes from data outside the dataset.
 
-- The first task looks at the data and says what to convert. It runs one job, on the
-  dataset.
-- The second task converts. It runs one job for each image.
+- The scan looks at the data and says what to convert. Its probe is one job.
+- The step converts. It runs one job for each image.
 
-A workflow uses the two tasks as two steps. So the images are converted in parallel, a
-failed image runs again alone, and data that grows converts only the new images.
+So the images are converted in parallel, a failed image runs again alone, and data that
+grows converts only the new images.
 
-### The first task
+A converter is a normal scan and a normal step. The step names the scan in its primary
+selection, and no other rule joins the two.
 
-The first task creates the collections, for example a plate and its wells. For each
-image to convert, the first task creates a unit. A unit is an auxiliary node with the
-role `unit`: a small JSON value that says what one job of the second task converts.
+### The scan task
+
+The scan task creates the collections, for example a plate and its wells. For each
+image to convert, the scan task returns a unit. A unit is an auxiliary node with the
+role `unit`: a small JSON value that says what one job of the step converts.
 
 ```json
 {
@@ -50,7 +52,7 @@ role `unit`: a small JSON value that says what one job of the second task conver
 }
 ```
 
-The task returns each unit in a changeset of the type `add_value`, inside its well:
+The scan task returns each unit in a changeset of the type `add_value`, inside its well:
 
 ```json
 {
@@ -66,18 +68,15 @@ The task developer chooses what the value holds. The framework cannot see the da
 outside the dataset. The framework sees a change of that data only when the value of a
 unit changes, for example the stamp of a raw file.
 
-Every output of the first task has `"hash_from": "node"`. So the hash of a well comes
-from its type, its role, its name and its path, and the hash of a unit also from its
-value. The parameters of the first task are not in these hashes. See [node](node.md).
+The hash of a well comes from its type, its role, its name and its path, and the hash
+of a unit also from its value. The parameters of the scan are not in these hashes, see
+[scan](scan.md). So a new value of a parameter of the scan that gives the same units
+converts no image again.
 
-Without this mark, a new value of a parameter of the first task converts every image
-again. Each well gets a new hash, the job of the second task holds the hash of its
-well, and so each image gets a new job.
+### The task of the step
 
-### The second task
-
-The second task has a unit as its primary node, and writes one image. The well of the
-image is the parent of the unit.
+The task of the step has a unit as its primary node, and writes one image. The well of
+the image is the parent of the unit.
 
 ```json
 {
@@ -103,37 +102,41 @@ The name of an auxiliary node is its key. So the unit with the key `0` in the we
 `plate/B3` gives the image `plate/B3/0.zarr`. The task reads the value of the unit in
 its task input.
 
-### A converter that runs again
+The primary selection of the step takes the units of the scan:
 
-The data can grow after the converter ran, for example with new wells. The job of the
-first task has the same provenance as before. So no run creates the job again.
+```json
+{"from": [{"scan": "convert_init", "output": "unit"}]}
+```
 
-A run request can name the step of the first task in `again`. For a named step, the
-engine creates the job again.
+### Data that grows
+
+The data can grow after the converter ran, for example with new wells. A run does not
+look at the data. The user sends a scan request, and then starts a run.
 
 ```json
 {"dataset": "screen", "scans": ["convert_init"]}
 ```
 
-The first task looks at the data again and returns a changeset for each collection and
-each unit, as the first time. The task leaves the folder of a collection that exists as
-it is. Then three cases exist for a unit:
+The scan task looks at the data again and returns a changeset for each collection and
+each unit, as the first time. Then three cases exist for a unit:
 
 - **The unit has the hash of a unit that exists.** It is the same unit. Its image
   exists, and no job runs for it.
-- **The unit is new.** The second task has a new job, and the later steps work on the
-  new image.
+- **The unit is new.** The step has a new job, and the later steps work on the new
+  image.
 - **The value of a unit changed.** The run converts the image again. The unit has a new
   hash, so the image and each node that a job created from it get new jobs.
 
-A new value of a parameter of the second task, or a new version of its task package,
-converts every image again. The job of each image has a new provenance, see
-[run](run.md).
+A unit that the scan task no longer returns stays, with its image. See
+[scan](scan.md) for the list of a scan.
+
+A new value of a parameter of the step, or a new version of its task package, converts
+every image again. The job of each image has a new provenance, see [run](run.md).
 
 ### A unit with a large value
 
 The value of an auxiliary node has at most 16 KiB. A unit can need more, for example
-the paths of thousands of raw files. Then the first task writes the list in a JSON
+the paths of thousands of raw files. Then the scan task writes the list in a JSON
 file outside the dataset. The value of the unit holds the path of the file and a hash
 of its content. A changed file gives a new hash of the unit.
 
@@ -142,21 +145,35 @@ of its content. A changed file gives a new hash of the unit.
 An import brings OME-Zarr data that another program wrote into the dataset. The data
 lies in the folder of the dataset, and Fractal moves no data.
 
-An import has the same two tasks. The first task finds the nodes and returns one unit
-for each. The output of the second task has `"foreign": true`: the task writes no data,
-and the apply checks that the data is there.
+An import is one scan, with no step. Each output of its scan task has
+`"foreign": true`: the scan task writes no data, and returns one changeset for each
+node that it finds. The apply checks that the data of each node is there.
 
 ```json
 {
-  "promise": "exact",
-  "type": "multiscale",
-  "role": "image",
-  "in": "well",
-  "foreign": true,
-  "name": "{unit.name}",
-  "path": "{unit.name}.zarr"
+  "name": "import_plate",
+  "command": "import_plate",
+  "ome_zarr_version": "1.0",
+  "parameters": {"type": "object", "required": ["plate_path"],
+                 "properties": {"plate_path": {"type": "string"}}},
+  "outputs": {
+    "plate": {"promise": "exact", "type": "collection", "role": "plate",
+              "foreign": true, "name": "{plate_path}", "path": "{plate_path}"},
+    "well": {"promise": "maybe", "type": "collection", "role": "well",
+             "foreign": true},
+    "image": {"promise": "maybe", "type": "multiscale", "role": "image",
+              "foreign": true}
+  },
+  "other_outputs": false
 }
 ```
+
+A later step takes the images with the entry `{"scan": "import", "output": "image"}`.
+
+The framework does not see a change of an image of an import. The hash of the image
+comes from its type, its role, its name and its path, and a changed image has the same
+four. A developer who needs the change to show writes a converter: the scan task
+returns a unit with a stamp, and the output of the step has `"foreign": true`.
 
 A node that a person makes by hand has the same mark, in one task with one exact
 output. The job of that task fails until the data is there. See [output](output.md).

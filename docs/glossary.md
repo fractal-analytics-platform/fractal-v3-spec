@@ -113,10 +113,12 @@ page before a text uses it.
   A step has a job for each candidate, or a reason for no job.
 - **Blocked candidate**: a candidate with no job, because a required node argument got
   no node.
-- **Converter**: two tasks that create nodes from data outside the dataset. The first
-  task says what to convert, and the second task converts one unit in each job.
-- **Unit**: an auxiliary node of a converter. Its value says what one job of the second
-  task converts.
+- **Converter**: a scan and a step that create nodes from data outside the dataset. The
+  scan says what to convert, and the step converts one unit in each job.
+- **Unit**: an auxiliary node of a scan, with the role `unit`. Its value says what one
+  job of the step of a converter converts.
+- **Import**: a scan that brings OME-Zarr data that another program wrote into the
+  dataset. Each node of an import is a foreign node.
 - **Scan task**: a task that looks at the outside of the dataset and takes no node. A
   manifest holds the scan tasks in `scan_tasks`.
 - **Scan**: one use of a scan task in a workflow, with an id and the values of the
