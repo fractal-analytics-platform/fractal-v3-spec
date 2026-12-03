@@ -113,7 +113,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "The provenance trait of a 1.x node: the hash of the node with the promise and the key, and the provenance.",
+  "description": "The provenance trait of a 1.x node: the hash of the node with the output and the key, and the provenance.",
   "properties": {
     "type": {
       "const": "https://fractal.design/v3/provenance",
@@ -127,9 +127,9 @@
       "title": "Hash",
       "type": "string"
     },
-    "promise": {
-      "description": "The name of the promise of the node.",
-      "title": "Promise",
+    "output": {
+      "description": "The name of the output of the node, in the task definition.",
+      "title": "Output",
       "type": "string"
     },
     "key": {
@@ -142,7 +142,7 @@
         }
       ],
       "default": null,
-      "description": "The path of the node, when the promise does not declare the path.",
+      "description": "The path of the node, when the output declares no path.",
       "title": "Key"
     },
     "provenance": {
@@ -153,7 +153,7 @@
   "required": [
     "type",
     "hash",
-    "promise",
+    "output",
     "provenance"
   ],
   "title": "ProvenanceTrait1x",

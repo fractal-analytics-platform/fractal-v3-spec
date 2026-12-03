@@ -67,21 +67,21 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
     text = json.dumps(provenance, sort_keys=True, separators=(",", ":"))
     job_hash = hashlib.sha256(text.encode()).hexdigest()
 
-    # c. The hash of each node: the hash of the job, the promise and the key.
-    #    No promise of ``convert`` declares a path, so the key is the path.
+    # c. The hash of each node: the hash of the job, the output and the key.
+    #    No output of ``convert`` declares a path, so the key is the path.
     made = {}
-    for promise, path in [
+    for output, path in [
         ("plate", "plate"),
         ("well", "plate/A1"),
         ("image", "plate/A1/0.zarr"),
         ("image", "plate/A1/1.zarr"),
         ("image", "plate/A1/2.zarr"),
     ]:
-        node = {"job": job_hash, "promise": promise, "key": path}
+        node = {"job": job_hash, "output": output, "key": path}
         text = json.dumps(node, sort_keys=True, separators=(",", ":"))
         made[path] = {
             "hash": hashlib.sha256(text.encode()).hexdigest(),
-            "promise": promise,
+            "output": output,
             "key": path,
         }
     # The job mark that the same job would leave: the id of its run and its id.
@@ -117,7 +117,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
 
     # 2. The plate is a collection with a ``plate`` trait and a Fractal trait.
     #    It lists the well. Each node has the provenance trait: its hash, its
-    #    promise, its key and the provenance.
+    #    output, its key and the provenance.
     plate_document = {
         "ome": {
             "version": "1.0",

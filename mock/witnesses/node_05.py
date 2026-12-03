@@ -44,21 +44,21 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
     text = json.dumps(provenance, sort_keys=True, separators=(",", ":"))
     job_hash = hashlib.sha256(text.encode()).hexdigest()
 
-    # c. The hash of each node: the hash of the job, the promise and the key.
-    #    No promise of ``convert`` declares a path, so the key is the path.
+    # c. The hash of each node: the hash of the job, the output and the key.
+    #    No output of ``convert`` declares a path, so the key is the path.
     made = {}
-    for promise, path in [
+    for output, path in [
         ("plate", "plate.zarr"),
         ("well", "plate.zarr/A/1"),
         ("image", "plate.zarr/A/1/0"),
         ("image", "plate.zarr/A/1/1"),
         ("image", "plate.zarr/A/1/2"),
     ]:
-        node = {"job": job_hash, "promise": promise, "key": path}
+        node = {"job": job_hash, "output": output, "key": path}
         text = json.dumps(node, sort_keys=True, separators=(",", ":"))
         made[path] = {
             "hash": hashlib.sha256(text.encode()).hexdigest(),
-            "promise": promise,
+            "output": output,
             "key": path,
         }
     # The job mark that the same job would leave: the id of its run and its id.
@@ -88,7 +88,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
 
     # 2. The plate. Below the root, 0.5 has its native lists: a plate lists
     #    its wells. The Fractal block is beside ``ome``. It holds the hash, the
-    #    promise and the key of the node, beside the provenance.
+    #    output and the key of the node, beside the provenance.
     plate_document = {
         "zarr_format": 3,
         "node_type": "group",

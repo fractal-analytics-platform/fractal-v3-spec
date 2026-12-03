@@ -94,8 +94,8 @@ def test_the_hashes_of_the_node_chapter_follow_the_rules_of_the_chapter():
     text = json.dumps(provenance, sort_keys=True, separators=(",", ":"))
     job = hashlib.sha256(text.encode()).hexdigest()
     assert f"The hash of the job is\n`{job}`" in page
-    # 3. The node: the hash of the job, the promise and the path key.
-    node = {"job": job, "promise": "label", "key": None}
+    # 3. The node: the hash of the job, the output and the path key.
+    node = {"job": job, "output": "label", "key": None}
     text = json.dumps(node, sort_keys=True, separators=(",", ":"))
     assert text in page
     assert f"The hash of the node is\n`{hashlib.sha256(text.encode()).hexdigest()}`" in page

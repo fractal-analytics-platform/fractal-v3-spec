@@ -42,11 +42,12 @@ class NodeRecord(NodeRef):
     hash: Hash
     """The hash of the node."""
 
-    promise: str | None = None
-    """The name of the promise of the node. It is empty for the dataset only."""
+    output: str | None = None
+    """The name of the output of the node, in the task definition. It is empty for
+    the dataset only."""
 
     key: str | None = None
-    """The path of the node, when the promise does not declare the path."""
+    """The path of the node, when the output declares no path."""
 
     provenance: Provenance | None = None
     """The provenance of the node. It is empty for the dataset only."""
@@ -61,14 +62,14 @@ class NodeRecord(NodeRef):
     @model_validator(mode="after")
     def _only_the_dataset_has_no_provenance(self) -> "NodeRecord":
         is_dataset = self.path == "." and self.id is None
-        made = (self.promise, self.provenance, self.job_mark)
+        made = (self.output, self.provenance, self.job_mark)
         if is_dataset and (any(part is not None for part in made) or self.key is not None):
-            raise ValueError("the dataset has no promise, no provenance and no job mark")
+            raise ValueError("the dataset has no output, no provenance and no job mark")
         if is_dataset and self.buried:
             raise ValueError("the dataset is never buried")
         if not is_dataset and any(part is None for part in made):
             raise ValueError(
-                "a node record needs a promise, a provenance and a job mark: "
+                "a node record needs an output, a provenance and a job mark: "
                 "a node enters through a job"
             )
         return self

@@ -251,7 +251,7 @@
       "title": "Hash",
       "type": "string"
     },
-    "promise": {
+    "output": {
       "anyOf": [
         {
           "type": "string"
@@ -261,8 +261,8 @@
         }
       ],
       "default": null,
-      "description": "The name of the promise of the node. It is empty for the dataset only.",
-      "title": "Promise"
+      "description": "The name of the output of the node, in the task definition. It is empty for the dataset only.",
+      "title": "Output"
     },
     "key": {
       "anyOf": [
@@ -274,7 +274,7 @@
         }
       ],
       "default": null,
-      "description": "The path of the node, when the promise does not declare the path.",
+      "description": "The path of the node, when the output declares no path.",
       "title": "Key"
     },
     "provenance": {

@@ -137,7 +137,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "The Fractal block: what the key ``fractal`` holds in the document of a 0.5 node. It is the Fractal trait, the hash with the promise and the key, the provenance and the job mark.",
+  "description": "The Fractal block: what the key ``fractal`` holds in the document of a 0.5 node. It is the Fractal trait, the hash with the output and the key, the provenance and the job mark.",
   "properties": {
     "role": {
       "description": "What the node is for the framework. The list of 0.5 roles is closed.",
@@ -165,9 +165,9 @@
       "title": "Hash",
       "type": "string"
     },
-    "promise": {
-      "description": "The name of the promise of the node.",
-      "title": "Promise",
+    "output": {
+      "description": "The name of the output of the node, in the task definition.",
+      "title": "Output",
       "type": "string"
     },
     "key": {
@@ -180,7 +180,7 @@
         }
       ],
       "default": null,
-      "description": "The path of the node, when the promise does not declare the path.",
+      "description": "The path of the node, when the output declares no path.",
       "title": "Key"
     },
     "provenance": {
@@ -195,7 +195,7 @@
   "required": [
     "role",
     "hash",
-    "promise",
+    "output",
     "provenance",
     "job_mark"
   ],

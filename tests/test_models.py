@@ -24,7 +24,7 @@ from fractal_spec.models.task.common import (
 from fractal_spec.models.workflow.common import Step, Workflow
 
 PATH = {"type": "zarr", "format": "relative", "href": "plate.zarr"}
-HASH = "0e4e25cdf4593ac6986835a5bc783b528b9c81397b513108bee45ff147c032c8"
+HASH = "c100d623c54de1b3fbe8e9e365c00e58371c869be0841aa2dff7f6c5eeecd708"
 
 
 def test_a_1x_entry_needs_an_id_and_a_0x_entry_has_none():
@@ -83,7 +83,7 @@ def test_the_0x_roles_are_a_closed_list():
     primary = PrimaryHash(name="image", node=HASH)
     made = {
         "hash": HASH,
-        "promise": "label",
+        "output": "label",
         "provenance": Provenance(scheme=1, task=task, parameters={}, primary=primary),
         "job_mark": JobMark(run=uuid4(), job=uuid4()),
     }
@@ -97,8 +97,8 @@ def test_only_the_dataset_has_a_node_record_without_provenance():
     NodeRecord(path=".", type="collection", name="dataset", hash=HASH)
     with pytest.raises(ValidationError, match="enters through a job"):
         NodeRecord(path="plate.zarr", type="plate", name="plate", hash=HASH)
-    with pytest.raises(ValidationError, match="the dataset has no promise"):
-        NodeRecord(path=".", type="collection", name="dataset", hash=HASH, promise="plate")
+    with pytest.raises(ValidationError, match="the dataset has no output"):
+        NodeRecord(path=".", type="collection", name="dataset", hash=HASH, output="plate")
 
 
 def test_a_provenance_names_a_node_by_its_hash_and_has_no_step():
@@ -209,7 +209,7 @@ def test_the_dataset_is_never_buried():
     primary = PrimaryHash(name="image", node=HASH)
     made = {
         "hash": HASH,
-        "promise": "table",
+        "output": "table",
         "provenance": Provenance(scheme=1, task=task, parameters={}, primary=primary),
         "job_mark": JobMark(run=uuid4(), job=uuid4()),
     }

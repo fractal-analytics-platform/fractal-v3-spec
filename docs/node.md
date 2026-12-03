@@ -71,11 +71,11 @@ The dataset, a job and a node have a hash:
   task, the values of the parameters and the hash of each node of the job. See
   [changeset](changeset.md).
 - **A node.** The hash of a node is the hash of a document with three fields: `job`,
-  `promise` and `key`. `job` is the hash of the job that created the node. `promise`
-  is the name of the promise of the node. `key` is the path key of the node.
+  `output` and `key`. `job` is the hash of the job that created the node. `output`
+  is the name of the output in the task definition. `key` is the path key of the node.
 
-The path key is the path of the node, relative to the dataset, when the promise
-declares no path. For every other promise, the path key is `null`.
+The path key is the path of the node, relative to the dataset, when the output
+declares no path. For every other output, the path key is `null`.
 
 `scheme` is the version of these rules. This specification defines the version `1`.
 
@@ -101,15 +101,15 @@ image, and `container` is the well of the image.
 ```
 
 The hash of the job is
-`4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448`. The task promises
-one node, with the promise `label` and a declared path. The document of this node is:
+`4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448`. The task declares
+one output, `label`, with a path. The document of this node is:
 
 ```
-{"job":"4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448","key":null,"promise":"label"}
+{"job":"4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448","key":null,"output":"label"}
 ```
 
 The hash of the node is
-`0e4e25cdf4593ac6986835a5bc783b528b9c81397b513108bee45ff147c032c8`.
+`c100d623c54de1b3fbe8e9e365c00e58371c869be0841aa2dff7f6c5eeecd708`.
 
 ### The records in the database
 
@@ -118,8 +118,8 @@ OME-Zarr version. The [apply](apply.md) creates the node record of each new node
 the [sync](sync.md) returns the node records again from the disk.
 
 - A node record is what the server knows about one node: the node reference, the type,
-  the name, the parent, the Fractal trait, the hash, the promise, the path key, the
-  provenance and the job mark. The promise, the provenance and the job mark are empty
+  the name, the parent, the Fractal trait, the hash, the output, the path key, the
+  provenance and the job mark. The output, the provenance and the job mark are empty
   only for the dataset. A node record also says if the node is a buried node, see
   [bury](bury.md).
 - A dataset record is what the server knows about one dataset: the name, the absolute

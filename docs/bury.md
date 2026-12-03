@@ -53,7 +53,7 @@ fractal/graveyard.json
       "parent": {"path": "plate.zarr/A/1/0"},
       "fractal": {"role": "table", "values": {}},
       "hash": "1e13cc16d6331a36d92eb638e6c30da5797491dd2fc324148660f9c73a9e5195",
-      "promise": "table",
+      "output": "table",
       "key": null,
       "provenance": {
         "scheme": 1,

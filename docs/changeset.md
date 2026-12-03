@@ -178,7 +178,7 @@ So for a label the task receives the image only, and `inside` must be that image
 
 0.5 has no traits. The harness writes the Fractal block in the document of the new node,
 under the key `fractal` beside `ome`. The Fractal block holds the role, the free values,
-the hash, the promise, the path key, the provenance and the job mark. The harness takes
+the hash, the output, the path key, the provenance and the job mark. The harness takes
 the role from the type of the changeset.
 
 A 0.5 changeset can hold free values for the new node, for example
@@ -190,7 +190,7 @@ Fractal block.
   "role": "label",
   "values": {},
   "hash": "cd0a6310c9f14cc5793420e48fae46d685077ff4b01c7cc060eeb4efcbc4ddd9",
-  "promise": "label",
+  "output": "label",
   "key": null,
   "provenance": {
     "scheme": 1,
@@ -236,7 +236,7 @@ The harness writes three traits in the document of the new node:
 
 - the Fractal trait,
 - the provenance trait, with the type `https://fractal.design/v3/provenance`. It holds
-  the hash, the promise and the path key of the node, and the provenance under the key
+  the hash, the output and the path key of the node, and the provenance under the key
   `provenance`,
 - the job mark trait, with the type `https://fractal.design/v3/job-mark`.
 

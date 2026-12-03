@@ -67,7 +67,7 @@ class JobResult0x(Model):
 
 class FractalBlock0x(FractalTrait):
     """The Fractal block: what the key ``fractal`` holds in the document of a
-    0.5 node. It is the Fractal trait, the hash with the promise and the key, the
+    0.5 node. It is the Fractal trait, the hash with the output and the key, the
     provenance and the job mark."""
 
     role: Role0x
@@ -76,11 +76,11 @@ class FractalBlock0x(FractalTrait):
     hash: Hash
     """The hash of the node."""
 
-    promise: str
-    """The name of the promise of the node."""
+    output: str
+    """The name of the output of the node, in the task definition."""
 
     key: str | None = None
-    """The path of the node, when the promise does not declare the path."""
+    """The path of the node, when the output declares no path."""
 
     provenance: Provenance
     """The provenance of the node."""

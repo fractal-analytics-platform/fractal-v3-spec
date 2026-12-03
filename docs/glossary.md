@@ -81,6 +81,8 @@ page before a text uses it.
 - **Secondary node argument**: a node argument that is not the primary node argument. It
   can be optional, and it can take many nodes.
 - **Writable**: the mark of a node argument whose node can get a new node inside.
+- **Output**: one named entry of `outputs` in a task definition: a kind of node that
+  the task can create. A node holds the name of its output.
 - **Promise**: one output that a task definition declares before a job runs: the type,
   the role, the name and the path of the node. The apply refuses a task output that
   differs from the promise.
@@ -113,15 +115,15 @@ page before a text uses it.
 - **Provenance**: where a node comes from: the task that created it, with the values of
   the parameters and the hash of each node of the job.
 - **Hash**: the identity of a node, 64 hex characters. The engine computes the hash from
-  the provenance, the promise and the path key of the node, and not from the data.
-- **Path key**: the path of a node as a part of its hash, when the promise of the node
+  the provenance, the output and the path key of the node, and not from the data.
+- **Path key**: the path of a node as a part of its hash, when the output of the node
   declares no path. The field is `key`.
 - **Ledger**: the text files of a dataset that hold one entry, with its hash, for each
   node that a job of the dataset created.
 - **Job mark**: the id of the run and the id of the job that created a node. The harness
   writes it on each new node, apart from the provenance.
 - **Fractal block**: the key `fractal` in the document of a 0.5 node. The Fractal block
-  holds the Fractal trait, the hash, the promise, the path key, the provenance and the
+  holds the Fractal trait, the hash, the output, the path key, the provenance and the
   job mark.
 - **Job result**: the document that the harness writes for one job: the job mark, the
   provenance, the changesets and the warnings of the task.
