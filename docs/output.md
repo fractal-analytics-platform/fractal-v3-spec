@@ -3,7 +3,7 @@
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
 | [`common.py`](../src/fractal_spec/models/task/common.py) | every version and the server | `ExactOutput`, `MaybeOutput` | [`task-definition`](../schemas/task-definition.schema.json) |
-| | | `PredictRequest`, `PredictTask`, `KnownPrimaryNode`, `KnownNode` | [`predict-request`](../schemas/predict-request.schema.json) |
+| | | `PredictRequest`, `KnownPrimaryNode`, `KnownNode` | [`predict-request`](../schemas/predict-request.schema.json) |
 | | | `Prediction`, `PredictedNode` | [`prediction`](../schemas/prediction.schema.json) |
 | | | `PredictRefusal` | [`predict-refusal`](../schemas/predict-refusal.schema.json) |
 
@@ -126,36 +126,33 @@ reads no database.
 predict  <file of the predict request>  <file of the answer>
 ```
 
-The predict request holds the task definition with its package and its version, the
+The predict request holds the task as the step names it, its task definition, the
 values of the parameters as the step writes them, the primary node, and the nodes
 above the primary node. It also holds each node that the step binds to a secondary node
 argument.
 
 ```json
 {
-  "task": {
-    "package": "example-tasks",
-    "version": "1.0.0",
-    "definition": {
-      "name": "segment",
-      "command": "segment",
-      "ome_zarr_version": "1.0",
-      "primary": {"name": "image", "accepts": {"type": "multiscale", "role": "image"}},
-      "secondary": {
-        "container": {"accepts": {"type": "collection"}, "writable": true,
-                      "default": {"parent_of": "image"}}
-      },
-      "parameters": {"type": "object", "required": ["label_name"],
-                     "properties": {"label_name": {"type": "string"},
-                                    "threshold": {"type": "number"}}},
-      "outputs": {
-        "label": {"promise": "exact", "type": "multiscale", "role": "label",
-                  "in": "container",
-                  "name": "{image.name}_{label_name}",
-                  "path": "{image.name}_{label_name}.zarr"}
-      },
-      "other_outputs": false
-    }
+  "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
+  "definition": {
+    "name": "segment",
+    "command": "segment",
+    "ome_zarr_version": "1.0",
+    "primary": {"name": "image", "accepts": {"type": "multiscale", "role": "image"}},
+    "secondary": {
+      "container": {"accepts": {"type": "collection"}, "writable": true,
+                    "default": {"parent_of": "image"}}
+    },
+    "parameters": {"type": "object", "required": ["label_name"],
+                   "properties": {"label_name": {"type": "string"},
+                                  "threshold": {"type": "number"}}},
+    "outputs": {
+      "label": {"promise": "exact", "type": "multiscale", "role": "label",
+                "in": "container",
+                "name": "{image.name}_{label_name}",
+                "path": "{image.name}_{label_name}.zarr"}
+    },
+    "other_outputs": false
   },
   "parameters": {"label_name": "nuclei", "threshold": 0.5},
   "primary": {

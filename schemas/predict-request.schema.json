@@ -476,33 +476,6 @@
       "title": "ParentOf",
       "type": "object"
     },
-    "PredictTask": {
-      "additionalProperties": false,
-      "description": "The task of a predict request: a task definition at one version of its task package.",
-      "properties": {
-        "package": {
-          "description": "The name of the task package.",
-          "title": "Package",
-          "type": "string"
-        },
-        "version": {
-          "description": "The version of the task package.",
-          "title": "Version",
-          "type": "string"
-        },
-        "definition": {
-          "$ref": "#/$defs/TaskDefinition",
-          "description": "The task definition."
-        }
-      },
-      "required": [
-        "package",
-        "version",
-        "definition"
-      ],
-      "title": "PredictTask",
-      "type": "object"
-    },
     "PrimaryArgument": {
       "additionalProperties": false,
       "description": "The primary node argument of a task. A step runs one job for each node that it selects for the primary node argument, so it is never optional.",
@@ -783,14 +756,46 @@
       ],
       "title": "TaskDefinition",
       "type": "object"
+    },
+    "TaskRef": {
+      "additionalProperties": false,
+      "description": "A task at one version of its task package.",
+      "properties": {
+        "package": {
+          "description": "The name of the task package.",
+          "title": "Package",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the task.",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the task package.",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "package",
+        "name",
+        "version"
+      ],
+      "title": "TaskRef",
+      "type": "object"
     }
   },
   "additionalProperties": false,
   "description": "A predict request: what the predictor reads for one job that did not run yet. It holds no folder of a dataset, and the predictor opens no file.",
   "properties": {
     "task": {
-      "$ref": "#/$defs/PredictTask",
-      "description": "The task of the job."
+      "$ref": "#/$defs/TaskRef",
+      "description": "The task of the job, as the step names it."
+    },
+    "definition": {
+      "$ref": "#/$defs/TaskDefinition",
+      "description": "The task definition of the task."
     },
     "parameters": {
       "additionalProperties": {
@@ -837,6 +842,7 @@
   },
   "required": [
     "task",
+    "definition",
     "parameters",
     "primary"
   ],

@@ -536,20 +536,6 @@ class ScanInput(Model):
 # --- what the predictor reads and returns ------------------------------------
 
 
-class PredictTask(Model):
-    """The task of a predict request: a task definition at one version of its
-    task package."""
-
-    package: str
-    """The name of the task package."""
-
-    version: str
-    """The version of the task package."""
-
-    definition: TaskDefinition
-    """The task definition."""
-
-
 class KnownNode(NodeRef):
     """What the predictor needs from the node record of one node."""
 
@@ -580,8 +566,11 @@ class PredictRequest(Model):
     """A predict request: what the predictor reads for one job that did not run
     yet. It holds no folder of a dataset, and the predictor opens no file."""
 
-    task: PredictTask
-    """The task of the job."""
+    task: TaskRef
+    """The task of the job, as the step names it."""
+
+    definition: TaskDefinition
+    """The task definition of the task."""
 
     parameters: Parameters
     """The values of the parameters, as the step writes them."""
@@ -595,6 +584,12 @@ class PredictRequest(Model):
 
     secondary: dict[str, Bound[KnownNode]] = Field(default_factory=dict)
     """The node of each secondary node argument that the step binds, by name."""
+
+    @model_validator(mode="after")
+    def _the_definition_is_the_definition_of_the_task(self):
+        if self.definition.name != self.task.name:
+            raise ValueError(f"the task definition is not the definition of {self.task.name}")
+        return self
 
 
 class PredictedNode(Model):

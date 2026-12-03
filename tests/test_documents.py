@@ -62,17 +62,17 @@ def test_the_hashes_of_a_prediction_follow_the_predict_request():
     blocks = [json.loads(block) for name, block in EXAMPLES if name == "output.md"]
     (request,) = [block for block in blocks if "ancestors" in block]
     (prediction,) = [block for block in blocks if "readable" in block]
+    # The task definition is the definition of the task that the request names.
+    with pytest.raises(ValidationError, match="not the definition of measure"):
+        other = {**request, "task": {**request["task"], "name": "measure"}}
+        SCHEMAS["predict-request"].model_validate(other)
     request = SCHEMAS["predict-request"].model_validate(request)
     # 1. The job: the hash of the provenance, with the default node of ``container``.
     (well,) = request.ancestors
     assert prediction["secondary"] == {"container": {"path": well.path}}
     provenance = {
         "scheme": 1,
-        "task": {
-            "package": request.task.package,
-            "name": request.task.definition.name,
-            "version": request.task.version,
-        },
+        "task": request.task.model_dump(),
         "parameters": prediction["parameters"],
         "primary": {"name": request.primary.name, "node": request.primary.node.hash},
         "secondary": {"container": well.hash},
