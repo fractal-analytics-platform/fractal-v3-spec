@@ -146,13 +146,17 @@ page before a text uses it.
 - **Exclude**: the conditions of a step that take nodes out of its primary selection.
 - **Selection**: how a step finds the node of one node argument.
 - **Attribute**: a field of the node record that a predicate reads: the type, the name,
-  the role or a free value.
-- **Predicate**: one condition of a selection on a node: on an attribute of its node
-  record, or on the nodes that a job created from the node.
+  the role, the path or a free value.
+- **Predicate**: one test of a node: on an attribute of its node record, or on the
+  nodes that a job created from the node.
+- **Condition**: what a `where` holds: one predicate, or conditions that `all`, `any`
+  and `not` join.
+- **Final answer**: the answer of a selection for a node, yes or no, that no later
+  apply can change. An answer that an apply can change is not final.
 - **Selection counts**: what the engine returns for one step before a run: how many
   nodes each selection of the step selects.
 - **Anchor**: the node where the walk of a `related` selection starts.
-- **Filter**: one part of the path of a `related` selection. A filter maps a set of
+- **Filter**: one part of the walk of a `related` selection. A filter maps a set of
   nodes to a set of nodes.
 - **Run**: one execution of the workflow on a dataset.
 - **Run request**: what a user sends to the server to start a run: the dataset, and
