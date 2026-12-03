@@ -193,3 +193,10 @@ def test_the_hashes_of_the_node_chapter_follow_the_rules_of_the_chapter():
     text = json.dumps({"scheme": 1, "node": well}, sort_keys=True, separators=(",", ":"))
     assert text in page
     assert f"The hash of the well is\n`{hashlib.sha256(text.encode()).hexdigest()}`" in page
+
+
+def test_each_link_to_the_glossary_names_an_entry_of_the_glossary():
+    anchors = set(re.findall(r'<a id="([^"]+)"></a>', (DOCS / "glossary.md").read_text()))
+    for file in sorted(DOCS.glob("*.md")):
+        targets = set(re.findall(r"\(glossary\.md#([^)]+)\)", file.read_text()))
+        assert targets <= anchors, f"{file.name}: {sorted(targets - anchors)}"

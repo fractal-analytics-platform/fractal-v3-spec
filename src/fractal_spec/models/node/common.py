@@ -10,7 +10,8 @@ OmeZarrVersion = Literal["0.5", "1.0"]
 """An OME-Zarr version that a workflow can write. ``1.0`` is the name of 1.x."""
 
 NodeType = str
-"""``collection``, ``multiscale`` or the URI of a custom type. In 1.x, any type."""
+"""``collection``, ``multiscale`` or the URI of a custom type. In 1.x, any type.
+In 0.5, the role of the node. An auxiliary node has the type ``auxiliary``."""
 
 Hash = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 """A hash: the SHA-256 of the canonical form of a JSON document, as 64 hex

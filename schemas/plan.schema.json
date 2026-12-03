@@ -174,7 +174,7 @@
           "description": "The candidate: the primary node that has no job."
         },
         "text": {
-          "description": "Why the candidate has no job, as a text for a user.",
+          "description": "Why the candidate has no job, as a text for a user. For a blocked candidate, the text names the node argument that got no node.",
           "title": "Text",
           "type": "string"
         }
@@ -260,7 +260,7 @@
           "type": "integer"
         },
         "waiting": {
-          "description": "The candidates that have no job, because an answer of a selection is not final.",
+          "description": "The candidates that have no job, because an answer of a selection is not final, or because a node of the job has no data.",
           "minimum": 0,
           "title": "Waiting",
           "type": "integer"
@@ -347,7 +347,7 @@
     },
     "jobs": {
       "default": [],
-      "description": "The jobs to run. Each node of a job exists, and each answer of the selections of the job is final.",
+      "description": "The jobs to run. Each node of a job exists and has its data, and each answer of the selections of the job is final.",
       "items": {
         "$ref": "#/$defs/Job"
       },

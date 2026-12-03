@@ -1,10 +1,10 @@
 # Stories
 
-The team wrote the stories, for the user of a workflow, the task developer and the user
+The team wrote the stories, for the [user](glossary.md#user) of a [workflow](glossary.md#workflow), the [task](glossary.md#task) developer and the user
 of the UI. A story says what a user needs. The stories are the requirement of the
 specification from outside.
 
-This file does not say how Fractal works. The chapter pages do. For each story this
+This file does not say how Fractal works. The [chapter](glossary.md#chapter) pages do. For each story this
 file holds three parts:
 
 - the text of the team, word for word,
@@ -23,7 +23,7 @@ it. The [overview](README.md) names every chapter.
 > Examples: everything.
 
 **Served by** [task](task.md) for the input, and [changeset](changeset.md) for the new
-node.
+[node](glossary.md#node).
 
 ### T2 - Nodes as task output(s)
 
@@ -36,8 +36,8 @@ node.
 > well), and a measurement (image and label in, optional roi table, table attached to
 > secondary input out).
 
-**Served by** [changeset](changeset.md) for what the task returns, and [apply](apply.md)
-for what the framework does with it.
+**Served by** [changeset](changeset.md) for what the [task](glossary.md#task) returns, and [apply](apply.md)
+for what the [framework](glossary.md#framework) does with it.
 
 ### T3 - Build structure from data outside the dataset
 
@@ -50,11 +50,11 @@ for what the framework does with it.
 > parameter, output a plate, its wells and their images).
 > Note: We may end up marking this task as special, e.g. by a "converter" label. TBD.
 
-**Served by** [scan](scan.md) for the scan task and the scan result,
+**Served by** [scan](scan.md) for the [scan task](glossary.md#scan-task) and the [scan result](glossary.md#scan-result),
 [converter](converter.md), and [apply](apply.md) for the plate, the well and the image
 in 0.5.
 
-**Differs:** the task reports no node as kept. A scan task returns each node that it
+**Differs:** the [task](glossary.md#task) reports no [node](glossary.md#node) as kept. A scan task returns each node that it
 sees, and the scan result names the new nodes and the number of nodes that are the same.
 
 ### T4 - Declare parameters with a schema
@@ -66,7 +66,7 @@ sees, and the scan result names the new nodes and the number of nodes that are t
 > model, submission time via jsonschema in Python, UI via ajv in JavaScript). The
 > intermediate one is the least relevant - if we need to drop one.
 
-**Served by** [task](task.md) for the schema and for the job that the engine refuses.
+**Served by** [task](task.md) for the schema and for the [job](glossary.md#job) that the [engine](glossary.md#engine) refuses.
 
 ### T5 - Declare what an input is, not where it comes from
 
@@ -81,8 +81,8 @@ sees, and the scan result names the new nodes and the number of nodes that are t
 > nodes for inter-step communication, but the task itself does not need to know where
 > the input nodes come from.
 
-**Served by** [task](task.md) for what a node argument accepts, and
-[selection](selection.md) for the node that a step selects for it.
+**Served by** [task](task.md) for what a [node argument](glossary.md#node-argument) accepts, and
+[selection](selection.md) for the [node](glossary.md#node) that a [step](glossary.md#step) selects for it.
 
 ### T9 - Handle task failure
 
@@ -94,7 +94,7 @@ sees, and the scan result names the new nodes and the number of nodes that are t
 > Anything the task wrote before failing must not count as a result, and nothing is
 > retried on the task's behalf.
 
-**Served by** [task](task.md) for the error text of a failed job, and
+**Served by** [task](task.md) for the [error text](glossary.md#error-text) of a [failed job](glossary.md#failed-job), and
 [changeset](changeset.md) for the warnings.
 
 ### T10 - The contract is files, not a library
@@ -105,16 +105,16 @@ sees, and the scan result names the new nodes and the number of nodes that are t
 > An example of this story is a task written in Rust, or a shell script around an
 > existing tool.
 
-**Served by** [task](task.md) for the command and the two documents, and
-[task package](task-package.md) for the manifest and the task library.
+**Served by** [task](task.md) for the [command](glossary.md#command) and the two [documents](glossary.md#document), and
+[task package](task-package.md) for the [manifest](glossary.md#manifest) and the [task library](glossary.md#task-library).
 
 ### TD2 - Annotate without changing
 
 > a QC task attaches its verdict as a small child node, and a later step includes or
 > excludes nodes by it.
 
-**Served by** [changeset](changeset.md) for the node that holds the verdict, and
-[selection](selection.md) for the predicates on the derived nodes.
+**Served by** [changeset](changeset.md) for the [node](glossary.md#node) that holds the verdict, and
+[selection](selection.md) for the [predicates](glossary.md#predicate) on the derived nodes.
 
 ## Fractal User stories
 
@@ -125,8 +125,8 @@ sees, and the scan result names the new nodes and the number of nodes that are t
 > An example of this story is convert, correct, segment and measure on a plate of two
 > wells.
 
-**Served by** [server](server.md) for the registration of the dataset, [scan](scan.md)
-for the scan request before the first run, [converter](converter.md), and
+**Served by** [server](server.md) for the registration of the [dataset](glossary.md#dataset), [scan](scan.md)
+for the [scan request](glossary.md#scan-request) before the first [run](glossary.md#run), [converter](converter.md), and
 [run](run.md).
 
 ### W4 - Continue after a change Fractal cannot see
@@ -140,13 +140,13 @@ for the scan request before the first run, [converter](converter.md), and
 > now invalid. A user can manually mark the result/step as stale then re-runs the
 > measurement again.
 
-**Served by** [delete](delete.md) for the delete that a user starts, [scan](scan.md)
-for the scan request, and [run](run.md) for the job that the next run creates again.
+**Served by** [delete](delete.md) for the [delete](glossary.md#delete) that a [user](glossary.md#user) starts, [scan](scan.md)
+for the [scan request](glossary.md#scan-request), and [run](run.md) for the [job](glossary.md#job) that the next [run](glossary.md#run) creates again.
 
-**Differs:** the user marks no result as stale. The user deletes the nodes that a job
+**Differs:** the user marks no result as stale. The user deletes the [nodes](glossary.md#node) that a job
 created from the changed result, and the next run creates them again. For an
 acquisition that grew, the user sends a scan request. Fractal sees a file that was
-replaced in place only when a unit or a parameter shows it.
+replaced in place only when a [unit](glossary.md#unit) or a [parameter](glossary.md#parameter) shows it.
 
 ### W8 - Mark a workflow step as "temporary"
 
@@ -163,22 +163,22 @@ replaced in place only when a unit or a parameter shows it.
 
 **Served by** [clear](clear.md).
 
-**Differs:** the clear runs in the run, when each step that can take the nodes is
-closed, and not after the run.
+**Differs:** the [clear](glossary.md#clear) runs in the [run](glossary.md#run), when each [step](glossary.md#step) that can take the [nodes](glossary.md#node) is
+[closed](glossary.md#closed-step), and not after the run.
 
 ### WD1 - Tune on one well, then run on the rest
 
 > the tuned well is not done twice.
 
-**Served by** [workflow](workflow.md) for a second step with other parameters, and
-[node](node.md) for the hash, which holds no step.
+**Served by** [workflow](workflow.md) for a second [step](glossary.md#step) with other [parameters](glossary.md#parameter), and
+[node](node.md) for the [hash](glossary.md#hash), which holds no step.
 
 ### WD3 - New wells arrive
 
 > the user invalidates the conversion, and only the new wells are converted and
 > processed.
 
-**Served by** [scan](scan.md) for the scan request, and [converter](converter.md).
+**Served by** [scan](scan.md) for the [scan request](glossary.md#scan-request), and [converter](converter.md).
 
 ## Fractal User UI stories
 
@@ -191,8 +191,8 @@ closed, and not after the run.
 > step would execute and which jobs a declared-stale job would take out of the set, and
 > nothing runs.
 
-**Served by** [selection](selection.md) for the selection counts, and [run](run.md) for
-the preview.
+**Served by** [selection](selection.md) for the [selection counts](glossary.md#selection-counts), and [run](run.md) for
+the [preview](glossary.md#preview).
 
-**Differs:** the preview states the jobs that are ready in the first plan. A later step
-can have more jobs in the run. No job is declared stale.
+**Differs:** the preview states the [jobs](glossary.md#job) that are [ready](glossary.md#ready-job) in the first [plan](glossary.md#plan). A later [step](glossary.md#step)
+can have more jobs in the [run](glossary.md#run). No job is declared stale.

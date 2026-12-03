@@ -67,6 +67,14 @@ is not a record of the decisions.
 24. Name the mock only in the Examples section. Use the names of the running dataset of
     the overview. Another name is permitted when an example script runs that task.
 
+## Links
+
+25. Link the first use of a glossary word in each section to its entry:
+    `[plan](glossary.md#plan)`. Link the word only in the meaning of the glossary. Do not
+    link in a heading, in code or in the text of a story.
+26. Give each new entry of the glossary an anchor: `- <a id="plan"></a>**Plan**: ...`.
+    The id is the word in lower case, with hyphens.
+
 ## Review a file
 
 When the skill gets a file path, review that file and edit nothing.

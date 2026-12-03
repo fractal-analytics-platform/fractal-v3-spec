@@ -11,8 +11,8 @@ from fractal_spec.models.base import Model
 from fractal_spec.models.node.common import NodeType, Path
 
 Role0x = Literal["plate", "well", "image", "label", "table"]
-"""The roles of a 0.5 node. The list is closed. The role of a 0.5 node is also
-its type. A plate, a well and an image hold other nodes."""
+"""The roles of a 0.5 node with a folder. The list is closed. The role of such a
+node is also its type. A plate, a well and an image hold other nodes."""
 
 
 class Entry0x(Model):

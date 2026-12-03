@@ -1,38 +1,38 @@
 # The converter
 
-This page is a part of the [task](task.md) chapter. The task definition is a shape of
-that chapter, and its outputs are on the page [output](output.md). The scan task, the
-scan and the scan request are shapes of the page [scan](scan.md).
+This page is a part of the [task](task.md) [chapter](glossary.md#chapter). The [task definition](glossary.md#task-definition) is a shape of
+that chapter, and its [outputs](glossary.md#output) are on the page [output](output.md). The [scan task](glossary.md#scan-task), the
+[scan](glossary.md#scan) and the [scan request](glossary.md#scan-request) are shapes of the page [scan](scan.md).
 
 ## Purpose
 
-A user starts with an empty dataset, and the data is in another place (W1). A task
-developer writes tasks that create a whole tree of nodes from that data (T3). Later the
+A [user](glossary.md#user) starts with an empty [dataset](glossary.md#dataset), and the data is in another place (W1). A [task](glossary.md#task)
+developer writes tasks that create a whole tree of [nodes](glossary.md#node) from that data (T3). Later the
 data grows, and the user wants only the new nodes (WD3).
 
-This page defines the converter, the unit and the import. A task developer uses this
+This page defines the [converter](glossary.md#converter), the [unit](glossary.md#unit) and the [import](glossary.md#import). A task developer uses this
 page to write a converter.
 
 ## Mechanism
 
 ### The converter
 
-A converter is a scan and a step that create nodes from data outside the dataset.
+A [converter](glossary.md#converter) is a [scan](glossary.md#scan) and a [step](glossary.md#step) that create [nodes](glossary.md#node) from data outside the [dataset](glossary.md#dataset).
 
-- The scan looks at the data and says what to convert. Its probe is one job.
+- The scan looks at the data and says what to convert. Its [probe](glossary.md#probe) is one [job](glossary.md#job).
 - The step converts. It runs one job for each image.
 
 So the images are converted in parallel, a failed image runs again alone, and data that
 grows converts only the new images.
 
 A converter is a normal scan and a normal step. The step names the scan in its primary
-selection, and no other rule joins the two.
+[selection](glossary.md#selection), and no other rule joins the two.
 
 ### The scan task
 
-The scan task creates the collections, for example a plate and its wells. For each
-image to convert, the scan task returns a unit. A unit is an auxiliary node with the
-role `unit`: a small JSON value that says what one job of the step converts.
+The [scan task](glossary.md#scan-task) creates the [collections](glossary.md#collection), for example a plate and its wells. For each
+image to convert, the scan task returns a [unit](glossary.md#unit). A unit is an [auxiliary node](glossary.md#auxiliary-node) with the
+[role](glossary.md#role) `unit`: a small JSON value that says what one [job](glossary.md#job) of the [step](glossary.md#step) converts.
 
 ```json
 {
@@ -52,7 +52,7 @@ role `unit`: a small JSON value that says what one job of the step converts.
 }
 ```
 
-The scan task returns each unit in a changeset of the type `add_value`, inside its well:
+The scan task returns each unit in a [changeset](glossary.md#changeset) of the type `add_value`, inside its well:
 
 ```json
 {
@@ -64,19 +64,19 @@ The scan task returns each unit in a changeset of the type `add_value`, inside i
 }
 ```
 
-The task developer chooses what the value holds. The framework cannot see the data
-outside the dataset. The framework sees a change of that data only when the value of a
+The [task](glossary.md#task) developer chooses what the value holds. The [framework](glossary.md#framework) cannot see the data
+outside the [dataset](glossary.md#dataset). The framework sees a change of that data only when the value of a
 unit changes, for example the stamp of a raw file.
 
-The hash of a well comes from its type, its role, its name and its path, and the hash
-of a unit also from its value. The parameters of the scan are not in these hashes, see
+The [hash](glossary.md#hash) of a well comes from its type, its role, its name and its path, and the hash
+of a unit also from its value. The [parameters](glossary.md#parameter) of the [scan](glossary.md#scan) are not in these hashes, see
 [scan](scan.md). So a new value of a parameter of the scan that gives the same units
 converts no image again.
 
 ### The task of the step
 
-The task of the step has a unit as its primary node, and writes one image. The well of
-the image is the parent of the unit.
+The [task](glossary.md#task) of the [step](glossary.md#step) has a [unit](glossary.md#unit) as its primary [node](glossary.md#node), and writes one image. The well of
+the image is the [parent](glossary.md#parent) of the unit.
 
 ```json
 {
@@ -98,11 +98,11 @@ the image is the parent of the unit.
 }
 ```
 
-The name of an auxiliary node is its key. So the unit with the key `0` in the well
+The name of an [auxiliary node](glossary.md#auxiliary-node) is its key. So the unit with the key `0` in the well
 `plate/B3` gives the image `plate/B3/0.zarr`. The task reads the value of the unit in
-its task input.
+its [task input](glossary.md#task-input).
 
-The primary selection of the step takes the units of the scan:
+The primary [selection](glossary.md#selection) of the step takes the units of the [scan](glossary.md#scan):
 
 ```json
 {"from": [{"scan": "convert_init", "output": "unit"}]}
@@ -110,44 +110,44 @@ The primary selection of the step takes the units of the scan:
 
 ### Data that grows
 
-The data can grow after the converter ran, for example with new wells. A run does not
-look at the data. The user sends a scan request, and then starts a run.
+The data can grow after the [converter](glossary.md#converter) ran, for example with new wells. A [run](glossary.md#run) does not
+look at the data. The [user](glossary.md#user) sends a [scan request](glossary.md#scan-request), and then starts a run.
 
 ```json
 {"dataset": "screen", "scans": ["convert_init"]}
 ```
 
-The scan task looks at the data again and returns a changeset for each collection and
-each unit, as the first time. Then three cases exist for a unit:
+The [scan task](glossary.md#scan-task) looks at the data again and returns a [changeset](glossary.md#changeset) for each [collection](glossary.md#collection) and
+each [unit](glossary.md#unit), as the first time. Then three cases exist for a unit:
 
 - **The unit has the hash of a unit that exists.** It is the same unit. Its image
-  exists, and no job runs for it.
-- **The unit is new.** The step has a new job, and the later steps work on the new
+  exists, and no [job](glossary.md#job) runs for it.
+- **The unit is new.** The [step](glossary.md#step) has a new job, and the later steps work on the new
   image.
 - **The value of a unit changed.** The run converts the image again. The unit has a new
-  hash, so the image and each node that a job created from it get new jobs.
+  [hash](glossary.md#hash), so the image and each [node](glossary.md#node) that a job created from it get new jobs.
 
 A unit that the scan task no longer returns stays, with its image. See
-[scan](scan.md) for the list of a scan.
+[scan](scan.md) for the [list of a scan](glossary.md#list-of-a-scan).
 
-A new value of a parameter of the step, or a new version of its task package, converts
-every image again. The job of each image has a new provenance, see [run](run.md).
+A new value of a [parameter](glossary.md#parameter) of the step, or a new version of its [task package](glossary.md#task-package), converts
+every image again. The job of each image has a new [provenance](glossary.md#provenance), see [run](run.md).
 
 ### A unit with a large value
 
-The value of an auxiliary node has at most 16 KiB. A unit can need more, for example
-the paths of thousands of raw files. Then the scan task writes the list in a JSON
-file outside the dataset. The value of the unit holds the path of the file and a hash
+The value of an [auxiliary node](glossary.md#auxiliary-node) has at most 16 KiB. A [unit](glossary.md#unit) can need more, for example
+the paths of thousands of raw files. Then the [scan task](glossary.md#scan-task) writes the list in a JSON
+file outside the [dataset](glossary.md#dataset). The value of the unit holds the path of the file and a [hash](glossary.md#hash)
 of its content. A changed file gives a new hash of the unit.
 
 ### The import
 
-An import brings OME-Zarr data that another program wrote into the dataset. The data
+An [import](glossary.md#import) brings OME-Zarr data that another program wrote into the [dataset](glossary.md#dataset). The data
 lies in the folder of the dataset, and Fractal moves no data.
 
-An import is one scan, with no step. Each output of its scan task has
-`"foreign": true`: the scan task writes no data, and returns one changeset for each
-node that it finds. The apply checks that the data of each node is there.
+An import is one [scan](glossary.md#scan), with no [step](glossary.md#step). Each [output](glossary.md#output) of its [scan task](glossary.md#scan-task) has
+`"foreign": true`: the scan task writes no data, and returns one [changeset](glossary.md#changeset) for each
+[node](glossary.md#node) that it finds. The [apply](glossary.md#apply) checks that the data of each node is there.
 
 ```json
 {
@@ -170,13 +170,13 @@ node that it finds. The apply checks that the data of each node is there.
 
 A later step takes the images with the entry `{"scan": "import", "output": "image"}`.
 
-The framework does not see a change of an image of an import. The hash of the image
-comes from its type, its role, its name and its path, and a changed image has the same
-four. A developer who needs the change to show writes a converter: the scan task
-returns a unit with a stamp, and the output of the step has `"foreign": true`.
+The [framework](glossary.md#framework) does not see a change of an image of an import. The [hash](glossary.md#hash) of the image
+comes from its type, its [role](glossary.md#role), its name and its path, and a changed image has the same
+four. A developer who needs the change to show writes a [converter](glossary.md#converter): the scan task
+returns a [unit](glossary.md#unit) with a stamp, and the output of the step has `"foreign": true`.
 
-A node that a person makes by hand has the same mark, in one task with one exact
-output. The job of that task fails until the data is there. See [output](output.md).
+A node that a person makes by hand has the same mark, in one [task](glossary.md#task) with one [exact
+output](glossary.md#exact-output). The [job](glossary.md#job) of that task fails until the data is there. See [output](output.md).
 
 ## Examples
 

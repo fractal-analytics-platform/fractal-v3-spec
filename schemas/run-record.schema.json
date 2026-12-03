@@ -1004,7 +1004,7 @@
       "description": "A step of a workflow.",
       "properties": {
         "id": {
-          "description": "The id of the step. The framework creates it from the name of the task, for example ``segment`` or ``segment-2``, and it never changes.",
+          "description": "The id of the step. The user writes it, and an entry of ``from`` names the step by it.",
           "title": "Id",
           "type": "string"
         },
@@ -1095,7 +1095,7 @@
           "type": "integer"
         },
         "waiting": {
-          "description": "The candidates that have no job, because an answer of a selection is not final.",
+          "description": "The candidates that have no job, because an answer of a selection is not final, or because a node of the job has no data.",
           "minimum": 0,
           "title": "Waiting",
           "type": "integer"

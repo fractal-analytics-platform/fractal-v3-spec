@@ -57,7 +57,8 @@ class JobNotMade(Model):
     """The candidate: the primary node that has no job."""
 
     text: str
-    """Why the candidate has no job, as a text for a user."""
+    """Why the candidate has no job, as a text for a user. For a blocked candidate,
+    the text names the node argument that got no node."""
 
 
 class StepState(Model):
@@ -76,7 +77,7 @@ class StepState(Model):
 
     waiting: Count
     """The candidates that have no job, because an answer of a selection is not
-    final."""
+    final, or because a node of the job has no data."""
 
     blocked: Count
     """The blocked candidates."""
@@ -100,8 +101,8 @@ class Plan(Model):
     jobs of the plan."""
 
     jobs: tuple[Job, ...] = ()
-    """The jobs to run. Each node of a job exists, and each answer of the
-    selections of the job is final."""
+    """The jobs to run. Each node of a job exists and has its data, and each
+    answer of the selections of the job is final."""
 
     blocked: tuple[JobNotMade, ...] = ()
     """The blocked candidates: a required node argument gets no node."""
@@ -161,7 +162,7 @@ class StepCounts(Model):
 
     waiting: Count
     """The candidates that have no job, because an answer of a selection is not
-    final."""
+    final, or because a node of the job has no data."""
 
     blocked: Count
     """The blocked candidates."""

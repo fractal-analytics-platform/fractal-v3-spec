@@ -51,7 +51,7 @@
           "type": "integer"
         },
         "waiting": {
-          "description": "The candidates that have no job, because an answer of a selection is not final.",
+          "description": "The candidates that have no job, because an answer of a selection is not final, or because a node of the job has no data.",
           "minimum": 0,
           "title": "Waiting",
           "type": "integer"
