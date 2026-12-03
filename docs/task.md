@@ -27,8 +27,8 @@ implementer of the harness writes the task input and runs the task. A task devel
 follows the task input and the contract of a task.
 
 This chapter covers the input of a task only. The [changeset](changeset.md) chapter
-defines what a task returns. Three pages are parts of this chapter: the
-[output](output.md), the [converter](converter.md) and the
+defines what a task returns. Four pages are parts of this chapter: the
+[output](output.md), the [scan](scan.md), the [converter](converter.md) and the
 [task package](task-package.md).
 
 ## Mechanism
@@ -228,9 +228,9 @@ resolved node reference of an auxiliary node also holds the value of the node, i
 
 The task input is the same in 0.5 and in 1.x, and does not hold the OME-Zarr version. A
 task always opens an input, and the document of the input states its version. So the
-task reads the version there, and writes each new node in that version. The input of
-the first task of a converter is the dataset, and the document of the dataset has the version also when the
-dataset is empty.
+task reads the version there, and writes each new node in that version. A scan task
+takes no node, and reads the version in the document of the dataset, see
+[scan](scan.md).
 
 A task that ends with an error fails its job. The harness returns the error text of the
 failed job: the end of the error output of the command. A task that fails writes no
@@ -265,6 +265,9 @@ A task must follow eleven rules:
 - write each path of a changeset relative to the dataset, and inside the dataset,
 - write no node in the folder `fractal` of the dataset,
 - write nothing else in the dataset.
+
+A scan task follows other rules for the first and the fourth point: it can return no
+node, and it returns a node that exists. See [scan](scan.md).
 
 A task can find data at the folder of a new node. Then the task reads the list of the
 node that the new node goes inside. The [apply](apply.md) chapter says where the list is
@@ -304,8 +307,8 @@ the contract, the dataset can be wrong, and the framework can fail to see it.
 ### OME-Zarr 0.5
 
 The type of a 0.5 node is its role, so a node argument accepts a `plate`, a `well`, an
-`image`, a `label` or a `table`. Only the primary node argument of the first task of a
-[converter](converter.md) accepts a `collection`, and its node is the dataset. The
+`image`, a `label` or a `table`. Only a node argument whose node is the dataset accepts
+a `collection`. The
 primary node argument of `segment` is writable, because a 0.5 label goes inside its
 image.
 
