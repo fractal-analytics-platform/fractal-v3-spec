@@ -68,6 +68,9 @@ provides about itself: its name, its version and its task definitions.
 
 - A task that writes two OME-Zarr versions has two task definitions with the same name.
   The manifest has at most one task definition for a name and a version.
+- The two task definitions of `segment` differ. In 0.5 the label goes inside its image,
+  so the primary node argument is writable. In 1.x the label goes inside a collection,
+  and the default node of `container` is the parent of the image.
 - Every task of the package has the version of the package. A step names the package,
   the task and this version, and each provenance holds the three.
 
@@ -105,12 +108,14 @@ def segment(*, image: ResolvedNodeRef, parameters: SegmentParameters) -> list[Ch
     ...
 ```
 
-The task library does five actions for the developer:
+The task library does six actions for the developer:
 
 - The task library creates the command. The command reads the task input, calls the
   function, and writes the task output.
 - The task library creates the task definition from the signature, with the JSON Schema
   of the parameters.
+- The task library writes the outputs that the developer declares for the function in
+  the task definition. See [output](output.md).
 - The task library creates the manifest from the task definitions of the package.
 - The task library checks the values of the parameters when the task runs (T4).
 - The task library reads the list before the function writes at the folder of a new
