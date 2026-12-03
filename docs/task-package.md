@@ -22,7 +22,7 @@ manifest, and the implementer of a runner stores the environment.
 ### The manifest
 
 A task package holds tasks. The manifest is the one JSON document that a task package
-provides about itself: its name, its version and its task definitions.
+provides about itself: its name, its version, its task definitions and its scan tasks.
 
 ```json
 {
@@ -62,6 +62,20 @@ provides about itself: its name, its version and its task definitions.
       },
       "other_outputs": false
     }
+  ],
+  "scan_tasks": [
+    {
+      "name": "convert_init",
+      "command": "convert_init",
+      "ome_zarr_version": "1.0",
+      "parameters": {"type": "object", "required": ["raw_path"],
+                     "properties": {"raw_path": {"type": "string"}}},
+      "outputs": {
+        "well": {"promise": "maybe", "type": "collection", "role": "well"},
+        "unit": {"promise": "maybe", "type": "auxiliary", "role": "unit"}
+      },
+      "other_outputs": false
+    }
   ]
 }
 ```
@@ -73,10 +87,14 @@ provides about itself: its name, its version and its task definitions.
   and the default node of `container` is the parent of the image.
 - Every task of the package has the version of the package. A step names the package,
   the task and this version, and each provenance holds the three.
+- `scan_tasks` holds the scan tasks of the package, see [scan](scan.md). A scan task
+  has one definition for each OME-Zarr version, and the version of the package.
+- A name is a task or a scan task of the package, and not the two.
 
 A new version of the package deletes nodes. A new version of the package is a new
 version of each of its tasks. So a run with the new version deletes the nodes that the
-old version created, and creates them again.
+old version created, and creates them again. The nodes of a scan stay, because the hash
+of a node of a scan does not hold the version.
 
 A user registers a task package at the server, with the manifest. The server reads
 the manifest as a document. The server does not import the package and runs none of its
