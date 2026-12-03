@@ -6,7 +6,7 @@ both. See ``docs/selection.md``.
 
 from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.db import NodeRecord
-from fractal_spec.models.selection.common import DatasetSelection, RelatedSelection
+from fractal_spec.models.selection.common import DatasetEntry, RelatedSelection
 from fractal_spec.models.task.common import TaskDefinition
 from fractal_spec.models.workflow.common import Step, WhenNodes
 
@@ -62,7 +62,7 @@ def resolve_step(
     def gives(selection):
         # The dataset, or the nodes that the named steps created and for which
         # every predicate holds.
-        if isinstance(selection, DatasetSelection):
+        if isinstance(selection.from_[0], DatasetEntry):
             return [by_place[(".", None)]]
         return [node for node in records if made(node, selection.steps, selection.where)]
 

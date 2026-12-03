@@ -1,56 +1,106 @@
 {
   "$defs": {
-    "AncestorOf": {
+    "AllOf": {
       "additionalProperties": false,
-      "description": "One filter of a path: every node above the node, at every level.",
+      "description": "A condition that holds when every condition of the list holds.",
       "properties": {
-        "steps": {
-          "description": "The ids of the steps that created the nodes. Each one is an earlier step of the workflow.",
+        "all": {
+          "description": "The conditions.",
           "items": {
-            "type": "string"
-          },
-          "minItems": 1,
-          "title": "Steps",
-          "type": "array"
-        },
-        "where": {
-          "default": [],
-          "description": "The predicates. Every predicate must hold for a node.",
-          "items": {
-            "discriminator": {
-              "mapping": {
-                "equals": "#/$defs/Equals",
-                "exists": "#/$defs/Exists",
-                "has_derived": "#/$defs/HasDerived",
-                "has_no_derived": "#/$defs/HasNoDerived",
-                "not_equals": "#/$defs/NotEquals",
-                "not_exists": "#/$defs/NotExists"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AllOf"
               },
-              "propertyName": "type"
-            },
-            "oneOf": [
+              {
+                "$ref": "#/$defs/AnyOf"
+              },
+              {
+                "$ref": "#/$defs/Not"
+              },
               {
                 "$ref": "#/$defs/Exists"
-              },
-              {
-                "$ref": "#/$defs/NotExists"
               },
               {
                 "$ref": "#/$defs/Equals"
               },
               {
-                "$ref": "#/$defs/NotEquals"
-              },
-              {
                 "$ref": "#/$defs/HasDerived"
-              },
-              {
-                "$ref": "#/$defs/HasNoDerived"
               }
             ]
           },
-          "title": "Where",
+          "minItems": 1,
+          "title": "All",
           "type": "array"
+        }
+      },
+      "required": [
+        "all"
+      ],
+      "title": "AllOf",
+      "type": "object"
+    },
+    "AncestorOf": {
+      "additionalProperties": false,
+      "description": "One filter: every node above the node, at every level.",
+      "properties": {
+        "from": {
+          "description": "The steps, or the outputs of steps, that created the nodes.",
+          "items": {
+            "$ref": "#/$defs/StepEntry"
+          },
+          "minItems": 1,
+          "title": "From",
+          "type": "array"
+        },
+        "where": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AllOf"
+            },
+            {
+              "$ref": "#/$defs/AnyOf"
+            },
+            {
+              "$ref": "#/$defs/Not"
+            },
+            {
+              "$ref": "#/$defs/Exists"
+            },
+            {
+              "$ref": "#/$defs/Equals"
+            },
+            {
+              "$ref": "#/$defs/HasDerived"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/AllOf"
+                  },
+                  {
+                    "$ref": "#/$defs/AnyOf"
+                  },
+                  {
+                    "$ref": "#/$defs/Not"
+                  },
+                  {
+                    "$ref": "#/$defs/Exists"
+                  },
+                  {
+                    "$ref": "#/$defs/Equals"
+                  },
+                  {
+                    "$ref": "#/$defs/HasDerived"
+                  }
+                ]
+              },
+              "type": "array"
+            }
+          ],
+          "default": [],
+          "description": "The condition on a node.",
+          "title": "Where"
         },
         "type": {
           "const": "ancestor_of",
@@ -60,10 +110,49 @@
         }
       },
       "required": [
-        "steps",
+        "from",
         "type"
       ],
       "title": "AncestorOf",
+      "type": "object"
+    },
+    "AnyOf": {
+      "additionalProperties": false,
+      "description": "A condition that holds when at least one condition of the list holds.",
+      "properties": {
+        "any": {
+          "description": "The conditions.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AllOf"
+              },
+              {
+                "$ref": "#/$defs/AnyOf"
+              },
+              {
+                "$ref": "#/$defs/Not"
+              },
+              {
+                "$ref": "#/$defs/Exists"
+              },
+              {
+                "$ref": "#/$defs/Equals"
+              },
+              {
+                "$ref": "#/$defs/HasDerived"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Any",
+          "type": "array"
+        }
+      },
+      "required": [
+        "any"
+      ],
+      "title": "AnyOf",
       "type": "object"
     },
     "Arm": {
@@ -98,74 +187,189 @@
       "title": "Arm",
       "type": "object"
     },
-    "DatasetSelection": {
+    "AttributeAllOf": {
       "additionalProperties": false,
-      "description": "The dataset itself. It is one node, so a primary node argument with this selection has one job.",
+      "description": "A condition on attributes that holds when every condition of the list holds.",
       "properties": {
-        "type": {
-          "const": "dataset",
-          "description": "The form of the selection.",
-          "title": "Type",
-          "type": "string"
-        }
-      },
-      "required": [
-        "type"
-      ],
-      "title": "DatasetSelection",
-      "type": "object"
-    },
-    "DerivedFrom": {
-      "additionalProperties": false,
-      "description": "One filter of a path: the nodes whose provenance has the node as an input, primary or secondary.",
-      "properties": {
-        "steps": {
-          "description": "The ids of the steps that created the nodes. Each one is an earlier step of the workflow.",
+        "all": {
+          "description": "The conditions.",
           "items": {
-            "type": "string"
-          },
-          "minItems": 1,
-          "title": "Steps",
-          "type": "array"
-        },
-        "where": {
-          "default": [],
-          "description": "The predicates. Every predicate must hold for a node.",
-          "items": {
-            "discriminator": {
-              "mapping": {
-                "equals": "#/$defs/Equals",
-                "exists": "#/$defs/Exists",
-                "has_derived": "#/$defs/HasDerived",
-                "has_no_derived": "#/$defs/HasNoDerived",
-                "not_equals": "#/$defs/NotEquals",
-                "not_exists": "#/$defs/NotExists"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AttributeAllOf"
               },
-              "propertyName": "type"
-            },
-            "oneOf": [
+              {
+                "$ref": "#/$defs/AttributeAnyOf"
+              },
+              {
+                "$ref": "#/$defs/AttributeNot"
+              },
               {
                 "$ref": "#/$defs/Exists"
               },
               {
-                "$ref": "#/$defs/NotExists"
-              },
-              {
                 "$ref": "#/$defs/Equals"
-              },
-              {
-                "$ref": "#/$defs/NotEquals"
-              },
-              {
-                "$ref": "#/$defs/HasDerived"
-              },
-              {
-                "$ref": "#/$defs/HasNoDerived"
               }
             ]
           },
-          "title": "Where",
+          "minItems": 1,
+          "title": "All",
           "type": "array"
+        }
+      },
+      "required": [
+        "all"
+      ],
+      "title": "AttributeAllOf",
+      "type": "object"
+    },
+    "AttributeAnyOf": {
+      "additionalProperties": false,
+      "description": "A condition on attributes that holds when at least one condition of the list holds.",
+      "properties": {
+        "any": {
+          "description": "The conditions.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AttributeAllOf"
+              },
+              {
+                "$ref": "#/$defs/AttributeAnyOf"
+              },
+              {
+                "$ref": "#/$defs/AttributeNot"
+              },
+              {
+                "$ref": "#/$defs/Exists"
+              },
+              {
+                "$ref": "#/$defs/Equals"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Any",
+          "type": "array"
+        }
+      },
+      "required": [
+        "any"
+      ],
+      "title": "AttributeAnyOf",
+      "type": "object"
+    },
+    "AttributeNot": {
+      "additionalProperties": false,
+      "description": "A condition on attributes that holds when the condition inside does not hold.",
+      "properties": {
+        "not": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AttributeAllOf"
+            },
+            {
+              "$ref": "#/$defs/AttributeAnyOf"
+            },
+            {
+              "$ref": "#/$defs/AttributeNot"
+            },
+            {
+              "$ref": "#/$defs/Exists"
+            },
+            {
+              "$ref": "#/$defs/Equals"
+            }
+          ],
+          "description": "The condition.",
+          "title": "Not"
+        }
+      },
+      "required": [
+        "not"
+      ],
+      "title": "AttributeNot",
+      "type": "object"
+    },
+    "DatasetEntry": {
+      "additionalProperties": false,
+      "description": "One entry of ``from``: the dataset itself, which is one node.",
+      "properties": {
+        "dataset": {
+          "const": true,
+          "description": "Always true.",
+          "title": "Dataset",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "dataset"
+      ],
+      "title": "DatasetEntry",
+      "type": "object"
+    },
+    "DerivedFrom": {
+      "additionalProperties": false,
+      "description": "One filter: the nodes whose provenance has the node as an input, primary or secondary.",
+      "properties": {
+        "from": {
+          "description": "The steps, or the outputs of steps, that created the nodes.",
+          "items": {
+            "$ref": "#/$defs/StepEntry"
+          },
+          "minItems": 1,
+          "title": "From",
+          "type": "array"
+        },
+        "where": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AllOf"
+            },
+            {
+              "$ref": "#/$defs/AnyOf"
+            },
+            {
+              "$ref": "#/$defs/Not"
+            },
+            {
+              "$ref": "#/$defs/Exists"
+            },
+            {
+              "$ref": "#/$defs/Equals"
+            },
+            {
+              "$ref": "#/$defs/HasDerived"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/AllOf"
+                  },
+                  {
+                    "$ref": "#/$defs/AnyOf"
+                  },
+                  {
+                    "$ref": "#/$defs/Not"
+                  },
+                  {
+                    "$ref": "#/$defs/Exists"
+                  },
+                  {
+                    "$ref": "#/$defs/Equals"
+                  },
+                  {
+                    "$ref": "#/$defs/HasDerived"
+                  }
+                ]
+              },
+              "type": "array"
+            }
+          ],
+          "default": [],
+          "description": "The condition on a node.",
+          "title": "Where"
         },
         "type": {
           "const": "derived_from",
@@ -175,7 +379,7 @@
         }
       },
       "required": [
-        "steps",
+        "from",
         "type"
       ],
       "title": "DerivedFrom",
@@ -183,55 +387,66 @@
     },
     "DescendantOf": {
       "additionalProperties": false,
-      "description": "One filter of a path: every node under the node, at every level.",
+      "description": "One filter: every node under the node, at every level.",
       "properties": {
-        "steps": {
-          "description": "The ids of the steps that created the nodes. Each one is an earlier step of the workflow.",
+        "from": {
+          "description": "The steps, or the outputs of steps, that created the nodes.",
           "items": {
-            "type": "string"
+            "$ref": "#/$defs/StepEntry"
           },
           "minItems": 1,
-          "title": "Steps",
+          "title": "From",
           "type": "array"
         },
         "where": {
-          "default": [],
-          "description": "The predicates. Every predicate must hold for a node.",
-          "items": {
-            "discriminator": {
-              "mapping": {
-                "equals": "#/$defs/Equals",
-                "exists": "#/$defs/Exists",
-                "has_derived": "#/$defs/HasDerived",
-                "has_no_derived": "#/$defs/HasNoDerived",
-                "not_equals": "#/$defs/NotEquals",
-                "not_exists": "#/$defs/NotExists"
-              },
-              "propertyName": "type"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AllOf"
             },
-            "oneOf": [
-              {
-                "$ref": "#/$defs/Exists"
+            {
+              "$ref": "#/$defs/AnyOf"
+            },
+            {
+              "$ref": "#/$defs/Not"
+            },
+            {
+              "$ref": "#/$defs/Exists"
+            },
+            {
+              "$ref": "#/$defs/Equals"
+            },
+            {
+              "$ref": "#/$defs/HasDerived"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/AllOf"
+                  },
+                  {
+                    "$ref": "#/$defs/AnyOf"
+                  },
+                  {
+                    "$ref": "#/$defs/Not"
+                  },
+                  {
+                    "$ref": "#/$defs/Exists"
+                  },
+                  {
+                    "$ref": "#/$defs/Equals"
+                  },
+                  {
+                    "$ref": "#/$defs/HasDerived"
+                  }
+                ]
               },
-              {
-                "$ref": "#/$defs/NotExists"
-              },
-              {
-                "$ref": "#/$defs/Equals"
-              },
-              {
-                "$ref": "#/$defs/NotEquals"
-              },
-              {
-                "$ref": "#/$defs/HasDerived"
-              },
-              {
-                "$ref": "#/$defs/HasNoDerived"
-              }
-            ]
-          },
-          "title": "Where",
-          "type": "array"
+              "type": "array"
+            }
+          ],
+          "default": [],
+          "description": "The condition on a node.",
+          "title": "Where"
         },
         "type": {
           "const": "descendant_of",
@@ -241,7 +456,7 @@
         }
       },
       "required": [
-        "steps",
+        "from",
         "type"
       ],
       "title": "DescendantOf",
@@ -249,10 +464,10 @@
     },
     "Equals": {
       "additionalProperties": false,
-      "description": "The attribute has this value.",
+      "description": "The attribute has this value, or one of the values of a list.",
       "properties": {
         "attribute": {
-          "description": "``type``, ``name``, ``role``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
+          "description": "``type``, ``name``, ``role``, ``path``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
           "title": "Attribute",
           "type": "string"
         },
@@ -264,7 +479,7 @@
         },
         "value": {
           "$ref": "#/$defs/JsonValue",
-          "description": "The value that the attribute must have."
+          "description": "The value that the attribute must have. With a list, the attribute must have one of the values of the list."
         }
       },
       "required": [
@@ -280,7 +495,7 @@
       "description": "The attribute is present.",
       "properties": {
         "attribute": {
-          "description": "``type``, ``name``, ``role``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
+          "description": "``type``, ``name``, ``role``, ``path``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
           "title": "Attribute",
           "type": "string"
         },
@@ -300,184 +515,150 @@
     },
     "FromSelection": {
       "additionalProperties": false,
-      "description": "The nodes that one or more steps created: the nodes whose provenance names one of the steps, and for which every predicate holds.",
+      "description": "The nodes that the entries of ``from`` give, and for which the condition holds.",
       "properties": {
-        "type": {
-          "const": "from",
-          "description": "The form of the selection.",
-          "title": "Type",
-          "type": "string"
-        },
-        "steps": {
-          "description": "The ids of the steps. Each one is an earlier step of the workflow.",
+        "from": {
+          "description": "The entries. The selection takes the nodes of all of them.",
           "items": {
-            "type": "string"
-          },
-          "minItems": 1,
-          "title": "Steps",
-          "type": "array"
-        },
-        "where": {
-          "default": [],
-          "description": "The predicates. Every predicate must hold for a node.",
-          "items": {
-            "discriminator": {
-              "mapping": {
-                "equals": "#/$defs/Equals",
-                "exists": "#/$defs/Exists",
-                "has_derived": "#/$defs/HasDerived",
-                "has_no_derived": "#/$defs/HasNoDerived",
-                "not_equals": "#/$defs/NotEquals",
-                "not_exists": "#/$defs/NotExists"
-              },
-              "propertyName": "type"
-            },
-            "oneOf": [
+            "anyOf": [
               {
-                "$ref": "#/$defs/Exists"
+                "$ref": "#/$defs/StepEntry"
               },
               {
-                "$ref": "#/$defs/NotExists"
-              },
-              {
-                "$ref": "#/$defs/Equals"
-              },
-              {
-                "$ref": "#/$defs/NotEquals"
-              },
-              {
-                "$ref": "#/$defs/HasDerived"
-              },
-              {
-                "$ref": "#/$defs/HasNoDerived"
+                "$ref": "#/$defs/DatasetEntry"
               }
             ]
           },
-          "title": "Where",
+          "minItems": 1,
+          "title": "From",
           "type": "array"
+        },
+        "where": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AllOf"
+            },
+            {
+              "$ref": "#/$defs/AnyOf"
+            },
+            {
+              "$ref": "#/$defs/Not"
+            },
+            {
+              "$ref": "#/$defs/Exists"
+            },
+            {
+              "$ref": "#/$defs/Equals"
+            },
+            {
+              "$ref": "#/$defs/HasDerived"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/AllOf"
+                  },
+                  {
+                    "$ref": "#/$defs/AnyOf"
+                  },
+                  {
+                    "$ref": "#/$defs/Not"
+                  },
+                  {
+                    "$ref": "#/$defs/Exists"
+                  },
+                  {
+                    "$ref": "#/$defs/Equals"
+                  },
+                  {
+                    "$ref": "#/$defs/HasDerived"
+                  }
+                ]
+              },
+              "type": "array"
+            }
+          ],
+          "default": [],
+          "description": "The condition on a node.",
+          "title": "Where"
         }
       },
       "required": [
-        "type",
-        "steps"
+        "from"
       ],
       "title": "FromSelection",
       "type": "object"
     },
     "HasDerived": {
       "additionalProperties": false,
-      "description": "A named step created, from the node, at least one node for which every predicate holds.",
+      "description": "A job created, from the node, at least one node that ``from`` gives and for which the condition holds.",
       "properties": {
-        "steps": {
-          "description": "The ids of the steps that created the derived nodes. Each one is an earlier step of the workflow.",
-          "items": {
-            "type": "string"
-          },
-          "minItems": 1,
-          "title": "Steps",
-          "type": "array"
-        },
-        "where": {
-          "default": [],
-          "description": "The predicates on a derived node. Every predicate must hold.",
-          "items": {
-            "discriminator": {
-              "mapping": {
-                "equals": "#/$defs/Equals",
-                "exists": "#/$defs/Exists",
-                "not_equals": "#/$defs/NotEquals",
-                "not_exists": "#/$defs/NotExists"
-              },
-              "propertyName": "type"
-            },
-            "oneOf": [
-              {
-                "$ref": "#/$defs/Exists"
-              },
-              {
-                "$ref": "#/$defs/NotExists"
-              },
-              {
-                "$ref": "#/$defs/Equals"
-              },
-              {
-                "$ref": "#/$defs/NotEquals"
-              }
-            ]
-          },
-          "title": "Where",
-          "type": "array"
-        },
         "type": {
           "const": "has_derived",
           "description": "The form of the predicate.",
           "title": "Type",
           "type": "string"
-        }
-      },
-      "required": [
-        "steps",
-        "type"
-      ],
-      "title": "HasDerived",
-      "type": "object"
-    },
-    "HasNoDerived": {
-      "additionalProperties": false,
-      "description": "No named step created, from the node, a node for which every predicate holds.",
-      "properties": {
-        "steps": {
-          "description": "The ids of the steps that created the derived nodes. Each one is an earlier step of the workflow.",
+        },
+        "from": {
+          "description": "The steps, or the outputs of steps, that created the derived nodes.",
           "items": {
-            "type": "string"
+            "$ref": "#/$defs/StepEntry"
           },
           "minItems": 1,
-          "title": "Steps",
+          "title": "From",
           "type": "array"
         },
         "where": {
-          "default": [],
-          "description": "The predicates on a derived node. Every predicate must hold.",
-          "items": {
-            "discriminator": {
-              "mapping": {
-                "equals": "#/$defs/Equals",
-                "exists": "#/$defs/Exists",
-                "not_equals": "#/$defs/NotEquals",
-                "not_exists": "#/$defs/NotExists"
-              },
-              "propertyName": "type"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AttributeAllOf"
             },
-            "oneOf": [
-              {
-                "$ref": "#/$defs/Exists"
+            {
+              "$ref": "#/$defs/AttributeAnyOf"
+            },
+            {
+              "$ref": "#/$defs/AttributeNot"
+            },
+            {
+              "$ref": "#/$defs/Exists"
+            },
+            {
+              "$ref": "#/$defs/Equals"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/AttributeAllOf"
+                  },
+                  {
+                    "$ref": "#/$defs/AttributeAnyOf"
+                  },
+                  {
+                    "$ref": "#/$defs/AttributeNot"
+                  },
+                  {
+                    "$ref": "#/$defs/Exists"
+                  },
+                  {
+                    "$ref": "#/$defs/Equals"
+                  }
+                ]
               },
-              {
-                "$ref": "#/$defs/NotExists"
-              },
-              {
-                "$ref": "#/$defs/Equals"
-              },
-              {
-                "$ref": "#/$defs/NotEquals"
-              }
-            ]
-          },
-          "title": "Where",
-          "type": "array"
-        },
-        "type": {
-          "const": "has_no_derived",
-          "description": "The form of the predicate.",
-          "title": "Type",
-          "type": "string"
+              "type": "array"
+            }
+          ],
+          "default": [],
+          "description": "The condition on a derived node.",
+          "title": "Where"
         }
       },
       "required": [
-        "steps",
-        "type"
+        "type",
+        "from"
       ],
-      "title": "HasNoDerived",
+      "title": "HasDerived",
       "type": "object"
     },
     "JsonValue": {},
@@ -510,81 +691,46 @@
       "title": "NodeRef",
       "type": "object"
     },
-    "NotEquals": {
+    "Not": {
       "additionalProperties": false,
-      "description": "The attribute has another value, or is absent.",
+      "description": "A condition that holds when the condition inside does not hold.",
       "properties": {
-        "attribute": {
-          "description": "``type``, ``name``, ``role``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
-          "title": "Attribute",
-          "type": "string"
-        },
-        "type": {
-          "const": "not_equals",
-          "description": "The form of the predicate.",
-          "title": "Type",
-          "type": "string"
-        },
-        "value": {
-          "$ref": "#/$defs/JsonValue",
-          "description": "The value that the attribute must not have."
+        "not": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AllOf"
+            },
+            {
+              "$ref": "#/$defs/AnyOf"
+            },
+            {
+              "$ref": "#/$defs/Not"
+            },
+            {
+              "$ref": "#/$defs/Exists"
+            },
+            {
+              "$ref": "#/$defs/Equals"
+            },
+            {
+              "$ref": "#/$defs/HasDerived"
+            }
+          ],
+          "description": "The condition.",
+          "title": "Not"
         }
       },
       "required": [
-        "attribute",
-        "type",
-        "value"
+        "not"
       ],
-      "title": "NotEquals",
-      "type": "object"
-    },
-    "NotExists": {
-      "additionalProperties": false,
-      "description": "The attribute is absent.",
-      "properties": {
-        "attribute": {
-          "description": "``type``, ``name``, ``role``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
-          "title": "Attribute",
-          "type": "string"
-        },
-        "type": {
-          "const": "not_exists",
-          "description": "The form of the predicate.",
-          "title": "Type",
-          "type": "string"
-        }
-      },
-      "required": [
-        "attribute",
-        "type"
-      ],
-      "title": "NotExists",
+      "title": "Not",
       "type": "object"
     },
     "RelatedSelection": {
       "additionalProperties": false,
       "description": "The nodes that a walk reaches from a node of the job. Only a secondary node argument has this selection.",
       "properties": {
-        "type": {
-          "const": "related",
-          "description": "The form of the selection.",
-          "title": "Type",
-          "type": "string"
-        },
-        "anchor": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Where the walk starts. Empty: the primary node of the job. A name: the node of that secondary node argument of the same step.",
-          "title": "Anchor"
-        },
-        "path": {
+        "related": {
           "description": "The filters of the walk, in order. Each one maps a set of nodes to a set of nodes and filters it. The selection selects the nodes that stay after the last filter.",
           "items": {
             "discriminator": {
@@ -612,68 +758,91 @@
             ]
           },
           "minItems": 1,
-          "title": "Path",
+          "title": "Related",
           "type": "array"
+        },
+        "anchor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where the walk starts. Empty: the primary node of the job. A name: the node of that secondary node argument of the same step.",
+          "title": "Anchor"
         }
       },
       "required": [
-        "type",
-        "path"
+        "related"
       ],
       "title": "RelatedSelection",
       "type": "object"
     },
     "SiblingOf": {
       "additionalProperties": false,
-      "description": "One filter of a path: the other nodes with the same parent.",
+      "description": "One filter: the other nodes with the same parent.",
       "properties": {
-        "steps": {
-          "description": "The ids of the steps that created the nodes. Each one is an earlier step of the workflow.",
+        "from": {
+          "description": "The steps, or the outputs of steps, that created the nodes.",
           "items": {
-            "type": "string"
+            "$ref": "#/$defs/StepEntry"
           },
           "minItems": 1,
-          "title": "Steps",
+          "title": "From",
           "type": "array"
         },
         "where": {
-          "default": [],
-          "description": "The predicates. Every predicate must hold for a node.",
-          "items": {
-            "discriminator": {
-              "mapping": {
-                "equals": "#/$defs/Equals",
-                "exists": "#/$defs/Exists",
-                "has_derived": "#/$defs/HasDerived",
-                "has_no_derived": "#/$defs/HasNoDerived",
-                "not_equals": "#/$defs/NotEquals",
-                "not_exists": "#/$defs/NotExists"
-              },
-              "propertyName": "type"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AllOf"
             },
-            "oneOf": [
-              {
-                "$ref": "#/$defs/Exists"
+            {
+              "$ref": "#/$defs/AnyOf"
+            },
+            {
+              "$ref": "#/$defs/Not"
+            },
+            {
+              "$ref": "#/$defs/Exists"
+            },
+            {
+              "$ref": "#/$defs/Equals"
+            },
+            {
+              "$ref": "#/$defs/HasDerived"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/AllOf"
+                  },
+                  {
+                    "$ref": "#/$defs/AnyOf"
+                  },
+                  {
+                    "$ref": "#/$defs/Not"
+                  },
+                  {
+                    "$ref": "#/$defs/Exists"
+                  },
+                  {
+                    "$ref": "#/$defs/Equals"
+                  },
+                  {
+                    "$ref": "#/$defs/HasDerived"
+                  }
+                ]
               },
-              {
-                "$ref": "#/$defs/NotExists"
-              },
-              {
-                "$ref": "#/$defs/Equals"
-              },
-              {
-                "$ref": "#/$defs/NotEquals"
-              },
-              {
-                "$ref": "#/$defs/HasDerived"
-              },
-              {
-                "$ref": "#/$defs/HasNoDerived"
-              }
-            ]
-          },
-          "title": "Where",
-          "type": "array"
+              "type": "array"
+            }
+          ],
+          "default": [],
+          "description": "The condition on a node.",
+          "title": "Where"
         },
         "type": {
           "const": "sibling_of",
@@ -683,7 +852,7 @@
         }
       },
       "required": [
-        "steps",
+        "from",
         "type"
       ],
       "title": "SiblingOf",
@@ -716,23 +885,8 @@
           "type": "object"
         },
         "primary": {
-          "description": "The selection of the primary node argument. The step runs one job for each node that it selects.",
-          "discriminator": {
-            "mapping": {
-              "dataset": "#/$defs/DatasetSelection",
-              "from": "#/$defs/FromSelection"
-            },
-            "propertyName": "type"
-          },
-          "oneOf": [
-            {
-              "$ref": "#/$defs/DatasetSelection"
-            },
-            {
-              "$ref": "#/$defs/FromSelection"
-            }
-          ],
-          "title": "Primary"
+          "$ref": "#/$defs/FromSelection",
+          "description": "The selection of the primary node argument. The step runs one job for each node that it selects."
         },
         "exclude": {
           "default": [],
@@ -752,18 +906,7 @@
         },
         "secondary": {
           "additionalProperties": {
-            "discriminator": {
-              "mapping": {
-                "dataset": "#/$defs/DatasetSelection",
-                "from": "#/$defs/FromSelection",
-                "related": "#/$defs/RelatedSelection"
-              },
-              "propertyName": "type"
-            },
-            "oneOf": [
-              {
-                "$ref": "#/$defs/DatasetSelection"
-              },
+            "anyOf": [
               {
                 "$ref": "#/$defs/FromSelection"
               },
@@ -800,6 +943,35 @@
         "primary"
       ],
       "title": "Step",
+      "type": "object"
+    },
+    "StepEntry": {
+      "additionalProperties": false,
+      "description": "One entry of ``from``: the nodes of a step, or the nodes of one output of the step.",
+      "properties": {
+        "step": {
+          "description": "The id of the step. It is an earlier step of the workflow.",
+          "title": "Step",
+          "type": "string"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of an output of the task of the step. When it is empty, the entry gives every node of the step.",
+          "title": "Output"
+        }
+      },
+      "required": [
+        "step"
+      ],
+      "title": "StepEntry",
       "type": "object"
     },
     "TaskRef": {
@@ -852,46 +1024,56 @@
     },
     "WhenPredicates": {
       "additionalProperties": false,
-      "description": "A condition on a primary node, as a list of predicates. An arm and the ``exclude`` of a step use it.",
+      "description": "A condition on a primary node, as a ``where``. An arm and the ``exclude`` of a step use it.",
       "properties": {
         "where": {
-          "description": "The predicates. The condition holds when every predicate holds for the primary node.",
-          "items": {
-            "discriminator": {
-              "mapping": {
-                "equals": "#/$defs/Equals",
-                "exists": "#/$defs/Exists",
-                "has_derived": "#/$defs/HasDerived",
-                "has_no_derived": "#/$defs/HasNoDerived",
-                "not_equals": "#/$defs/NotEquals",
-                "not_exists": "#/$defs/NotExists"
-              },
-              "propertyName": "type"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AllOf"
             },
-            "oneOf": [
-              {
-                "$ref": "#/$defs/Exists"
+            {
+              "$ref": "#/$defs/AnyOf"
+            },
+            {
+              "$ref": "#/$defs/Not"
+            },
+            {
+              "$ref": "#/$defs/Exists"
+            },
+            {
+              "$ref": "#/$defs/Equals"
+            },
+            {
+              "$ref": "#/$defs/HasDerived"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/AllOf"
+                  },
+                  {
+                    "$ref": "#/$defs/AnyOf"
+                  },
+                  {
+                    "$ref": "#/$defs/Not"
+                  },
+                  {
+                    "$ref": "#/$defs/Exists"
+                  },
+                  {
+                    "$ref": "#/$defs/Equals"
+                  },
+                  {
+                    "$ref": "#/$defs/HasDerived"
+                  }
+                ]
               },
-              {
-                "$ref": "#/$defs/NotExists"
-              },
-              {
-                "$ref": "#/$defs/Equals"
-              },
-              {
-                "$ref": "#/$defs/NotEquals"
-              },
-              {
-                "$ref": "#/$defs/HasDerived"
-              },
-              {
-                "$ref": "#/$defs/HasNoDerived"
-              }
-            ]
-          },
-          "minItems": 1,
-          "title": "Where",
-          "type": "array"
+              "type": "array"
+            }
+          ],
+          "description": "The condition on the primary node.",
+          "title": "Where"
         }
       },
       "required": [

@@ -72,7 +72,7 @@ each step has an id.
       "name": "Convert the plate",
       "task": {"package": "example-tasks", "name": "convert", "version": "1.0.0"},
       "parameters": {"source": "/raw/screen"},
-      "primary": {"type": "dataset"}
+      "primary": {"from": [{"dataset": true}]}
     },
     {
       "id": "segment",
@@ -80,8 +80,7 @@ each step has an id.
       "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
       "parameters": {"label_name": "nuclei"},
       "primary": {
-        "type": "from",
-        "steps": ["convert"],
+        "from": [{"step": "convert"}],
         "where": [{"type": "equals", "attribute": "role", "value": "image"}]
       }
     }
@@ -141,8 +140,7 @@ holds a list of node references.
   "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
   "parameters": {"label_name": "nuclei", "threshold": 0.5},
   "primary": {
-    "type": "from",
-    "steps": ["convert"],
+    "from": [{"step": "convert"}],
     "where": [{"type": "equals", "attribute": "role", "value": "image"}]
   },
   "exclude": [
@@ -206,8 +204,7 @@ wells (WD1). The user does the two actions with the primary selection of the ste
   "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
   "parameters": {"label_name": "nuclei", "threshold": 0.3},
   "primary": {
-    "type": "from",
-    "steps": ["convert"],
+    "from": [{"step": "convert"}],
     "where": [
       {"type": "equals", "attribute": "role", "value": "image"},
       {"type": "equals", "attribute": "values.row", "value": "A"},

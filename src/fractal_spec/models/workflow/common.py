@@ -5,10 +5,15 @@ from pydantic import Field, JsonValue, model_validator
 from fractal_spec.models.base import Model
 from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.selection.common import (
-    AnyPredicate,
+    AllOf,
+    AnyOf,
+    HasDerived,
+    Not,
     PrimarySelection,
     RelatedSelection,
     Selection,
+    StepEntry,
+    Where,
 )
 from fractal_spec.models.task.common import TaskRef
 
@@ -23,12 +28,11 @@ class WhenNodes(Model):
 
 
 class WhenPredicates(Model):
-    """A condition on a primary node, as a list of predicates. An arm and the
-    ``exclude`` of a step use it."""
+    """A condition on a primary node, as a ``where``. An arm and the ``exclude``
+    of a step use it."""
 
-    where: tuple[AnyPredicate, ...] = Field(min_length=1)
-    """The predicates. The condition holds when every predicate holds for the
-    primary node."""
+    where: Where
+    """The condition on the primary node."""
 
 
 class Arm(Model):
@@ -113,17 +117,31 @@ class Workflow(Model):
     def _a_selection_names_earlier_steps(self):
         earlier = set()
         for step in self.steps:
-            # Each place of the step that names steps or holds predicates: a
-            # selection, a filter of a path, a condition of the exclude, and the
-            # condition of an arm.
+            # Each place of the step that names steps: a selection, a filter of a
+            # walk, a condition of the exclude, and the condition of an arm.
             places = [*step.exclude, *(arm.when for arm in step.arms)]
             for selection in [step.primary, *step.secondary.values()]:
-                places += selection.path if isinstance(selection, RelatedSelection) else [selection]
+                is_walk = isinstance(selection, RelatedSelection)
+                places += selection.related if is_walk else [selection]
             named = []
             for place in places:
-                named += getattr(place, "steps", ())
-                for predicate in getattr(place, "where", ()):
-                    named += getattr(predicate, "steps", ())
+                # The entries of ``from``, then the ``has_derived`` of the condition,
+                # at every level of the tree.
+                entries = list(getattr(place, "from_", ()))
+                conditions = [getattr(place, "where", ())]
+                while conditions:
+                    one = conditions.pop()
+                    if isinstance(one, tuple):
+                        conditions += one
+                    elif isinstance(one, AllOf):
+                        conditions += one.all
+                    elif isinstance(one, AnyOf):
+                        conditions += one.any
+                    elif isinstance(one, Not):
+                        conditions.append(one.not_)
+                    elif isinstance(one, HasDerived):
+                        entries += one.from_
+                named += [entry.step for entry in entries if isinstance(entry, StepEntry)]
             for one in named:
                 if one not in earlier:
                     raise ValueError(f"{step.id} selects from {one}: not an earlier step")

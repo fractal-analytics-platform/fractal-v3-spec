@@ -53,7 +53,7 @@ The example of the [workflow](workflow.md) chapter has these two steps:
   "name": "Convert the plate",
   "task": {"package": "example-tasks", "name": "convert", "version": "1.0.0"},
   "parameters": {"source": "/raw/screen"},
-  "primary": {"type": "dataset"}
+  "primary": {"from": [{"dataset": true}]}
 }
 ```
 
@@ -64,8 +64,7 @@ The example of the [workflow](workflow.md) chapter has these two steps:
   "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
   "parameters": {"label_name": "nuclei"},
   "primary": {
-    "type": "from",
-    "steps": ["convert"],
+    "from": [{"step": "convert"}],
     "where": [{"type": "equals", "attribute": "role", "value": "image"}]
   }
 }
@@ -98,8 +97,7 @@ images of row B:
 
 ```json
 {
-  "type": "from",
-  "steps": ["convert"],
+  "from": [{"step": "convert"}],
   "where": [
     {"type": "equals", "attribute": "role", "value": "image"},
     {"type": "equals", "attribute": "values.row", "value": "B"}
@@ -127,13 +125,12 @@ passed:
 
 ```json
 {
-  "type": "from",
-  "steps": ["convert"],
+  "from": [{"step": "convert"}],
   "where": [
     {"type": "equals", "attribute": "role", "value": "image"},
     {
       "type": "has_derived",
-      "steps": ["check"],
+      "from": [{"step": "check"}],
       "where": [{"type": "equals", "attribute": "values.qc", "value": "passed"}]
     }
   ]
@@ -175,11 +172,10 @@ not read the tree:
 
 ```json
 {
-  "type": "related",
-  "path": [
+  "related": [
     {
       "type": "derived_from",
-      "steps": ["segment"],
+      "from": [{"step": "segment"}],
       "where": [{"type": "equals", "attribute": "name", "value": "nuclei"}]
     }
   ]
@@ -192,17 +188,16 @@ the well of the job:
 
 ```json
 {
-  "type": "related",
-  "path": [
+  "related": [
     {
       "type": "sibling_of",
-      "steps": ["convert"],
+      "from": [{"step": "convert"}],
       "where": [
         {"type": "equals", "attribute": "role", "value": "image"},
         {"type": "equals", "attribute": "values.acquisition", "value": 0}
       ]
     },
-    {"type": "derived_from", "steps": ["measure"]}
+    {"type": "derived_from", "from": [{"step": "measure"}]}
   ]
 }
 ```
@@ -259,6 +254,7 @@ they are now. The selection counts change nothing.
 {
   "step": "measure",
   "primary": 3,
+  "final": true,
   "secondary": {"label": [{"none": 2, "one": 1, "many": 0}]}
 }
 ```

@@ -14,7 +14,7 @@ from fractal_spec.models.node.common import (
     OmeZarrVersion,
     ResolvedNodeRef,
 )
-from fractal_spec.models.selection.common import AttributePredicate
+from fractal_spec.models.selection.common import AttributeWhere
 
 # --- what a task package declares --------------------------------------------
 
@@ -33,8 +33,8 @@ class Accepts(Model):
     """The role of the node. When it is empty, the node argument accepts every
     role."""
 
-    where: tuple[AttributePredicate, ...] = ()
-    """The predicates on the node record. Every predicate must hold."""
+    where: AttributeWhere = ()
+    """The condition on the node record."""
 
 
 class Default(Model):

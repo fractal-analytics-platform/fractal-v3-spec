@@ -12,7 +12,7 @@ from fractal_spec.models.node.db import NodeRecord
 from fractal_spec.models.node.v0x import Entry0x
 from fractal_spec.models.node.v1x import Entry1x, Node1x
 from fractal_spec.models.run.common import RunRequest
-from fractal_spec.models.selection.common import Equals, RelatedSelection
+from fractal_spec.models.selection.common import Equals, FromSelection, RelatedSelection
 from fractal_spec.models.task.common import (
     Accepts,
     Manifest,
@@ -50,27 +50,34 @@ def test_a_task_has_a_primary_node_argument_and_a_name_is_one_node_argument():
 
 def test_two_steps_of_a_workflow_do_not_have_the_same_id():
     task = TaskRef(package="p", name="t", version="1")
-    step = {"id": "segment", "name": "s", "task": task, "primary": {"type": "dataset"}}
+    step = {"id": "segment", "name": "s", "task": task, "primary": {"from": [{"dataset": True}]}}
     with pytest.raises(ValidationError, match="same id"):
         Workflow(steps=[Step(**step, parameters={}), Step(**step, parameters={"a": 1})])
 
 
 def test_a_selection_names_only_earlier_steps():
     task = TaskRef(package="p", name="t", version="1")
-    convert = Step(id="convert", name="c", task=task, parameters={}, primary={"type": "dataset"})
+    convert = Step(id="convert", name="c", task=task, parameters={}, primary={"from": [{"dataset": True}]})
     segment = Step(
         id="segment",
         name="s",
         task=task,
         parameters={},
-        primary={"type": "from", "steps": ["convert"]},
+        primary={"from": [{"step": "convert"}]},
     )
     Workflow(steps=[convert, segment])
     for steps in [[segment, convert], [segment]]:
         with pytest.raises(ValidationError, match="not an earlier step"):
             Workflow(steps=steps)
     with pytest.raises(ValidationError, match="twice"):
-        Step(**{**segment.model_dump(), "primary": {"type": "from", "steps": ["a", "a"]}})
+        Step(**{**segment.model_dump(), "primary": {"from": [{"step": "a"}, {"step": "a"}]}})
+    # One step with two outputs is two entries. The dataset is an entry too.
+    label, table = {"step": "a", "output": "label"}, {"step": "a", "output": "table"}
+    FromSelection(**{"from": [label, table, {"dataset": True}]})
+    with pytest.raises(ValidationError):
+        FromSelection(**{"from": [{"dataset": False}]})
+    with pytest.raises(ValidationError):
+        FromSelection(**{"from": []})
 
 
 def test_a_1x_changeset_always_names_the_collection():
@@ -142,19 +149,21 @@ def test_a_1x_node_document_allows_other_fields_and_is_not_a_collection():
 
 def test_a_predicate_reads_an_attribute_of_the_node_record():
     Equals(type="equals", attribute="values.row", value="B")
-    for attribute in ["acquisition", "values.", "ome.plate"]:
-        with pytest.raises(ValidationError, match="type, name, role or values"):
+    Equals(type="equals", attribute="path", value="plate/B3/0.zarr")
+    for attribute in ["acquisition", "values.", "ome.plate", "output"]:
+        with pytest.raises(ValidationError, match="type, name, role, path or values"):
             Equals(type="equals", attribute=attribute, value="B")
 
 
 def test_a_walk_starts_at_a_node_of_the_step_and_ends_at_named_steps():
     task = TaskRef(package="p", name="t", version="1")
     step = {"id": "s", "name": "s", "task": task, "parameters": {}}
-    dataset = {"type": "dataset"}
+    dataset = {"from": [{"dataset": True}]}
 
     def related(anchor=None):
-        path = [{"type": "ancestor_of", "steps": ["a"]}, {"type": "derived_from", "steps": ["a"]}]
-        return {"type": "related", "anchor": anchor, "path": path}
+        entries = [{"step": "a"}]
+        walk = [{"type": "ancestor_of", "from": entries}, {"type": "derived_from", "from": entries}]
+        return {"related": walk, "anchor": anchor}
 
     Step(**step, primary=dataset, secondary={"x": related(), "y": related("x")})
     with pytest.raises(ValidationError):
@@ -164,17 +173,19 @@ def test_a_walk_starts_at_a_node_of_the_step_and_ends_at_named_steps():
     with pytest.raises(ValidationError, match="cycle"):
         Step(**step, primary=dataset, secondary={"x": related("y"), "y": related("x")})
     with pytest.raises(ValidationError):
-        RelatedSelection(type="related", path=[{"type": "derived_from"}])
+        RelatedSelection(related=[{"type": "derived_from"}])
+    with pytest.raises(ValidationError):
+        RelatedSelection(related=[{"type": "derived_from", "from": [{"dataset": True}]}])
     with pytest.raises(ValidationError, match="not an earlier step"):
         Workflow(steps=[Step(**step, primary=dataset, secondary={"x": related()})])
 
 
 def test_a_predicate_on_the_derived_nodes_names_an_earlier_step():
     task = TaskRef(package="p", name="t", version="1")
-    derived = {"type": "has_derived", "steps": ["check"]}
-    convert = Step(id="convert", name="c", task=task, parameters={}, primary={"type": "dataset"})
+    derived = {"type": "has_derived", "from": [{"step": "check"}]}
+    convert = Step(id="convert", name="c", task=task, parameters={}, primary={"from": [{"dataset": True}]})
     check = Step(**{**convert.model_dump(), "id": "check"})
-    images = {"type": "from", "steps": ["convert"], "where": [derived]}
+    images = {"from": [{"step": "convert"}], "where": {"not": {"any": [derived]}}}
     segment = Step(id="segment", name="s", task=task, parameters={}, primary=images)
     Workflow(steps=[convert, check, segment])
     with pytest.raises(ValidationError, match="not an earlier step"):
@@ -186,11 +197,11 @@ def test_a_predicate_on_the_derived_nodes_names_an_earlier_step():
     exclude = [{"where": [derived]}]
     with pytest.raises(ValidationError, match="not an earlier step"):
         Workflow(steps=[convert, Step(**{**convert.model_dump(), "id": "x", "exclude": exclude})])
-    # The predicates on a derived node read attributes only.
+    # The condition on a derived node reads attributes only.
     with pytest.raises(ValidationError):
         Step(
             **{
-                **segment.model_dump(),
+                **segment.model_dump(by_alias=True),
                 "primary": {**images, "where": [{**derived, "where": [derived]}]},
             }
         )
@@ -199,8 +210,32 @@ def test_a_predicate_on_the_derived_nodes_names_an_earlier_step():
 def test_a_node_argument_accepts_a_type_and_predicates_on_attributes():
     role = {"type": "equals", "attribute": "role", "value": "label"}
     Accepts(type="multiscale", where=[role])
+    Accepts(type="multiscale", where={"not": {"any": [role, {"all": [role]}]}})
     with pytest.raises(ValidationError):
-        Accepts(type="multiscale", where=[{"type": "has_derived", "steps": ["a"]}])
+        Accepts(type="multiscale", where=[{"type": "has_derived", "from": [{"step": "a"}]}])
+    with pytest.raises(ValidationError):
+        Accepts(type="multiscale", where={"not": {"type": "has_derived", "from": [{"step": "a"}]}})
+
+
+def test_a_where_is_a_tree_of_three_predicates():
+    row = {"type": "equals", "attribute": "values.row", "value": ["B", "C"]}
+    path = {"type": "equals", "attribute": "path", "value": "plate/D4/0.zarr"}
+    seen = {"type": "exists", "attribute": "values.acquisition"}
+    tree = {"all": [{"any": [row, path]}, {"not": seen}]}
+    entries = [{"step": "convert"}]
+    selection = FromSelection(**{"from": entries, "where": tree})
+    assert selection.model_dump(mode="json", exclude_defaults=True)["where"] == tree
+    # A list at the top is an ``all``.
+    FromSelection(**{"from": entries, "where": [row, {"not": seen}]})
+    for gone in ["not_equals", "not_exists", "has_no_derived"]:
+        with pytest.raises(ValidationError):
+            FromSelection(**{"from": entries, "where": {**row, "type": gone}})
+    for empty in [{"all": []}, {"any": []}, {"all": [row], "any": [row]}]:
+        with pytest.raises(ValidationError):
+            FromSelection(**{"from": entries, "where": empty})
+    # A selection on the derived nodes, at every level of the tree.
+    derived = {"type": "has_derived", "from": [{"step": "check", "output": "verdict"}]}
+    FromSelection(**{"from": entries, "where": {"all": [row, {"not": derived}]}})
 
 
 SEGMENT = {

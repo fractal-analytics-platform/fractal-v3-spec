@@ -46,6 +46,11 @@
       "title": "Primary",
       "type": "integer"
     },
+    "final": {
+      "description": "True when every answer of the selections of the step is final. False when a later apply can change a count.",
+      "title": "Final",
+      "type": "boolean"
+    },
     "excluded": {
       "default": 0,
       "description": "The nodes that the ``exclude`` of the step takes out.",
@@ -60,14 +65,15 @@
         },
         "type": "array"
       },
-      "description": "The counts of each secondary selection, by name. A ``related`` selection has one count after each filter of its path. Another selection has one count.",
+      "description": "The counts of each secondary selection, by name. A ``related`` selection has one count after each filter of its walk. Another selection has one count.",
       "title": "Secondary",
       "type": "object"
     }
   },
   "required": [
     "step",
-    "primary"
+    "primary",
+    "final"
   ],
   "title": "SelectionCounts",
   "type": "object"

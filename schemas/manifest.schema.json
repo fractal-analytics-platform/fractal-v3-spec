@@ -23,41 +23,158 @@
           "title": "Role"
         },
         "where": {
-          "default": [],
-          "description": "The predicates on the node record. Every predicate must hold.",
-          "items": {
-            "discriminator": {
-              "mapping": {
-                "equals": "#/$defs/Equals",
-                "exists": "#/$defs/Exists",
-                "not_equals": "#/$defs/NotEquals",
-                "not_exists": "#/$defs/NotExists"
-              },
-              "propertyName": "type"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AttributeAllOf"
             },
-            "oneOf": [
-              {
-                "$ref": "#/$defs/Exists"
+            {
+              "$ref": "#/$defs/AttributeAnyOf"
+            },
+            {
+              "$ref": "#/$defs/AttributeNot"
+            },
+            {
+              "$ref": "#/$defs/Exists"
+            },
+            {
+              "$ref": "#/$defs/Equals"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/AttributeAllOf"
+                  },
+                  {
+                    "$ref": "#/$defs/AttributeAnyOf"
+                  },
+                  {
+                    "$ref": "#/$defs/AttributeNot"
+                  },
+                  {
+                    "$ref": "#/$defs/Exists"
+                  },
+                  {
+                    "$ref": "#/$defs/Equals"
+                  }
+                ]
               },
-              {
-                "$ref": "#/$defs/NotExists"
-              },
-              {
-                "$ref": "#/$defs/Equals"
-              },
-              {
-                "$ref": "#/$defs/NotEquals"
-              }
-            ]
-          },
-          "title": "Where",
-          "type": "array"
+              "type": "array"
+            }
+          ],
+          "default": [],
+          "description": "The condition on the node record.",
+          "title": "Where"
         }
       },
       "required": [
         "type"
       ],
       "title": "Accepts",
+      "type": "object"
+    },
+    "AttributeAllOf": {
+      "additionalProperties": false,
+      "description": "A condition on attributes that holds when every condition of the list holds.",
+      "properties": {
+        "all": {
+          "description": "The conditions.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AttributeAllOf"
+              },
+              {
+                "$ref": "#/$defs/AttributeAnyOf"
+              },
+              {
+                "$ref": "#/$defs/AttributeNot"
+              },
+              {
+                "$ref": "#/$defs/Exists"
+              },
+              {
+                "$ref": "#/$defs/Equals"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "All",
+          "type": "array"
+        }
+      },
+      "required": [
+        "all"
+      ],
+      "title": "AttributeAllOf",
+      "type": "object"
+    },
+    "AttributeAnyOf": {
+      "additionalProperties": false,
+      "description": "A condition on attributes that holds when at least one condition of the list holds.",
+      "properties": {
+        "any": {
+          "description": "The conditions.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AttributeAllOf"
+              },
+              {
+                "$ref": "#/$defs/AttributeAnyOf"
+              },
+              {
+                "$ref": "#/$defs/AttributeNot"
+              },
+              {
+                "$ref": "#/$defs/Exists"
+              },
+              {
+                "$ref": "#/$defs/Equals"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Any",
+          "type": "array"
+        }
+      },
+      "required": [
+        "any"
+      ],
+      "title": "AttributeAnyOf",
+      "type": "object"
+    },
+    "AttributeNot": {
+      "additionalProperties": false,
+      "description": "A condition on attributes that holds when the condition inside does not hold.",
+      "properties": {
+        "not": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AttributeAllOf"
+            },
+            {
+              "$ref": "#/$defs/AttributeAnyOf"
+            },
+            {
+              "$ref": "#/$defs/AttributeNot"
+            },
+            {
+              "$ref": "#/$defs/Exists"
+            },
+            {
+              "$ref": "#/$defs/Equals"
+            }
+          ],
+          "description": "The condition.",
+          "title": "Not"
+        }
+      },
+      "required": [
+        "not"
+      ],
+      "title": "AttributeNot",
       "type": "object"
     },
     "Default": {
@@ -122,10 +239,10 @@
     },
     "Equals": {
       "additionalProperties": false,
-      "description": "The attribute has this value.",
+      "description": "The attribute has this value, or one of the values of a list.",
       "properties": {
         "attribute": {
-          "description": "``type``, ``name``, ``role``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
+          "description": "``type``, ``name``, ``role``, ``path``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
           "title": "Attribute",
           "type": "string"
         },
@@ -137,7 +254,7 @@
         },
         "value": {
           "$ref": "#/$defs/JsonValue",
-          "description": "The value that the attribute must have."
+          "description": "The value that the attribute must have. With a list, the attribute must have one of the values of the list."
         }
       },
       "required": [
@@ -236,7 +353,7 @@
       "description": "The attribute is present.",
       "properties": {
         "attribute": {
-          "description": "``type``, ``name``, ``role``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
+          "description": "``type``, ``name``, ``role``, ``path``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
           "title": "Attribute",
           "type": "string"
         },
@@ -317,57 +434,6 @@
         "promise"
       ],
       "title": "MaybeOutput",
-      "type": "object"
-    },
-    "NotEquals": {
-      "additionalProperties": false,
-      "description": "The attribute has another value, or is absent.",
-      "properties": {
-        "attribute": {
-          "description": "``type``, ``name``, ``role``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
-          "title": "Attribute",
-          "type": "string"
-        },
-        "type": {
-          "const": "not_equals",
-          "description": "The form of the predicate.",
-          "title": "Type",
-          "type": "string"
-        },
-        "value": {
-          "$ref": "#/$defs/JsonValue",
-          "description": "The value that the attribute must not have."
-        }
-      },
-      "required": [
-        "attribute",
-        "type",
-        "value"
-      ],
-      "title": "NotEquals",
-      "type": "object"
-    },
-    "NotExists": {
-      "additionalProperties": false,
-      "description": "The attribute is absent.",
-      "properties": {
-        "attribute": {
-          "description": "``type``, ``name``, ``role``, or ``values.<key>`` for a free value of the Fractal trait. A free value is read on the node, or on the nearest ancestor that has the key.",
-          "title": "Attribute",
-          "type": "string"
-        },
-        "type": {
-          "const": "not_exists",
-          "description": "The form of the predicate.",
-          "title": "Type",
-          "type": "string"
-        }
-      },
-      "required": [
-        "attribute",
-        "type"
-      ],
-      "title": "NotExists",
       "type": "object"
     },
     "PrimaryArgument": {
