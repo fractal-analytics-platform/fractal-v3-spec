@@ -89,7 +89,8 @@ value. A template can read two kinds of name:
 
 A template has no nesting, no filter and no literal brace. A filled `path` is a relative
 path below the node of `in`. The path of the new node is the folder of the node of `in`,
-a `/` and the filled `path`, for example `plate/A1` and `0_nuclei.zarr`.
+a `/` and the filled `path`, for example `plate/A1` and `0_nuclei.zarr`. The predictor refuses a filled `name` or `path`
+that is empty, and a filled `path` that starts with `/` or holds `..`.
 
 A [step](glossary.md#step) can write a template as the value of a parameter, when a template of an [output](glossary.md#output)
 reads that parameter. Such a value reads only names of the first kind. For example, a

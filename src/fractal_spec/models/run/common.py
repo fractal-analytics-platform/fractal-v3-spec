@@ -121,6 +121,12 @@ class Preview(Model):
     steps: tuple[StepState, ...] = ()
     """The state of each step of the workflow, in the order of the workflow."""
 
+    blocked: tuple[JobNotMade, ...] = ()
+    """The blocked candidates, as the first plan of a run names them."""
+
+    refused: tuple[JobNotMade, ...] = ()
+    """The refused candidates, as the first plan of a run names them."""
+
     deleted: tuple[NodeRef, ...] = ()
     """The nodes that a run deletes, and that no job creates again."""
 

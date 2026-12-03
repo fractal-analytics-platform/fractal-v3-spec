@@ -1,5 +1,32 @@
 {
   "$defs": {
+    "JobNotMade": {
+      "additionalProperties": false,
+      "description": "A candidate that has no job, with the reason: an input is absent, or the engine refuses the job.",
+      "properties": {
+        "step": {
+          "description": "The id of the step of the candidate.",
+          "title": "Step",
+          "type": "string"
+        },
+        "primary": {
+          "$ref": "#/$defs/NodeRef",
+          "description": "The candidate: the primary node that has no job."
+        },
+        "text": {
+          "description": "Why the candidate has no job, as a text for a user. For a blocked candidate, the text names the node argument that got no node.",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "step",
+        "primary",
+        "text"
+      ],
+      "title": "JobNotMade",
+      "type": "object"
+    },
     "NodeRef": {
       "additionalProperties": false,
       "description": "A node reference: where a node is.",
@@ -97,6 +124,24 @@
         "$ref": "#/$defs/StepState"
       },
       "title": "Steps",
+      "type": "array"
+    },
+    "blocked": {
+      "default": [],
+      "description": "The blocked candidates, as the first plan of a run names them.",
+      "items": {
+        "$ref": "#/$defs/JobNotMade"
+      },
+      "title": "Blocked",
+      "type": "array"
+    },
+    "refused": {
+      "default": [],
+      "description": "The refused candidates, as the first plan of a run names them.",
+      "items": {
+        "$ref": "#/$defs/JobNotMade"
+      },
+      "title": "Refused",
       "type": "array"
     },
     "deleted": {

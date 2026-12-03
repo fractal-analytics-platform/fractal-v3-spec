@@ -226,6 +226,8 @@ preview needs no run and changes nothing.
     {"step": "measure", "jobs": 0, "exist": 0, "waiting": 384, "blocked": 0,
      "refused": 0, "closed": false}
   ],
+  "blocked": [],
+  "refused": [],
   "deleted": [{"path": "import.zarr"}, {"path": "import.zarr/0"}],
   "overwrite": [{"path": "plate/A1/0.zarr"}, {"path": "plate/A1/0_nuclei.zarr"}],
   "maybe_overwrite": [],
@@ -238,6 +240,8 @@ In this example, the user changed a [parameter](glossary.md#parameter) of `conve
 [import](glossary.md#import).
 
 The preview holds the state of each [step](glossary.md#step), as the first [plan](glossary.md#plan) of a run states it (U1).
+The preview also names each blocked candidate and each refused candidate, with the
+reason, as that plan does.
 A later step can have more [jobs](glossary.md#job) in the run than the preview states. When `jobs`,
 `exist` and `waiting` of a step are zero and `blocked` is not zero, the step has a
 wrong [selection](glossary.md#selection). The run creates no [node](glossary.md#node) for that step.

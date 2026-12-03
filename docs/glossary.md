@@ -219,7 +219,8 @@ page before a text uses it.
 - <a id="failed-job"></a>**Failed job**: a job that ended with an error, that the harness refused, or whose
   process no longer exists. A failed job has no job result.
 - <a id="preview"></a>**Preview**: what the engine returns for a workflow and a dataset before a run: the
-  state of each step and the nodes that a run deletes. The preview changes nothing.
+  state of each step, the blocked and the refused candidates, and the nodes that a run
+  deletes. The preview changes nothing.
 - <a id="end-state"></a>**End state**: how a run ends: complete, incomplete or stopped.
 - <a id="run-record"></a>**Run record**: what the server knows about one run: its id, its dataset, its run
   request, a copy of the workflow, its state, its times and the counts of each step.
