@@ -125,15 +125,27 @@ page before a text uses it.
   the provenance, the output and the path key of the node, and not from the data.
 - **Path key**: the path of a node as a part of its hash, when the output of the node
   declares no path. The field is `key`.
-- **Ledger**: the text files of a dataset that hold one entry, with its hash, for each
-  node that a job of the dataset created.
+- **Ledger**: the file `fractal/ledger.jsonl` of a dataset. It holds a ledger entry for
+  each node that a job of the dataset created.
+- **Ledger line**: one line of the ledger, a JSON document. It is a job line, a node
+  line or a state line.
+- **Job line**: the ledger line of one job that was applied: the hash of the job, the
+  job mark, the provenance and the hashes of the nodes that the job created.
+- **Node line**: the ledger line that starts a ledger entry. It holds what the node
+  record holds, except the provenance and the job mark.
+- **State line**: the ledger line that gives a ledger entry a new state.
+- **Ledger entry**: the lines of one node hash in the ledger: a node line, and the
+  state lines after it.
+- **State of a ledger entry**: `data`, `no_data` or `gone`. With `data` the node has
+  its node record and its data. With `no_data` the framework removed the data. With
+  `gone` the node is deleted.
 - **Job mark**: the id of the run and the id of the job that created a node. The harness
   writes it on each new node, apart from the provenance.
 - **Fractal block**: the key `fractal` in the document of a 0.5 node. The Fractal block
   holds the Fractal trait, the hash, the output, the path key, the provenance and the
   job mark.
-- **Job result**: the document that the harness writes for one job: the job mark, the
-  provenance, the changesets and the warnings of the task.
+- **Job result**: the document that the harness gives to the apply for one job: the
+  job mark, the provenance, the changesets and the warnings of the task.
 - **Workflow**: an ordered list of steps.
 - **Step**: one entry of a workflow: a task, its selections and its parameters. A user
   writes the step.

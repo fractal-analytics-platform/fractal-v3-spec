@@ -179,15 +179,13 @@ user moves the dataset. This is the job result of the same job of `segment`:
 }
 ```
 
-The harness writes the job result in the dataset, in one file for each job. The id of
-the run and the id of the job fix the place of the file:
+The harness gives the job result to the apply. Where the job result is between the
+two, and in how many files, is for the implementation. Two rules hold:
 
-```
-fractal/job-results/<id of the run>/<id of the job>.json
-```
-
-So the job results of one run are in one folder, and a later run writes over no job
-result.
+- The apply finds the job result of a job from the id of the run and the id of the job.
+- A job result is not state. After its apply, nothing reads the job result, and the
+  implementation can remove it. The [ledger](ledger.md) holds the job mark and the
+  provenance of the job.
 
 ### OME-Zarr 0.5
 
