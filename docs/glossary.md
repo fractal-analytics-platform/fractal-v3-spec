@@ -81,17 +81,18 @@ page before a text uses it.
 - **Secondary node argument**: a node argument that is not the primary node argument. It
   can be optional, and it can take many nodes.
 - **Writable**: the mark of a node argument whose node can get a new node inside.
+- **Default node**: the node of a secondary node argument when the step binds none. The
+  task definition states it as one relation in the tree, from the primary node.
 - **Output**: one named entry of `outputs` in a task definition: a kind of node that
   the task can create. A node holds the name of its output.
-- **Promise**: one output that a task definition declares before a job runs: the type,
-  the role, the name and the path of the node. The apply refuses a task output that
-  differs from the promise.
-- **Promise task**: a task that declares each of its outputs fully in a promise. The
-  plan continues through a promise task before its job runs.
-- **Barrier task**: a task with an output that no promise fully declares. The plan
-  stops at a barrier task until the apply of its job.
+- **Exact output**: an output that is exactly one node. The task definition states the
+  name and the path of the node before the job runs.
+- **Maybe output**: an output that is no node, one node or many nodes. The task gives
+  each name and each path when it runs.
+- **Template**: a text with names in braces, for example `{image.name}_{label_name}`.
+  A name is a parameter or the name of the node of a node argument.
 - **Foreign node**: a node whose data the task did not write, for example a label that
-  a person made. A promise declares a foreign node with the mark `foreign`.
+  a person made. An output declares a foreign node with the mark `foreign`.
 - **Auxiliary node**: a node that is a small JSON value and has no folder.
 - **Harness**: the process that runs the task of one job, with the command of the task.
 - **Task input**: the JSON document that the harness writes for the task of one job.

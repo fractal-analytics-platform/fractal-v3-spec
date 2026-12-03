@@ -2,7 +2,7 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/task/common.py) | every version and the server | `TaskDefinition`, `PrimaryArgument`, `SecondaryArgument`, `Accepts` | [`task-definition`](../schemas/task-definition.schema.json) |
+| [`common.py`](../src/fractal_spec/models/task/common.py) | every version and the server | `TaskDefinition`, `PrimaryArgument`, `SecondaryArgument`, `Accepts`, `Default`, `Resources` | [`task-definition`](../schemas/task-definition.schema.json) |
 | | | `Job`, `PrimaryNode`, `TaskRef` | [`job`](../schemas/job.schema.json) |
 | | | `TaskInput`, `ResolvedPrimaryNode` | [`task-input`](../schemas/task-input.schema.json) |
 
@@ -27,8 +27,9 @@ implementer of the harness writes the task input and runs the task. A task devel
 follows the task input and the contract of a task.
 
 This chapter covers the input of a task only. The [changeset](changeset.md) chapter
-defines what a task returns. Two pages are parts of this chapter: the
-[converter](converter.md) and the [task package](task-package.md).
+defines what a task returns. Three pages are parts of this chapter: the
+[output](output.md), the [converter](converter.md) and the
+[task package](task-package.md).
 
 ## Mechanism
 
@@ -38,24 +39,26 @@ A task is a command-line program. The command is the line that starts the task. 
 node that the task takes is a node argument with a name. Each other value that the task
 takes is a parameter. The parameters of a task are one JSON object.
 
-The task definition declares seven facts:
+The task definition declares nine facts:
 
 - the name of the task,
 - the command that runs the task,
 - the OME-Zarr version that the task definition is for,
-- if the task is a converter, see [converter](converter.md),
-- the primary node argument: its name and what it accepts,
-- each secondary node argument: what it accepts, if it is optional, and if it takes many
-  nodes,
-- the parameters, as one JSON Schema.
+- the primary node argument: its name, what it accepts, and if it is writable,
+- each secondary node argument: what it accepts, if it is optional, if it takes many
+  nodes, if it is writable, and its default node,
+- the parameters, as one JSON Schema,
+- each output of the task, see [output](output.md),
+- if the task can create a node that no output declares,
+- texts for a user, and the resources of one job.
 
-A node argument accepts one node type. It can also hold predicates on the node record,
-with the forms of a [selection](selection.md). The task developer says what an input
-is, and not where it comes from (T5). In 1.x an image and a label are both a
-`multiscale`, and a predicate on the role tells them apart:
+A node argument accepts one node type, and can name one role. It can also hold
+predicates on the node record, with the forms of a [selection](selection.md). The task
+developer says what an input is, and not where it comes from (T5). In 1.x an image and
+a label are both a `multiscale`, and the role tells them apart:
 
 ```python
-Accepts(type="multiscale", where=[Equals(type="equals", attribute="role", value="label")])
+Accepts(type="multiscale", role="label")
 ```
 
 A task has exactly one primary node argument, the unit of work of the task: a step
@@ -67,11 +70,53 @@ A secondary node argument takes one node. It can take many nodes, for example ev
 of a plate. Then a job has a list of nodes, in the order of their paths, and then of
 their ids. The list is empty only when the node argument is optional.
 
+A writable node argument is a node argument whose node can get a new node inside. Each
+output names the writable node argument that its node goes inside. The primary node
+argument can be writable: in 0.5 a label goes inside its image.
+
+A secondary node argument that takes one node can have a default node. The default
+node is one relation in the tree, from the primary node:
+
+- `same_as`: the primary node,
+- `parent_of`: the parent of the primary node,
+- `ancestor_of` with a role: the nearest ancestor of the primary node that has the role.
+
+A step can bind another node to the node argument. When the step binds no node and
+the default finds none, the node argument has no node.
+
+A task definition can hold a `description` of the task, of each node argument and of
+each output, and a longer text in `docs_info`. The texts are for a user. The
+`resources` are the number of CPUs, the memory in megabytes, and if one job needs a
+GPU. The resources are for the runner.
+
 A task definition is for one OME-Zarr version, because the types of the nodes and the
 node arguments of a task can differ between versions. A task that writes two versions
-has two task definitions with the same name. This is the definition of `describe` for
+has two task definitions with the same name. This is the definition of `segment` for
 1.x:
 
+```json
+{
+  "name": "segment",
+  "description": "Segment the nuclei of one image.",
+  "command": "segment",
+  "ome_zarr_version": "1.0",
+  "resources": {"cpus_per_task": 4, "mem": 16000, "needs_gpu": false},
+  "primary": {"name": "image", "accepts": {"type": "multiscale", "role": "image"}},
+  "secondary": {
+    "container": {"accepts": {"type": "collection"}, "writable": true,
+                  "default": {"parent_of": "image"}}
+  },
+  "parameters": {"type": "object", "required": ["label_name"],
+                 "properties": {"label_name": {"type": "string"},
+                                "threshold": {"type": "number"}}},
+  "outputs": {
+    "label": {"promise": "exact", "type": "multiscale", "role": "label",
+              "in": "container",
+              "name": "{image.name}_{label_name}",
+              "path": "{image.name}_{label_name}.zarr"}
+  },
+  "other_outputs": false
+}
 ```python
 TaskDefinition(
     name="describe",
@@ -109,7 +154,8 @@ See principle 9 of the [overview](README.md).
 
 The engine fills no default value of a parameter. The job holds the values as the
 workflow writes them, and the task uses its own default for a value that the job does
-not hold.
+not hold. A template of an output reads only a parameter that the schema requires. So
+the workflow always writes each value that a template reads, see [output](output.md).
 
 A workflow that writes a default and a workflow that leaves the default out have two
 different jobs, with two different provenances. So a program that writes a workflow
@@ -176,12 +222,14 @@ the two joined.
 
 A node argument that takes many nodes has a list of resolved node references. The task
 opens `absolute_path`, and joins nothing. The task can also read `path`, which is
-still relative to the dataset. An optional node argument without a node is `null`.
+still relative to the dataset. An optional node argument without a node is `null`. The
+resolved node reference of an auxiliary node also holds the value of the node, in
+`value`. See [changeset](changeset.md).
 
 The task input is the same in 0.5 and in 1.x, and does not hold the OME-Zarr version. A
 task always opens an input, and the document of the input states its version. So the
-task reads the version there, and writes each new node in that version. The input of a
-converter is the dataset, and the document of the dataset has the version also when the
+task reads the version there, and writes each new node in that version. The input of
+the first task of a converter is the dataset, and the document of the dataset has the version also when the
 dataset is empty.
 
 A task that ends with an error fails its job. The harness returns the error text of the
@@ -200,9 +248,13 @@ framework cannot stop a task that changes or deletes a file. So the framework st
 contract, checks what is cheap to check, and promises nothing for a task that breaks
 the contract.
 
-A task must follow nine rules:
+A task must follow eleven rules:
 
 - create at least one node,
+- create the node of each exact output, with the name and at the folder that the output
+  states,
+- create only nodes that an output declares, when the task definition says
+  `"other_outputs": false`,
 - create nodes only, and not change or delete a node that exists,
 - write at no folder where another job of the same step writes,
 - write each new node in the OME-Zarr version of its input, in the folder that the rule
@@ -221,8 +273,7 @@ in each OME-Zarr version.
 - **The list does not name the new node.** A job that stopped in the middle left the
   data, and no document names it. The task replaces the data.
 - **The list names the new node.** The node exists, and another job created it. The task
-  ends with an error and changes nothing. Only a converter leaves the node and
-  continues, see [converter](converter.md).
+  ends with an error and changes nothing.
 
 Only the apply writes a node in a list, and the delete removes a node from its list
 before its folder. So a list names every node that exists, and names no data that a job
@@ -253,9 +304,27 @@ the contract, the dataset can be wrong, and the framework can fail to see it.
 ### OME-Zarr 0.5
 
 The type of a 0.5 node is its role, so a node argument accepts a `plate`, a `well`, an
-`image`, a `label` or a `table`. Only the primary node argument of a
-[converter](converter.md) accepts a `collection`, and its node is the dataset.
+`image`, a `label` or a `table`. Only the primary node argument of the first task of a
+[converter](converter.md) accepts a `collection`, and its node is the dataset. The
+primary node argument of `segment` is writable, because a 0.5 label goes inside its
+image.
 
+```json
+{
+  "name": "segment",
+  "command": "segment",
+  "ome_zarr_version": "0.5",
+  "primary": {"name": "image", "accepts": {"type": "image", "role": "image"},
+              "writable": true},
+  "parameters": {"type": "object", "required": ["label_name"],
+                 "properties": {"label_name": {"type": "string"},
+                                "threshold": {"type": "number"}}},
+  "outputs": {
+    "label": {"promise": "exact", "type": "label", "role": "label", "in": "image",
+              "name": "{label_name}", "path": "labels/{label_name}"}
+  },
+  "other_outputs": false
+}
 ```python
 TaskDefinition(
     name="describe",
