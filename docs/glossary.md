@@ -54,8 +54,9 @@ page before a text uses it.
 - <a id="engine"></a>**Engine**: the part of Fractal that holds the logic of a run. The engine creates the
   jobs. It is separate from the server. The engine has two parts, the plan and the loop.
 - <a id="framework"></a>**Framework**: every part of Fractal that is not a task: the server, the engine, the runner, the
-  harness and the system tasks.
-- <a id="database"></a>**Database**: where the server stores the records, the workflows and the manifests.
+  predictor, the harness and the system tasks.
+- <a id="database"></a>**Database**: where the server stores the records, the job lines of the applied jobs, the
+  workflows and the manifests.
 - <a id="record"></a>**Record**: what the server stores in the database. A record is a node record, a
   dataset record, or one of the four records of a run: a run record, a job record, a
   probe record or a stored delete.
@@ -195,7 +196,8 @@ page before a text uses it.
 - <a id="run"></a>**Run**: one execution of the workflow on a dataset.
 - <a id="run-request"></a>**Run request**: what a user sends to the server to start a run: the dataset.
 - <a id="plan"></a>**Plan**: what the engine returns for one round, from the records as they are now:
-  the nodes to delete and the jobs to run, for every step, and the state of each step.
+  the nodes to delete, the nodes to clear and the jobs to run, for every step, the blocked
+  and the refused candidates, and the state of each step.
 - <a id="round"></a>**Round**: one part of a run: a plan, the delete and the clear of its nodes, its jobs
   and the apply of their job results.
 - <a id="loop"></a>**Loop**: the part of the engine that orders a run. The loop requests each plan and

@@ -165,7 +165,7 @@ is an abstraction, and it is also an interface between components.
 | concept | what it is | page |
 | --- | --- | --- |
 | **Dataset** | The [nodes](glossary.md#node) on disk, as valid OME-Zarr, plus additional side car files ([auxiliary nodes](glossary.md#auxiliary-node), logs and others). The [user](glossary.md#user) owns it. | [node](node.md) |
-| **Database** | The [records](glossary.md#record) that the [server](glossary.md#server) stores: one for the [dataset](glossary.md#dataset), one for each node, and the records of a [run](glossary.md#run). | [node](node.md), [run records](run-records.md) |
+| **Database** | The [records](glossary.md#record) that the [server](glossary.md#server) stores: one for the [dataset](glossary.md#dataset), one for each node, and the records of a [run](glossary.md#run). The server also stores the job line of each applied job. | [node](node.md), [run records](run-records.md) |
 | **Task definition** | What a [task package](glossary.md#task-package) declares about one [task](glossary.md#task), for one OME-Zarr version. | [task](task.md) |
 | **Scan** | One use of a [scan task](glossary.md#scan-task) in a [workflow](glossary.md#workflow). It probes only when a user sends a [scan request](glossary.md#scan-request), and it has a list of nodes. | [scan](scan.md) |
 | **Converter** | A [scan](glossary.md#scan) and a [step](glossary.md#step) that create nodes from data outside the dataset. | [converter](converter.md) |
@@ -176,12 +176,12 @@ is an abstraction, and it is also an interface between components.
 | **Workflow** | An ordered list of steps, with its scans. A user writes it. | [workflow](workflow.md) |
 | **Step** | One task, its [selections](glossary.md#selection) and its [parameters](glossary.md#parameter). | [workflow](workflow.md) |
 | **Selection** | How a step finds the node of one [node argument](glossary.md#node-argument), from the node records. | [selection](selection.md) |
-| **Plan** | The nodes to delete and the jobs to run, for one [round](glossary.md#round) and every step, from the records as they are now. | [run](run.md) |
+| **Plan** | The nodes to delete, the nodes to clear and the jobs to run, for one [round](glossary.md#round) and every step, from the records as they are now. | [run](run.md) |
 | **Run** | One execution of the workflow on a dataset. It creates only what is absent. | [run](run.md) |
 
 ## The documents of a run
 
-Twenty-seven [documents](glossary.md#document) move between the [components](glossary.md#component) and the [task](glossary.md#task). Each one is JSON and has a
+Thirty [documents](glossary.md#document) move between the [components](glossary.md#component) and the [task](glossary.md#task). Each one is JSON and has a
 model.
 
 | document | from | to | model |
@@ -203,6 +203,9 @@ model.
 | [scan input](glossary.md#scan-input) | harness | [scan task](glossary.md#scan-task) | `ScanInput` |
 | [task output](glossary.md#task-output) | task | harness | `TaskOutput0x`, `TaskOutput1x` |
 | [job result](glossary.md#job-result) | harness | apply | `JobResult0x`, `JobResult1x` |
+| [predict request](glossary.md#predict-request) | engine, server, user interface | predictor | `PredictRequest` |
+| [prediction](glossary.md#prediction) | predictor | engine, server, user interface | `Prediction` |
+| predict refusal | predictor | engine, server, user interface | `PredictRefusal` |
 | [job update](glossary.md#job-update) | [runner](glossary.md#runner) | engine | `JobUpdate` |
 | [apply input](glossary.md#apply-input) | engine | apply | `ApplyInput` |
 | [apply result](glossary.md#apply-result) | apply | server | `ApplyResult` |

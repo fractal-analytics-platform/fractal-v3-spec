@@ -101,7 +101,8 @@ A [user](glossary.md#user) can stop a [run](glossary.md#run). The [server](gloss
 2. The loop tells the [runner](glossary.md#runner) to cancel each job of the run that has not ended. The
    runner ends the process and returns a [job update](glossary.md#job-update) with the state `failed` and the
    [error text](glossary.md#error-text) `cancelled`.
-3. The loop ends the run as `stopped`.
+3. When each job of the run has ended and no system task runs, the loop ends the run
+   as `stopped`.
 
 The loop does not cancel a [system task](glossary.md#system-task). A [delete](glossary.md#delete), a [clear](glossary.md#clear) or an [apply](glossary.md#apply) that started runs
 to its end, so that the [lists](glossary.md#list) and the [records](glossary.md#record) agree.

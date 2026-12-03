@@ -245,10 +245,9 @@ A [task](glossary.md#task) is the code of a task developer, and the [harness](gl
 [contract](glossary.md#contract), checks what is cheap to check, and promises nothing for a task that breaks
 the contract.
 
-A task must follow eleven rules:
+A task must follow ten rules:
 
-- create at least one [node](glossary.md#node),
-- create the node of each [exact output](glossary.md#exact-output), with the name and at the folder that the [output](glossary.md#output)
+- create the [node](glossary.md#node) of each [exact output](glossary.md#exact-output), with the name and at the folder that the [output](glossary.md#output)
   states,
 - create only nodes that an output declares, when the [task definition](glossary.md#task-definition) says
   `"other_outputs": false`,
@@ -263,8 +262,8 @@ A task must follow eleven rules:
 - write no node in the folder `fractal` of the dataset,
 - write nothing else in the dataset.
 
-A [scan task](glossary.md#scan-task) follows other rules for the first and the fourth point: it can return no
-node, and it returns a node that exists. See [scan](scan.md).
+A [scan task](glossary.md#scan-task) follows another rule for the third point: it returns a node that
+exists. See [scan](scan.md).
 
 A task can find data at the folder of a new node. Then the task reads the list of the
 node that the new node goes inside. The [apply](apply.md) [chapter](glossary.md#chapter) says where the list is
