@@ -91,6 +91,11 @@ page before a text uses it.
   each name and each path when it runs.
 - **Template**: a text with names in braces, for example `{image.name}_{label_name}`.
   A name is a parameter or the name of the node of a node argument.
+- **Predictor**: the component that says what a job creates, before the job runs.
+- **Predict request**: what the predictor reads for one job: the task definition, the
+  values of the parameters and the nodes of the job.
+- **Prediction**: what the predictor returns: the filled parameters, the hash of the
+  job, and the node of each exact output.
 - **Foreign node**: a node whose data the task did not write, for example a label that
   a person made. An output declares a foreign node with the mark `foreign`.
 - **Auxiliary node**: a node that is a small JSON value and has no folder.

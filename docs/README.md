@@ -133,6 +133,7 @@ local machine and a runner for Slurm.
 | **Server** | The service. Stores the database, receives the requests and holds no logic of a run. | the server | [server](server.md) |
 | **Engine** | The logic of a run. The plan names the deletes and the jobs from the workflow, the task definitions and the records. The loop orders the run. | in the server, or in another place | [task](task.md), [run](run.md) |
 | **Runner** | Starts each process where the dataset is, for a job or a system task, and reports the state of each job. One runner for each place. | in the server, or in another place | [runner](runner.md) |
+| **Predictor** | Says what a job creates, before the job runs: the names, the paths and the hashes. | in the engine, in the server, or in a user interface | [output](output.md) |
 | **Harness** | Runs the task of one job as a command-line program, then writes what the framework states on each new node. | one process for each job, where the dataset is | [task](task.md), [changeset](changeset.md) |
 | **System task** | A job of the framework that runs where the dataset is. | one process, where the dataset is | [apply](apply.md), [delete](delete.md), [bury](bury.md), [sync](sync.md), [node](node.md) |
 
@@ -268,6 +269,7 @@ principles 1, 2 and 4 are quoted word for word from the Fractal developers.
 | | [bury](bury.md) | The temporary step, the buried node, the graveyard and the refill. |
 | | [sync](sync.md) | How the node records are built again from the disk. |
 | the task | [task](task.md) | What a task declares, the job, and what a task receives. |
+| | [output](output.md) | The outputs of a task, the template and the predictor. |
 | | [converter](converter.md) | The converter, and the converter that runs again. |
 | | [task package](task-package.md) | The manifest, the environment and the task library. |
 | the workflow and the run | [workflow](workflow.md) | The workflow and its steps. |

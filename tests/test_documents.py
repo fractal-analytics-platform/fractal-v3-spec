@@ -14,6 +14,7 @@ from fractal_spec.models.changeset.v0x import Changeset0x
 from fractal_spec.models.changeset.v1x import Changeset1x
 from fractal_spec.models.node.v1x import Entry1x
 from fractal_spec.models.selection.common import FromSelection, RelatedSelection
+from fractal_spec.models.task.common import ExactOutput, MaybeOutput
 from fractal_spec.models.workflow.common import Step
 
 DOCS = Path(__file__).parent.parent / "docs"
@@ -24,6 +25,8 @@ MODELS = [
     Entry1x,
     Provenance,
     AddValue,
+    ExactOutput,
+    MaybeOutput,
     Step,
     FromSelection,
     RelatedSelection,
@@ -52,6 +55,38 @@ def test_a_json_example_of_a_document_follows_a_model(document, block):
 
 def test_the_documents_have_json_examples():
     assert len(EXAMPLES) >= 4
+
+
+def test_the_hashes_of_a_prediction_follow_the_predict_request():
+    blocks = [json.loads(block) for name, block in EXAMPLES if name == "output.md"]
+    (request,) = [block for block in blocks if "ancestors" in block]
+    (prediction,) = [block for block in blocks if "readable" in block]
+    request = SCHEMAS["predict-request"].model_validate(request)
+    # 1. The job: the hash of the provenance, with the default node of ``container``.
+    (well,) = request.ancestors
+    assert prediction["secondary"] == {"container": {"path": well.path}}
+    provenance = {
+        "scheme": 1,
+        "task": {
+            "package": request.task.package,
+            "name": request.task.definition.name,
+            "version": request.task.version,
+        },
+        "parameters": prediction["parameters"],
+        "primary": {"name": "image", "node": request.primary.hash},
+        "secondary": {"container": well.hash},
+    }
+    text = json.dumps(provenance, sort_keys=True, separators=(",", ":"))
+    job = hashlib.sha256(text.encode()).hexdigest()
+    assert prediction["job"] == job
+    # 2. The node of the exact output: the hash of the job, the output and no path key.
+    node = {"job": job, "output": "label", "key": None}
+    text = json.dumps(node, sort_keys=True, separators=(",", ":"))
+    assert prediction["outputs"]["label"]["hash"] == hashlib.sha256(text.encode()).hexdigest()
+    # 3. The name and the path: the filled templates, below the node of ``in``.
+    assert (
+        prediction["outputs"]["label"]["path"] == f"{well.path}/{request.primary.name}_nuclei.zarr"
+    )
 
 
 EXPECTED = {
