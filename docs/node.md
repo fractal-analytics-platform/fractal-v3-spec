@@ -71,16 +71,16 @@ The dataset, a job and a node have a hash:
   stay the same when a user moves or renames the dataset.
 - **A job.** The hash of a job is the hash of its provenance. The provenance holds the
   task, the values of the parameters and the hash of each node of the job. See
-  [changeset](changeset.md).
+  [changeset](changeset.md). The hash of a probe is the hash of the provenance of the
+  probe.
 - **A node.** The hash of a node is the hash of a document with three fields: `job`,
   `output` and `key`. `job` is the hash of the job that created the node. `output`
   is the name of the output in the task definition. `key` is the path key of the node.
 
-- **A node with its hash from the node.** An output of a task definition can say
-  `"hash_from": "node"`. Then the hash of the node is the hash of a document with the
-  type, the role, the name, the path and the value of the node. The value is `null`
-  for a node that is not an auxiliary node. The task and its parameters are not in
-  this hash. See [converter](converter.md).
+- **A node of a scan.** The hash of a node that a probe returned is the hash of a
+  document with the type, the role, the name, the path and the value of the node. The
+  value is `null` for a node that is not an auxiliary node. The scan task and its
+  parameters are not in this hash. See [scan](scan.md).
 
 The path key is the path of the node, relative to the dataset, when the output
 declares no path. For every other output, the path key is `null`.
@@ -119,7 +119,7 @@ one output, `label`, with a path. The document of this node is:
 The hash of the node is
 `c100d623c54de1b3fbe8e9e365c00e58371c869be0841aa2dff7f6c5eeecd708`.
 
-This is the document of a well with its hash from the node:
+This is the document of a well of a scan:
 
 ```
 {"node":{"name":"A1","path":"plate/A1","role":"well","type":"collection","value":null},"scheme":1}

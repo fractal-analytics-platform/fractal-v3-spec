@@ -2,7 +2,7 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/changeset/common.py) | every version | `Provenance`, `JobMark`, `AddValue` | |
+| [`common.py`](../src/fractal_spec/models/changeset/common.py) | every version | `Provenance`, `ProbeProvenance`, `JobMark`, `AddValue` | |
 | [`v0x.py`](../src/fractal_spec/models/changeset/v0x.py) | a 0.x dataset only | `Changeset0x`, `TaskOutput0x` | [`task-output-0x`](../schemas/task-output-0x.schema.json) |
 | | | `JobResult0x` | [`job-result-0x`](../schemas/job-result-0x.schema.json) |
 | | | `FractalBlock0x` | [`fractal-block-0x`](../schemas/fractal-block-0x.schema.json) |
@@ -74,16 +74,16 @@ node with the provenance of the job, and a job with no new node leaves no such n
 a task that only checks its input creates a node too, for example a table that holds
 its verdict (TD2).
 
-Only a converter that runs again can return no changeset, see
-[converter](converter.md). The job of such a converter has `again: true`.
+Only a scan task can return no changeset, see [scan](scan.md).
 
 A task that creates a node receives, as an input, the node that the new node goes
 inside. In 1.x that node is a collection. In 0.5 that node is, for example, the image of
 a label. The changeset names that node in `inside`, and the apply reads it there.
 
-A task can also create that node in the same job. For example, a converter creates a
-plate and then its wells. Then the changeset of a node comes after the changeset of the
-node that holds it.
+A task can also create that node in the same job. Then the changeset of a node comes
+after the changeset of the node that holds it. A scan task receives no node. So the
+`inside` of its changeset is the dataset, `{"path": "."}`, or a node of the same task
+output, for example the plate of a well.
 
 One command can serve 0.5 and 1.x, with one task definition for each version. The task
 reads the OME-Zarr version from an input. Then the task writes each new node, and its
@@ -124,7 +124,7 @@ The harness runs the command of the task and then reads the task output. The har
 refuses the task output in three cases:
 
 - the task output does not hold the changesets of the OME-Zarr version of the job,
-- the task output has no changeset, and the job does not have `again: true`,
+- the task output has no changeset, and the job is not a probe,
 - a changeset names a node that the task did not write.
 
 A refused job fails, and has no job result.
@@ -140,6 +140,11 @@ node. For a changeset of the type `add_value`, the harness writes nothing on dis
 
 Every new node of a job has the same provenance, because the provenance is the job. The
 harness takes the provenance from the job, and the task output holds no provenance.
+
+The provenance of a probe has another form. It holds the version of the rules of the
+hash, the id of the scan, the scan task with the version of its task package, and the
+values of the parameters. It holds no input, because a scan task takes no node. See
+[scan](scan.md).
 
 The harness also writes the job mark on each new node: the id of the run and the id of
 the job. The job mark is apart from the provenance, because the engine compares a

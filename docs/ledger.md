@@ -70,6 +70,47 @@ A job with the same hash can run again, for example to create the data of a node
 Then the ledger gets a new job line with the same hash and the new job mark. The last
 job line of a hash is the job.
 
+### The job line of a probe
+
+A probe of a [scan](scan.md) has a job line too. Its provenance is the provenance of a
+probe, which names the scan:
+
+```json
+{
+  "line": "job",
+  "hash": "d6db314eb38272855f3910db234c58c11a7b912d7c345ff2532abb17d1c512e5",
+  "job_mark": {
+    "run": "5e0c7d1a-2b3f-4c8e-9a6d-7f1e2d3c4b5a",
+    "job": "a4c1e8b2-6d7f-4e0a-8b9c-3d2e1f0a9b8c"
+  },
+  "provenance": {
+    "scheme": 1,
+    "scan": "convert_init",
+    "task": {"package": "example-tasks", "name": "convert_init", "version": "1.0.0"},
+    "parameters": {"raw_path": "/raw/scan1", "plate_name": "plate"}
+  },
+  "nodes": [
+    "3a00f74c1db793df0489d915ff93277ec5753b133f58e1d21075b211bdfa5e63",
+    "c408c0ac47b3bab7e3772bebc29492eeb77a85bf79e8137f5bda7a5f243e1966",
+    "9d38e162a9f3e0a9296526b34fcc111ff78b6fab93af2a4993cf3f4c2d6e0bf2"
+  ]
+}
+```
+
+`nodes` holds the hash of each node that the probe returned: here a plate, a well and
+a unit. It also holds the hash of a node that an earlier probe returned before, and it
+can be empty.
+
+The ledger stores the list of each scan with these job lines:
+
+- **The list of a scan.** A node is in the list when `nodes` of a job line of the scan
+  holds its hash, and its ledger entry is not `gone`.
+- **The last probe.** The last job line that names a scan is the last probe of the
+  scan. The server compares its scan task and its parameters with the scan of the
+  workflow.
+- **A node that the last probe did not see.** The node is in the list, and `nodes` of
+  the last job line of the scan does not hold its hash.
+
 ### The node line
 
 A node line starts the ledger entry of one node. This is the node line of the label of
@@ -96,14 +137,15 @@ The field `job` is the hash of the job that created the node. The job line with 
 hash holds the provenance and the job mark of the node.
 
 The node line of an auxiliary node also holds the id and the value of the node. This is
-the node line of a unit:
+the node line of the unit of that probe. Its field `job` is the hash of the first probe
+that returned the unit:
 
 ```json
 {
   "line": "node",
   "hash": "9d38e162a9f3e0a9296526b34fcc111ff78b6fab93af2a4993cf3f4c2d6e0bf2",
   "state": "data",
-  "job": "9b1b1613429d71ef6ed6612e0f12965c478ed70f7f3af4c64cedef09d84549a8",
+  "job": "d6db314eb38272855f3910db234c58c11a7b912d7c345ff2532abb17d1c512e5",
   "output": "unit",
   "key": "0",
   "path": "plate/B3",

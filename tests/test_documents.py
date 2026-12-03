@@ -96,8 +96,28 @@ EXPECTED = {
     "server.md": ["RunRequest"],
     "sync.md": ["SyncResult"],
     "bury.md": ["Graveyard"],
-    "ledger.md": ["LedgerLine", "LedgerLine", "LedgerLine", "LedgerLine"],
+    "ledger.md": ["LedgerLine"] * 5,
 }
+
+
+def test_the_hashes_of_a_probe_in_the_ledger_follow_the_rules_of_the_node_chapter():
+    blocks = [json.loads(block) for name, block in EXAMPLES if name == "ledger.md"]
+    (probe,) = [block for block in blocks if "scan" in block.get("provenance", {})]
+    (unit,) = [block for block in blocks if block.get("type") == "auxiliary"]
+
+    def hash_of(document):
+        text = json.dumps(document, sort_keys=True, separators=(",", ":"))
+        return hashlib.sha256(text.encode()).hexdigest()
+
+    # 1. The probe: the hash of its provenance. The node line of the unit names it.
+    assert probe["hash"] == unit["job"] == hash_of(probe["provenance"])
+    # 2. The unit: the hash of what the node is, with its value.
+    node = {"type": "auxiliary", "role": "unit", "name": unit["name"], "path": unit["path"]}
+    assert unit["hash"] == hash_of({"scheme": 1, "node": {**node, "value": unit["value"]}})
+    assert unit["hash"] in probe["nodes"]
+    # 3. The well of the unit: a collection has no value.
+    well = {"type": "collection", "role": "well", "name": "B3", "path": unit["path"]}
+    assert hash_of({"scheme": 1, "node": {**well, "value": None}}) in probe["nodes"]
 
 
 def test_the_examples_of_the_scan_page_follow_the_models_of_the_scan():
