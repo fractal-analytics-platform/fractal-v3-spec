@@ -1,0 +1,16 @@
+{
+  "additionalProperties": false,
+  "description": "What the predictor returns when it cannot predict the job.",
+  "properties": {
+    "refused": {
+      "description": "The reason, a text for a user.",
+      "title": "Refused",
+      "type": "string"
+    }
+  },
+  "required": [
+    "refused"
+  ],
+  "title": "PredictRefusal",
+  "type": "object"
+}

@@ -7,7 +7,13 @@ from uuid import UUID
 from pydantic import ConfigDict, Field, JsonValue, model_validator
 
 from fractal_spec.models.base import Model
-from fractal_spec.models.node.common import NodeRef, NodeType, OmeZarrVersion, ResolvedNodeRef
+from fractal_spec.models.node.common import (
+    Hash,
+    NodeRef,
+    NodeType,
+    OmeZarrVersion,
+    ResolvedNodeRef,
+)
 from fractal_spec.models.selection.common import AttributePredicate
 
 # --- what a task package declares --------------------------------------------
@@ -411,3 +417,113 @@ class TaskInput(Model):
 
     parameters: dict[str, JsonValue]
     """The values of the parameters of the task."""
+
+
+# --- what the predictor reads and returns ------------------------------------
+
+
+class PredictTask(Model):
+    """The task of a predict request: a task definition at one version of its
+    task package."""
+
+    package: str
+    """The name of the task package."""
+
+    version: str
+    """The version of the task package."""
+
+    definition: TaskDefinition
+    """The task definition."""
+
+
+class KnownNode(NodeRef):
+    """What the predictor needs from the node record of one node."""
+
+    type: NodeType
+    """The type of the node."""
+
+    name: str
+    """The name of the node."""
+
+    role: str | None = None
+    """The role of the node."""
+
+    hash: Hash
+    """The hash of the node."""
+
+
+class PredictRequest(Model):
+    """A predict request: what the predictor reads for one job that did not run
+    yet. It holds no folder of a dataset, and the predictor opens no file."""
+
+    task: PredictTask
+    """The task of the job."""
+
+    parameters: dict[str, JsonValue]
+    """The values of the parameters, as the step writes them."""
+
+    primary: KnownNode
+    """The node of the primary node argument."""
+
+    ancestors: tuple[KnownNode, ...] = ()
+    """The nodes above the primary node, from its parent to the dataset. A
+    default reads them."""
+
+    secondary: dict[str, KnownNode | tuple[KnownNode, ...] | None] = Field(default_factory=dict)
+    """The node of each secondary node argument that the step binds, by name."""
+
+
+class PredictedNode(Model):
+    """The node of one exact output, before the job runs."""
+
+    type: NodeType
+    """The type of the node."""
+
+    role: str
+    """The role of the node."""
+
+    name: str
+    """The name of the node: the filled template."""
+
+    path: str | None = None
+    """The folder of the node, relative to the dataset. An auxiliary node has
+    none."""
+
+    inside: NodeRef
+    """The node that the new node goes inside."""
+
+    hash: Hash
+    """The hash of the node."""
+
+
+class Prediction(Model):
+    """A prediction: what the job would create, as far as the task definition
+    states it."""
+
+    parameters: dict[str, JsonValue]
+    """The values of the parameters, with each template filled. The job and the
+    provenance hold these values."""
+
+    secondary: dict[str, NodeRef | tuple[NodeRef, ...] | None] = Field(default_factory=dict)
+    """The node of each secondary node argument, by name: the node that the step
+    binds, or the node of the default."""
+
+    job: Hash
+    """The hash of the job."""
+
+    outputs: dict[str, PredictedNode] = Field(default_factory=dict)
+    """The node of each exact output, by the name of the output."""
+
+    maybe: tuple[str, ...] = ()
+    """The names of the maybe outputs. The predictor cannot state their nodes."""
+
+    readable: tuple[str, ...] = ()
+    """The names that a template of this task can read. A user interface
+    suggests them."""
+
+
+class PredictRefusal(Model):
+    """What the predictor returns when it cannot predict the job."""
+
+    refused: str
+    """The reason, a text for a user."""

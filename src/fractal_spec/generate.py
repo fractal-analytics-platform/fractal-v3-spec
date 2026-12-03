@@ -29,7 +29,15 @@ from fractal_spec.models.run.common import Plan, Preview, RunRequest, StepCounts
 from fractal_spec.models.run.db import JobRecord, JobUpdate, RunRecord, StoredDelete
 from fractal_spec.models.selection.common import SelectionCounts
 from fractal_spec.models.sync.common import SyncResult
-from fractal_spec.models.task.common import Job, Manifest, TaskDefinition, TaskInput
+from fractal_spec.models.task.common import (
+    Job,
+    Manifest,
+    Prediction,
+    PredictRefusal,
+    PredictRequest,
+    TaskDefinition,
+    TaskInput,
+)
 from fractal_spec.models.workflow.common import Workflow
 
 SCHEMAS = {
@@ -43,6 +51,9 @@ SCHEMAS = {
     "manifest": Manifest,
     "job": Job,
     "task-input": TaskInput,
+    "predict-request": PredictRequest,
+    "prediction": Prediction,
+    "predict-refusal": PredictRefusal,
     "task-output-0x": TaskOutput0x,
     "task-output-1x": TaskOutput1x,
     "job-result-0x": JobResult0x,
