@@ -26,7 +26,14 @@ from fractal_spec.models.node.v1x import (
     FractalTrait1x,
     NodeDocument1x,
 )
-from fractal_spec.models.run.common import Plan, Preview, RunRequest, StepCounts
+from fractal_spec.models.run.common import (
+    Plan,
+    Preview,
+    RunRequest,
+    ScanRequest,
+    ScanResult,
+    StepCounts,
+)
 from fractal_spec.models.run.db import JobRecord, JobUpdate, RunRecord, StoredDelete
 from fractal_spec.models.selection.common import SelectionCounts
 from fractal_spec.models.sync.common import SyncResult
@@ -72,6 +79,8 @@ SCHEMAS = {
     "sync-result": SyncResult,
     "selection-counts": SelectionCounts,
     "run-request": RunRequest,
+    "scan-request": ScanRequest,
+    "scan-result": ScanResult,
     "plan": Plan,
     "preview": Preview,
     "step-counts": StepCounts,

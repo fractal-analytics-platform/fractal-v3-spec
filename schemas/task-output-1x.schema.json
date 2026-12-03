@@ -196,7 +196,7 @@
   "description": "The task output of a task on a 1.x dataset: the document that the task writes for the harness.",
   "properties": {
     "changesets": {
-      "description": "One changeset for each new node. Only the job of a converter that runs again can have none.",
+      "description": "One changeset for each new node. Only a probe can have none.",
       "items": {
         "anyOf": [
           {

@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 from pydantic import Field, JsonValue, RootModel, model_validator
 
 from fractal_spec.models.base import Model
-from fractal_spec.models.changeset.common import JobMark, Provenance
+from fractal_spec.models.changeset.common import AnyProvenance, JobMark
 from fractal_spec.models.node.common import FractalTrait, Hash, NodeRef, NodeType
 
 State = Literal["data", "no_data", "gone"]
@@ -15,8 +15,8 @@ is deleted."""
 
 
 class JobLine(Model):
-    """A job line of the ledger: one job that was applied, with its provenance
-    and the nodes that it created."""
+    """A job line of the ledger: one job or one probe that was applied, with its
+    provenance and its nodes."""
 
     line: Literal["job"]
     """The kind of the line."""
@@ -27,11 +27,11 @@ class JobLine(Model):
     job_mark: JobMark
     """The id of the run and the id of the job."""
 
-    provenance: Provenance
+    provenance: AnyProvenance
     """The provenance of the job. Every node of the job has this provenance."""
 
     nodes: tuple[Hash, ...]
-    """The hashes of the nodes that the job created."""
+    """The hashes of the nodes that the job created, or that the probe returned."""
 
 
 class NodeLine(NodeRef):

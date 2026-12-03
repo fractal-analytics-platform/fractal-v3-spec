@@ -5,14 +5,20 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from fractal_spec.models.changeset.common import AddValue, JobMark, PrimaryHash, Provenance
+from fractal_spec.models.changeset.common import (
+    AddValue,
+    JobMark,
+    PrimaryHash,
+    ProbeProvenance,
+    Provenance,
+)
 from fractal_spec.models.changeset.v0x import FractalBlock0x
 from fractal_spec.models.changeset.v1x import Changeset1x, CreatedNode1x
 from fractal_spec.models.ledger.common import JobLine, LedgerLine, NodeLine, StateLine
 from fractal_spec.models.node.db import NodeRecord
 from fractal_spec.models.node.v0x import Entry0x
 from fractal_spec.models.node.v1x import Entry1x, Node1x
-from fractal_spec.models.run.common import RunRequest
+from fractal_spec.models.run.common import RunRequest, ScanRequest, ScanResult
 from fractal_spec.models.selection.common import Equals, FromSelection, RelatedSelection
 from fractal_spec.models.task.common import (
     Accepts,
@@ -513,10 +519,53 @@ def test_a_manifest_has_one_task_definition_for_a_name_and_a_version():
 
 
 def test_a_run_request_names_a_dataset_and_has_no_scope():
-    assert RunRequest(dataset="screen").again == ()
-    RunRequest(dataset="screen", again=["convert"])
+    RunRequest(dataset="screen")
+    with pytest.raises(ValidationError):
+        RunRequest(dataset="screen", again=["convert"])
     with pytest.raises(ValidationError):
         RunRequest(dataset="screen", scope={"nodes": [{"path": "plate.zarr/A/1"}]})
+
+
+def test_a_scan_request_names_scans_and_a_scan_result_is_a_diff_of_the_list():
+    ScanRequest(dataset="screen", scans=["convert_init"])
+    with pytest.raises(ValidationError):
+        ScanRequest(dataset="screen", scans=[])
+    with pytest.raises(ValidationError):
+        ScanRequest(dataset="screen")
+    unit = {"path": "screen.zarr/B3", "id": "unit/0"}
+    result = ScanResult(scan="convert_init", new=[unit], same=369, not_seen=[unit])
+    assert result.changed == ()
+    # The nodes that are the same are a number, and the other groups name nodes.
+    with pytest.raises(ValidationError):
+        ScanResult(scan="convert_init", same=[unit])
+    with pytest.raises(ValidationError):
+        ScanResult(scan="convert_init", new=1, same=0)
+
+
+def test_the_provenance_of_a_probe_names_its_scan_and_no_node():
+    task = TaskRef(package="p", name="convert_init", version="1")
+    probe = {"scheme": 1, "scan": "convert_init", "task": task.model_dump(), "parameters": {}}
+    ProbeProvenance.model_validate(probe)
+    with pytest.raises(ValidationError):
+        ProbeProvenance.model_validate({**probe, "primary": {"name": "dataset", "node": HASH}})
+    with pytest.raises(ValidationError):
+        Provenance.model_validate(probe)
+    # A job line and a node record hold the provenance of a job or of a probe.
+    mark = {"run": str(uuid4()), "job": str(uuid4())}
+    line = {"line": "job", "hash": HASH, "job_mark": mark, "provenance": probe, "nodes": []}
+    assert isinstance(LedgerLine.model_validate(line).root.provenance, ProbeProvenance)
+    record = NodeRecord(
+        path="screen.zarr/B3",
+        id="unit/0",
+        type="auxiliary",
+        name="0",
+        hash=HASH,
+        output="unit",
+        value={"files": "/raw/screen/B3_f0"},
+        provenance=probe,
+        job_mark=mark,
+    )
+    assert record.provenance.scan == "convert_init"
 
 
 def test_the_dataset_is_never_buried():

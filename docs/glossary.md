@@ -123,6 +123,12 @@ page before a text uses it.
   parameters. A workflow holds the scans in `scans`, beside the steps.
 - **Probe**: one execution of a scan task for a scan. A scan probes only when a user
   requests it.
+- **List of a scan**: the nodes that the probes of a scan returned and that no delete
+  removed. An entry of `from` that names the scan gives these nodes.
+- **Scan request**: what a user sends to the server to start a probe: the dataset and
+  the ids of the scans.
+- **Scan result**: what one probe changed in the list of its scan: the nodes that are
+  new, changed and not seen, and the number of nodes that are the same.
 - **Scan input**: the JSON document that the harness writes for the scan task of one
   probe: the folder of the dataset and the values of the parameters.
 - **Changeset**: what a task returns for one new node: what the node is, where the task
@@ -177,8 +183,7 @@ page before a text uses it.
 - **Relation**: one part of the walk of a `related` selection. A relation maps a set of
   nodes to a set of nodes.
 - **Run**: one execution of the workflow on a dataset.
-- **Run request**: what a user sends to the server to start a run: the dataset, and
-  the converter steps that run again.
+- **Run request**: what a user sends to the server to start a run: the dataset.
 - **Plan**: what the engine returns for one step, from the records as they are now: the
   nodes to delete, the refills and the jobs to run. The engine runs a plan, and a user
   writes a step.

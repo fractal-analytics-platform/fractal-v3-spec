@@ -100,7 +100,7 @@ A run request names the dataset. In `again`, a run request can also name the con
 steps that run again, see [converter](converter.md).
 
 ```json
-{"dataset": "screen", "again": []}
+{"dataset": "screen"}
 ```
 
 A run is always for the whole dataset. The workflow says which nodes a step works on,

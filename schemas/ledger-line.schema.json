@@ -31,7 +31,7 @@
     },
     "JobLine": {
       "additionalProperties": false,
-      "description": "A job line of the ledger: one job that was applied, with its provenance and the nodes that it created.",
+      "description": "A job line of the ledger: one job or one probe that was applied, with its provenance and its nodes.",
       "properties": {
         "line": {
           "const": "job",
@@ -50,11 +50,19 @@
           "description": "The id of the run and the id of the job."
         },
         "provenance": {
-          "$ref": "#/$defs/Provenance",
-          "description": "The provenance of the job. Every node of the job has this provenance."
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Provenance"
+            },
+            {
+              "$ref": "#/$defs/ProbeProvenance"
+            }
+          ],
+          "description": "The provenance of the job. Every node of the job has this provenance.",
+          "title": "Provenance"
         },
         "nodes": {
-          "description": "The hashes of the nodes that the job created.",
+          "description": "The hashes of the nodes that the job created, or that the probe returned.",
           "items": {
             "pattern": "^[0-9a-f]{64}$",
             "type": "string"
@@ -276,6 +284,43 @@
         "node"
       ],
       "title": "PrimaryHash",
+      "type": "object"
+    },
+    "ProbeProvenance": {
+      "additionalProperties": false,
+      "description": "The provenance of a probe: the scan, with its scan task and the values of its parameters. Every node that the probe returns has this provenance.",
+      "properties": {
+        "scheme": {
+          "const": 1,
+          "description": "The version of the rules of the hash.",
+          "title": "Scheme",
+          "type": "integer"
+        },
+        "scan": {
+          "description": "The id of the scan in the workflow. The list of the scan is the nodes whose provenance names the scan.",
+          "title": "Scan",
+          "type": "string"
+        },
+        "task": {
+          "$ref": "#/$defs/TaskRef",
+          "description": "The scan task of the probe."
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "The values of the parameters of the probe.",
+          "title": "Parameters",
+          "type": "object"
+        }
+      },
+      "required": [
+        "scheme",
+        "scan",
+        "task",
+        "parameters"
+      ],
+      "title": "ProbeProvenance",
       "type": "object"
     },
     "Provenance": {

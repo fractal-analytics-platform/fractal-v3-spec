@@ -13,8 +13,37 @@ class RunRequest(Model):
     dataset: str
     """The name of the dataset. The run uses the workflow of the dataset."""
 
-    again: tuple[str, ...] = ()
-    """The ids of the converter steps that run again while their nodes exist."""
+
+class ScanRequest(Model):
+    """A scan request: what a user sends to the server to start a probe of each
+    scan that it names."""
+
+    dataset: str
+    """The name of the dataset. The scans are scans of the workflow of the dataset."""
+
+    scans: tuple[str, ...] = Field(min_length=1)
+    """The ids of the scans that probe."""
+
+
+class ScanResult(Model):
+    """A scan result: what one probe changed in the list of its scan."""
+
+    scan: str
+    """The id of the scan."""
+
+    new: tuple[NodeRef, ...] = ()
+    """The nodes that the probe added to the list."""
+
+    changed: tuple[NodeRef, ...] = ()
+    """The nodes that the probe replaced: the list had a node with the same node
+    reference and another hash."""
+
+    same: int = Field(ge=0)
+    """The nodes of the list that the probe returned with the same hash."""
+
+    not_seen: tuple[NodeRef, ...] = ()
+    """The nodes of the list that the probe did not return. They stay in the
+    list."""
 
 
 class JobNotMade(Model):

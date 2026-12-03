@@ -6,7 +6,7 @@ The records have the same shape for every OME-Zarr version.
 from pydantic import JsonValue, model_validator
 
 from fractal_spec.models.base import Model
-from fractal_spec.models.changeset.common import JobMark, Provenance
+from fractal_spec.models.changeset.common import AnyProvenance, JobMark
 from fractal_spec.models.node.common import FractalTrait, Hash, NodeRef, NodeType, OmeZarrVersion
 
 
@@ -52,7 +52,7 @@ class NodeRecord(NodeRef):
     value: dict[str, JsonValue] | None = None
     """The value of an auxiliary node. It is empty for every other node."""
 
-    provenance: Provenance | None = None
+    provenance: AnyProvenance | None = None
     """The provenance of the node. It is empty for the dataset only."""
 
     job_mark: JobMark | None = None

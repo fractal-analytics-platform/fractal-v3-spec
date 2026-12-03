@@ -112,7 +112,7 @@ A run request can name the step of the first task in `again`. For a named step, 
 engine creates the job again.
 
 ```json
-{"dataset": "screen", "again": ["convert_init"]}
+{"dataset": "screen", "scans": ["convert_init"]}
 ```
 
 The first task looks at the data again and returns a changeset for each collection and

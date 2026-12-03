@@ -74,6 +74,28 @@ class Provenance(Model):
     argument of the job, by name. A list has the order of the task input."""
 
 
+class ProbeProvenance(Model):
+    """The provenance of a probe: the scan, with its scan task and the values of
+    its parameters. Every node that the probe returns has this provenance."""
+
+    scheme: Literal[1]
+    """The version of the rules of the hash."""
+
+    scan: str
+    """The id of the scan in the workflow. The list of the scan is the nodes whose
+    provenance names the scan."""
+
+    task: TaskRef
+    """The scan task of the probe."""
+
+    parameters: dict[str, JsonValue]
+    """The values of the parameters of the probe."""
+
+
+AnyProvenance = Provenance | ProbeProvenance
+"""The provenance of a node: of a job, or of a probe for a node of a scan."""
+
+
 class JobMark(Model):
     """The job mark of a node: the id of the run and the id of the job that created
     the node. The framework compares the two ids with nothing."""

@@ -8,7 +8,7 @@ node, beside the Fractal trait.
 from typing import Literal
 
 from fractal_spec.models.base import Model
-from fractal_spec.models.changeset.common import AddValue, JobMark, Provenance
+from fractal_spec.models.changeset.common import AddValue, AnyProvenance, JobMark
 from fractal_spec.models.node.common import FractalTrait, Hash, NodeRef, NodeType
 from fractal_spec.models.node.v1x import FRACTAL_EXTENSION
 
@@ -61,8 +61,7 @@ class TaskOutput1x(Model):
     writes for the harness."""
 
     changesets: tuple[Changeset1x | AddValue, ...]
-    """One changeset for each new node. Only the job of a converter that runs
-    again can have none."""
+    """One changeset for each new node. Only a probe can have none."""
 
     warnings: tuple[str, ...] = ()
     """The warnings of the task, each a text for a user."""
@@ -75,12 +74,11 @@ class JobResult1x(Model):
     job_mark: JobMark
     """The job mark that the harness wrote on each new node of the job."""
 
-    provenance: Provenance
+    provenance: AnyProvenance
     """The provenance that the harness wrote on each new node of the job."""
 
     changesets: tuple[Changeset1x | AddValue, ...]
-    """One changeset for each new node. Only the job of a converter that runs
-    again can have none."""
+    """One changeset for each new node. Only a probe can have none."""
 
     warnings: tuple[str, ...] = ()
     """The warnings of the task, each a text for a user."""
@@ -103,7 +101,7 @@ class ProvenanceTrait1x(Model):
     key: str | None = None
     """The path of the node, when the output declares no path."""
 
-    provenance: Provenance
+    provenance: AnyProvenance
     """The provenance of the node."""
 
 
