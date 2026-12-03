@@ -28,6 +28,14 @@ class DatasetEntry(Model):
     """Always true."""
 
 
+class SourceEntry(Model):
+    """One entry of ``from``: the nodes that the entries of a source of the
+    workflow give."""
+
+    source: str
+    """The name of the source."""
+
+
 # --- the predicates on an attribute --------------------------------------------
 
 
@@ -116,11 +124,20 @@ class HasDerived(Model):
     type: Literal["has_derived"]
     """The form of the predicate."""
 
-    from_: tuple[StepEntry, ...] = Field(alias="from", min_length=1)
-    """The steps, or the outputs of steps, that created the derived nodes."""
+    from_: tuple[StepEntry | SourceEntry, ...] = Field(alias="from", min_length=1)
+    """The steps, the outputs of steps or the sources that created the derived
+    nodes."""
 
     where: AttributeWhere = ()
     """The condition on a derived node."""
+
+
+class FilterRef(Model):
+    """A condition that holds when the condition of a filter of the workflow
+    holds."""
+
+    filter: str
+    """The name of the filter."""
 
 
 class AllOf(Model):
@@ -146,64 +163,64 @@ class Not(Model):
     """The condition."""
 
 
-Condition = AllOf | AnyOf | Not | Exists | Equals | HasDerived
-"""A condition on a node: one predicate, or conditions that ``all``, ``any`` and
-``not`` join."""
+Condition = AllOf | AnyOf | Not | Exists | Equals | HasDerived | FilterRef
+"""A condition on a node: one predicate, the name of a filter, or conditions that
+``all``, ``any`` and ``not`` join."""
 
 Where = Condition | tuple[Condition, ...]
 """What a ``where`` holds: one condition, or a list. Every condition of a list
 must hold."""
 
 
-# --- the filters of a related selection ----------------------------------------
+# --- the relations of a related selection ----------------------------------------
 
 
-class Filter(Model):
-    """What every filter has: a limit on the set that the filter returns. A node
+class Relation(Model):
+    """What every relation has: a limit on the set that the relation returns. A node
     stays when ``from`` gives it and the condition holds."""
 
     model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
 
-    from_: tuple[StepEntry, ...] = Field(alias="from", min_length=1)
-    """The steps, or the outputs of steps, that created the nodes."""
+    from_: tuple[StepEntry | SourceEntry, ...] = Field(alias="from", min_length=1)
+    """The steps, the outputs of steps or the sources that created the nodes."""
 
     where: Where = ()
     """The condition on a node."""
 
 
-class SiblingOf(Filter):
-    """One filter: the other nodes with the same parent."""
+class SiblingOf(Relation):
+    """One relation: the other nodes with the same parent."""
 
     type: Literal["sibling_of"]
-    """The form of the filter."""
+    """The form of the relation."""
 
 
-class DescendantOf(Filter):
-    """One filter: every node under the node, at every level."""
+class DescendantOf(Relation):
+    """One relation: every node under the node, at every level."""
 
     type: Literal["descendant_of"]
-    """The form of the filter."""
+    """The form of the relation."""
 
 
-class AncestorOf(Filter):
-    """One filter: every node above the node, at every level."""
+class AncestorOf(Relation):
+    """One relation: every node above the node, at every level."""
 
     type: Literal["ancestor_of"]
-    """The form of the filter."""
+    """The form of the relation."""
 
 
-class DerivedFrom(Filter):
-    """One filter: the nodes whose provenance has the node as an input, primary
+class DerivedFrom(Relation):
+    """One relation: the nodes whose provenance has the node as an input, primary
     or secondary."""
 
     type: Literal["derived_from"]
-    """The form of the filter."""
+    """The form of the relation."""
 
 
-AnyFilter = Annotated[
+AnyRelation = Annotated[
     SiblingOf | DescendantOf | AncestorOf | DerivedFrom, Field(discriminator="type")
 ]
-"""One filter of a related selection."""
+"""One relation of a related selection."""
 
 
 # --- the selection -------------------------------------------------------------
@@ -215,7 +232,7 @@ class FromSelection(Model):
 
     model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
 
-    from_: tuple[StepEntry | DatasetEntry, ...] = Field(alias="from", min_length=1)
+    from_: tuple[StepEntry | DatasetEntry | SourceEntry, ...] = Field(alias="from", min_length=1)
     """The entries. The selection takes the nodes of all of them."""
 
     where: Where = ()
@@ -232,10 +249,10 @@ class RelatedSelection(Model):
     """The nodes that a walk reaches from a node of the job. Only a secondary
     node argument has this selection."""
 
-    related: tuple[AnyFilter, ...] = Field(min_length=1)
-    """The filters of the walk, in order. Each one maps a set of nodes to a set of
-    nodes and filters it. The selection selects the nodes that stay after the last
-    filter."""
+    related: tuple[AnyRelation, ...] = Field(min_length=1)
+    """The relations of the walk, in order. Each one maps a set of nodes to a set of
+    nodes and limits it. The selection selects the nodes that stay after the last
+    relation."""
 
     anchor: str | None = None
     """Where the walk starts. Empty: the primary node of the job. A name: the
@@ -274,17 +291,13 @@ class SelectionCounts(Model):
     """The id of the step."""
 
     primary: int = Field(ge=0)
-    """The candidates: the nodes that the primary selection selects, without the
-    nodes that the ``exclude`` of the step takes out."""
+    """The candidates: the nodes that the primary selection selects."""
 
     final: bool
     """True when every answer of the selections of the step is final. False when
     a later apply can change a count."""
 
-    excluded: int = Field(default=0, ge=0)
-    """The nodes that the ``exclude`` of the step takes out."""
-
     secondary: dict[str, tuple[NodeCounts, ...]] = Field(default_factory=dict)
     """The counts of each secondary selection, by name. A ``related`` selection
-    has one count after each filter of its walk. Another selection has one
+    has one count after each relation of its walk. Another selection has one
     count."""

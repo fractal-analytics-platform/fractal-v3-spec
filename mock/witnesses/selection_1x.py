@@ -99,7 +99,7 @@ STEP = {
             ],
         },
         # The label that was created from the well above the image, through the
-        # image: a walk of two filters, with a predicate in the middle.
+        # image: a walk of two relations, with a predicate in the middle.
         "label_again": {
             "type": "related",
             "anchor": "well",
@@ -116,11 +116,10 @@ STEP = {
 }
 
 
-def run(root: str) -> tuple[list, list[str], list[str], list, list[str]]:
+def run(root: str) -> tuple[list, list[str], list[str]]:
     """Run the apply witness in ``root``, then resolve the step. Return the
     jobs, the blocked candidates (the images with no label), the refused
-    candidates of a wider step, and the jobs and the excluded nodes of the step
-    with an arm and an exclude."""
+    candidates of a wider step."""
 
     # 1. The node records after the two steps: the records of the node witness
     #    and the record of the new label.
@@ -149,21 +148,7 @@ def run(root: str) -> tuple[list, list[str], list[str], list, list[str]]:
     print(f"created: {[nodes['image'].path for nodes, _ in made]}")
     print(f"refused: {[reason for _, reason in refused]}")
 
-    # 4. The step with one arm and an exclude. The arm holds for the first image,
-    #    and its job takes the parameters of the arm. The exclude names the other
-    #    two images. They are not candidates of the step, so they are not blocked
-    #    candidates any more.
-    first = jobs[0][0]["image"]
-    arms = [{"when": {"nodes": [{"path": first.path}]}, "parameters": {"threshold": 0.2}}]
-    exclude = [{"nodes": [{"path": node.path} for node, _ in blocked]}]
-    with_arms = Step.model_validate(
-        {**STEP, "parameters": {"threshold": 0.5}, "arms": arms, "exclude": exclude}
-    )
-    armed, excluded, _, _ = resolve_step(with_arms, DEFINITION, records)
-    print(f"created: {[(nodes['image'].path, parameters) for nodes, parameters in armed]}")
-    print(f"excluded: {[reason for _, reason in excluded]}")
-
-    return jobs, blocked, refused, armed, excluded
+    return jobs, blocked, refused
 
 
 if __name__ == "__main__":

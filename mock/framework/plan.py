@@ -58,7 +58,7 @@ def make_plan(
                 walk.append(by_place[(mate.parent.path, mate.parent.id)])
 
     # 2. The jobs that the workflow requires now. The selections select the nodes
-    #    of each job, and the arms give its parameters. A job has one
+    #    of each job, and the step gives its parameters. A job has one
     #    provenance: the step, the task, the parameters and the inputs.
     wanted, blocked, refused = [], [], []
     if step is not None:

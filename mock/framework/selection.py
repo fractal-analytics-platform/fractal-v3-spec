@@ -4,11 +4,10 @@ The records have the same shape for every OME-Zarr version, so one file serves
 both. See ``docs/selection.md``.
 """
 
-from fractal_spec.models.node.common import NodeRef
 from fractal_spec.models.node.db import NodeRecord
 from fractal_spec.models.selection.common import DatasetEntry, RelatedSelection
 from fractal_spec.models.task.common import TaskDefinition
-from fractal_spec.models.workflow.common import Step, WhenNodes
+from fractal_spec.models.workflow.common import Step
 
 
 def resolve_step(
@@ -110,17 +109,6 @@ def resolve_step(
     #    The engine refuses the job of another node, and not the run.
     jobs, excluded, blocked, refused = [], [], [], []
     for primary in gives(step.primary):
-        # The exclude of the step. A node is not a candidate when one of the
-        # conditions holds for it.
-        out = False
-        for condition in step.exclude:
-            if isinstance(condition, WhenNodes):
-                out = out or NodeRef(path=primary.path, id=primary.id) in condition.nodes
-            else:
-                out = out or all(holds(predicate, primary) for predicate in condition.where)
-        if out:
-            excluded.append((primary, f"the step excludes {primary.path}"))
-            continue
         if primary.type != definition.primary.accepts.type:
             accepted = definition.primary.accepts.type
             reason = f"{definition.primary.name} accepts a {accepted}, "
@@ -129,18 +117,8 @@ def resolve_step(
             continue
         nodes = {definition.primary.name: primary}
 
-        # 2. The arms, in order. The first arm that holds gives the parameters
-        #    of the job. When no arm holds, the job takes the parameters of the
-        #    step.
+        # 2. The job takes the parameters of the step.
         parameters = step.parameters
-        for arm in step.arms:
-            if isinstance(arm.when, WhenNodes):
-                arm_holds = NodeRef(path=primary.path, id=primary.id) in arm.when.nodes
-            else:
-                arm_holds = all(holds(predicate, primary) for predicate in arm.when.where)
-            if arm_holds:
-                parameters = arm.parameters
-                break
 
         # 3. Each secondary selection selects exactly one node for the job, or a
         #    list for a node argument that takes many nodes. A selection with

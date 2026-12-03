@@ -25,6 +25,9 @@
               },
               {
                 "$ref": "#/$defs/HasDerived"
+              },
+              {
+                "$ref": "#/$defs/FilterRef"
               }
             ]
           },
@@ -41,12 +44,19 @@
     },
     "AncestorOf": {
       "additionalProperties": false,
-      "description": "One filter: every node above the node, at every level.",
+      "description": "One relation: every node above the node, at every level.",
       "properties": {
         "from": {
-          "description": "The steps, or the outputs of steps, that created the nodes.",
+          "description": "The steps, the outputs of steps or the sources that created the nodes.",
           "items": {
-            "$ref": "#/$defs/StepEntry"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/StepEntry"
+              },
+              {
+                "$ref": "#/$defs/SourceEntry"
+              }
+            ]
           },
           "minItems": 1,
           "title": "From",
@@ -73,6 +83,9 @@
               "$ref": "#/$defs/HasDerived"
             },
             {
+              "$ref": "#/$defs/FilterRef"
+            },
+            {
               "items": {
                 "anyOf": [
                   {
@@ -92,6 +105,9 @@
                   },
                   {
                     "$ref": "#/$defs/HasDerived"
+                  },
+                  {
+                    "$ref": "#/$defs/FilterRef"
                   }
                 ]
               },
@@ -104,7 +120,7 @@
         },
         "type": {
           "const": "ancestor_of",
-          "description": "The form of the filter.",
+          "description": "The form of the relation.",
           "title": "Type",
           "type": "string"
         }
@@ -141,6 +157,9 @@
               },
               {
                 "$ref": "#/$defs/HasDerived"
+              },
+              {
+                "$ref": "#/$defs/FilterRef"
               }
             ]
           },
@@ -153,38 +172,6 @@
         "any"
       ],
       "title": "AnyOf",
-      "type": "object"
-    },
-    "Arm": {
-      "additionalProperties": false,
-      "description": "An arm of a step: a condition on the primary node of a job, with values of the parameters.",
-      "properties": {
-        "when": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/WhenNodes"
-            },
-            {
-              "$ref": "#/$defs/WhenPredicates"
-            }
-          ],
-          "description": "The condition on the primary node of the job.",
-          "title": "When"
-        },
-        "parameters": {
-          "additionalProperties": {
-            "$ref": "#/$defs/JsonValue"
-          },
-          "description": "The values of the parameters of the task, for a job of this arm. The arm takes no value from the parameters of the step.",
-          "title": "Parameters",
-          "type": "object"
-        }
-      },
-      "required": [
-        "when",
-        "parameters"
-      ],
-      "title": "Arm",
       "type": "object"
     },
     "AttributeAllOf": {
@@ -310,12 +297,19 @@
     },
     "DerivedFrom": {
       "additionalProperties": false,
-      "description": "One filter: the nodes whose provenance has the node as an input, primary or secondary.",
+      "description": "One relation: the nodes whose provenance has the node as an input, primary or secondary.",
       "properties": {
         "from": {
-          "description": "The steps, or the outputs of steps, that created the nodes.",
+          "description": "The steps, the outputs of steps or the sources that created the nodes.",
           "items": {
-            "$ref": "#/$defs/StepEntry"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/StepEntry"
+              },
+              {
+                "$ref": "#/$defs/SourceEntry"
+              }
+            ]
           },
           "minItems": 1,
           "title": "From",
@@ -342,6 +336,9 @@
               "$ref": "#/$defs/HasDerived"
             },
             {
+              "$ref": "#/$defs/FilterRef"
+            },
+            {
               "items": {
                 "anyOf": [
                   {
@@ -361,6 +358,9 @@
                   },
                   {
                     "$ref": "#/$defs/HasDerived"
+                  },
+                  {
+                    "$ref": "#/$defs/FilterRef"
                   }
                 ]
               },
@@ -373,7 +373,7 @@
         },
         "type": {
           "const": "derived_from",
-          "description": "The form of the filter.",
+          "description": "The form of the relation.",
           "title": "Type",
           "type": "string"
         }
@@ -387,12 +387,19 @@
     },
     "DescendantOf": {
       "additionalProperties": false,
-      "description": "One filter: every node under the node, at every level.",
+      "description": "One relation: every node under the node, at every level.",
       "properties": {
         "from": {
-          "description": "The steps, or the outputs of steps, that created the nodes.",
+          "description": "The steps, the outputs of steps or the sources that created the nodes.",
           "items": {
-            "$ref": "#/$defs/StepEntry"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/StepEntry"
+              },
+              {
+                "$ref": "#/$defs/SourceEntry"
+              }
+            ]
           },
           "minItems": 1,
           "title": "From",
@@ -419,6 +426,9 @@
               "$ref": "#/$defs/HasDerived"
             },
             {
+              "$ref": "#/$defs/FilterRef"
+            },
+            {
               "items": {
                 "anyOf": [
                   {
@@ -438,6 +448,9 @@
                   },
                   {
                     "$ref": "#/$defs/HasDerived"
+                  },
+                  {
+                    "$ref": "#/$defs/FilterRef"
                   }
                 ]
               },
@@ -450,7 +463,7 @@
         },
         "type": {
           "const": "descendant_of",
-          "description": "The form of the filter.",
+          "description": "The form of the relation.",
           "title": "Type",
           "type": "string"
         }
@@ -513,6 +526,22 @@
       "title": "Exists",
       "type": "object"
     },
+    "FilterRef": {
+      "additionalProperties": false,
+      "description": "A condition that holds when the condition of a filter of the workflow holds.",
+      "properties": {
+        "filter": {
+          "description": "The name of the filter.",
+          "title": "Filter",
+          "type": "string"
+        }
+      },
+      "required": [
+        "filter"
+      ],
+      "title": "FilterRef",
+      "type": "object"
+    },
     "FromSelection": {
       "additionalProperties": false,
       "description": "The nodes that the entries of ``from`` give, and for which the condition holds.",
@@ -526,6 +555,9 @@
               },
               {
                 "$ref": "#/$defs/DatasetEntry"
+              },
+              {
+                "$ref": "#/$defs/SourceEntry"
               }
             ]
           },
@@ -554,6 +586,9 @@
               "$ref": "#/$defs/HasDerived"
             },
             {
+              "$ref": "#/$defs/FilterRef"
+            },
+            {
               "items": {
                 "anyOf": [
                   {
@@ -573,6 +608,9 @@
                   },
                   {
                     "$ref": "#/$defs/HasDerived"
+                  },
+                  {
+                    "$ref": "#/$defs/FilterRef"
                   }
                 ]
               },
@@ -601,9 +639,16 @@
           "type": "string"
         },
         "from": {
-          "description": "The steps, or the outputs of steps, that created the derived nodes.",
+          "description": "The steps, the outputs of steps or the sources that created the derived nodes.",
           "items": {
-            "$ref": "#/$defs/StepEntry"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/StepEntry"
+              },
+              {
+                "$ref": "#/$defs/SourceEntry"
+              }
+            ]
           },
           "minItems": 1,
           "title": "From",
@@ -662,35 +707,6 @@
       "type": "object"
     },
     "JsonValue": {},
-    "NodeRef": {
-      "additionalProperties": false,
-      "description": "A node reference: where a node is.",
-      "properties": {
-        "path": {
-          "description": "The folder of the document that holds the node, relative to the dataset. The path of the dataset is ``.``.",
-          "title": "Path",
-          "type": "string"
-        },
-        "id": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "The id of an inlined node in that document. It is empty for the node that the document is about. For an auxiliary node, ``path`` is the folder of its parent and the id is ``<output>/<key>``. In 0.5 only an auxiliary node has an id.",
-          "title": "Id"
-        }
-      },
-      "required": [
-        "path"
-      ],
-      "title": "NodeRef",
-      "type": "object"
-    },
     "Not": {
       "additionalProperties": false,
       "description": "A condition that holds when the condition inside does not hold.",
@@ -714,6 +730,9 @@
             },
             {
               "$ref": "#/$defs/HasDerived"
+            },
+            {
+              "$ref": "#/$defs/FilterRef"
             }
           ],
           "description": "The condition.",
@@ -731,7 +750,7 @@
       "description": "The nodes that a walk reaches from a node of the job. Only a secondary node argument has this selection.",
       "properties": {
         "related": {
-          "description": "The filters of the walk, in order. Each one maps a set of nodes to a set of nodes and filters it. The selection selects the nodes that stay after the last filter.",
+          "description": "The relations of the walk, in order. Each one maps a set of nodes to a set of nodes and limits it. The selection selects the nodes that stay after the last relation.",
           "items": {
             "discriminator": {
               "mapping": {
@@ -808,12 +827,19 @@
     },
     "SiblingOf": {
       "additionalProperties": false,
-      "description": "One filter: the other nodes with the same parent.",
+      "description": "One relation: the other nodes with the same parent.",
       "properties": {
         "from": {
-          "description": "The steps, or the outputs of steps, that created the nodes.",
+          "description": "The steps, the outputs of steps or the sources that created the nodes.",
           "items": {
-            "$ref": "#/$defs/StepEntry"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/StepEntry"
+              },
+              {
+                "$ref": "#/$defs/SourceEntry"
+              }
+            ]
           },
           "minItems": 1,
           "title": "From",
@@ -840,6 +866,9 @@
               "$ref": "#/$defs/HasDerived"
             },
             {
+              "$ref": "#/$defs/FilterRef"
+            },
+            {
               "items": {
                 "anyOf": [
                   {
@@ -859,6 +888,9 @@
                   },
                   {
                     "$ref": "#/$defs/HasDerived"
+                  },
+                  {
+                    "$ref": "#/$defs/FilterRef"
                   }
                 ]
               },
@@ -871,7 +903,7 @@
         },
         "type": {
           "const": "sibling_of",
-          "description": "The form of the filter.",
+          "description": "The form of the relation.",
           "title": "Type",
           "type": "string"
         }
@@ -881,6 +913,22 @@
         "type"
       ],
       "title": "SiblingOf",
+      "type": "object"
+    },
+    "SourceEntry": {
+      "additionalProperties": false,
+      "description": "One entry of ``from``: the nodes that the entries of a source of the workflow give.",
+      "properties": {
+        "source": {
+          "description": "The name of the source.",
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "title": "SourceEntry",
       "type": "object"
     },
     "Step": {
@@ -913,22 +961,6 @@
           "$ref": "#/$defs/FromSelection",
           "description": "The selection of the primary node argument. The step runs one job for each node that it selects."
         },
-        "exclude": {
-          "default": [],
-          "description": "The conditions that take nodes out of the primary selection. A node is not a candidate of the step when one of the conditions holds for it.",
-          "items": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/WhenNodes"
-              },
-              {
-                "$ref": "#/$defs/WhenPredicates"
-              }
-            ]
-          },
-          "title": "Exclude",
-          "type": "array"
-        },
         "secondary": {
           "additionalProperties": {
             "anyOf": [
@@ -949,15 +981,6 @@
           "description": "True when the nodes of the step are only for later steps. A complete run buries them.",
           "title": "Temporary",
           "type": "boolean"
-        },
-        "arms": {
-          "default": [],
-          "description": "The arms, in order. The first arm that holds gives the parameters of a job. When no arm holds, the job takes the parameters of the step.",
-          "items": {
-            "$ref": "#/$defs/Arm"
-          },
-          "title": "Arms",
-          "type": "array"
         }
       },
       "required": [
@@ -1106,89 +1129,9 @@
       "title": "TaskRef",
       "type": "object"
     },
-    "WhenNodes": {
-      "additionalProperties": false,
-      "description": "A condition on a primary node, as a list of node references. An arm and the ``exclude`` of a step use it.",
-      "properties": {
-        "nodes": {
-          "description": "The node references. The condition holds when the primary node is one of them.",
-          "items": {
-            "$ref": "#/$defs/NodeRef"
-          },
-          "minItems": 1,
-          "title": "Nodes",
-          "type": "array"
-        }
-      },
-      "required": [
-        "nodes"
-      ],
-      "title": "WhenNodes",
-      "type": "object"
-    },
-    "WhenPredicates": {
-      "additionalProperties": false,
-      "description": "A condition on a primary node, as a ``where``. An arm and the ``exclude`` of a step use it.",
-      "properties": {
-        "where": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/AllOf"
-            },
-            {
-              "$ref": "#/$defs/AnyOf"
-            },
-            {
-              "$ref": "#/$defs/Not"
-            },
-            {
-              "$ref": "#/$defs/Exists"
-            },
-            {
-              "$ref": "#/$defs/Equals"
-            },
-            {
-              "$ref": "#/$defs/HasDerived"
-            },
-            {
-              "items": {
-                "anyOf": [
-                  {
-                    "$ref": "#/$defs/AllOf"
-                  },
-                  {
-                    "$ref": "#/$defs/AnyOf"
-                  },
-                  {
-                    "$ref": "#/$defs/Not"
-                  },
-                  {
-                    "$ref": "#/$defs/Exists"
-                  },
-                  {
-                    "$ref": "#/$defs/Equals"
-                  },
-                  {
-                    "$ref": "#/$defs/HasDerived"
-                  }
-                ]
-              },
-              "type": "array"
-            }
-          ],
-          "description": "The condition on the primary node.",
-          "title": "Where"
-        }
-      },
-      "required": [
-        "where"
-      ],
-      "title": "WhenPredicates",
-      "type": "object"
-    },
     "Workflow": {
       "additionalProperties": false,
-      "description": "A workflow: an ordered list of steps.",
+      "description": "A workflow: an ordered list of steps, with its filters and its sources.",
       "properties": {
         "steps": {
           "description": "The steps. A step comes after every step that it depends on.",
@@ -1197,6 +1140,75 @@
           },
           "title": "Steps",
           "type": "array"
+        },
+        "filters": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AllOf"
+              },
+              {
+                "$ref": "#/$defs/AnyOf"
+              },
+              {
+                "$ref": "#/$defs/Not"
+              },
+              {
+                "$ref": "#/$defs/Exists"
+              },
+              {
+                "$ref": "#/$defs/Equals"
+              },
+              {
+                "$ref": "#/$defs/HasDerived"
+              },
+              {
+                "$ref": "#/$defs/FilterRef"
+              },
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/AllOf"
+                    },
+                    {
+                      "$ref": "#/$defs/AnyOf"
+                    },
+                    {
+                      "$ref": "#/$defs/Not"
+                    },
+                    {
+                      "$ref": "#/$defs/Exists"
+                    },
+                    {
+                      "$ref": "#/$defs/Equals"
+                    },
+                    {
+                      "$ref": "#/$defs/HasDerived"
+                    },
+                    {
+                      "$ref": "#/$defs/FilterRef"
+                    }
+                  ]
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "description": "The filters, by name. A filter is a condition that a ``where`` names.",
+          "title": "Filters",
+          "type": "object"
+        },
+        "sources": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/StepEntry"
+            },
+            "type": "array"
+          },
+          "description": "The sources, by name. A source is a list of entries that a ``from`` names.",
+          "title": "Sources",
+          "type": "object"
         }
       },
       "required": [

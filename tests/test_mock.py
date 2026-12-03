@@ -370,9 +370,7 @@ def test_delete_the_node_leaves_its_list_and_its_folder(tmp_path, version):
 @pytest.mark.parametrize("version", VERSIONS)
 def test_selection_the_same_step_finds_its_nodes_in_both_versions(tmp_path, version):
     assert selection_05.STEP == selection_1x.STEP
-    ((nodes, parameters),), blocked, refused, armed, excluded = SELECTION[version].run(
-        str(tmp_path)
-    )
+    ((nodes, parameters),), blocked, refused = SELECTION[version].run(str(tmp_path))
     assert nodes["image"].path == IMAGE[version]
     assert nodes["label"].path == LABEL[version]
     assert nodes["well"].path == WELL[version]
@@ -384,13 +382,8 @@ def test_selection_the_same_step_finds_its_nodes_in_both_versions(tmp_path, vers
     assert all(reason.startswith("label gets no node for") for _, reason in blocked)
     assert len(refused) == 2
     assert all("the selection gives the" in reason for _, reason in refused)
-    # With no arm, the job takes the parameters of the step. With one arm and an exclude, the
-    # job of the first image takes the parameters of the arm, and the step excludes the other two.
+    # The job takes the parameters of the step.
     assert parameters == {}
-    ((nodes, parameters),) = armed
-    assert (nodes["image"].path, parameters) == (IMAGE[version], {"threshold": 0.2})
-    assert len(excluded) == 2
-    assert all(reason.startswith("the step excludes") for _, reason in excluded)
 
 
 # --- run -----------------------------------------------------------------------

@@ -57,7 +57,9 @@ def test_two_steps_of_a_workflow_do_not_have_the_same_id():
 
 def test_a_selection_names_only_earlier_steps():
     task = TaskRef(package="p", name="t", version="1")
-    convert = Step(id="convert", name="c", task=task, parameters={}, primary={"from": [{"dataset": True}]})
+    convert = Step(
+        id="convert", name="c", task=task, parameters={}, primary={"from": [{"dataset": True}]}
+    )
     segment = Step(
         id="segment",
         name="s",
@@ -183,20 +185,15 @@ def test_a_walk_starts_at_a_node_of_the_step_and_ends_at_named_steps():
 def test_a_predicate_on_the_derived_nodes_names_an_earlier_step():
     task = TaskRef(package="p", name="t", version="1")
     derived = {"type": "has_derived", "from": [{"step": "check"}]}
-    convert = Step(id="convert", name="c", task=task, parameters={}, primary={"from": [{"dataset": True}]})
+    convert = Step(
+        id="convert", name="c", task=task, parameters={}, primary={"from": [{"dataset": True}]}
+    )
     check = Step(**{**convert.model_dump(), "id": "check"})
     images = {"from": [{"step": "convert"}], "where": {"not": {"any": [derived]}}}
     segment = Step(id="segment", name="s", task=task, parameters={}, primary=images)
     Workflow(steps=[convert, check, segment])
     with pytest.raises(ValidationError, match="not an earlier step"):
         Workflow(steps=[convert, segment, check])
-    # The condition of an arm and a condition of the exclude follow the same rule.
-    arm = {"when": {"where": [derived]}, "parameters": {}}
-    with pytest.raises(ValidationError, match="not an earlier step"):
-        Workflow(steps=[convert, Step(**{**convert.model_dump(), "id": "x", "arms": [arm]})])
-    exclude = [{"where": [derived]}]
-    with pytest.raises(ValidationError, match="not an earlier step"):
-        Workflow(steps=[convert, Step(**{**convert.model_dump(), "id": "x", "exclude": exclude})])
     # The condition on a derived node reads attributes only.
     with pytest.raises(ValidationError):
         Step(
@@ -205,6 +202,77 @@ def test_a_predicate_on_the_derived_nodes_names_an_earlier_step():
                 "primary": {**images, "where": [{**derived, "where": [derived]}]},
             }
         )
+
+
+def test_a_where_names_a_filter_of_the_workflow():
+    task = TaskRef(package="p", name="t", version="1")
+    convert = Step(
+        id="convert", name="c", task=task, parameters={}, primary={"from": [{"dataset": True}]}
+    )
+    check = Step(**{**convert.model_dump(), "id": "check"})
+    low = {"type": "equals", "attribute": "path", "value": ["plate/B3/0.zarr", "plate/C7/1.zarr"]}
+
+    def segment(id, where):
+        primary = {"from": [{"step": "convert", "output": "image"}], "where": where}
+        return Step(id=id, name=id, task=task, parameters={}, primary=primary)
+
+    steps = [
+        convert,
+        segment("segment", {"not": {"filter": "low"}}),
+        segment("segment-low", {"filter": "low"}),
+    ]
+    Workflow(steps=steps, filters={"low": low})
+    with pytest.raises(ValidationError, match="no such filter"):
+        Workflow(steps=steps)
+    with pytest.raises(ValidationError, match="names a filter"):
+        Workflow(steps=steps, filters={"low": low, "other": {"not": {"filter": "low"}}})
+    # A filter that names a step: the step is earlier than each step that names the filter.
+    passed = {"type": "has_derived", "from": [{"step": "check"}]}
+    Workflow(
+        steps=[convert, check, segment("segment", {"filter": "passed"})], filters={"passed": passed}
+    )
+    with pytest.raises(ValidationError, match="not an earlier step"):
+        Workflow(
+            steps=[convert, segment("segment", {"filter": "passed"}), check],
+            filters={"passed": passed},
+        )
+    # A condition that reads only attributes names no filter.
+    with pytest.raises(ValidationError):
+        segment("segment", {**passed, "where": {"filter": "low"}})
+    with pytest.raises(ValidationError):
+        Accepts(type="multiscale", where={"filter": "low"})
+
+
+def test_a_from_names_a_source_of_the_workflow():
+    task = TaskRef(package="p", name="t", version="1")
+    convert = Step(
+        id="convert", name="c", task=task, parameters={}, primary={"from": [{"dataset": True}]}
+    )
+    images = {"from": [{"step": "convert", "output": "image"}]}
+    segment = Step(id="segment", name="s", task=task, parameters={}, primary=images)
+    low = Step(**{**segment.model_dump(by_alias=True), "id": "segment-low"})
+    labels = [{"step": "segment", "output": "label"}, {"step": "segment-low", "output": "label"}]
+    entries = [{"source": "labels"}]
+    # The three places of ``from``: a selection, a relation and a ``has_derived``.
+    places = [
+        {"primary": {"from": entries}},
+        {
+            "primary": images,
+            "secondary": {"label": {"related": [{"type": "derived_from", "from": entries}]}},
+        },
+        {"primary": {**images, "where": {"type": "has_derived", "from": entries}}},
+    ]
+    for place in places:
+        measure = Step(id="measure", name="m", task=task, parameters={}, **place)
+        Workflow(steps=[convert, segment, low, measure], sources={"labels": labels})
+        with pytest.raises(ValidationError, match="no such source"):
+            Workflow(steps=[convert, segment, low, measure])
+        with pytest.raises(ValidationError, match="not an earlier step"):
+            Workflow(steps=[convert, segment, measure, low], sources={"labels": labels})
+    # A source holds entries of steps only, and at least one.
+    for wrong in [[], [{"dataset": True}], [{"source": "labels"}]]:
+        with pytest.raises(ValidationError):
+            Workflow(steps=[convert], sources={"labels": wrong})
 
 
 def test_a_node_argument_accepts_a_type_and_predicates_on_attributes():
