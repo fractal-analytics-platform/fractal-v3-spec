@@ -17,7 +17,7 @@ from fractal_spec.models.changeset.v1x import (
 )
 from fractal_spec.models.delete.common import DeleteResult, Kept
 from fractal_spec.models.node.common import NodeRef
-from fractal_spec.models.node.db import NodeRecord
+from fractal_spec.models.node.db import DatasetRecord, NodeRecord
 from fractal_spec.models.node.v0x import DatasetDocument0x
 from fractal_spec.models.node.v1x import (
     FRACTAL_EXTENSION_1X,
@@ -50,6 +50,7 @@ from mock.witnesses import (
     delete_1x,
     node_05,
     node_1x,
+    rounds,
     run_05,
     run_1x,
     run_records_05,
@@ -80,9 +81,12 @@ SECOND_IMAGE = {"0.5": "plate.zarr/A/1/1", "1.0": "plate/A1/1.zarr"}
 SECOND_LABEL = {"0.5": "plate.zarr/A/1/1/labels/nuclei", "1.0": "plate/A1/1_nuclei.zarr"}
 
 
-# The harness, the plan and the preview of the mock build a provenance with a step
-# and node references. A test that needs them is switched off until the mock follows.
-STAGE_6 = "the plan of the mock follows the hash in stage 6 of the roadmap"
+# The harness, the loop, the selection and the preview of the mock still follow the
+# engine by steps. A test that needs them is switched off until the mock follows, in
+# stage 9 of the roadmap. The plan in rounds has its tests at the end of this file.
+OLD_LOOP = (
+    "the loop, the selection and the preview of the mock follow the plan in rounds in stage 9"
+)
 STAGE_9 = "the harness of the mock follows the hash in stage 9 of the roadmap"
 NO_AGAIN = "the harness of the mock reads the field again of a job until stage 9 of the roadmap"
 
@@ -368,7 +372,7 @@ def test_delete_the_node_leaves_its_list_and_its_folder(tmp_path, version):
 # --- selection -----------------------------------------------------------------
 
 
-@pytest.mark.skip(reason=STAGE_6)
+@pytest.mark.skip(reason=OLD_LOOP)
 @pytest.mark.parametrize("version", VERSIONS)
 def test_selection_the_same_step_finds_its_nodes_in_both_versions(tmp_path, version):
     assert selection_05.STEP == selection_1x.STEP
@@ -391,7 +395,7 @@ def test_selection_the_same_step_finds_its_nodes_in_both_versions(tmp_path, vers
 # --- run -----------------------------------------------------------------------
 
 
-@pytest.mark.skip(reason=STAGE_6)
+@pytest.mark.skip(reason=OLD_LOOP)
 @pytest.mark.parametrize("version", VERSIONS)
 def test_run_a_later_run_makes_only_what_is_absent(tmp_path, version):
     runs, _, _ = RUN[version].run(str(tmp_path))
@@ -406,17 +410,6 @@ def test_run_a_later_run_makes_only_what_is_absent(tmp_path, version):
     made = sorted(file.parent.name for file in (tmp_path / "dataset").rglob("*cells*/zarr.json"))
     assert len(made) == 3
     assert not list((tmp_path / "dataset").rglob("*nuclei*/zarr.json"))
-
-
-@pytest.mark.skip(reason=STAGE_6)
-def test_run_the_plan_refuses_a_job_with_wrong_parameters(tmp_path):
-    dataset, records = node_05.build(str(tmp_path / "dataset"))
-    wrong = json.loads(json.dumps(run_05.WORKFLOW))
-    wrong["steps"][1]["parameters"] = {"label_name": 3}
-    workflow = Workflow.model_validate(wrong)
-    plan = make_plan(workflow, workflow.steps[1], run_05.SEGMENT, uuid4(), dataset, records)
-    assert plan.jobs == () and len(plan.refused) == 3
-    assert plan.refused[0].reason == "the parameters of segment: 3 is not of type 'string'"
 
 
 @pytest.mark.skip(reason=STAGE_9)
@@ -441,7 +434,7 @@ def test_changeset_a_task_does_not_write_over_a_listed_node(tmp_path, version):
     assert (Path(dataset.folder) / label.path / "zarr.json").read_text() == before
 
 
-@pytest.mark.skip(reason=STAGE_6)
+@pytest.mark.skip(reason=OLD_LOOP)
 def test_run_the_delete_follows_the_records(tmp_path):
     dataset, records = node_05.build(str(tmp_path / "dataset"))
     image = records[3]
@@ -489,7 +482,7 @@ def test_run_the_delete_follows_the_records(tmp_path):
     assert preview.overwrite == (NodeRef(path=label.path),)
 
 
-@pytest.mark.skip(reason=STAGE_6)
+@pytest.mark.skip(reason=OLD_LOOP)
 def test_run_the_preview_names_the_maybe_overwrite(tmp_path):
     dataset, records = node_05.build(str(tmp_path / "dataset"))
     steps = [*run_05.WORKFLOW["steps"], selection_05.STEP]
@@ -536,7 +529,7 @@ def test_run_the_preview_names_the_maybe_overwrite(tmp_path):
     assert preview.maybe_overwrite == ()
 
 
-@pytest.mark.skip(reason=STAGE_6)
+@pytest.mark.skip(reason=OLD_LOOP)
 @pytest.mark.parametrize("version", VERSIONS)
 def test_run_records_a_run_that_stops_loses_no_job_and_no_delete(tmp_path, version):
     db, (first, second, third, fourth, fifth), refused = RUN_RECORDS[version].run(str(tmp_path))
@@ -566,3 +559,78 @@ def test_run_records_a_run_that_stops_loses_no_job_and_no_delete(tmp_path, versi
     # The loop writes the end of a run, and the two times of each job.
     assert fourth.ended is not None and fourth.ended >= fourth.started
     assert all(job.started and job.ended for job in db["jobs"].values())
+
+
+# --- the plan in rounds ----------------------------------------------------------
+
+
+def test_rounds_a_failed_job_keeps_its_step_open_and_later_jobs_wait():
+    first, second, third, _ = rounds.run()
+    segment, measure, well_table = first["counts"]
+    # Run 1: one job of segment fails. The other jobs of segment and of measure run.
+    assert first["state"] == "incomplete"
+    assert (segment.done, segment.failed, segment.closed) == (2, 1, False)
+    assert (measure.done, measure.waiting, measure.closed) == (2, 1, False)
+    # The mock waits for the closed step before a job that takes a list.
+    assert (well_table.done, well_table.waiting) == (0, 2)
+    # Run 2: the failed job runs again, and then the jobs that waited.
+    assert second["state"] == "complete"
+    assert [(c.step, c.done) for c in second["counts"]] == [
+        ("segment", 1),
+        ("measure", 1),
+        ("well_table", 2),
+    ]
+    # After a complete run, a second run starts no job and deletes no node.
+    assert third["state"] == "complete"
+    assert third["started"] == [] and third["deleted"] == [] and third["created"] == []
+
+
+def test_rounds_a_run_deletes_no_node_that_the_same_run_created():
+    runs = rounds.run()
+    for run in runs:
+        gone = {record.hash for record in run["deleted"]}
+        assert not gone & {record.hash for record in run["created"]}
+        # The loop starts a job with one hash only one time in a run.
+        assert len(run["started"]) == len(set(run["started"]))
+    # Run 4: a new parameter of segment. The run deletes the three labels, the
+    # three tables of measure and the two tables of well_table, and creates them again.
+    fourth = runs[3]
+    assert fourth["state"] == "complete"
+    assert len(fourth["deleted"]) == 8 and len(fourth["created"]) == 8
+    assert sorted(record.path for record in fourth["deleted"] if "nuclei" in record.path) == [
+        "A1/0.zarr/nuclei.zarr",
+        "A1/1.zarr/nuclei.zarr",
+        "B3/0.zarr/nuclei.zarr",
+    ]
+
+
+def test_rounds_the_plan_refuses_a_job_with_wrong_parameters():
+    wrong = json.loads(json.dumps(rounds.WORKFLOW))
+    wrong["steps"][0]["parameters"] = {"label_name": 3}
+    workflow = Workflow.model_validate(wrong)
+    dataset = DatasetRecord(name="screen", folder="/data/screen", ome_zarr_version="1.0")
+    image = NodeRecord(
+        path="A1/0.zarr",
+        type="multiscale",
+        name="0",
+        parent=NodeRef(path="."),
+        fractal={"role": "image"},
+        hash="0" * 64,
+        provenance={
+            "scheme": 1,
+            "scan": "import",
+            "task": wrong["scans"][0]["task"],
+            "parameters": {},
+        },
+        job_mark=JobMark(run=uuid4(), job=uuid4()),
+    )
+    root = NodeRecord(path=".", type="collection", name="screen", hash="1" * 64)
+    plan = make_plan(workflow, rounds.DEFINITIONS, uuid4(), dataset, [root, image], set())
+    assert plan.jobs == ()
+    (refused,) = plan.refused
+    assert refused.step == "segment"
+    assert refused.reason == "the parameters of segment: 3 is not of type 'string'"
+    # A refused candidate does not keep its step open. The later step is blocked.
+    segment, measure, _ = plan.steps
+    assert (segment.refused, segment.closed) == (1, True)
+    assert (measure.blocked, measure.closed) == (1, True)

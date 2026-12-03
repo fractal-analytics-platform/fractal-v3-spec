@@ -287,8 +287,21 @@ workflow is the cause.
 
 ## Witness
 
-The examples of the plan and of the preview are the witness. A test checks them against
-the `Plan` model and the `Preview` model.
+[`mock/witnesses/rounds.py`](../mock/witnesses/rounds.py), one script for every
+OME-Zarr version. The script holds only records. It takes the part of the loop, of the
+harness and of the apply, and opens no file. It does four runs: a run with a failed job,
+the run that continues the work, a run that changes nothing, and a run after a new
+parameter.
+
+The plan of the mock waits for more jobs than an answer needs: a job that takes a list
+waits until each step that its selection names is closed.
+
+```
+uv run python -m mock.witnesses.rounds
+```
+
+The examples of the plan and of the preview are checked against the `Plan` model and
+the `Preview` model.
 
 ```
 uv run pytest tests/test_documents.py
