@@ -2,7 +2,7 @@
 
 | module | where the shape exists | shapes | schema |
 | --- | --- | --- | --- |
-| [`common.py`](../src/fractal_spec/models/workflow/common.py) | every version and the server | `Workflow`, `Step`, `Arm`, `ExcludeArm`, `WhenNodes`, `WhenPredicates` | [`workflow`](../schemas/workflow.schema.json) |
+| [`common.py`](../src/fractal_spec/models/workflow/common.py) | every version and the server | `Workflow`, `Step`, `Arm`, `WhenNodes`, `WhenPredicates` | [`workflow`](../schemas/workflow.schema.json) |
 
 The shapes are the same for every OME-Zarr version. The job, `Job`, is a shape of the
 [task](task.md) chapter. The provenance, `Provenance`, is a shape of the

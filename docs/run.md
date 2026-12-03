@@ -203,8 +203,8 @@ the kept mark, or starts the run for the other 383 images.
 
 A failed job does not stop the other jobs of its plan. The apply runs on the job results
 that exist. A step with failed jobs does not stop the run. The run continues with the
-next step, on the nodes that exist. A later job that needs an absent node is a blocked
-job.
+next step, on the nodes that exist. A later candidate that needs an absent node is a
+blocked candidate.
 
 For example, `segment` fails on 2 of the 384 images. The step `measure` takes the image
 and its label. The step `well_table` takes a well and the list of the tables of
