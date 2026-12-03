@@ -1,8 +1,8 @@
 """The plan of the engine: the nodes to delete and the jobs to run, for one round.
 
 The plan is a function on documents: the workflow, the task definitions, the
-records, the hashes of the applied jobs and the list of each scan. It opens no
-file and reads no state of a run. The records have the same shape for every OME-Zarr version, so one
+records, the hashes of the applied jobs, the list of each scan and the id of the
+run. It opens no file and reads no state of a run. The records have the same shape for every OME-Zarr version, so one
 file serves both. See ``docs/run.md``.
 
 The mock reads a small part of a selection. A primary selection is a ``from``

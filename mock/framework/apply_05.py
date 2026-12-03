@@ -97,14 +97,17 @@ def apply_jobs(apply_input: ApplyInput, work: str) -> ApplyResult:
                 )
                 if given != stated:
                     reason, why = "not_exact", f"{change.path} is not the node of the output"
-            # path_exists: a node with another hash exists at the node reference,
+            # path_exists: the apply tests that a node exists with the ledger. A
+            # node with another hash exists at the node reference,
             # or another job of the set names the same node reference.
             if reason is None and exists_at.get((change.path, None), node_hash) != node_hash:
                 reason, why = "path_exists", f"a node exists at {change.path}"
             if reason is None and (change.path, None) in claimed:
                 reason, why = "path_exists", f"another job of the set creates {change.path}"
-            # no_parent: the node of ``inside`` does not exist, and no earlier
-            # changeset of the job creates it. Here the node of ``inside`` is an
+            # no_parent: the node of ``parent`` does not exist, and no earlier
+            # changeset of the job creates it. The mock tests this node on disk,
+            # because the example dataset has no ledger entry for the nodes that
+            # the scripts wrote. Here the node of ``parent`` is an
             # image on disk.
             inside = dataset / change.parent.path / "zarr.json"
             if reason is None and not inside.exists() and change.parent.path not in created:
