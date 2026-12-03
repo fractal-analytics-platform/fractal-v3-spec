@@ -180,6 +180,7 @@ The [prediction](glossary.md#prediction) holds five kinds of data:
 
 ```json
 {
+  "type": "prediction",
   "parameters": {"label_name": "nuclei", "threshold": 0.5},
   "secondary": {"container": {"path": "plate/A1"}},
   "job_hash": "4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448",
@@ -200,11 +201,13 @@ A user interface shows the names of `readable` when a user writes the value of a
 parameter. The hashes follow the rules of the [node](node.md) [chapter](glossary.md#chapter), and this job is
 the example of that chapter.
 
-When the predictor cannot predict the job, it returns a refusal with the reason, for
+The answer of the predictor has the field `type`: `prediction` or `refusal`. When the
+predictor cannot predict the job, it returns a refusal with the reason, for
 example a parameter that a template reads and the step does not write.
 
 ```json
-{"text": "the template of the output label reads label_name, and the step does not write it"}
+{"type": "refusal",
+ "text": "the template of the output label reads label_name, and the step does not write it"}
 ```
 
 ## Examples

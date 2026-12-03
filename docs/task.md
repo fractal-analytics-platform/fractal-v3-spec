@@ -229,7 +229,9 @@ task reads the version there, and writes each new node in that version. A [scan 
 takes no node, and reads the version in the document of the dataset, see
 [scan](scan.md).
 
-A task that ends with an error fails its job. The harness returns the [error text](glossary.md#error-text) of the
+A task ends with an error when the exit status of its command is not zero. A task that
+ends with an error fails its job. With the exit status zero, the harness reads the task
+output, and refuses the job when the file is absent or does not follow its schema. The harness returns the [error text](glossary.md#error-text) of the
 [failed job](glossary.md#failed-job): the end of the error output of the command. A task that fails writes no
 task output, so the error text has no other source. For a job that the harness refuses,
 the error text is the reason of the harness. The harness prints the error text last on

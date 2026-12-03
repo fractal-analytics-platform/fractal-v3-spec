@@ -129,7 +129,8 @@ The [harness](glossary.md#harness) runs the [command](glossary.md#command) of th
 refuses the task output in two cases:
 
 - the task output does not hold the [changesets](glossary.md#changeset) of the OME-Zarr version of the [job](glossary.md#job),
-- a changeset names a [node](glossary.md#node) that is not on disk.
+- a changeset names a [node](glossary.md#node) that is not on disk, also for a foreign output. The
+  harness does not check a changeset `add_value`, because an auxiliary node has no folder.
 
 A refused job fails, and has no [job result](glossary.md#job-result).
 

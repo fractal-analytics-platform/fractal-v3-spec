@@ -87,6 +87,12 @@
   "additionalProperties": false,
   "description": "A prediction: what the job would create, as far as the task definition states it.",
   "properties": {
+    "type": {
+      "const": "prediction",
+      "description": "The kind of the answer of the predictor.",
+      "title": "Type",
+      "type": "string"
+    },
     "parameters": {
       "additionalProperties": {
         "$ref": "#/$defs/JsonValue"
@@ -150,6 +156,7 @@
     }
   },
   "required": [
+    "type",
     "parameters",
     "job_hash"
   ],

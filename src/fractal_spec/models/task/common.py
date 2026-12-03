@@ -625,6 +625,9 @@ class Prediction(Model):
     """A prediction: what the job would create, as far as the task definition
     states it."""
 
+    type: Literal["prediction"]
+    """The kind of the answer of the predictor."""
+
     parameters: Parameters
     """The values of the parameters, with each template filled. The job and the
     provenance hold these values."""
@@ -649,6 +652,9 @@ class Prediction(Model):
 
 class PredictRefusal(Model):
     """What the predictor returns when it cannot predict the job."""
+
+    type: Literal["refusal"]
+    """The kind of the answer of the predictor."""
 
     text: str
     """Why the predictor refuses, as a text for a user."""
