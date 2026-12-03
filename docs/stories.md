@@ -5,10 +5,11 @@ of the UI. A story says what a user needs. The stories are the requirement of th
 specification from outside.
 
 This file does not say how Fractal works. The chapter pages do. For each story this
-file holds two parts:
+file holds three parts:
 
 - the text of the team, word for word,
-- the chapters that serve the story.
+- the chapters that serve the story,
+- what differs, only when Fractal does not serve the text in full.
 
 Not every chapter has a story. A chapter can exist because another chapter needs
 it. The [overview](README.md) names every chapter.
@@ -49,8 +50,12 @@ for what the framework does with it.
 > parameter, output a plate, its wells and their images).
 > Note: We may end up marking this task as special, e.g. by a "converter" label. TBD.
 
-**Served by** [converter](converter.md), and [apply](apply.md) for the plate, the well
-and the image in 0.5.
+**Served by** [scan](scan.md) for the scan task and the scan result,
+[converter](converter.md), and [apply](apply.md) for the plate, the well and the image
+in 0.5.
+
+**Differs:** the task reports no node as kept. A scan task returns each node that it
+sees, and the scan result names the new nodes and the number of nodes that are the same.
 
 ### T4 - Declare parameters with a schema
 
@@ -120,8 +125,9 @@ and the image in 0.5.
 > An example of this story is convert, correct, segment and measure on a plate of two
 > wells.
 
-**Served by** [server](server.md) for the registration of the dataset,
-[converter](converter.md) for the first step, and [run](run.md).
+**Served by** [server](server.md) for the registration of the dataset, [scan](scan.md)
+for the scan request before the first run, [converter](converter.md), and
+[run](run.md).
 
 ### W4 - Continue after a change Fractal cannot see
 
@@ -134,8 +140,13 @@ and the image in 0.5.
 > now invalid. A user can manually mark the result/step as stale then re-runs the
 > measurement again.
 
-**Served by** [delete](delete.md) for the delete that a user starts, and [run](run.md)
-for the job that the next run creates again.
+**Served by** [delete](delete.md) for the delete that a user starts, [scan](scan.md)
+for the scan request, and [run](run.md) for the job that the next run creates again.
+
+**Differs:** the user marks no result as stale. The user deletes the nodes that a job
+created from the changed result, and the next run creates them again. For an
+acquisition that grew, the user sends a scan request. Fractal sees a file that was
+replaced in place only when a unit or a parameter shows it.
 
 ### W8 - Mark a workflow step as "temporary"
 
@@ -152,18 +163,22 @@ for the job that the next run creates again.
 
 **Served by** [clear](clear.md).
 
+**Differs:** the clear runs in the run, when each step that can take the nodes is
+closed, and not after the run.
+
 ### WD1 - Tune on one well, then run on the rest
 
 > the tuned well is not done twice.
 
-**Served by** [workflow](workflow.md) for the arms of a step.
+**Served by** [workflow](workflow.md) for a second step with other parameters, and
+[node](node.md) for the hash, which holds no step.
 
 ### WD3 - New wells arrive
 
 > the user invalidates the conversion, and only the new wells are converted and
 > processed.
 
-**Served by** [converter](converter.md) for the converter that runs again.
+**Served by** [scan](scan.md) for the scan request, and [converter](converter.md).
 
 ## Fractal User UI stories
 
@@ -178,3 +193,6 @@ for the job that the next run creates again.
 
 **Served by** [selection](selection.md) for the selection counts, and [run](run.md) for
 the preview.
+
+**Differs:** the preview states the jobs that are ready in the first plan. A later step
+can have more jobs in the run. No job is declared stale.
