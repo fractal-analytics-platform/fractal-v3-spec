@@ -24,6 +24,14 @@
           "$ref": "#/$defs/NodeRef",
           "description": "The node that the new node goes inside."
         },
+        "fractal": {
+          "$ref": "#/$defs/FractalTrait",
+          "default": {
+            "role": null,
+            "values": {}
+          },
+          "description": "The Fractal trait that the task provides for the node, with its role."
+        },
         "value": {
           "additionalProperties": {
             "$ref": "#/$defs/JsonValue"

@@ -106,6 +106,7 @@ changeset of the type `add_value`, which is the same in 0.5 and in 1.x:
   "output": "region",
   "key": "t0",
   "inside": {"path": "plate/A1/0.zarr"},
+  "fractal": {"role": "region"},
   "value": {"t": 0}
 }
 ```
@@ -116,6 +117,8 @@ changeset of the type `add_value`, which is the same in 0.5 and in 1.x:
   node.
 - The node reference of the node is the path of `inside` and the id `<output>/<key>`,
   here `region/t0`.
+- The changeset states the Fractal trait of the node in `fractal`, with its role, as a
+  1.x changeset does.
 - The node record holds the value. A task that takes the node receives the value in the
   task input, in the resolved node reference.
 

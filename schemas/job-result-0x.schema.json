@@ -24,6 +24,14 @@
           "$ref": "#/$defs/NodeRef",
           "description": "The node that the new node goes inside."
         },
+        "fractal": {
+          "$ref": "#/$defs/FractalTrait",
+          "default": {
+            "role": null,
+            "values": {}
+          },
+          "description": "The Fractal trait that the task provides for the node, with its role."
+        },
         "value": {
           "additionalProperties": {
             "$ref": "#/$defs/JsonValue"
@@ -102,6 +110,35 @@
         "inside"
       ],
       "title": "Changeset0x",
+      "type": "object"
+    },
+    "FractalTrait": {
+      "additionalProperties": false,
+      "description": "The Fractal trait: what the framework states about a node.",
+      "properties": {
+        "role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What the node is for the framework. In 0.5 the role is one of a closed list. In 1.x the role is free.",
+          "title": "Role"
+        },
+        "values": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "Free values of the node, for example the row of a well.",
+          "title": "Values",
+          "type": "object"
+        }
+      },
+      "title": "FractalTrait",
       "type": "object"
     },
     "JobMark": {

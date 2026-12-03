@@ -176,6 +176,8 @@ def test_only_the_dataset_has_a_node_record_without_provenance():
 def test_an_auxiliary_node_is_a_small_value_with_no_folder():
     region = {"type": "add_value", "output": "region", "key": "t0", "inside": {"path": "a"}}
     AddValue(**region, value={"t": 0})
+    # The changeset states the Fractal trait of the node, with its role.
+    assert AddValue(**region, value={"t": 0}, fractal={"role": "region"}).fractal.role == "region"
     with pytest.raises(ValidationError, match="at most"):
         AddValue(**region, value={"text": "a" * 20000})
     with pytest.raises(ValidationError):

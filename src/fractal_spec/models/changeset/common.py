@@ -7,7 +7,7 @@ from uuid import UUID
 from pydantic import Field, JsonValue, model_validator
 
 from fractal_spec.models.base import Model
-from fractal_spec.models.node.common import Hash, NodeRef
+from fractal_spec.models.node.common import FractalTrait, Hash, NodeRef
 from fractal_spec.models.task.common import TaskRef
 
 VALUE_LIMIT = 16 * 1024
@@ -30,6 +30,9 @@ class AddValue(Model):
 
     inside: NodeRef
     """The node that the new node goes inside."""
+
+    fractal: FractalTrait = FractalTrait()
+    """The Fractal trait that the task provides for the node, with its role."""
 
     value: dict[str, JsonValue]
     """The value of the node, a JSON object."""
