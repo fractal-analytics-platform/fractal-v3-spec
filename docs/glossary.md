@@ -225,7 +225,8 @@ page before a text uses it.
 - <a id="run-record"></a>**Run record**: what the server knows about one run: its id, its dataset, its run
   request, a copy of the workflow, its state, its times and the counts of each step.
 - <a id="job-record"></a>**Job record**: what the server knows about one job of a run: its ids, its hash, its
-  state, its times, and if an apply read its job result.
+  state, its times, and if an apply read its job result. Until that apply, it also holds
+  the entry of the apply input for its job.
 - <a id="probe-record"></a>**Probe record**: what the server knows about one probe: its ids, a copy of the scan,
   its state, its times and its scan result.
 - <a id="stored-delete"></a>**Stored delete**: the nodes of a delete or of a clear, which the loop or the server
@@ -238,7 +239,7 @@ page before a text uses it.
   records, from the job results.
 - <a id="apply-input"></a>**Apply input**: what the apply receives: the dataset record and, for each job, the
   job, the node of each exact output and the names of the foreign outputs.
-- <a id="apply-result"></a>**Apply result**: what one apply returns to the server: the new node records, the job
+- <a id="apply-result"></a>**Apply result**: what one apply returns to the server: the node records and the job
   lines of the applied jobs, the refusals and the scan results.
 - <a id="refusal"></a>**Refusal**: one changeset that the apply did not accept, with one reason of a closed
   list.

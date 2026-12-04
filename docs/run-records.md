@@ -36,7 +36,8 @@ implementer of the loop of the engine implement this page.
 - **The job record.** The [job record](glossary.md#job-record) has the id of the run, the id of the [job](glossary.md#job), the [hash](glossary.md#hash)
   of the job, the step, the primary node, and the state of the job. The state is
   `submitted`, `running`, `done` or `failed`. A [failed job](glossary.md#failed-job) has its [error text](glossary.md#error-text). The job
-  record also states if an [apply](glossary.md#apply) read the [job result](glossary.md#job-result) of the job.
+  record also states if an [apply](glossary.md#apply) read the [job result](glossary.md#job-result) of the job. Until that apply,
+  the job record holds the entry of the apply input for the job, `to_apply`.
 - **The probe record.** The [probe record](glossary.md#probe-record) is the [record](glossary.md#record) of one [probe](glossary.md#probe). See "The records
   of a probe".
 - **The stored delete.** The [stored delete](glossary.md#stored-delete) has the name of the dataset and the nodes to
@@ -170,8 +171,8 @@ The next run follows two rules before its first [plan](glossary.md#plan).
    [clear](glossary.md#clear) for a [stored delete](glossary.md#stored-delete) with `system_task: "clear"`. The delete and the clear can run again
    on a node that they already changed, see [delete](delete.md) and
    [clear](clear.md).
-2. **The job results with no apply.** The loop starts the [apply](glossary.md#apply) with the id of the run
-   that stopped and the ids of these jobs, see [apply](apply.md).
+2. **The job results with no apply.** The loop starts the [apply](glossary.md#apply) with the `to_apply` of
+   each of these [job records](glossary.md#job-record), see [apply](apply.md).
 
 A delete that started is finished. The next run removes each node of the stored delete,
 also when the [user](glossary.md#user) changed the [workflow](glossary.md#workflow) after the delete started. A delete that stops

@@ -70,7 +70,8 @@ class ApplyResult(Model):
     """An apply result: what one apply returns to the server."""
 
     records: tuple[NodeRecord, ...]
-    """One node record for each node that the apply listed or changed."""
+    """One node record for each node of each applied job, and for each new or
+    changed node of a probe."""
 
     jobs: tuple[JobLine, ...] = ()
     """The job line of each applied job, as the apply wrote it in the ledger."""

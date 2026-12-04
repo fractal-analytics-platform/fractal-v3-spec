@@ -788,6 +788,18 @@ def test_a_probe_record_holds_a_copy_of_the_scan_and_the_scan_result():
         JobRecord(**record, state="running")
     job = {key: value for key, value in record.items() if key not in ("dataset", "scan")}
     JobRecord(**job, step="segment", primary={"path": "a"}, state="running")
+    # Until its apply, a job record holds the entry of the apply input for its job.
+    to_apply = {
+        "job": {
+            **JOB,
+            "step": "segment",
+            "primary": {"name": "image", "node": {"path": "a", "hash": HASH}},
+        }
+    }
+    waits = JobRecord(**job, step="segment", primary={"path": "a"}, state="done", to_apply=to_apply)
+    assert waits.to_apply.outputs == {} and not waits.applied
+    with pytest.raises(ValidationError):
+        ProbeRecord(**record, state="done", to_apply=to_apply)
 
 
 def test_a_ledger_line_is_a_job_a_node_or_a_state():

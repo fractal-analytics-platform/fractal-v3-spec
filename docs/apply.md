@@ -88,8 +88,9 @@ the nodes and the ledger. The apply finds the job result of a job from the id of
 read it.
 
 A run can stop after the jobs of a set end and before the apply of the set. A later run
-starts the apply with these jobs. Each job holds the id of its run, so a run that stops
-loses no job that ended.
+starts the apply with these jobs. The [server](glossary.md#server) stores each entry of `jobs` in its [job
+record](glossary.md#job-record) until the apply, see [records of a run](run-records.md). So a run that stops loses no
+job that ended, also when a user changes the workflow before the next run.
 
 ### One job
 
@@ -104,7 +105,8 @@ For each [job](glossary.md#job), the [apply](glossary.md#apply) does four steps.
    and the [job result](glossary.md#job-result). The [parent](glossary.md#parent) of the [record](glossary.md#record) is the `parent` of the changeset.
 
 The apply writes nothing when a list or the [ledger](glossary.md#ledger) already holds what it writes. So the
-apply can run again on the same job results, and the [dataset](glossary.md#dataset) does not change.
+apply can run again on the same job results, and the [dataset](glossary.md#dataset) does not change. The
+second apply of a job of a [run](glossary.md#run) returns the same [node records](glossary.md#node-record) and the same [job line](glossary.md#job-line).
 
 The job line is the last write of a job. So a job with a job line is an [applied job](glossary.md#applied-job),
 and each of its nodes has a node line.
@@ -138,15 +140,17 @@ later [run](glossary.md#run) creates the job again. After a refusal, the apply c
 The apply tests that a node exists with the ledger: a ledger entry with the state `data`
 or `no_data` has the node reference. The dataset always exists.
 
-Three rules make a node that exists pass the check `path_exists`:
+A node of a job that exists passes the check `path_exists` when its ledger entry has the
+[hash](glossary.md#hash) of the new node. The two are the same node, because the hash of a node holds its job. A
+ledger entry with another hash is a refusal.
 
-- **A node with no data.** The [ledger entry](glossary.md#ledger-entry) of the node has the same hash and the state
-  `no_data`. The job made the data again, see [clear](clear.md). The apply lists the
-  node again, and writes a [state line](glossary.md#state-line) with `data` in place of the [node line](glossary.md#node-line).
-- **An auxiliary node.** The ledger entry of the node has the same hash. A job that
-  makes the data of its other nodes again returns the node again. The apply writes
-  nothing for the node.
-- **A node of a probe.** See "The apply of a [probe](glossary.md#probe)".
+- **A node with no data.** The ledger entry has the state `no_data`. The job made the
+  data again, see [clear](clear.md). The apply lists the node again, and writes a
+  [state line](glossary.md#state-line) with `data` in place of the [node line](glossary.md#node-line).
+- **A node with data.** The ledger entry has the state `data`. The apply writes only
+  what a list or the ledger does not hold. An [auxiliary node](glossary.md#auxiliary-node) is always such a node.
+
+A node of a [probe](glossary.md#probe) has other rules, see "The apply of a probe".
 
 ### A foreign node
 
@@ -253,7 +257,9 @@ The [apply result](glossary.md#apply-result) has four lists.
 }
 ```
 
-- `records` holds the [node record](glossary.md#node-record) of each [node](glossary.md#node) that the [apply](glossary.md#apply) listed or changed. The
+- `records` holds the [node record](glossary.md#node-record) of each [node](glossary.md#node) of each [applied job](glossary.md#applied-job) of the apply input,
+  also when the [apply](glossary.md#apply) wrote nothing for the node. For a probe, `records` holds each new
+  node and each changed node. The
   [server](glossary.md#server) stores each one in place of the node record with the same [node reference](glossary.md#node-reference).
 - `jobs` holds the [job line](glossary.md#job-line) of each [applied job](glossary.md#applied-job), as the [ledger](glossary.md#ledger) holds it. The server
   stores each one.

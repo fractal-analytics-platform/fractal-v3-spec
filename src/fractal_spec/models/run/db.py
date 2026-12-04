@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
+from fractal_spec.models.apply.common import JobToApply
 from fractal_spec.models.base import Count, DatasetName, Model, StepId
 from fractal_spec.models.node.common import Hash, NodeRef
 from fractal_spec.models.run.common import RunRequest, ScanResult, StepCounts
@@ -102,6 +103,10 @@ class JobRecord(JobRecordBase):
 
     primary: NodeRef
     """The primary node of the job."""
+
+    to_apply: JobToApply | None = None
+    """The entry of the apply input for the job. The server stores it until the
+    apply of the job."""
 
 
 class ProbeRecord(JobRecordBase):
