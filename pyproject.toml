@@ -1,6 +1,6 @@
 [project]
 name = "fractal-spec"
-version = "0.0.0"
+version = "0.1.0a0"
 description = "The specification of Fractal v3: the documents, the pydantic shapes and a small mock"
 requires-python = ">=3.12"
 dependencies = ["pydantic>=2.7"]
