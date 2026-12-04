@@ -533,7 +533,7 @@
   "description": "An apply result: what one apply returns to the server.",
   "properties": {
     "records": {
-      "description": "One node record for each node that the apply listed or changed.",
+      "description": "One node record for each node of each applied job, and for each new or changed node of a probe.",
       "items": {
         "$ref": "#/$defs/NodeRecord"
       },

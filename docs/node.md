@@ -84,6 +84,23 @@ The [dataset](glossary.md#dataset), a [job](glossary.md#job) and a node have a h
   value is `null` for a node that is not an [auxiliary node](glossary.md#auxiliary-node). The [scan task](glossary.md#scan-task) and its
   parameters are not in this hash. See [scan](scan.md).
 
+The hashes are a chain. The hash of a job holds the hash of each node of the job. The
+hash of a node of a job holds the hash of the job.
+
+```mermaid
+flowchart TD
+    U["a unit, a node of a scan<br/>type, role, name, path, value"]
+    JC["the job of convert<br/>task, parameters, hash of each node of the job"]
+    I["an image<br/>hash of the job, output, path key"]
+    JS["the job of segment<br/>task, parameters, hash of each node of the job"]
+    L["a label<br/>hash of the job, output, path key"]
+    U --> JC --> I --> JS --> L
+```
+
+A user changes a parameter of `convert`. Then the hash of each job of `convert`
+changes. The hash of each image, of each job of `segment` and of each label changes
+too.
+
 The path key is the path of the node, relative to the dataset, when the output
 declares no path. For every other output, the path key is `null`. The path key of an
 auxiliary node is the folder of its parent with its id, for example

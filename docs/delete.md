@@ -131,8 +131,8 @@ job of `job_hashes`, in one write. The [engine](glossary.md#engine) then creates
 
 A [user](glossary.md#user) can start a [delete](glossary.md#delete) outside a [run](glossary.md#run). The user names [nodes](glossary.md#node), and the [engine](glossary.md#engine) returns
 the nodes to delete. The nodes to delete are these nodes, each node that a [job](glossary.md#job) created
-from them, and each node inside them. The engine follows the [records](glossary.md#record) as a run does, see
-[run](run.md).
+from them, each node inside them, and each other node of their jobs. The engine follows
+the [records](glossary.md#record) as a run does, see [run](run.md).
 
 The user can also name a [missing node](glossary.md#missing-node) or a folder of [unlisted data](glossary.md#unlisted-data), from a [sync
 result](glossary.md#sync-result). See [sync](sync.md). No record names them, so the engine adds nothing for them.

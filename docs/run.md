@@ -46,6 +46,18 @@ shows the preview. The plan reads only records, so it is the same in 0.5 and in 
 The loop orders a run. The loop requests a plan, starts the [delete](glossary.md#delete), the [clear](glossary.md#clear), the
 jobs and the [apply](glossary.md#apply), and then requests the next plan with the new [records](glossary.md#record).
 
+```mermaid
+flowchart TD
+    P["1. Plan<br/>the engine"] --> D["2. Delete<br/>a system task"]
+    D --> C["3. Clear<br/>a system task"]
+    C --> J["4. Jobs<br/>the runner, the harness, the task"]
+    J --> A["5. Apply<br/>a system task"]
+    A -- "the new records" --> P
+    P -- "nothing to start, and no job runs" --> E["the end of the run"]
+```
+
+The loop repeats the five actions. One pass is a [round](glossary.md#round), see "The round".
+
 ### When the engine creates a job
 
 For a [step](glossary.md#step), the [selections](glossary.md#selection) select the [nodes](glossary.md#node) of each [job](glossary.md#job), and the step gives the
@@ -198,8 +210,17 @@ longer current in four cases:
 - the workflow no longer has the [step](glossary.md#step).
 
 A user loses each node that is not current. A [run](glossary.md#run) deletes the node when the answer is
-final. Then the [engine](glossary.md#engine) follows the [records](glossary.md#record). The engine deletes each node that a job
-created from a deleted node, and each node inside a deleted node.
+final.
+
+Then the [engine](glossary.md#engine) follows the [records](glossary.md#record). The engine deletes three more kinds of node, until
+it finds no more:
+
+- each node that a job created from a deleted node,
+- each node inside a deleted node,
+- each other node of the job of a deleted node, because the job writes every one of
+  its nodes when it runs again.
+
+The third rule is for a node of a job, and not for a node of a scan.
 
 A user also loses the old node when the new node does not come. The run deletes the old
 node before the job of the new node runs, because the new node can have the same path.

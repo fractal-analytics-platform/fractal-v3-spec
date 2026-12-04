@@ -212,6 +212,7 @@ such system task at a time for a dataset, so the ledger has one writer. A [task]
   [document](glossary.md#document) and no [ledger entry](glossary.md#ledger-entry).
 
 A writer adds each new line at the end of the file, and changes no line of the file.
+The one exception is a last line that is not a full JSON document, see below.
 
 The [delete](delete.md) and the [clear](clear.md) write the [state line](glossary.md#state-line) of a node before they
 change a [list](glossary.md#list) or remove a folder. After the data is removed, only the ledger holds the
@@ -225,7 +226,7 @@ A writer can write the file again without the lines of the ledger entries that a
 rename.
 
 A writer that stops can leave a last line that is not a full JSON document. A reader
-ignores such a last line.
+ignores such a last line. A writer removes such a last line before it writes a new line.
 
 ### What the sync reads
 
