@@ -225,7 +225,7 @@ A writer can write the file again without the lines of the ledger entries that a
 rename.
 
 A writer that stops can leave a last line that is not a full JSON document. A reader
-ignores such a last line.
+ignores such a last line. A writer removes such a last line before it writes a new line.
 
 ### What the sync reads
 
