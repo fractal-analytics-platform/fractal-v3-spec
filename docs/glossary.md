@@ -3,6 +3,11 @@
 The technical words of the specification. A word has one meaning. A word enters this
 page before a text uses it.
 
+Fifteen words are the core: [dataset](#dataset), [node](#node), [ledger](#ledger), [hash](#hash),
+[provenance](#provenance), [task](#task), [changeset](#changeset), [job](#job), [apply](#apply),
+[scan](#scan), [converter](#converter), [workflow](#workflow), [step](#step), [plan](#plan),
+[run](#run). See "The core" of the [overview](README.md).
+
 - <a id="node"></a>**Node**: one element of a dataset that has a type and a name, for example an image or a
   plate.
 - <a id="collection"></a>**Collection**: a node that holds other nodes. In 1.x no other type of node holds a

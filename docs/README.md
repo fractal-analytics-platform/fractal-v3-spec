@@ -8,10 +8,36 @@ This specification describes Fractal v3 for the developers who implement it. In 
 dataset has one OME-Zarr version, 0.5 or [1.x](glossary.md#1x). A task writes new [nodes](glossary.md#node) and returns what
 it created. The framework [lists](glossary.md#list) the new nodes in the dataset.
 
-Read this page first, and then the [glossary](glossary.md). This page shows one [run](glossary.md#run), and
-names each [component](glossary.md#component), each [concept](glossary.md#concept), each [document](glossary.md#document) and each page.
+Read this page first, and then the [glossary](glossary.md). The page has two parts. "The core" holds
+the words that each Fractal developer must know, and shows one [run](glossary.md#run). "The reference"
+names each [component](glossary.md#component), each [concept](glossary.md#concept), each [document](glossary.md#document) and each page, for the developer
+who implements a part.
 
-## The dataset
+## The core
+
+### The core words
+
+Each Fractal developer must know fifteen words. The [glossary](glossary.md) defines each one.
+
+| word | what it is | page |
+| --- | --- | --- |
+| **Dataset** | The [nodes](glossary.md#node) on disk, as valid OME-Zarr, plus additional side car files ([auxiliary nodes](glossary.md#auxiliary-node), logs and others). The [user](glossary.md#user) owns it. | [node](node.md) |
+| **Node** | One element of the [dataset](glossary.md#dataset) that has a type and a name, for example a plate, an image or a table. | [node](node.md) |
+| **Ledger** | The file `fractal/ledger.jsonl` of a dataset. It holds a [ledger entry](glossary.md#ledger-entry) for each node that a [job](glossary.md#job) created, and a [job line](glossary.md#job-line) for each [applied job](glossary.md#applied-job). | [ledger](ledger.md) |
+| **Hash** | The identity of a node. The [engine](glossary.md#engine) computes it from the [provenance](glossary.md#provenance) of the node, and not from the data. | [node](node.md) |
+| **Provenance** | Where a node comes from. The [harness](glossary.md#harness) writes it on each new node. | [changeset](changeset.md) |
+| **Task** | A command-line program that takes nodes and creates nodes. A task developer writes it. | [task](task.md) |
+| **Changeset** | What a task returns for one new node. | [changeset](changeset.md) |
+| **Job** | One run of a task on the nodes that the [job](glossary.md#job) names. | [task](task.md) |
+| **Apply** | The [system task](glossary.md#system-task) that [lists](glossary.md#list) each new node in the node that holds it and creates its [node record](glossary.md#node-record). | [apply](apply.md) |
+| **Scan** | One use of a [scan task](glossary.md#scan-task) in a [workflow](glossary.md#workflow). It probes only when a user sends a [scan request](glossary.md#scan-request), and it has a list of nodes. | [scan](scan.md) |
+| **Converter** | A [scan](glossary.md#scan) and a [step](glossary.md#step) that create nodes from data outside the dataset. | [converter](converter.md) |
+| **Workflow** | An ordered list of steps, with its scans. A user writes it. | [workflow](workflow.md) |
+| **Step** | One task, its [selections](glossary.md#selection) and its [parameters](glossary.md#parameter). | [workflow](workflow.md) |
+| **Plan** | The nodes to delete, the nodes to clear and the jobs to run, for one [round](glossary.md#round) and every step, from the records as they are now. | [run](run.md) |
+| **Run** | One execution of the workflow on a dataset. It creates only what is absent. | [run](run.md) |
+
+### The dataset
 
 A [dataset](glossary.md#dataset) is a folder on disk that holds OME-Zarr data. A dataset is a tree of [nodes](glossary.md#node). A
 node is one element of the dataset that has a type and a name, for example a plate, a
@@ -24,24 +50,10 @@ the job took. A node of a [scan](glossary.md#scan) states the scan in the place 
 stores one [node record](glossary.md#node-record) for each node in its [database](glossary.md#database). The [engine](glossary.md#engine) reads the node
 records, and opens no file of the dataset.
 
-### The database and the disk
+The [ledger](glossary.md#ledger) is one file of the dataset. It holds each node that a job created and
+each [applied job](glossary.md#applied-job).
 
-The [database](glossary.md#database) and the disk hold different parts of Fractal. The disk is authoritative
-for each part that is in the two places.
-
-| where | what |
-| --- | --- |
-| only in the database | the [workflow](glossary.md#workflow), the [manifest](glossary.md#manifest) of each [task package](glossary.md#task-package), the name and the absolute folder of the [dataset](glossary.md#dataset), the [records](glossary.md#record) of a [run](glossary.md#run) and of a [probe](glossary.md#probe) |
-| in the database and on disk | each [node](glossary.md#node), each [applied job](glossary.md#applied-job), the [list](glossary.md#list-of-a-scan) of each [scan](glossary.md#scan) |
-| only on disk | the [data of each node](glossary.md#data-of-a-node), the OME-Zarr metadata, data that no [job](glossary.md#job) created |
-
-On disk, a node is its [document](glossary.md#document), or its [ledger entry](glossary.md#ledger-entry) when the node has no document.
-An applied job is a [job line](glossary.md#job-line) of the [ledger](glossary.md#ledger). A [sync](glossary.md#sync) returns the parts of the second row
-from the disk. So a [server](glossary.md#server) that is new for the dataset has the same nodes and the same
-applied jobs after a sync. The records of a run stay in the database of the first
-server.
-
-## One run, from start to end
+### One run, from start to end
 
 The pages use one running [dataset](glossary.md#dataset), `screen`. It has one plate with 96 wells, and each
 well has 4 images. The [user](glossary.md#user) writes a [workflow](glossary.md#workflow) with one [scan](glossary.md#scan) and four [steps](glossary.md#step). The scan
@@ -59,7 +71,7 @@ A step names one [task](glossary.md#task), its [selections](glossary.md#selectio
 the task takes: `segment` takes each image that `convert` created. A step has one [job](glossary.md#job)
 for each node of its primary selection.
 
-### The first run
+#### The first run
 
 Five [components](glossary.md#component) take part: the [server](glossary.md#server), the [engine](glossary.md#engine), the [runner](glossary.md#runner), the [harness](glossary.md#harness) and the
 [system tasks](glossary.md#system-task). See "The components".
@@ -92,7 +104,7 @@ the other jobs of `convert`.
 A run ends in one of three states: complete, incomplete or stopped. While a run record
 is `active`, the server refuses a second run for the dataset.
 
-### A later run
+#### A later run
 
 A [run](glossary.md#run) creates only what is absent. When the [user](glossary.md#user) starts the same [workflow](glossary.md#workflow) again, each
 [job](glossary.md#job) is an [applied job](glossary.md#applied-job), and the [engine](glossary.md#engine) creates no job.
@@ -110,6 +122,38 @@ A [run](glossary.md#run) creates only what is absent. When the [user](glossary.m
 
 Before a run, the engine can return the [preview](glossary.md#preview): the state of each [step](glossary.md#step), and the nodes
 that a run deletes or can delete. The preview changes nothing.
+
+### The core rules
+
+1. **A [task](glossary.md#task) only creates [nodes](glossary.md#node).** A task does not change a node and does not delete a
+   node. Only the [framework](glossary.md#framework) deletes a node. See principle 7.
+2. **The disk is authoritative.** The [server](glossary.md#server) can build the [node records](glossary.md#node-record) again from the
+   disk, with a [sync](glossary.md#sync). See principle 5.
+3. **A [run](glossary.md#run) creates only what is absent.** The [engine](glossary.md#engine) creates a [job](glossary.md#job) only when no
+   [applied job](glossary.md#applied-job) has the [hash](glossary.md#hash) of the job. See "A later run".
+
+A reader who implements no [component](glossary.md#component) can stop here.
+
+## The reference
+
+This part is for the developer who implements a part of Fractal.
+
+### The database and the disk
+
+The [database](glossary.md#database) and the disk hold different parts of Fractal. The disk is authoritative
+for each part that is in the two places.
+
+| where | what |
+| --- | --- |
+| only in the database | the [workflow](glossary.md#workflow), the [manifest](glossary.md#manifest) of each [task package](glossary.md#task-package), the name and the absolute folder of the [dataset](glossary.md#dataset), the [records](glossary.md#record) of a [run](glossary.md#run) and of a [probe](glossary.md#probe) |
+| in the database and on disk | each [node](glossary.md#node), each [applied job](glossary.md#applied-job), the [list](glossary.md#list-of-a-scan) of each [scan](glossary.md#scan) |
+| only on disk | the [data of each node](glossary.md#data-of-a-node), the OME-Zarr metadata, data that no [job](glossary.md#job) created |
+
+On disk, a node is its [document](glossary.md#document), or its [ledger entry](glossary.md#ledger-entry) when the node has no document.
+An applied job is a [job line](glossary.md#job-line) of the [ledger](glossary.md#ledger). A [sync](glossary.md#sync) returns the parts of the second row
+from the disk. So a [server](glossary.md#server) that is new for the dataset has the same nodes and the same
+applied jobs after a sync. The records of a run stay in the database of the first
+server.
 
 ### A temporary step
 
@@ -130,7 +174,7 @@ starts, and a [sync](glossary.md#sync). The sync reads the dataset on disk and r
 again. Only one of the three, or one run, works on a dataset at one time. See
 [server](server.md).
 
-## The components
+### The components
 
 A [component](glossary.md#component) is a modular part of the Fractal [framework](glossary.md#framework). The Fractal developers write it.
 Each component is independent of the others, and it exchanges only JSON [documents](glossary.md#document) with
@@ -150,7 +194,7 @@ The specification describes the server as the part that stores the database and
 receives the requests. A local [application](glossary.md#application) can take this part, with its own database.
 The [chapters](glossary.md#chapter) say "the server" for both.
 
-### The system tasks
+#### The system tasks
 
 The specification describes four [system tasks](glossary.md#system-task). Each one receives one JSON [document](glossary.md#document) and
 returns one. The pages name the first one the
@@ -163,7 +207,7 @@ returns one. The pages name the first one the
 | **Clear** | Removes the data of each node of a list, and leaves its node record. See [clear](clear.md). | when no job and no apply runs on the dataset |
 | **Sync** | Reads the dataset on disk and returns the node records, the [applied jobs](glossary.md#applied-job) and the [scans](glossary.md#scan) again. See [sync](sync.md). | when no [run](glossary.md#run) is active for the dataset |
 
-## The external components
+### The external components
 
 A [task](glossary.md#task) developer writes an [external component](glossary.md#external-component), and not the Fractal developers. The
 [framework](glossary.md#framework) runs it as it is. See the [contract](glossary.md#contract) of a task in [task](task.md).
@@ -174,29 +218,21 @@ A [task](glossary.md#task) developer writes an [external component](glossary.md#
 | **Scan task** | A task that takes no node. Looks at the outside of the [dataset](glossary.md#dataset) and returns one changeset for each node that it sees. | [scan](scan.md) |
 | **Task package** | A package of tasks and [scan tasks](glossary.md#scan-task), with a [manifest](glossary.md#manifest) that declares them. | [task package](task-package.md) |
 
-## The concepts
+### The other concepts
 
 A [concept](glossary.md#concept) is an object that the [components](glossary.md#component) handle. Each concept has a schema. A concept
 is an abstraction, and it is also an interface between components.
 
+The table holds the concepts that are not in "The core words".
+
 | concept | what it is | page |
 | --- | --- | --- |
-| **Dataset** | The [nodes](glossary.md#node) on disk, as valid OME-Zarr, plus additional side car files ([auxiliary nodes](glossary.md#auxiliary-node), logs and others). The [user](glossary.md#user) owns it. | [node](node.md) |
 | **Database** | The [records](glossary.md#record) that the [server](glossary.md#server) stores: one for the [dataset](glossary.md#dataset), one for each node, and the records of a [run](glossary.md#run). The server also stores the job line of each applied job. | [node](node.md), [run records](run-records.md) |
 | **Task definition** | What a [task package](glossary.md#task-package) declares about one [task](glossary.md#task), for one OME-Zarr version. | [task](task.md) |
-| **Scan** | One use of a [scan task](glossary.md#scan-task) in a [workflow](glossary.md#workflow). It probes only when a user sends a [scan request](glossary.md#scan-request), and it has a list of nodes. | [scan](scan.md) |
-| **Converter** | A [scan](glossary.md#scan) and a [step](glossary.md#step) that create nodes from data outside the dataset. | [converter](converter.md) |
-| **Job** | One run of a task on the nodes that the [job](glossary.md#job) names. | [task](task.md) |
-| **Changeset** | What a task returns for one new node. | [changeset](changeset.md) |
-| **Provenance** | Where a node comes from. The [harness](glossary.md#harness) writes it on each new node. | [changeset](changeset.md) |
 | **Node with no data** | A node of a [temporary step](glossary.md#temporary-step) with a [node record](glossary.md#node-record) and no data. When a later job takes it, the job of the node runs again. | [clear](clear.md) |
-| **Workflow** | An ordered list of steps, with its scans. A user writes it. | [workflow](workflow.md) |
-| **Step** | One task, its [selections](glossary.md#selection) and its [parameters](glossary.md#parameter). | [workflow](workflow.md) |
 | **Selection** | How a step finds the node of one [node argument](glossary.md#node-argument), from the node records. | [selection](selection.md) |
-| **Plan** | The nodes to delete, the nodes to clear and the jobs to run, for one [round](glossary.md#round) and every step, from the records as they are now. | [run](run.md) |
-| **Run** | One execution of the workflow on a dataset. It creates only what is absent. | [run](run.md) |
 
-## The documents of a run
+### The documents of a run
 
 Thirty [documents](glossary.md#document) move between the [components](glossary.md#component) and the [task](glossary.md#task). Each one is JSON and has a
 model.
@@ -234,7 +270,7 @@ model.
 | sync input | server | sync | `SyncInput` |
 | [sync result](glossary.md#sync-result) | sync | server | `SyncResult` |
 
-## The principles
+### The principles
 
 A principle is what the design stays true to. Each principle has its reason below. The
 principles 1, 2 and 4 are quoted word for word from the Fractal developers.
@@ -282,7 +318,7 @@ principles 1, 2 and 4 are quoted word for word from the Fractal developers.
     by its record. A job needs the data only of the nodes that it takes. So the
     framework can remove the [data of a node](glossary.md#data-of-a-node) and leave the record, see [clear](clear.md).
 
-## The design goals outside the specification
+### The design goals outside the specification
 
 The Fractal developers want two more parts. The specification defines no shape and no
 rule for them.
@@ -296,7 +332,7 @@ rule for them.
   temporary node stays on disk until these steps are closed for every node. A [clear](glossary.md#clear)
   that follows the jobs of one primary node removes the data earlier.
 
-## The pages
+### The pages
 
 | group | page | content |
 | --- | --- | --- |
