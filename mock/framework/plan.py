@@ -213,12 +213,13 @@ def make_plan(
             deletes.add((record.path, record.id))
 
     # 5. The engine follows the records: it deletes each node that a job created
-    #    from a deleted node, and each node inside a deleted node, until it
-    #    finds no more.
+    #    from a deleted node, each node inside a deleted node, and each other
+    #    node of the job of a deleted node, until it finds no more.
     found_more = True
     while found_more:
         found_more = False
         gone = {by_place[place].hash for place in deletes}
+        gone_jobs = {job_of[hash] for hash in gone if hash in job_of}
         for record in records:
             if record.provenance is None or (record.path, record.id) in deletes:
                 continue
@@ -228,7 +229,8 @@ def make_plan(
                 for used in record.provenance.secondary.values():
                     inputs += list(used) if isinstance(used, tuple) else [used]
             inside = (record.parent.path, record.parent.id) in deletes
-            if inside or any(used in gone for used in inputs):
+            same_job = job_of.get(record.hash) in gone_jobs
+            if inside or same_job or any(used in gone for used in inputs):
                 deletes.add((record.path, record.id))
                 found_more = True
 

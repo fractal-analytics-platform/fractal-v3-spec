@@ -198,8 +198,17 @@ longer current in four cases:
 - the workflow no longer has the [step](glossary.md#step).
 
 A user loses each node that is not current. A [run](glossary.md#run) deletes the node when the answer is
-final. Then the [engine](glossary.md#engine) follows the [records](glossary.md#record). The engine deletes each node that a job
-created from a deleted node, and each node inside a deleted node.
+final.
+
+Then the [engine](glossary.md#engine) follows the [records](glossary.md#record). The engine deletes three more kinds of node, until
+it finds no more:
+
+- each node that a job created from a deleted node,
+- each node inside a deleted node,
+- each other node of the job of a deleted node, because the job writes every one of
+  its nodes when it runs again.
+
+The third rule is for a node of a job, and not for a node of a scan.
 
 A user also loses the old node when the new node does not come. The run deletes the old
 node before the job of the new node runs, because the new node can have the same path.
