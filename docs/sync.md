@@ -19,6 +19,10 @@ reads the dataset on disk and returns what the server stores about the dataset.
 
 The implementer of the sync implements this chapter.
 
+A design goal of the developers is a sync that also repairs the dataset after a failure.
+That sync keeps each node that it can prove complete and removes the rest, and it shows a
+[preview](glossary.md#preview) before it removes a node. This chapter does not define it.
+
 ## Mechanism
 
 ### The sync input
