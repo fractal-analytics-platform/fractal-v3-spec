@@ -24,6 +24,23 @@ the job took. A node of a [scan](glossary.md#scan) states the scan in the place 
 stores one [node record](glossary.md#node-record) for each node in its [database](glossary.md#database). The [engine](glossary.md#engine) reads the node
 records, and opens no file of the dataset.
 
+### The database and the disk
+
+The [database](glossary.md#database) and the disk hold different parts of Fractal. The disk is authoritative
+for each part that is in the two places.
+
+| where | what |
+| --- | --- |
+| only in the database | the [workflow](glossary.md#workflow), the [manifest](glossary.md#manifest) of each [task package](glossary.md#task-package), the name and the absolute folder of the [dataset](glossary.md#dataset), the [records](glossary.md#record) of a [run](glossary.md#run) and of a [probe](glossary.md#probe) |
+| in the database and on disk | each [node](glossary.md#node), each [applied job](glossary.md#applied-job), the [list](glossary.md#list-of-a-scan) of each [scan](glossary.md#scan) |
+| only on disk | the [data of each node](glossary.md#data-of-a-node), the OME-Zarr metadata, data that no [job](glossary.md#job) created |
+
+On disk, a node is its [document](glossary.md#document), or its [ledger entry](glossary.md#ledger-entry) when the node has no document.
+An applied job is a [job line](glossary.md#job-line) of the [ledger](glossary.md#ledger). A [sync](glossary.md#sync) returns the parts of the second row
+from the disk. So a [server](glossary.md#server) that is new for the dataset has the same nodes and the same
+applied jobs after a sync. The records of a run stay in the database of the first
+server.
+
 ## One run, from start to end
 
 The pages use one running [dataset](glossary.md#dataset), `screen`. It has one plate with 96 wells, and each

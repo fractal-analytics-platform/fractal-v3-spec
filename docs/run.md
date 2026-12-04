@@ -46,6 +46,18 @@ shows the preview. The plan reads only records, so it is the same in 0.5 and in 
 The loop orders a run. The loop requests a plan, starts the [delete](glossary.md#delete), the [clear](glossary.md#clear), the
 jobs and the [apply](glossary.md#apply), and then requests the next plan with the new [records](glossary.md#record).
 
+```mermaid
+flowchart TD
+    P["1. Plan<br/>the engine"] --> D["2. Delete<br/>a system task"]
+    D --> C["3. Clear<br/>a system task"]
+    C --> J["4. Jobs<br/>the runner, the harness, the task"]
+    J --> A["5. Apply<br/>a system task"]
+    A -- "the new records" --> P
+    P -- "nothing to start, and no job runs" --> E["the end of the run"]
+```
+
+The loop repeats the five actions. One pass is a [round](glossary.md#round), see "The round".
+
 ### When the engine creates a job
 
 For a [step](glossary.md#step), the [selections](glossary.md#selection) select the [nodes](glossary.md#node) of each [job](glossary.md#job), and the step gives the
