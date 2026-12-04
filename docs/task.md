@@ -247,7 +247,7 @@ A [task](glossary.md#task) is the code of a task developer, and the [harness](gl
 [contract](glossary.md#contract), checks what is cheap to check, and promises nothing for a task that breaks
 the contract.
 
-A task must follow eleven rules:
+A task must follow twelve rules:
 
 - create the [node](glossary.md#node) of each [exact output](glossary.md#exact-output), with the name and at the folder that the [output](glossary.md#output)
   states,
@@ -263,10 +263,17 @@ A task must follow eleven rules:
 - write each path of a changeset relative to the [dataset](glossary.md#dataset), and inside the dataset,
 - write no node in the folder `fractal` of the dataset,
 - write the name of each new 1.x node in its document, as in its changeset,
-- write nothing else in the dataset.
+- write nothing else in the dataset,
+- read the [data of a node](glossary.md#data-of-a-node) only when the task input names the node.
 
-A [scan task](glossary.md#scan-task) follows another rule for the third point: it returns a node that
-exists. See [scan](scan.md).
+A [scan task](glossary.md#scan-task) follows other rules for the third and the last point. It returns a
+node that exists, and it can read the document of the dataset and each node that it
+returns. See [scan](scan.md).
+
+The [hash](glossary.md#hash) of a job holds the nodes that the task input names, and no other node. So
+a job that reads another node keeps its hash when that node changes, and its nodes stay
+[current](glossary.md#current-node). The framework does not check the last rule. A node inside a named node is
+another node, for example a 0.5 label inside its image.
 
 A task can find data at the folder of a new node. Then the task reads the list of the
 node that the new node goes inside. The [apply](apply.md) [chapter](glossary.md#chapter) says where the list is
