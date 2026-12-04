@@ -102,7 +102,9 @@ of a node of a scan does not hold the version.
 A [user](glossary.md#user) registers a task package at the [server](glossary.md#server), with the manifest. The server reads
 the manifest as a document. The server does not import the package and runs none of its
 code. The server stores the manifest of each registered version, and the [engine](glossary.md#engine) takes
-the task definitions from the manifest.
+the task definitions from the manifest. The name and the version of a package must name
+one manifest, and one [environment](glossary.md#environment) at each [place](glossary.md#place). The specification does not define how a server and a
+[runner](glossary.md#runner) keep their versions.
 
 ### The environment
 
