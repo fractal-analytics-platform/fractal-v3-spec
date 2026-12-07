@@ -3,36 +3,38 @@ from typing import Any, override
 from _models import Job, Record, Result, Update
 from _protocols import RunnerInterface, WriteHook
 
+# The cluster of this example: the id of each job that runs on SLURM. The cluster
+# outlives the server, so this list is outside the runner object.
+_CLUSTER: list[int] = []
+
 
 class Runner(RunnerInterface):
-    _jobs: dict[str, set[Job]]
-
     def __init__(self, config: Any):
+        # The runner object holds no job. A new runner finds on the cluster each
+        # job that an earlier runner submitted.
         print(f"[runner] Initialize runner based on {config=}")
-        self._jobs = {"running": set(), "complete": set()}
 
     @override
     def submit_job(self, job: Job) -> None:
         print(f"[runner] submit_job for {job=}")
-        # We immediately mark this job as "complete", to simulate the fact
-        # that it has been running on SLURM for a while and now it is over.
-        self._jobs["complete"].add(job)
+        _CLUSTER.append(job.id)
 
     @override
-    def wait_for_jobs(self, write_hook: WriteHook) -> None:
-        # Wait for running jobs, and process complete jobs
-        while len(self._jobs["running"]) or len(self._jobs["complete"]):
-            while self._jobs["complete"]:
-                job = self._jobs["complete"].pop()
-                print(f"[runner] Job {job.id} is complete, write its update to the db.")
-                update = Update(job.id, state="done")
-                write_hook(update)
-        print("[runner] All jobs are over.")
+    def wait_for_ended_jobs(self, job_ids: list[int], write_hook: WriteHook) -> None:
+        # Wait until at least one of the jobs has ended, and write its update.
+        # The other jobs still run. We simulate SLURM: each call ends the job
+        # that runs for the longest time. A real runner also answers "failed"
+        # for a job that it cannot find on the cluster.
+        job_id = next(one for one in _CLUSTER if one in job_ids)
+        _CLUSTER.remove(job_id)
+        print(f"[runner] Job {job_id} is complete, write its update to the db.")
+        write_hook(Update(job_id, state="done"))
+        print(f"[runner] {len(_CLUSTER)} jobs still run.")
 
     @override
     def cancel_job(self, job: Job) -> None:
         print(f"[runner] cancel_job for {job=}")
-        self._jobs["running"].discard(job)
+        _CLUSTER.remove(job.id)
 
     @override
     def run_system_task(self, name: str, task_input: list) -> Result:

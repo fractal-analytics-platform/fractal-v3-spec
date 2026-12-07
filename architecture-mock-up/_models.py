@@ -19,8 +19,27 @@ class Record:
 
 @dataclass(frozen=True)
 class Job:
+    run_id: int  # The run of the job, or the scan request of the job of a scan.
     id: int
     hash: str  # What the job creates. Two jobs with one hash are the same job.
+
+
+@dataclass(frozen=True)
+class RunRecord:
+    # What the database holds for a run. One dataset has one active run at most.
+    id: int
+    dataset_id: int
+    state: str  # "active", and then "complete", "incomplete" or "stopped"
+
+
+@dataclass(frozen=True)
+class JobRecord:
+    # What the database holds for a job that a run started.
+    run_id: int
+    job_id: int
+    hash: str
+    state: str  # "submitted", "running", "done" or "failed"
+    applied: bool = False  # True when an apply read the job result of the job.
 
 
 @dataclass(frozen=True)
