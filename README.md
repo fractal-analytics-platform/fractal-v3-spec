@@ -3,6 +3,10 @@
 The specification of Fractal v3, a framework to process bioimaging data in the OME-Zarr
 format. A dataset has one OME-Zarr version, 0.5 or 1.x.
 
+> [!WARNING]
+> This repository is an internal working version of the specification. The text can
+> change at any time. No Fractal release in production implements this specification.
+
 This repository is a blueprint. The specification is the documents, the pydantic models
 and the JSON Schemas. The implementation is in other repositories. The folder `mock/`
 holds a small mock, and nothing in it binds.
