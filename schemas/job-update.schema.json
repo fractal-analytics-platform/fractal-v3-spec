@@ -1,6 +1,6 @@
 {
   "additionalProperties": false,
-  "description": "A job update: what the runner returns when the state of a job changes.",
+  "description": "A job update: the state of one job, as the runner returns it.",
   "properties": {
     "job": {
       "description": "The id of the job.",
@@ -9,7 +9,7 @@
       "type": "string"
     },
     "state": {
-      "description": "The new state of the job.",
+      "description": "The state of the job.",
       "enum": [
         "submitted",
         "running",
@@ -19,11 +19,33 @@
       "title": "State",
       "type": "string"
     },
-    "time": {
-      "description": "The time of the change.",
-      "format": "date-time",
-      "title": "Time",
-      "type": "string"
+    "started": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The time when the process started. A job with no process has none.",
+      "title": "Started"
+    },
+    "ended": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The time when the job ended. A job that has not ended has none.",
+      "title": "Ended"
     },
     "error": {
       "anyOf": [
@@ -41,8 +63,7 @@
   },
   "required": [
     "job",
-    "state",
-    "time"
+    "state"
   ],
   "title": "JobUpdate",
   "type": "object"
