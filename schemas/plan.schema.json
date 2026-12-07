@@ -329,7 +329,7 @@
   "properties": {
     "deletes": {
       "default": [],
-      "description": "The nodes to delete, before the jobs of the plan.",
+      "description": "The nodes to delete, before the clear and the jobs.",
       "items": {
         "$ref": "#/$defs/NodeRef"
       },
@@ -338,7 +338,7 @@
     },
     "clears": {
       "default": [],
-      "description": "The nodes of a temporary step whose data the clear removes, before the jobs of the plan.",
+      "description": "The nodes of a temporary step whose data the clear removes, before the jobs.",
       "items": {
         "$ref": "#/$defs/NodeRef"
       },

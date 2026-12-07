@@ -229,7 +229,7 @@ images, and the user provides a lower threshold for these two images.
 
 - **The two steps share no node.** The step `segment` leaves the nodes of the [filter](glossary.md#filter) out
   with `not`. Without the `not`, two jobs write the label of one image at one path, and
-  the [apply](glossary.md#apply) refuses at least one of the two jobs, see [apply](apply.md).
+  at most one of the two jobs is an [applied job](glossary.md#applied-job), see [apply](apply.md).
 - **The later step names the two steps.** The step `measure` takes the label of each
   image from the [source](glossary.md#source) `labels`. A later step that names only `segment` has a [blocked
   candidate](glossary.md#blocked-candidate) for each image of the filter.

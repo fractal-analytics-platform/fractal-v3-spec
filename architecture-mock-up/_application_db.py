@@ -94,12 +94,15 @@ class DatabaseStore(DatabaseInterface):
             records.extend(result.records)
             applied_jobs.update(result.applied_jobs)
             # The same write marks each job record that the apply read. In this
-            # example the apply reads every waiting job result. A job whose
-            # changeset the apply refuses is marked too, so that it does not wait.
+            # example the apply accepts each job result that it reads. A real
+            # write also marks a job whose changeset the apply refuses, so that
+            # its job result does not wait for ever.
             for old in self.get_waiting_job_records(dataset_id):
-                self._job_records[old.job_id] = JobRecord(
-                    old.run_id, old.job_id, old.hash, old.state, applied=True
-                )
+                if old.hash in result.applied_jobs:
+                    self._job_records[old.job_id] = JobRecord(
+                        old.run_id, old.job_id, old.hash, old.state, applied=True
+                    )
+        # In this example no plan holds a clear, and this write does nothing for one.
         if result.system_task == "delete":
             for record in result.records:
                 records.remove(record)

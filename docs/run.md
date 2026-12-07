@@ -49,14 +49,17 @@ The loop can request the next plan while jobs still run, see "The loop".
 
 ```mermaid
 flowchart TD
-    P["Plan<br/>the engine"] -- "a delete or a clear, no job runs, and no job result waits" --> D["Delete, then Clear<br/>a system task"]
+    P["Plan<br/>the engine"] -- "a delete or a clear, no job runs, and no job result waits" --> D["Delete or Clear<br/>a system task"]
     D -- "the new records" --> P
     P -- "no delete and no clear" --> J["Jobs<br/>the runner, the harness, the task"]
     P -- "a delete or a clear, and a job runs or a job result waits" --> A
-    J -- "a job ends" --> A["Apply<br/>a system task"]
+    J -- "a job result waits" --> A["Apply<br/>a system task"]
     A -- "the new records" --> P
     P -- "nothing to start, no job runs, and no job result waits" --> E["the end of the run"]
 ```
+
+The diagram shows the order of the actions. The loop also requests a plan and starts new
+jobs while other jobs still run.
 
 ### When the engine creates a job
 
@@ -173,15 +176,17 @@ decides when it starts an apply. A loop that waits for every job of a plan is al
 correct.
 
 The delete and the clear of a plan start only when no job and no apply runs on the
-[dataset](glossary.md#dataset). The loop also waits until no job result waits for its apply. The records
-do not hold the nodes of a waiting job result, so the plan cannot name them.
+[dataset](glossary.md#dataset). A job reads the nodes that it takes, and the apply writes the [lists](glossary.md#list). The
+loop also waits until no job result waits for its apply. The records do not hold the
+nodes of a waiting job result, so the plan cannot name them.
 
 A plan can hold a delete or a clear while a job runs or a job result waits. Then the
 loop starts nothing from that plan. The loop waits for each job that runs, starts the
 apply on each job result, and requests a new plan.
 
 The plan reads no state of the run, so a job that the run started can be in the next
-plan again. That job still runs, or it ended and is not applied. The loop starts a job
+plan again. That job still runs, failed, waits for its apply, or has a changeset that the apply
+refused. The loop starts a job
 with one hash only one time in a run. When a plan holds nothing that the loop can
 start and a job still runs, the loop waits for the next job that ends.
 

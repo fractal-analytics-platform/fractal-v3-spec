@@ -98,8 +98,8 @@ actions in a [run](glossary.md#run). See [run](run.md).
    node records.
 
 The next plan reads the new records. So after the apply of a job of `convert`, the
-next plan holds the job of `segment` for the new image. The engine does not wait for
-the other jobs of `convert`.
+next plan holds the job of `segment` for the new image. The engine can start that job
+while the other jobs of `convert` still run.
 
 A run ends in one of three states: complete, incomplete or stopped. While a run record
 is `active`, the server refuses a second run for the dataset.

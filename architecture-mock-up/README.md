@@ -22,8 +22,10 @@ takes the first rule that holds, and does one action. See `docs/run.md`.
 5. **Apply.** A system task adds the new nodes of the jobs that have ended to the
    dataset, and the application stores their records.
 
-The rules are in this order: apply a job result that waits, delete, clear, start the
-new jobs, wait for a job that ends, end the run. After the apply of one job, the next
+The rules are in this order: apply a job result that waits, wait for the jobs before a
+delete or a clear, delete, clear, start the new jobs, wait for a job that ends, end the
+run. The plan of this example holds no delete and no clear, so three of the rules do not
+run. After the apply of one job, the next
 plan holds the job of the next step for the new node, and that job starts while other
 jobs still run. Only the delete and the clear wait: both start when no job runs and no job
 result waits, and until then the loop starts nothing from that plan. The run ends when no job runs, no
@@ -37,7 +39,7 @@ server that goes down while one job still runs:
    still runs. Then the loop stops, and its run record stays active.
 2. The server starts again and asks a new runner for the job that still runs. When the
    job has ended, the server ends the run as stopped.
-3. The next run has a new id. Before its first plan, its loop applies the job result
+3. The next run has a new id. As its first action, its loop applies the job result
    that the stopped run left.
 
 Some remarks:

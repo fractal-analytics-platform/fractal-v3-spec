@@ -25,8 +25,8 @@ The implementer of the apply implements this chapter.
 ### The apply input
 
 The [apply](glossary.md#apply) runs on the [job results](glossary.md#job-result) of a set of [jobs](glossary.md#job), after every job of the set has
-ended. In a [run](glossary.md#run), the [loop](glossary.md#loop) chooses the set: each job with a job result that no apply
-read. Other jobs of the run can run during an apply.
+ended. In a [run](glossary.md#run), the [loop](glossary.md#loop) chooses the set: each job with a [waiting job
+result](glossary.md#waiting-job-result). Other jobs of the run can run during an apply.
 
 Only one apply runs at a time for a [dataset](glossary.md#dataset), and a [task](glossary.md#task) writes no [list](glossary.md#list). So only
 one writer changes the lists and the [ledger](glossary.md#ledger).
@@ -151,18 +151,18 @@ A node of a job that exists passes the check `path_exists` when its ledger entry
 [hash](glossary.md#hash) of the new node. The two are the same node, because the hash of a node holds its job. A
 ledger entry with another hash is a refusal.
 
-A user can get wrong data in a node when two jobs name one node reference. The apply
-refuses the two jobs when it reads them in one set. In two sets, the apply accepts the
-first job and refuses the second job. The second job started before a list named the
-node, so its task replaced the data. The node then holds the data of the refused job,
-and the framework does not see it. A [workflow](glossary.md#workflow) must give each new node its own path,
-see [workflow](workflow.md).
-
 - **A node with no data.** The ledger entry has the state `no_data`. The job made the
   data again, see [clear](clear.md). The apply lists the node again, and writes a
   [state line](glossary.md#state-line) with `data` in place of the [node line](glossary.md#node-line).
 - **A node with data.** The ledger entry has the state `data`. The apply writes only
   what a list or the ledger does not hold. An [auxiliary node](glossary.md#auxiliary-node) is always such a node.
+
+A user can get wrong data in a node when two jobs name one node reference and run at
+the same time. No list names the node, so the task of each job writes the data. The
+apply refuses the two jobs when it reads them in one set. In two sets, the apply
+accepts the first job and refuses the second job, and the node holds the data of the
+second job. The apply does not repair the node. A [workflow](glossary.md#workflow) must give each new node
+its own path, see [workflow](workflow.md).
 
 A node of a [probe](glossary.md#probe) has other rules, see "The apply of a probe".
 
@@ -310,9 +310,8 @@ Each rule writes in one list.
 - **An image in a well.** The changeset can have the free value `acquisition`. Then the
   apply first adds `{"id": <acquisition>}` to `acquisitions` of the plate when no entry
   has that id. After that, the apply adds the image to `images` in the metadata of the
-  well, and the entry gets the free value. This is the only rule that writes two
-  documents. With this order, each image that a job reads has its acquisition in the
-  plate.
+  well, and the entry gets the free value. Only this rule writes two documents. With
+  this order, the well on disk names no acquisition that the plate on disk lacks.
 - **A label.** The list of the labels of an image is the group `<image>/labels`. The
   apply creates that group for the first label, with the name of the label in it.
 - **A table.** 0.5 defines no table. The apply lists a table in the group

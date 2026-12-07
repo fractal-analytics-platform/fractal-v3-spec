@@ -94,11 +94,11 @@ class Plan(Model):
     records as they are now. It holds the work of every step that is ready."""
 
     deletes: tuple[NodeRef, ...] = ()
-    """The nodes to delete, before the jobs of the plan."""
+    """The nodes to delete, before the clear and the jobs."""
 
     clears: tuple[NodeRef, ...] = ()
     """The nodes of a temporary step whose data the clear removes, before the
-    jobs of the plan."""
+    jobs."""
 
     jobs: tuple[Job, ...] = ()
     """The jobs to run. Each node of a job exists and has its data, and each

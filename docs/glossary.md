@@ -205,8 +205,8 @@ Fifteen words are the core: [dataset](#dataset), [node](#node), [ledger](#ledger
 - <a id="plan"></a>**Plan**: what the engine returns from the records as they are now:
   the nodes to delete, the nodes to clear and the jobs to run, for every step, the blocked
   and the refused candidates, and the state of each step.
-- <a id="loop"></a>**Loop**: the part of the engine that orders a run. The loop requests a plan when
-  the records change, and starts the delete, the clear, the jobs and the apply.
+- <a id="loop"></a>**Loop**: the part of the engine that orders a run. The loop requests a plan at
+  the start of a run and when the records change, and starts the delete, the clear, the jobs and the apply.
 - <a id="applied-job"></a>**Applied job**: a job whose job result the apply accepted. An applied job has a job
   line in the ledger.
 - <a id="ready-job"></a>**Ready job**: a job that can run now: each of its nodes exists and has its data, and each

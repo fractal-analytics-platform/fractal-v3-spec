@@ -69,11 +69,14 @@ each place has one [runner](glossary.md#runner). The server starts a system task
 Four requests change a dataset: a run, a scan, a delete that a user starts and a sync.
 Only one of them works on a dataset at one time. The server refuses each of the four
 while a run record of the dataset is `active`, while a probe runs, or while a delete or
-a sync runs that a user started. The server also refuses a delete that a user starts
-while a [job result](glossary.md#job-result) of the dataset waits for its [apply](glossary.md#apply). The next run starts that
-apply, see [records of a run](run-records.md). How the server guards this rule is for the implementer
+a sync runs that a user started. How the server guards this rule is for the implementer
 of the server. The [probe record](glossary.md#probe-record) says if a probe runs, see
 [records of a run](run-records.md).
+
+The server also refuses a delete that a user starts while a [job](glossary.md#job) of a run has a
+[waiting job result](glossary.md#waiting-job-result). The [records](glossary.md#record) do not hold the nodes of that job result, so
+the delete cannot name them. A run starts the [apply](glossary.md#apply) of that job result before its first
+plan, see [records of a run](run-records.md).
 
 The server accepts a new workflow while a run is active. The workflow is only in the
 [database](glossary.md#database), and the active run uses its own copy, see "Start a run".

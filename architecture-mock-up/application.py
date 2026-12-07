@@ -45,7 +45,7 @@ print()
 print("[application] The server went down and starts again.")
 runner = Runner(config={"host": "cluster.university.ch", "username": "pippo"})
 
-# 1. The server asks the runner for each job of the active run that has not ended.
+# 1. The server waits, with the runner, for each job of the active run that has not ended.
 #    When each job has ended, the server ends the run as stopped.
 active_run = db_store.get_active_run(dataset.id)
 while True:
@@ -57,7 +57,7 @@ while True:
     runner.wait_for_ended_jobs(job_ids, write_hook=db_store.write_update)
 db_store.end_run(active_run, "stopped")
 
-# 2. The next run. The user sends a new run request. Before its first plan, the loop
+# 2. The next run. The user sends a new run request. As its first action, the loop
 #    applies the job result that the stopped run left.
 second_run = db_store.start_run(dataset.id)
 run(run_id=second_run, dataset=dataset, workflow=workflow, store=db_store, runner=runner)
