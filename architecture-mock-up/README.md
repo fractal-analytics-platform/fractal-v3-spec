@@ -11,8 +11,8 @@ Run it with `uv run python architecture-mock-up/application.py`.
 | `runner.py` | the runner | It starts each job and each system task where the dataset is. |
 | `_application_db.py` | the database of the application | The engine reads it and writes it only through `DatabaseInterface`. |
 
-The loop requests a plan when the records change, and repeats five actions until the
-run ends. See `docs/run.md`.
+The loop has five actions. In each pass, the loop reads the plan and the job records,
+takes the first rule that holds, and does one action. See `docs/run.md`.
 
 1. **Plan.** The engine makes the plan from the records as they are now.
 2. **Delete.** A system task removes the nodes that the workflow no longer requires.
@@ -22,17 +22,19 @@ run ends. See `docs/run.md`.
 5. **Apply.** A system task adds the new nodes of the jobs that have ended to the
    dataset, and the application stores their records.
 
-The loop does not wait for every job of a plan. After the apply of one job, the next
+The rules are in this order: apply a job result that waits, delete, clear, start the
+new jobs, wait for a job that ends, end the run. After the apply of one job, the next
 plan holds the job of the next step for the new node, and that job starts while other
-jobs still run. Only the delete and the clear wait: both start when no job runs, and
-until then the loop starts nothing from that plan. The run ends when no job runs, no
+jobs still run. Only the delete and the clear wait: both start when no job runs and no job
+result waits, and until then the loop starts nothing from that plan. The run ends when no job runs, no
 job result waits and the plan holds nothing to start.
 
 The loop and the runner object hold no state of a run. The run record and the job
 records are in the database, and the jobs are on the cluster. `application.py` shows a
 server that goes down while one job still runs:
 
-1. The first loop stops. Its run record stays active, so the server refuses a new run.
+1. The first loop starts a job of the second step next to a job of the first step that
+   still runs. Then the loop stops, and its run record stays active.
 2. The server starts again and asks a new runner for the job that still runs. When the
    job has ended, the server ends the run as stopped.
 3. The next run has a new id. Before its first plan, its loop applies the job result

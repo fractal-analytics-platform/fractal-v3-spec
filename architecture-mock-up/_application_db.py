@@ -14,8 +14,8 @@ class DatabaseStore(DatabaseInterface):
         self._job_records: dict[int, JobRecord] = {}  # By the id of the job.
 
     def start_run(self, dataset_id: int) -> int:
-        # Only the server calls this. The active run record is the lock of the
-        # dataset: the server refuses a run while another run is active.
+        # Only the server calls this. In this example the active run record is the
+        # only lock of the dataset: the server refuses a run while a run is active.
         for run_record in self._run_records.values():
             if run_record.dataset_id == dataset_id and run_record.state == "active":
                 raise RuntimeError(f"The run {run_record.id} is active for this dataset.")
@@ -77,7 +77,7 @@ class DatabaseStore(DatabaseInterface):
         if update.job_id in self._job_records:
             old = self._job_records[update.job_id]
             self._job_records[update.job_id] = JobRecord(
-                old.run_id, old.job_id, old.hash, update.state
+                old.run_id, old.job_id, old.hash, update.state, old.applied
             )
         # More realistic implementation:
         # with self._get_session() as session:
@@ -93,12 +93,13 @@ class DatabaseStore(DatabaseInterface):
         if result.system_task == "apply":
             records.extend(result.records)
             applied_jobs.update(result.applied_jobs)
-            # The same write marks each job record that the apply read.
-            for old in list(self._job_records.values()):
-                if old.hash in result.applied_jobs:
-                    self._job_records[old.job_id] = JobRecord(
-                        old.run_id, old.job_id, old.hash, old.state, applied=True
-                    )
+            # The same write marks each job record that the apply read. In this
+            # example the apply reads every waiting job result. A job whose
+            # changeset the apply refuses is marked too, so that it does not wait.
+            for old in self.get_waiting_job_records(dataset_id):
+                self._job_records[old.job_id] = JobRecord(
+                    old.run_id, old.job_id, old.hash, old.state, applied=True
+                )
         if result.system_task == "delete":
             for record in result.records:
                 records.remove(record)

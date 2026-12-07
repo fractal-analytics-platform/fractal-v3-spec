@@ -174,6 +174,8 @@ Fifteen words are the core: [dataset](#dataset), [node](#node), [ledger](#ledger
   mark and the mark `foreign`.
 - <a id="job-result"></a>**Job result**: the document that the harness gives to the apply for one job: the
   job mark, the provenance, the changesets and the warnings of the task.
+- <a id="waiting-job-result"></a>**Waiting job result**: the job result of a job that ended, until an apply
+  reads it.
 - <a id="workflow"></a>**Workflow**: an ordered list of steps, with the scans, the filters and the sources
   that the steps name.
 - <a id="step"></a>**Step**: one entry of a workflow: a task, its selections and its parameters. A user

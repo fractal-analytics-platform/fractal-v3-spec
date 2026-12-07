@@ -2,7 +2,8 @@
 
 The script holds only records, so it serves every OME-Zarr version. It takes
 the part of the loop, of the harness and of the apply: for each job of a plan,
-it writes the node record that the job creates. It opens no file.
+it writes the node record that the job creates. It opens no file. Its loop
+waits for every job of a plan before the apply.
 
 A scan ``import`` returned two wells and three images. The workflow has three
 steps: ``segment`` creates a label from each image, ``measure`` creates a table

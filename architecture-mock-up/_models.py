@@ -39,7 +39,7 @@ class JobRecord:
     job_id: int
     hash: str
     state: str  # "submitted", "running", "done" or "failed"
-    applied: bool = False  # True when an apply read the job result of the job.
+    applied: bool = False  # True when an apply read the job result, also if it refused it.
 
 
 @dataclass(frozen=True)

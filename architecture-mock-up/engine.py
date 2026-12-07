@@ -56,18 +56,8 @@ def run(
 ):
     print()
     print(f"[engine] Start the loop of the run {run_id}.")
-    # The loop holds no state of the run. It reads the records and the job records
-    # from the database before each plan. `plan_ind` is only for the printed text.
-    plan_ind = 0
-
-    # 0. Before the first plan: the job results that an earlier run left. That run
-    #    stopped after its jobs ended and before their apply. A real loop also
-    #    finishes a delete or a clear that an earlier run started.
-    waiting = store.get_waiting_job_records(dataset.id)
-    if waiting:
-        print(f"[engine] {len(waiting)} job results of an earlier run wait.")
-        store.write_result(dataset.id, runner.run_system_task("apply", waiting))
-
+    # The loop holds no state of the run. Each pass reads the database, takes the
+    # first rule that holds, and does one action. Then the next pass reads again.
     while True:
         if stopping_condition_hook is not None and stopping_condition_hook():
             # Stop processing, because the stopping condition is True. The loop
@@ -75,54 +65,54 @@ def run(
             print(f"[engine] The loop of the run {run_id} stops.")
             return
 
-        # 1. Plan. The loop requests a plan when the records change.
-        plan_ind += 1
+        # Read. The plan is from the records as they are now, and it reads no state
+        # of the run. The job records say what the jobs of the run do now.
         plan = make_plan(
             run_id,
             workflow,
             store.get_records(dataset.id),
             store.get_applied_jobs(dataset.id),
         )
-        print(f"[engine] Plan {plan_ind}: {plan=}")
-        # The plan reads no state of the run, so it can hold a job that the run
-        # started. The loop starts a job with one hash only one time in a run.
         job_records = store.get_job_records(run_id)
         started = {record.hash for record in job_records}
-        running = [record for record in job_records if record.state in ("submitted", "running")]
+        running = [
+            record.job_id for record in job_records if record.state in ("submitted", "running")
+        ]
         waiting = store.get_waiting_job_records(dataset.id)
-        jobs = [job for job in plan.jobs if job.hash not in started]
+        # The loop starts a job with one hash only one time in a run.
+        new_jobs = [job for job in plan.jobs if job.hash not in started]
+        print(f"[engine] {plan=}")
         print(f"[engine] {len(running)} jobs run, {len(waiting)} job results wait.")
 
-        # 2. The end. No job runs, no job result waits, and the plan holds no
-        #    delete, no clear and no job that the loop can start.
-        if not (plan.deletes or plan.clears or jobs or running or waiting):
-            print("[engine] Nothing to start and no job runs.")
-            store.end_run(run_id, "complete")
-            return
-
-        # 3. Delete and clear. Both start only when no job runs and no job result
-        #    waits. Until then, the loop starts nothing from this plan.
-        if (plan.deletes or plan.clears) and (running or waiting):
-            print("[engine] The plan holds a delete or a clear. Wait for the jobs.")
-            jobs = []
-        elif plan.deletes or plan.clears:
-            store.write_result(dataset.id, runner.run_system_task("delete", plan.deletes))
-            store.write_result(dataset.id, runner.run_system_task("clear", plan.clears))
-
-        # 4. Jobs. The new jobs start next to the jobs that still run. The loop
-        #    writes the job records first, so that no process runs with no record.
-        store.add_job_records(jobs)
-        for job in jobs:
-            runner.submit_job(job)
-
-        # 5. Apply. The loop waits for the next jobs that end. Then the loop starts
-        #    the apply on each job result that waits, while the other jobs still run.
-        job_records = store.get_job_records(run_id)
-        running = [record for record in job_records if record.state in ("submitted", "running")]
-        if running:
-            job_ids = [record.job_id for record in running]
-            runner.wait_for_ended_jobs(job_ids, write_hook=store.write_update)
-        waiting = store.get_waiting_job_records(dataset.id)
+        # 1. Apply. A job result waits, also one that an earlier run left. Other
+        #    jobs can still run.
         if waiting:
             store.write_result(dataset.id, runner.run_system_task("apply", waiting))
+        # 2. Wait. The plan holds a delete or a clear, and a job still runs. The
+        #    loop starts nothing from this plan.
+        elif (plan.deletes or plan.clears) and running:
+            runner.wait_for_ended_jobs(running, write_hook=store.write_update)
+        # 3. Delete. A real loop stores the nodes in the database first, so that
+        #    a later run can finish a delete that stopped.
+        elif plan.deletes:
+            store.write_result(dataset.id, runner.run_system_task("delete", plan.deletes))
+        # 4. Clear.
+        elif plan.clears:
+            store.write_result(dataset.id, runner.run_system_task("clear", plan.clears))
+        # 5. Jobs. The plan holds a job that the run did not start. The new jobs
+        #    start next to the jobs that still run.
+        elif new_jobs:
+            store.add_job_records(new_jobs)
+            for job in new_jobs:
+                runner.submit_job(job)
+        # 6. Wait. Nothing to start, and a job still runs.
+        elif running:
+            runner.wait_for_ended_jobs(running, write_hook=store.write_update)
+        # 7. The end. Nothing to start, no job runs and no job result waits. A real
+        #    loop reads the end state from the last plan: the run is complete when
+        #    every step is closed. Here, a failed job is enough.
+        else:
+            failed = [record for record in job_records if record.state == "failed"]
+            store.end_run(run_id, "incomplete" if failed else "complete")
+            return
         print()

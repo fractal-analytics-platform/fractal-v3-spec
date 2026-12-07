@@ -78,8 +78,8 @@ Five [components](glossary.md#component) take part: the [server](glossary.md#ser
 
 The [user](glossary.md#user) sends a [scan request](glossary.md#scan-request) to the server, and the [scan](glossary.md#scan) probes. Then the user sends
 a [run request](glossary.md#run-request). The server creates a [run record](glossary.md#run-record) with the
-state `active` and starts the [loop](glossary.md#loop) of the engine. The loop repeats five
-actions until the [run](glossary.md#run) ends. See [run](run.md).
+state `active` and starts the [loop](glossary.md#loop) of the engine. The loop has five
+actions in a [run](glossary.md#run). See [run](run.md).
 
 1. **Plan.** The engine reads the [workflow](glossary.md#workflow), the [task definitions](glossary.md#task-definition) and the [records](glossary.md#record). The
    engine returns the [plan](glossary.md#plan): the [nodes](glossary.md#node) to delete and the [jobs](glossary.md#job) that are [ready](glossary.md#ready-job), for every

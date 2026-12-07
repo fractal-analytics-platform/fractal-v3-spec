@@ -23,9 +23,15 @@ class Runner(RunnerInterface):
     def wait_for_ended_jobs(self, job_ids: list[int], write_hook: WriteHook) -> None:
         # Wait until at least one of the jobs has ended, and write its update.
         # The other jobs still run. We simulate SLURM: each call ends the job
-        # that runs for the longest time. A real runner also answers "failed"
-        # for a job that it cannot find on the cluster.
-        job_id = next(one for one in _CLUSTER if one in job_ids)
+        # that runs for the longest time.
+        on_cluster = [one for one in _CLUSTER if one in job_ids]
+        if not on_cluster:
+            # The runner cannot find the process of a job: the job failed.
+            for job_id in job_ids:
+                print(f"[runner] The process of the job {job_id} is gone.")
+                write_hook(Update(job_id, state="failed"))
+            return
+        job_id = on_cluster[0]
         _CLUSTER.remove(job_id)
         print(f"[runner] Job {job_id} is complete, write its update to the db.")
         write_hook(Update(job_id, state="done"))
@@ -34,7 +40,8 @@ class Runner(RunnerInterface):
     @override
     def cancel_job(self, job: Job) -> None:
         print(f"[runner] cancel_job for {job=}")
-        _CLUSTER.remove(job.id)
+        if job.id in _CLUSTER:
+            _CLUSTER.remove(job.id)
 
     @override
     def run_system_task(self, name: str, task_input: list) -> Result:

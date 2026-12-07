@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from _application_db import DatabaseStore
 from _models import Dataset, Job, Step, Workflow
 from engine import run
@@ -13,10 +11,6 @@ dataset = Dataset(id=1)
 workflow = Workflow(steps=[Step(ind=0), Step(ind=1)])
 
 
-def stop_based_on_file():
-    return Path("/tmp/my-job/stop-everything").exists()
-
-
 # Define one runner per `run` call
 runner = Runner(config={"host": "cluster.university.ch", "username": "pippo"})
 
@@ -28,9 +22,10 @@ runner.submit_job(scan_job)
 runner.wait_for_ended_jobs([scan_job.id], write_hook=db_store.write_update)
 db_store.write_result(dataset.id, runner.run_system_task("apply", [scan_job]))
 
-# The server goes down after the first apply, while one job still runs on SLURM.
-# In this example, the stopping condition is true at its second check.
-checks = iter([False, True])
+# The server goes down after the second apply, while one job still runs on SLURM.
+# In this example, the stopping condition stands for it, and is true at its seventh
+# check. The loop stops and cancels no job.
+checks = iter([False] * 6 + [True])
 
 # Trigger execution: the server creates the run record, and starts the loop.
 first_run = db_store.start_run(dataset.id)
@@ -41,9 +36,6 @@ run(
     store=db_store,
     runner=runner,
     stopping_condition_hook=lambda: next(checks),
-    # Other stopping-condition examples:
-    # stopping_condition_hook=stop_based_on_file,
-    # stopping_condition_hook=db_store.check_stopping_condition_in_database,
 )
 
 # The server starts again. The database and the cluster are as they were, and the
