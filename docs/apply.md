@@ -107,8 +107,9 @@ For each [job](glossary.md#job), the [apply](glossary.md#apply) does four steps.
 4. **Record.** The apply creates the [node record](glossary.md#node-record) of each new node from the changeset
    and the [job result](glossary.md#job-result). The [parent](glossary.md#parent) of the [record](glossary.md#record) is the `parent` of the changeset.
 
-The apply replaces the [document](glossary.md#document) that holds a list in one operation. So a job that
-reads the document during an apply reads the list before the write or after it.
+The apply replaces the [document](glossary.md#document) that holds a list in one operation, with every
+change for one new node. So a job that reads the document during an apply reads the
+list before the write or after it.
 
 The apply writes nothing when a list or the [ledger](glossary.md#ledger) already holds what it writes. So the
 apply can run again on the same job results, and the [dataset](glossary.md#dataset) does not change. The
@@ -149,6 +150,13 @@ or `no_data` has the node reference. The dataset always exists.
 A node of a job that exists passes the check `path_exists` when its ledger entry has the
 [hash](glossary.md#hash) of the new node. The two are the same node, because the hash of a node holds its job. A
 ledger entry with another hash is a refusal.
+
+A user can get wrong data in a node when two jobs name one node reference. The apply
+refuses the two jobs when it reads them in one set. In two sets, the apply accepts the
+first job and refuses the second job. The second job started before a list named the
+node, so its task replaced the data. The node then holds the data of the refused job,
+and the framework does not see it. A [workflow](glossary.md#workflow) must give each new node its own path,
+see [workflow](workflow.md).
 
 - **A node with no data.** The ledger entry has the state `no_data`. The job made the
   data again, see [clear](clear.md). The apply lists the node again, and writes a
@@ -299,15 +307,18 @@ Each rule writes in one list.
   the row to `rows` and the column to `columns` of the plate when they are absent, at
   the end. Then the apply adds the well to `wells`, with `rowIndex` and `columnIndex`:
   the positions of the row and of the column in the two lists, from 0.
-- **An image in a well.** The apply adds the image to `images` in the metadata of the
-  well. When the changeset has the free value `acquisition`, the entry gets it. The
-  apply then adds `{"id": <acquisition>}` to `acquisitions` of the plate when no entry
-  has that id.
+- **An image in a well.** The changeset can have the free value `acquisition`. Then the
+  apply first adds `{"id": <acquisition>}` to `acquisitions` of the plate when no entry
+  has that id. After that, the apply adds the image to `images` in the metadata of the
+  well, and the entry gets the free value. This is the only rule that writes two
+  documents. With this order, each image that a job reads has its acquisition in the
+  plate.
 - **A label.** The list of the labels of an image is the group `<image>/labels`. The
-  apply creates that group for the first label and adds the name of the label to it.
+  apply creates that group for the first label, with the name of the label in it.
 - **A table.** 0.5 defines no table. The apply lists a table in the group
-  `<node>/tables`, in the attribute `tables`, as Fractal v2 does. A 0.5 reader ignores
-  the group.
+  `<node>/tables`, in the attribute `tables`, as Fractal v2 does. The apply creates
+  that group for the first table, with the name of the table in it. A 0.5 reader
+  ignores the group.
 
 ```
 plate.zarr/zarr.json       "rows": [{"name": "A"}, {"name": "B"}],

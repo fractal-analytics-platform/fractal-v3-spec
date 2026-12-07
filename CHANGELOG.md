@@ -13,13 +13,19 @@ implementer must do in another way, and names the document.
   job result waits for its apply. Until then, the loop starts nothing from that plan.
   See [run](docs/run.md).
 - **A list can gain a node while a job runs.** Before, no list changed while a job ran.
-  No node leaves a list while a job runs. See [task](docs/task.md).
-- **The apply replaces the document of a list in one operation.** See
+  No node leaves a list while a job runs. A task reads a document again after an error
+  of the file system. See [task](docs/task.md).
+- **The apply replaces the document of a list in one operation.** In 0.5, the apply
+  writes the acquisition in the plate before the image in the well. See
   [apply](docs/apply.md).
+- **The server refuses a delete of a user while a job result waits for its apply.** See
+  [server](docs/server.md).
+- **Two jobs that name one folder.** The apply refuses at least one of them, and the
+  node can hold the data of the refused job. See [apply](docs/apply.md).
 - **The word "round" is gone.** The loop requests a plan when the records change, and
-  the apply belongs to no plan. See [run](docs/run.md).
-- **The loop writes the counts after each plan.** Before, after each round. See
-  [records of a run](docs/run-records.md).
+  one apply serves the jobs of every plan. See [run](docs/run.md).
+- **The loop writes the counts after each plan and at the end of the run.** Before,
+  after each round. See [records of a run](docs/run-records.md).
 - **The architecture mock-up shows the new loop.** The loop and the runner hold no state
   of a run, and the example shows a server that goes down while a job runs.
 
