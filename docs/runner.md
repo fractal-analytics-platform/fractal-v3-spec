@@ -35,7 +35,7 @@ of a [job](glossary.md#job), and it cancels a job.
 
 ### Start a job
 
-The [loop](glossary.md#loop) passes each [job](glossary.md#job) of a [plan](glossary.md#plan) that it starts to the [runner](glossary.md#runner). For each job, the runner starts one
+The [loop](glossary.md#loop) passes each [job](glossary.md#job) that it starts to the [runner](glossary.md#runner). For each job, the runner starts one
 process of the [harness](glossary.md#harness) and passes the job to it, as a JSON [document](glossary.md#document). The [server](glossary.md#server) passes
 the job of a [probe](glossary.md#probe) to the runner in the same way, see [scan](scan.md). The process runs in
 the [environment](glossary.md#environment) of the [task package](glossary.md#task-package) of the job, so that the harness finds the [command](glossary.md#command)

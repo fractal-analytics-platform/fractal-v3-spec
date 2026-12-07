@@ -45,7 +45,6 @@ shows the preview. The plan reads only records, so it is the same in 0.5 and in 
 
 The loop orders a run. The loop requests a plan, starts the [delete](glossary.md#delete), the [clear](glossary.md#clear), the
 jobs and the [apply](glossary.md#apply), and then requests the next plan with the new [records](glossary.md#record).
-The loop can request the next plan while jobs still run, see "The loop".
 
 ```mermaid
 flowchart TD
@@ -59,7 +58,7 @@ flowchart TD
 ```
 
 The diagram shows the order of the actions. The loop also requests a plan and starts new
-jobs while other jobs still run.
+jobs while other jobs still run, see "The loop".
 
 ### When the engine creates a job
 
@@ -102,8 +101,8 @@ The [loop](glossary.md#loop) requests a [plan](glossary.md#plan) at the start of
 the [records](glossary.md#record) as they are now. The loop requests the next plan when the records change:
 after each [apply](glossary.md#apply), each [delete](glossary.md#delete) and each [clear](glossary.md#clear).
 
-A plan can hold three kinds of work, and the loop starts them in this order. After a
-delete or a clear, the loop requests a new plan, and the new plan holds the jobs again.
+A plan can hold three kinds of work, and the loop starts them in this order. The loop
+starts the jobs from the plan that follows the delete and the clear.
 
 1. **Delete.** The [delete](delete.md) removes the [nodes](glossary.md#node) of `deletes`. The [server](glossary.md#server)
    removes their [node records](glossary.md#node-record), and the [job line](glossary.md#job-line) of each [job](glossary.md#job) that is no longer applied.
@@ -169,26 +168,25 @@ nodes exists and has its data, and each answer of its [selections](glossary.md#s
 The jobs of one plan do not depend on each other, because every node of a job exists
 before the plan. So the jobs of one plan can run at the same time.
 
-The loop can start an apply on the jobs that have ended, while other jobs of the run
-still run. The loop requests the next plan after that apply. Each node of a job of the
-next plan exists, so that job does not depend on a job that still runs. The loop
-decides when it starts an apply. A loop that waits for every job of a plan is also
-correct.
+The loop can start an apply while other jobs of the run still run, and can start the
+jobs of the next plan next to them. Each node of a job exists before its plan, so a job
+of the next plan does not depend on a job that still runs. The loop decides when it
+starts an apply. A loop that waits for every job of a plan is also correct.
 
-The delete and the clear of a plan start only when no job and no apply runs on the
-[dataset](glossary.md#dataset). A job reads the nodes that it takes, and the apply writes the [lists](glossary.md#list). The
-loop also waits until no job result waits for its apply. The records do not hold the
-nodes of a waiting job result, so the plan cannot name them.
+A delete or a clear starts only when no job runs, no apply runs and no job result waits
+for its apply. A job that runs reads its nodes, and the apply writes the same [lists](glossary.md#list) as
+the delete. The records do not hold the nodes of a waiting job result, so the plan
+cannot name them.
 
 A plan can hold a delete or a clear while a job runs or a job result waits. Then the
 loop starts nothing from that plan. The loop waits for each job that runs, starts the
 apply on each job result, and requests a new plan.
 
 The plan reads no state of the run, so a job that the run started can be in the next
-plan again. That job still runs, failed, waits for its apply, or has a changeset that the apply
-refused. The loop starts a job
-with one hash only one time in a run. When a plan holds nothing that the loop can
-start and a job still runs, the loop waits for the next job that ends.
+plan again. That job still runs, failed, waits for its apply, or has a changeset that
+the apply refused. The loop starts a job with one hash only one time in a run. When a
+plan holds nothing that the loop can start and a job still runs, the loop waits for the
+next job that ends.
 
 The run ends when three conditions hold.
 

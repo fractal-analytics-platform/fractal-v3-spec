@@ -284,10 +284,6 @@ in each OME-Zarr version.
 - **The list names the new node.** The node exists, and another job created it. The task
   ends with an error and changes nothing.
 
-The apply writes the new node of a job in a list only after the job ended. So this
-check does not find a job that still runs, or a job that waits for its apply. The apply
-finds two jobs that name one folder, see [apply](apply.md).
-
 Only the [apply](glossary.md#apply) writes a node in a list, and the [delete](glossary.md#delete) removes a node from its list
 before its folder. So a list names every node that exists, and names no data that a job
 left.
@@ -297,9 +293,10 @@ the [clear](glossary.md#clear) wait for each job that runs, so no node leaves a 
 The apply replaces the [document](glossary.md#document) of a list. A task that reads the document at that
 time can get an error of the file system. Then the task reads the document again.
 
-The jobs of one step run at the same time. A list names the new node of a job only
-after the apply of that job. So a job cannot know which new nodes of other jobs a list
-names. When two jobs put a new node inside the same node, the
+The jobs of one step can run at the same time. The apply lists the new node of a job
+only after the job ended. So the check of a task does not find a job that still runs,
+or a job that waits for its apply. The apply finds two jobs that name one folder, see
+[apply](apply.md). When two jobs put a new node inside the same node, the
 name of each folder must come from the primary node of its job. For example, the label
 of the image `0` in the well `plate/A1` is `plate/A1/0_nuclei.zarr`.
 

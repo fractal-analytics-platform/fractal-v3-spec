@@ -307,11 +307,11 @@ Each rule writes in one list.
   the row to `rows` and the column to `columns` of the plate when they are absent, at
   the end. Then the apply adds the well to `wells`, with `rowIndex` and `columnIndex`:
   the positions of the row and of the column in the two lists, from 0.
-- **An image in a well.** The changeset can have the free value `acquisition`. Then the
-  apply first adds `{"id": <acquisition>}` to `acquisitions` of the plate when no entry
-  has that id. After that, the apply adds the image to `images` in the metadata of the
-  well, and the entry gets the free value. Only this rule writes two documents. With
-  this order, the well on disk names no acquisition that the plate on disk lacks.
+- **An image in a well.** When the changeset has the free value `acquisition`, the apply
+  first adds `{"id": <acquisition>}` to `acquisitions` of the plate, when no entry has
+  that id. Then the apply adds the image to `images` in the metadata of the well, and
+  the entry gets the free value. Only this rule writes two documents, and with this
+  order the well never names an acquisition that the plate lacks.
 - **A label.** The list of the labels of an image is the group `<image>/labels`. The
   apply creates that group for the first label, with the name of the label in it.
 - **A table.** 0.5 defines no table. The apply lists a table in the group
