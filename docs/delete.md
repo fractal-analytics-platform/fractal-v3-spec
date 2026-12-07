@@ -45,7 +45,8 @@ references](glossary.md#node-reference) of the nodes to delete.
 ```
 
 The delete starts only when no [job](glossary.md#job) and no [apply](glossary.md#apply) runs on the [dataset](glossary.md#dataset). So only one writer
-changes the [lists](glossary.md#list) and the [ledger](glossary.md#ledger).
+changes the [lists](glossary.md#list) and the [ledger](glossary.md#ledger). In a [run](glossary.md#run), the [loop](glossary.md#loop) also waits until no [job
+result](glossary.md#job-result) waits for its apply, see [run](run.md).
 
 ### One node
 
@@ -138,7 +139,9 @@ The user can also name a [missing node](glossary.md#missing-node) or a folder of
 result](glossary.md#sync-result). See [sync](sync.md). No record names them, so the engine adds nothing for them.
 
 The [server](glossary.md#server) refuses this delete while a [run record](glossary.md#run-record) of the [dataset](glossary.md#dataset) is `active`, or while
-a [probe](glossary.md#probe) or another [system task](glossary.md#system-task) runs on the dataset. The server writes the [stored delete](glossary.md#stored-delete)
+a [probe](glossary.md#probe) or another [system task](glossary.md#system-task) runs on the dataset. Before this delete, the server
+starts the apply on each waiting job result that a stopped run left, see
+[server](server.md). The engine returns the nodes to delete after that apply. The server writes the [stored delete](glossary.md#stored-delete)
 before the delete starts, as the [loop](glossary.md#loop) does. This stored delete has no id of a run.
 
 ```json

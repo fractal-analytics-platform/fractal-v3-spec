@@ -1,15 +1,40 @@
 from typing import override
 
-from _models import Record, Result, Update
+from _models import Job, JobRecord, Record, Result, RunRecord, Update
 from _protocols import DatabaseInterface
 
 
 class DatabaseStore(DatabaseInterface):
     def __init__(self, config):
         print(f"[db] Initialize database based on {config=}")
-        # The two tables of this example, in memory.
+        # The four tables of this example, in memory.
         self._records: dict[int, list[Record]] = {}
         self._applied_jobs: dict[int, set[str]] = {}
+        self._run_records: dict[int, RunRecord] = {}  # By the id of the run.
+        self._job_records: dict[int, JobRecord] = {}  # By the id of the job.
+
+    def start_run(self, dataset_id: int) -> int:
+        # Only the server calls this. In this example the active run record is the
+        # only lock of the dataset: the server refuses a run while a run is active.
+        for run_record in self._run_records.values():
+            if run_record.dataset_id == dataset_id and run_record.state == "active":
+                raise RuntimeError(f"The run {run_record.id} is active for this dataset.")
+        run_id = len(self._run_records) + 1
+        self._run_records[run_id] = RunRecord(run_id, dataset_id, state="active")
+        print(f"[db] start the run {run_id}")
+        return run_id
+
+    def get_active_run(self, dataset_id: int) -> int | None:
+        for run_record in self._run_records.values():
+            if run_record.dataset_id == dataset_id and run_record.state == "active":
+                return run_record.id
+        return None
+
+    @override
+    def end_run(self, run_id: int, state: str) -> None:
+        print(f"[db] end the run {run_id} as {state}")
+        old = self._run_records[run_id]
+        self._run_records[run_id] = RunRecord(old.id, old.dataset_id, state)
 
     @override
     def get_records(self, dataset_id: int) -> list[Record]:
@@ -24,8 +49,36 @@ class DatabaseStore(DatabaseInterface):
         return set(self._applied_jobs.get(dataset_id, set()))
 
     @override
+    def get_job_records(self, run_id: int) -> list[JobRecord]:
+        return [record for record in self._job_records.values() if record.run_id == run_id]
+
+    @override
+    def get_waiting_job_records(self, dataset_id: int) -> list[JobRecord]:
+        # The job records of every run of the dataset whose job result waits for
+        # its apply: the job is done, and no apply read its job result.
+        return [
+            record
+            for record in self._job_records.values()
+            if self._run_records[record.run_id].dataset_id == dataset_id
+            and record.state == "done"
+            and not record.applied
+        ]
+
+    @override
+    def add_job_records(self, jobs: list[Job]) -> None:
+        print(f"[db] add the job records of {[job.hash for job in jobs]}")
+        for job in jobs:
+            self._job_records[job.id] = JobRecord(job.run_id, job.id, job.hash, state="submitted")
+
+    @override
     def write_update(self, update: Update) -> None:
         print(f"[db] write {update=}")
+        # The job of a scan has no job record in this example.
+        if update.job_id in self._job_records:
+            old = self._job_records[update.job_id]
+            self._job_records[update.job_id] = JobRecord(
+                old.run_id, old.job_id, old.hash, update.state, old.applied
+            )
         # More realistic implementation:
         # with self._get_session() as session:
         #     session.insert(...)
@@ -40,6 +93,16 @@ class DatabaseStore(DatabaseInterface):
         if result.system_task == "apply":
             records.extend(result.records)
             applied_jobs.update(result.applied_jobs)
+            # The same write marks each job record that the apply read. In this
+            # example the apply accepts each job result that it reads. A real
+            # write also marks a job whose changeset the apply refuses, so that
+            # its job result does not wait for ever.
+            for old in self.get_waiting_job_records(dataset_id):
+                if old.hash in result.applied_jobs:
+                    self._job_records[old.job_id] = JobRecord(
+                        old.run_id, old.job_id, old.hash, old.state, applied=True
+                    )
+        # In this example no plan holds a clear, and this write does nothing for one.
         if result.system_task == "delete":
             for record in result.records:
                 records.remove(record)

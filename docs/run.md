@@ -17,8 +17,8 @@ job](glossary.md#failed-job) is the rule and not the exception. A later [run](gl
 the end of a run, the dataset must hold no [node](glossary.md#node) that the workflow does not require
 (principle 3).
 
-This [chapter](glossary.md#chapter) defines the [plan](glossary.md#plan), the [round](glossary.md#round), the [closed step](glossary.md#closed-step), the [current node](glossary.md#current-node), the
-[preview](glossary.md#preview) and the end of a run. The [records of a run](run-records.md) are what the [loop](glossary.md#loop)
+This [chapter](glossary.md#chapter) defines the [plan](glossary.md#plan), the [loop](glossary.md#loop), the [closed step](glossary.md#closed-step), the [current node](glossary.md#current-node), the
+[preview](glossary.md#preview) and the end of a run. The [records of a run](run-records.md) are what the loop
 reads and writes in the [database](glossary.md#database). The implementer of the [engine](glossary.md#engine) implements this
 chapter. This chapter does not define how the engine finds the jobs that are [ready](glossary.md#ready-job).
 
@@ -48,15 +48,17 @@ jobs and the [apply](glossary.md#apply), and then requests the next plan with th
 
 ```mermaid
 flowchart TD
-    P["1. Plan<br/>the engine"] --> D["2. Delete<br/>a system task"]
-    D --> C["3. Clear<br/>a system task"]
-    C --> J["4. Jobs<br/>the runner, the harness, the task"]
-    J --> A["5. Apply<br/>a system task"]
+    P["Plan<br/>the engine"] -- "a delete or a clear, no job runs, and no job result waits" --> D["Delete or Clear<br/>a system task"]
+    D -- "the new records" --> P
+    P -- "no delete and no clear" --> J["Jobs<br/>the runner, the harness, the task"]
+    P -- "a delete or a clear, and a job runs or a job result waits" --> A
+    J -- "a job result waits" --> A["Apply<br/>a system task"]
     A -- "the new records" --> P
-    P -- "nothing to start, and no job runs" --> E["the end of the run"]
+    P -- "nothing to start, no job runs, and no job result waits" --> E["the end of the run"]
 ```
 
-The loop repeats the five actions. One pass is a [round](glossary.md#round), see "The round".
+The diagram shows the order of the actions. The loop also requests a plan and starts new
+jobs while other jobs still run, see "The loop".
 
 ### When the engine creates a job
 
@@ -93,18 +95,25 @@ job:
 The plan names each [blocked candidate](glossary.md#blocked-candidate) and each [refused candidate](glossary.md#refused-candidate), with its step and
 the reason.
 
-### The round
+### The loop
 
-A [run](glossary.md#run) is a sequence of [rounds](glossary.md#round). A round has five actions.
+The [loop](glossary.md#loop) requests a [plan](glossary.md#plan) at the start of the [run](glossary.md#run). The [engine](glossary.md#engine) returns the plan from
+the [records](glossary.md#record) as they are now. The loop requests the next plan when the records change:
+after each [apply](glossary.md#apply), each [delete](glossary.md#delete) and each [clear](glossary.md#clear).
 
-1. **Plan.** The [engine](glossary.md#engine) returns the [plan](glossary.md#plan), from the [records](glossary.md#record) as they are now.
-2. **Delete.** The [delete](delete.md) removes the [nodes](glossary.md#node) of `deletes`. The [server](glossary.md#server)
+A plan can hold three kinds of work, and the loop starts them in this order. The loop
+starts the jobs from the plan that follows the delete and the clear.
+
+1. **Delete.** The [delete](delete.md) removes the [nodes](glossary.md#node) of `deletes`. The [server](glossary.md#server)
    removes their [node records](glossary.md#node-record), and the [job line](glossary.md#job-line) of each [job](glossary.md#job) that is no longer applied.
-3. **Clear.** The [clear](clear.md) removes the data of the nodes of `clears`. These
+2. **Clear.** The [clear](clear.md) removes the data of the nodes of `clears`. These
    are nodes of a [temporary step](glossary.md#temporary-step) that no later job needs.
-4. **Jobs.** The [harness](glossary.md#harness) runs each job of the plan.
-5. **Apply.** The [apply](apply.md) runs on the [job results](glossary.md#job-result) of these jobs. The server
-   stores the new node records and the job lines of the [applied jobs](glossary.md#applied-job).
+3. **Jobs.** The [harness](glossary.md#harness) runs each job of the plan whose [hash](glossary.md#hash) no [job record](glossary.md#job-record) of the
+   run has.
+
+The loop starts the [apply](apply.md) on each [waiting job result](glossary.md#waiting-job-result), for the jobs of
+every plan together. Only one apply runs at a time. The server stores the new node
+records and the job lines of the [applied jobs](glossary.md#applied-job).
 
 A plan holds the jobs of every [step](glossary.md#step) that are [ready](glossary.md#ready-job). A job is ready when each of its
 nodes exists and has its data, and each answer of its [selections](glossary.md#selection) is final. So one plan can hold a job of
@@ -157,13 +166,37 @@ nodes exists and has its data, and each answer of its [selections](glossary.md#s
 ```
 
 The jobs of one plan do not depend on each other, because every node of a job exists
-before the plan. So the jobs of one plan can run at the same time. The [loop](glossary.md#loop) can request
-the next plan after an [apply](glossary.md#apply), while other jobs of the run still run. The [delete](glossary.md#delete) and
-the [clear](glossary.md#clear) of a plan start only when no job and no apply runs on the [dataset](glossary.md#dataset).
+before the plan. So the jobs of one plan can run at the same time.
 
-The plan reads no state of the run, so a job that failed in the run is in the next plan
-again. The loop starts a job with one [hash](glossary.md#hash) only one time in a run. The run ends when a
-plan holds no delete, no clear and no job that the loop can start, and no job runs.
+The loop can start an apply while other jobs of the run still run, and can start the
+jobs of the next plan next to them. Each node of a job exists before its plan, so a job
+of the next plan does not depend on a job that still runs. The loop decides when it
+starts an apply. A loop that waits for every job of a plan is also correct.
+
+A delete or a clear starts only when no job runs, no apply runs and no job result waits
+for its apply. A job that runs reads its nodes, and the apply writes the same [lists](glossary.md#list) as
+the delete. The records do not hold the nodes of a waiting job result, so the plan
+cannot name them.
+
+A plan can hold a delete or a clear while a job runs or a job result waits. Then the
+loop starts nothing from that plan. The loop waits for each job that runs, starts the
+apply on each job result, and requests a new plan.
+
+The plan reads no state of the run, so a job that the run started can be in the next
+plan again. That job still runs, failed, waits for its apply, or has a changeset that
+the apply refused. The loop starts a job with one hash only one time in a run. When a
+plan holds nothing that the loop can start and a job still runs, the loop waits for the
+next job that ends.
+
+The run ends when three conditions hold.
+
+- No job runs.
+- No job result waits for its apply.
+- The plan from the records as they are now holds no delete, no clear and no job that
+  the loop can start.
+
+A [cancel](glossary.md#cancel) or a failure of the [framework](glossary.md#framework) ends a run before the three conditions hold,
+see "The end of a run".
 
 ### A job that waits
 
@@ -342,7 +375,8 @@ workflow is the cause.
 
 [`mock/examples/rounds.py`](../mock/examples/rounds.py), one script for every
 OME-Zarr version. The script holds only records. It takes the part of the [loop](glossary.md#loop), of the
-[harness](glossary.md#harness) and of the [apply](glossary.md#apply), and opens no file. It does four [runs](glossary.md#run): a run with a [failed job](glossary.md#failed-job),
+[harness](glossary.md#harness) and of the [apply](glossary.md#apply), and opens no file. Its loop waits for every job of a
+plan before the apply. It does four [runs](glossary.md#run): a run with a [failed job](glossary.md#failed-job),
 the run that continues the work, a run that changes nothing, and a run after a new
 [parameter](glossary.md#parameter).
 

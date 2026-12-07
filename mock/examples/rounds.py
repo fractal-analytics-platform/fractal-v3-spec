@@ -1,8 +1,9 @@
-"""The example script of the run chapter: the plan in rounds.
+"""The example script of the run chapter: the plans of a run.
 
 The script holds only records, so it serves every OME-Zarr version. It takes
 the part of the loop, of the harness and of the apply: for each job of a plan,
-it writes the node record that the job creates. It opens no file.
+it writes the node record that the job creates. It opens no file. Its loop
+waits for every job of a plan before the apply.
 
 A scan ``import`` returned two wells and three images. The workflow has three
 steps: ``segment`` creates a label from each image, ``measure`` creates a table
@@ -226,7 +227,7 @@ def run() -> list[dict]:
         run_id = uuid4()
         started, done, failed, deleted, created = [], [], [], [], []
 
-        # 3. The rounds: plan, delete, jobs, apply. The run ends when the plan
+        # 3. The loop: plan, delete, jobs, apply. The run ends when the plan
         #    holds no delete and no job that the loop can start.
         while True:
             plan = make_plan(workflow, DEFINITIONS, run_id, dataset, records, applied, lists)

@@ -25,7 +25,10 @@ The implementer of the apply implements this chapter.
 ### The apply input
 
 The [apply](glossary.md#apply) runs on the [job results](glossary.md#job-result) of a set of [jobs](glossary.md#job), after every job of the set has
-ended. Only one apply runs at a time for a [dataset](glossary.md#dataset), and a [task](glossary.md#task) writes no [list](glossary.md#list). So only
+ended. In a [run](glossary.md#run), the [loop](glossary.md#loop) chooses the set: each job with a [waiting job
+result](glossary.md#waiting-job-result). Other jobs of the run can run during an apply.
+
+Only one apply runs at a time for a [dataset](glossary.md#dataset), and a [task](glossary.md#task) writes no [list](glossary.md#list). So only
 one writer changes the lists and the [ledger](glossary.md#ledger).
 
 The apply receives one [document](glossary.md#document), the [apply input](glossary.md#apply-input):
@@ -87,8 +90,8 @@ the nodes and the ledger. The apply finds the job result of a job from the id of
 [run](glossary.md#run) and the id of the job. A job that fails has no job result, so the apply does not
 read it.
 
-A run can stop after the jobs of a set end and before the apply of the set. A later run
-starts the apply with these jobs. The [server](glossary.md#server) stores each entry of `jobs` in its [job
+A run can stop after jobs end and before their apply. A later run starts the apply
+with these jobs. The [server](glossary.md#server) stores each entry of `jobs` in its [job
 record](glossary.md#job-record) until the apply, see [records of a run](run-records.md). So a run that stops loses no
 job that ended, also when a user changes the workflow before the next run.
 
@@ -103,6 +106,10 @@ For each [job](glossary.md#job), the [apply](glossary.md#apply) does four steps.
    of the job.
 4. **Record.** The apply creates the [node record](glossary.md#node-record) of each new node from the changeset
    and the [job result](glossary.md#job-result). The [parent](glossary.md#parent) of the [record](glossary.md#record) is the `parent` of the changeset.
+
+The apply replaces the [document](glossary.md#document) that holds a list in one operation, with every
+change for one new node. So a job that reads the document during an apply reads the
+list before the write or after it.
 
 The apply writes nothing when a list or the [ledger](glossary.md#ledger) already holds what it writes. So the
 apply can run again on the same job results, and the [dataset](glossary.md#dataset) does not change. The
@@ -149,6 +156,13 @@ ledger entry with another hash is a refusal.
   [state line](glossary.md#state-line) with `data` in place of the [node line](glossary.md#node-line).
 - **A node with data.** The ledger entry has the state `data`. The apply writes only
   what a list or the ledger does not hold. An [auxiliary node](glossary.md#auxiliary-node) is always such a node.
+
+A user can get wrong data in a node when two jobs name one node reference and run at
+the same time. No list names the node, so the task of each job writes the data. The
+apply refuses the two jobs when it reads them in one set. In two sets, the apply
+accepts the first job and refuses the second job, and the node holds the data of the
+second job. The apply does not repair the node. A [workflow](glossary.md#workflow) must give each new node
+its own path, see [workflow](workflow.md).
 
 A node of a [probe](glossary.md#probe) has other rules, see "The apply of a probe".
 
@@ -293,15 +307,17 @@ Each rule writes in one list.
   the row to `rows` and the column to `columns` of the plate when they are absent, at
   the end. Then the apply adds the well to `wells`, with `rowIndex` and `columnIndex`:
   the positions of the row and of the column in the two lists, from 0.
-- **An image in a well.** The apply adds the image to `images` in the metadata of the
-  well. When the changeset has the free value `acquisition`, the entry gets it. The
-  apply then adds `{"id": <acquisition>}` to `acquisitions` of the plate when no entry
-  has that id.
+- **An image in a well.** When the changeset has the free value `acquisition`, the apply
+  first adds `{"id": <acquisition>}` to `acquisitions` of the plate, when no entry has
+  that id. Then the apply adds the image to `images` in the metadata of the well, and
+  the entry gets the free value. Only this rule writes two documents, and with this
+  order the well never names an acquisition that the plate lacks.
 - **A label.** The list of the labels of an image is the group `<image>/labels`. The
-  apply creates that group for the first label and adds the name of the label to it.
+  apply creates that group for the first label, with the name of the label in it.
 - **A table.** 0.5 defines no table. The apply lists a table in the group
-  `<node>/tables`, in the attribute `tables`, as Fractal v2 does. A 0.5 reader ignores
-  the group.
+  `<node>/tables`, in the attribute `tables`, as Fractal v2 does. The apply creates
+  that group for the first table, with the name of the table in it. A 0.5 reader
+  ignores the group.
 
 ```
 plate.zarr/zarr.json       "rows": [{"name": "A"}, {"name": "B"}],

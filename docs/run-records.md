@@ -92,7 +92,8 @@ transaction. The [loop](glossary.md#loop) has nine writes.
 7. **End an apply.** One write stores the node records and the job line of each [applied
    job](glossary.md#applied-job), and marks each job record that the [apply](glossary.md#apply) read. A node record takes the place of
    the node record with the same [node reference](glossary.md#node-reference).
-8. **Write the counts.** After each [round](glossary.md#round), the loop writes the counts of every [step](glossary.md#step).
+8. **Write the counts.** The loop writes the counts of every [step](glossary.md#step) after each plan and at the
+   end of the run.
 9. **End the run.** The loop writes the [end state](glossary.md#end-state) and the time of the end.
 
 Without the third write as one operation, a node record can stay for a node that no

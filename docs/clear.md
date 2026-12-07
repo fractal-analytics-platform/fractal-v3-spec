@@ -102,8 +102,10 @@ The [clear](glossary.md#clear) is a [system task](glossary.md#system-task). The 
 }
 ```
 
-The [loop](glossary.md#loop) starts the clear after the [delete](glossary.md#delete) of the [plan](glossary.md#plan) and before the [jobs](glossary.md#job). The clear
-starts only when no job and no [apply](glossary.md#apply) runs on the [dataset](glossary.md#dataset), as the delete. The loop
+The [loop](glossary.md#loop) starts the clear after each [delete](glossary.md#delete) and before the [jobs](glossary.md#job), see [run](run.md). As
+the delete, the clear starts only when no job and no [apply](glossary.md#apply) runs on the [dataset](glossary.md#dataset) and
+no [job result](glossary.md#job-result) waits. The clear removes the folder of a node with the nodes inside,
+and a waiting job result can have new data in that folder. The loop
 writes the nodes in the [database](glossary.md#database) before the clear starts, as a [stored delete](glossary.md#stored-delete) with
 `system_task: "clear"`. A later run finishes a clear that stopped, as it finishes a delete. See
 [records of a run](run-records.md).
@@ -152,13 +154,13 @@ is a [waiting candidate](glossary.md#waiting-candidate). The job that creates th
 `jobs` of the plan, and it has the [hash](glossary.md#hash) of the [applied job](glossary.md#applied-job). When the node has its
 data again, the first job is [ready](glossary.md#ready-job).
 
-| round | the plan holds |
+| plan | what the plan holds |
 | --- | --- |
 | 1 | the jobs of `measure` for the tables of the well, with the same hashes |
 | 2 | the job of `well_table` for the well |
 | 3 | the tables of the well in `clears` |
 
-When a node that the job of round 1 takes has no data, the job of that node comes
+When a node that the job of plan 1 takes has no data, the job of that node comes
 first, in the same way.
 
 The [apply](apply.md) of the job [lists](glossary.md#list) the node again and writes a [state line](glossary.md#state-line) with
