@@ -87,27 +87,30 @@ def run(
         # 1. Apply. A job result waits, also one that an earlier run left. Other
         #    jobs can still run.
         if waiting:
-            store.write_result(dataset.id, runner.run_system_task("apply", waiting))
-        # 2. Wait. The plan holds a delete or a clear, and a job still runs. The
-        #    loop starts nothing from this plan.
+            result = runner.run_system_task("apply", dataset.id, waiting)
+            store.end_apply(dataset.id, result, [record.job_id for record in waiting])
+        # 2. Ask. The plan holds a delete or a clear, and a job still runs. The
+        #    loop starts nothing from this plan. It requests the state of the jobs
+        #    and writes each update.
         elif (plan.deletes or plan.clears) and running:
-            runner.wait_for_ended_jobs(running, write_hook=store.write_update)
+            store.write_updates(runner.state_of_jobs(running))
         # 3. Delete. A real loop stores the nodes in the database first, so that
         #    a later run can finish a delete that stopped.
         elif plan.deletes:
-            store.write_result(dataset.id, runner.run_system_task("delete", plan.deletes))
+            result = runner.run_system_task("delete", dataset.id, plan.deletes)
+            store.end_delete(dataset.id, run_id, result)
         # 4. Clear.
         elif plan.clears:
-            store.write_result(dataset.id, runner.run_system_task("clear", plan.clears))
+            result = runner.run_system_task("clear", dataset.id, plan.clears)
+            store.end_clear(dataset.id, result)
         # 5. Jobs. The plan holds a job that the run did not start. The new jobs
-        #    start next to the jobs that still run.
+        #    start next to the jobs that still run, as one set.
         elif new_jobs:
             store.add_job_records(new_jobs)
-            for job in new_jobs:
-                runner.submit_job(job)
-        # 6. Wait. Nothing to start, and a job still runs.
+            runner.start_jobs(new_jobs)
+        # 6. Ask. Nothing to start, and a job still runs.
         elif running:
-            runner.wait_for_ended_jobs(running, write_hook=store.write_update)
+            store.write_updates(runner.state_of_jobs(running))
         # 7. The end. Nothing to start, no job runs and no job result waits. A real
         #    loop reads the end state from the last plan: the run is complete when
         #    every step is closed. Here, a failed job is enough.

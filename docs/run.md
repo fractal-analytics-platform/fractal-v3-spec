@@ -115,6 +115,9 @@ The loop starts the [apply](apply.md) on each [waiting job result](glossary.md#w
 every plan together. Only one apply runs at a time. The server stores the new node
 records and the job lines of the [applied jobs](glossary.md#applied-job).
 
+The delete, the clear and the apply are [system tasks](glossary.md#system-task). A table of [server](server.md)
+states for each system task when it can start and what the loop stores for it.
+
 A plan holds the jobs of every [step](glossary.md#step) that are [ready](glossary.md#ready-job). A job is ready when each of its
 nodes exists and has its data, and each answer of its [selections](glossary.md#selection) is final. So one plan can hold a job of
 `segment` for one image and a job of `measure` for another image.
@@ -185,8 +188,8 @@ apply on each job result, and requests a new plan.
 The plan reads no state of the run, so a job that the run started can be in the next
 plan again. That job still runs, failed, waits for its apply, or has a changeset that
 the apply refused. The loop starts a job with one hash only one time in a run. When a
-plan holds nothing that the loop can start and a job still runs, the loop waits for the
-next job that ends.
+plan holds nothing that the loop can start and a job still runs, the loop requests the
+state of the jobs from the [runner](glossary.md#runner) until a job has ended, see [runner](runner.md).
 
 The run ends when three conditions hold.
 

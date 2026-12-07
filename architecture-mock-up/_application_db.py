@@ -71,11 +71,14 @@ class DatabaseStore(DatabaseInterface):
             self._job_records[job.id] = JobRecord(job.run_id, job.id, job.hash, state="submitted")
 
     @override
-    def write_update(self, update: Update) -> None:
-        print(f"[db] write {update=}")
-        # The job of a scan has no job record in this example.
-        if update.job_id in self._job_records:
-            old = self._job_records[update.job_id]
+    def write_updates(self, updates: list[Update]) -> None:
+        for update in updates:
+            # The job of a scan has no job record in this example.
+            old = self._job_records.get(update.job_id)
+            # Write an update only when its state differs from the state of the record.
+            if old is None or old.state == update.state:
+                continue
+            print(f"[db] write {update=}")
             self._job_records[update.job_id] = JobRecord(
                 old.run_id, old.job_id, old.hash, update.state, old.applied
             )
@@ -86,23 +89,30 @@ class DatabaseStore(DatabaseInterface):
         #     session.delete(...)
 
     @override
-    def write_result(self, dataset_id: int, result: Result) -> None:
+    def end_apply(self, dataset_id: int, result: Result, job_ids: list[int]) -> None:
+        print(f"[db] write the result of the {result.system_task}: {result.records}")
+        self._records.setdefault(dataset_id, []).extend(result.records)
+        self._applied_jobs.setdefault(dataset_id, set()).update(result.applied_jobs)
+        # The same write marks the job record of each job that the loop passed to
+        # the apply, also a job that the result does not name. So no job result
+        # waits after its apply. The job of a scan has no job record in this example.
+        for job_id in job_ids:
+            old = self._job_records.get(job_id)
+            if old is not None:
+                self._job_records[job_id] = JobRecord(
+                    old.run_id, old.job_id, old.hash, old.state, applied=True
+                )
+
+    @override
+    def end_delete(self, dataset_id: int, run_id: int, result: Result) -> None:
+        # A real write also removes the stored delete, and adds the number of
+        # removed nodes to the run record.
         print(f"[db] write the result of the {result.system_task}: {result.records}")
         records = self._records.setdefault(dataset_id, [])
-        applied_jobs = self._applied_jobs.setdefault(dataset_id, set())
-        if result.system_task == "apply":
-            records.extend(result.records)
-            applied_jobs.update(result.applied_jobs)
-            # The same write marks each job record that the apply read. In this
-            # example the apply accepts each job result that it reads. A real
-            # write also marks a job whose changeset the apply refuses, so that
-            # its job result does not wait for ever.
-            for old in self.get_waiting_job_records(dataset_id):
-                if old.hash in result.applied_jobs:
-                    self._job_records[old.job_id] = JobRecord(
-                        old.run_id, old.job_id, old.hash, old.state, applied=True
-                    )
-        # In this example no plan holds a clear, and this write does nothing for one.
-        if result.system_task == "delete":
-            for record in result.records:
-                records.remove(record)
+        for record in result.records:
+            records.remove(record)
+
+    @override
+    def end_clear(self, dataset_id: int, result: Result) -> None:
+        # In this example no plan holds a clear, and this write does nothing.
+        print(f"[db] write the result of the {result.system_task}: {result.records}")

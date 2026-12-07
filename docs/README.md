@@ -353,9 +353,9 @@ rule for them.
 | the [workflow](glossary.md#workflow) and the [run](glossary.md#run) | [workflow](workflow.md) | The workflow and its [steps](glossary.md#step). |
 | | [selection](selection.md) | How a step finds its nodes. |
 | | [run](run.md) | The [plan](glossary.md#plan), the [loop](glossary.md#loop), the [closed step](glossary.md#closed-step), the [current node](glossary.md#current-node), the [preview](glossary.md#preview) and the end of a run. |
-| | [run records](run-records.md) | What the [server](glossary.md#server) stores for a run and for a probe, and a run that stops. |
-| the services | [runner](runner.md) | How a job starts, the [job update](glossary.md#job-update), the [cancel](glossary.md#cancel), and a job whose process no longer exists. |
-| | [server](server.md) | What the server stores, the requests and the [run request](glossary.md#run-request). |
+| | [run records](run-records.md) | What the [server](glossary.md#server) stores for a run and for a probe, what the [loop](glossary.md#loop) reads and writes, and a run that stops. |
+| the services | [runner](runner.md) | The four operations of the runner, the [job update](glossary.md#job-update), the [cancel](glossary.md#cancel), and a job whose process no longer exists. |
+| | [server](server.md) | What the server stores, the requests, the table of the [system tasks](glossary.md#system-task) and the [run request](glossary.md#run-request). |
 
 Read this page and the glossary before a [chapter](glossary.md#chapter). A chapter names a [concept](glossary.md#concept) of another
 chapter with a link. The pages output, scan, converter and [task package](glossary.md#task-package) are a part of the task

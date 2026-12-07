@@ -10,6 +10,7 @@ Run it with `uv run python architecture-mock-up/application.py`.
 | `engine.py` | the engine | `make_plan` is a pure function of the records. `run` is the loop. |
 | `runner.py` | the runner | It starts each job and each system task where the dataset is. |
 | `_application_db.py` | the database of the application | The engine reads it and writes it only through `DatabaseInterface`. |
+| `_protocols.py` | the runner and the database, as the loop uses them | One rendering for Python of the operations of `docs/runner.md` and of the reads and the writes of `docs/run-records.md`. The documents are the reference. |
 
 The loop has five actions. In each pass, the loop reads the plan and the job records,
 takes the first rule that holds, and does one action. See `docs/run.md`.
@@ -22,9 +23,9 @@ takes the first rule that holds, and does one action. See `docs/run.md`.
 5. **Apply.** A system task adds the new nodes of the jobs that have ended to the
    dataset, and the application stores their records.
 
-The rules are in this order: apply a job result that waits, wait for the jobs before a
-delete or a clear, delete, clear, start the new jobs, wait for a job that ends, end the
-run. The plan of this example holds no delete and no clear, so three of the rules do not
+The rules are in this order: apply a job result that waits, ask for the state of the
+jobs before a delete or a clear, delete, clear, start the new jobs, ask for the state of
+the jobs, end the run. The plan of this example holds no delete and no clear, so three of the rules do not
 run. After the apply of one job, the next
 plan holds the job of the next step for the new node, and that job starts while other
 jobs still run. Only the delete and the clear wait: both start when no job runs and no job

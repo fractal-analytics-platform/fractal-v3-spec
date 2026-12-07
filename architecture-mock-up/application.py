@@ -18,9 +18,10 @@ runner = Runner(config={"host": "cluster.university.ch", "username": "pippo"})
 # creates one record for each node that the job saw. A scan is not part of a run.
 print()
 scan_job = Job(run_id=0, id=0, hash="scan")
-runner.submit_job(scan_job)
-runner.wait_for_ended_jobs([scan_job.id], write_hook=db_store.write_update)
-db_store.write_result(dataset.id, runner.run_system_task("apply", [scan_job]))
+runner.start_jobs([scan_job])
+db_store.write_updates(runner.state_of_jobs([scan_job.id]))
+scan_result = runner.run_system_task("apply", dataset.id, [scan_job])
+db_store.end_apply(dataset.id, scan_result, [scan_job.id])
 
 # The server goes down after the second apply, while one job still runs on SLURM.
 # In this example, the stopping condition stands for it, and is true at its seventh
@@ -45,8 +46,9 @@ print()
 print("[application] The server went down and starts again.")
 runner = Runner(config={"host": "cluster.university.ch", "username": "pippo"})
 
-# 1. The server waits, with the runner, for each job of the active run that has not ended.
-#    When each job has ended, the server ends the run as stopped.
+# 1. The server requests from the runner the state of each job of the active run that
+#    has not ended, and writes each update. When each job has ended, the server ends
+#    the run as stopped.
 active_run = db_store.get_active_run(dataset.id)
 while True:
     job_records = db_store.get_job_records(active_run)
@@ -54,7 +56,7 @@ while True:
     if not running:
         break
     job_ids = [record.job_id for record in running]
-    runner.wait_for_ended_jobs(job_ids, write_hook=db_store.write_update)
+    db_store.write_updates(runner.state_of_jobs(job_ids))
 db_store.end_run(active_run, "stopped")
 
 # 2. The next run. The user sends a new run request. As its first action, the loop

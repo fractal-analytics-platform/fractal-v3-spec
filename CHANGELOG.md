@@ -26,6 +26,22 @@ implementer must do in another way, and names the document.
   word "round", and the loop writes the counts after each plan and at the end of the
   run. See [run](docs/run.md).
 
+- **The runner has four operations.** Start jobs, state of jobs, cancel jobs and system
+  task. The start and the cancel take a set of jobs. The loop requests the state of the
+  jobs, and the runner writes nothing in the database. See [runner](docs/runner.md).
+- **A job update has `started` and `ended`.** Before, it had one `time`. A job update
+  holds the state of a job at the time of the request. See [runner](docs/runner.md).
+- **The runner runs one system task at a time for a dataset.** A later system task
+  starts after each earlier one has ended. The operation takes the name of the dataset.
+  See [runner](docs/runner.md).
+- **One table states each system task for the loop and the server.** See
+  [server](docs/server.md).
+- **The loop has nine reads and eight writes, in two tables.** The new read is the
+  waiting job results of the dataset, of every run. "End an apply" takes the id of
+  each job of the apply input. The server creates the run record. See
+  [records of a run](docs/run-records.md).
+- **The clear result is the same on a second clear.** See [clear](docs/clear.md).
+
 ## 0.1.0a0
 
 The first tagged version.

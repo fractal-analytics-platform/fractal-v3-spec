@@ -60,48 +60,59 @@ also name the jobs that the run started, and the job results that wait for an ap
 
 ### What the loop reads
 
-The [loop](glossary.md#loop) reads eight kinds of data:
+The [loop](glossary.md#loop) has nine reads.
 
-- the [workflow](glossary.md#workflow),
-- the [task definitions](glossary.md#task-definition),
-- the [dataset record](glossary.md#dataset-record),
-- the [node records](glossary.md#node-record),
-- the [hash](glossary.md#hash) of each [applied job](glossary.md#applied-job) whose [nodes](glossary.md#node) all exist,
-- the [list](glossary.md#list-of-a-scan) of each [scan](glossary.md#scan), from the [job lines](glossary.md#job-line) of its [probes](glossary.md#probe),
-- the [stored delete](glossary.md#stored-delete),
-- the [job records](glossary.md#job-record) of the [run](glossary.md#run).
+| read | takes | returns |
+| --- | --- | --- |
+| the [run record](glossary.md#run-record) | the id of the [run](glossary.md#run) | the `RunRecord`, with the name of the dataset and the copy of the [workflow](glossary.md#workflow) |
+| the [dataset record](glossary.md#dataset-record) | the name of the [dataset](glossary.md#dataset) | the `DatasetRecord` |
+| the [task definitions](glossary.md#task-definition) | each [task](glossary.md#task) that the workflow names | one `TaskDefinition` for each task |
+| the [node records](glossary.md#node-record) | the name of the dataset | each `NodeRecord` of the dataset |
+| the [applied jobs](glossary.md#applied-job) | the name of the dataset | the [hash](glossary.md#hash) of each applied job whose [nodes](glossary.md#node) all exist |
+| the [lists](glossary.md#list-of-a-scan) of the [scans](glossary.md#scan) | the name of the dataset | the list of each scan, from the [job lines](glossary.md#job-line) of its [probes](glossary.md#probe) |
+| the [stored delete](glossary.md#stored-delete) | the name of the dataset | the `StoredDelete`, or nothing |
+| the [job records](glossary.md#job-record) | the id of the run | each `JobRecord` of the run |
+| the [waiting job results](glossary.md#waiting-job-result) | the name of the dataset | each `JobRecord` of the dataset that is `done` and not applied |
+
+The loop uses the copy of the workflow in the run record from the start of the run to
+its end, see [server](server.md).
+
+The waiting job results are of every run of the dataset. A run that stops can leave a
+waiting job result, and the next run reads it, see "A run that stops".
 
 ### What the loop writes
 
 Each write is one whole operation of the [database](glossary.md#database), because the [engine](glossary.md#engine) opens no
-transaction. The [loop](glossary.md#loop) has nine writes.
+transaction. The [server](glossary.md#server) creates the [run record](glossary.md#run-record) before the [loop](glossary.md#loop) starts, with the state
+`active` and the time of the start. The loop has eight writes.
 
-1. **Start a run.** The [server](glossary.md#server) creates the [run record](glossary.md#run-record), with the state `active` and the
-   time of the start.
-2. **Store a delete.** The loop writes the [stored delete](glossary.md#stored-delete) before the [delete](glossary.md#delete) or the
-   [clear](glossary.md#clear) starts.
-3. **End a delete.** One write removes the [node record](glossary.md#node-record) of each removed [node](glossary.md#node) and the [job
-   line](glossary.md#job-line) of each [job](glossary.md#job) that is no longer applied, and removes the stored delete. The same
-   write adds the number of removed nodes to the run record.
-4. **End a clear.** One write sets the state `no_data` in the node record of each
-   cleared node, and removes the stored delete.
-5. **Add the jobs.** The loop writes one [job record](glossary.md#job-record) for each job of a [plan](glossary.md#plan) that the
-   loop starts.
-6. **Change the state of a job.** The loop writes each [job update](glossary.md#job-update) of the [runner](glossary.md#runner): the
-   state and the time. A [failed job](glossary.md#failed-job) gets its [error text](glossary.md#error-text). See [runner](runner.md).
-7. **End an apply.** One write stores the node records and the job line of each [applied
-   job](glossary.md#applied-job), and marks each job record that the [apply](glossary.md#apply) read. A node record takes the place of
-   the node record with the same [node reference](glossary.md#node-reference).
-8. **Write the counts.** The loop writes the counts of every [step](glossary.md#step) after each plan and at the
-   end of the run.
-9. **End the run.** The loop writes the [end state](glossary.md#end-state) and the time of the end.
+| write | takes | what the one operation does |
+| --- | --- | --- |
+| store a delete | a `StoredDelete` | stores the [stored delete](glossary.md#stored-delete) |
+| end a delete | the name of the [dataset](glossary.md#dataset), the id of the [run](glossary.md#run), the `DeleteResult` | removes the [node record](glossary.md#node-record) of each removed [node](glossary.md#node) and the [job line](glossary.md#job-line) of each [job](glossary.md#job) that is no longer applied, removes the stored delete, and adds the number of removed nodes to the run record |
+| end a clear | the name of the dataset, the `ClearResult` | sets the state `no_data` in the node record of each cleared node, and removes the stored delete |
+| add the jobs | one `JobRecord` for each job | stores the [job records](glossary.md#job-record) |
+| change the state of jobs | one `JobUpdate` for each job | writes the state, the two times and the [error text](glossary.md#error-text) in each job record |
+| end an apply | the name of the dataset, the `ApplyResult`, the id of each job of the [apply input](glossary.md#apply-input) | stores the node records and the job line of each [applied job](glossary.md#applied-job), and marks the job record of each job of the apply input |
+| write the counts | the id of the run, one `StepCounts` for each [step](glossary.md#step) | stores the counts in the run record |
+| end the run | the id of the run, the [end state](glossary.md#end-state) | writes the end state and the time of the end |
 
-Without the third write as one operation, a node record can stay for a node that no
-longer exists. Without the seventh, an apply can read a [job result](glossary.md#job-result) twice.
+The loop stores a delete before the [delete](glossary.md#delete) or the [clear](glossary.md#clear) starts. The loop adds the jobs
+of a [plan](glossary.md#plan) before the loop starts them. The loop writes the counts after each plan and at
+the end of the run. For the state of jobs, see [runner](runner.md).
 
-A plan can hold a job that the [run](glossary.md#run) already started, because the plan reads no state of
-the run. Before the fifth write, the loop removes each job whose hash a job record of
-the run has. So a failed job runs one time in a run.
+Without "end a delete" as one operation, a node record can stay for a node that no
+longer exists. Without "end an apply" as one operation, an [apply](glossary.md#apply) can read a [job
+result](glossary.md#job-result) twice.
+
+In "end an apply", a node record takes the place of the node record with the same [node
+reference](glossary.md#node-reference). The write marks the job record of each job that the loop passed to the
+apply. The write also marks a job that the [apply result](glossary.md#apply-result) does not name. So no job result
+waits after its apply.
+
+A plan can hold a job that the run already started, because the plan reads no state of
+the run. Before "add the jobs", the loop removes each job whose [hash](glossary.md#hash) a job record of
+the run has. So a [failed job](glossary.md#failed-job) runs one time in a run.
 
 ### The records of a probe
 
@@ -172,8 +183,9 @@ The next run follows two rules before its first [plan](glossary.md#plan).
    [clear](glossary.md#clear) for a [stored delete](glossary.md#stored-delete) with `system_task: "clear"`. The delete and the clear can run again
    on a node that they already changed, see [delete](delete.md) and
    [clear](clear.md).
-2. **The job results with no apply.** The loop starts the [apply](glossary.md#apply) with the `to_apply` of
-   each of these [job records](glossary.md#job-record), see [apply](apply.md).
+2. **The job results with no apply.** The loop reads the [waiting job results](glossary.md#waiting-job-result) of the
+   [dataset](glossary.md#dataset), and starts the [apply](glossary.md#apply) with the `to_apply` of each of these [job
+   records](glossary.md#job-record), see [apply](apply.md).
 
 A delete that started is finished. The next run removes each node of the stored delete,
 also when the [user](glossary.md#user) changed the [workflow](glossary.md#workflow) after the delete started. A delete that stops

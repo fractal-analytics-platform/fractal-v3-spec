@@ -129,10 +129,10 @@ For each node, the clear does three steps.
 
 The [ledger](glossary.md#ledger) comes first. After the folder is removed, only the ledger holds the node.
 The clear does nothing for a node that has no data already, so it can run again with
-the same clear input.
+the same clear input. The [clear result](glossary.md#clear-result) is the same.
 
 The [clear result](glossary.md#clear-result) names each node that has no data after the clear: the nodes of the
-clear input, and each node inside them that had data.
+clear input, and each node inside them that has no data.
 
 ```json
 {
