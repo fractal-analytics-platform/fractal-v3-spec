@@ -44,6 +44,6 @@ The order of the work. A chapter is ticked when its models and its document exis
 - [x] `delete`: the removal of nodes, and what stays of a foreign node
 - [x] `clear`: the temporary step, the node with no data and the clear
 - [x] `ledger`: the ledger, the ledger line and the states of a ledger entry
-- [x] `runner`: how a job starts, the job update and the cancel
+- [x] `runner`: the four operations of the runner, the job update and the cancel
 - [x] `server`: what the server stores, the requests and the run request
 - [x] `sync`: the node records, built again from the disk

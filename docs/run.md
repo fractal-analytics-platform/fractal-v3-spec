@@ -189,7 +189,8 @@ The plan reads no state of the run, so a job that the run started can be in the 
 plan again. That job still runs, failed, waits for its apply, or has a changeset that
 the apply refused. The loop starts a job with one hash only one time in a run. When a
 plan holds nothing that the loop can start and a job still runs, the loop requests the
-state of the jobs from the [runner](glossary.md#runner) until a job has ended, see [runner](runner.md).
+state of the jobs from the [runner](glossary.md#runner). The loop requests the state again until a job has
+ended, see [runner](runner.md).
 
 The run ends when three conditions hold.
 

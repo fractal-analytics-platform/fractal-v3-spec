@@ -58,7 +58,7 @@ and the server do for each one.
 
 | system task | started by | can start when | stored before the start | write of the result |
 | --- | --- | --- | --- | --- |
-| [apply](glossary.md#apply) of [jobs](glossary.md#job) of a run (`ApplyInput`, `ApplyResult`) | the loop, and the server before a delete of a [user](glossary.md#user) | each job of the set has ended, and no other system task runs on the dataset | the entry `to_apply` in each [job record](glossary.md#job-record) | "end an apply" |
+| [apply](glossary.md#apply) of [jobs](glossary.md#job) of a run (`ApplyInput`, `ApplyResult`) | the loop, and the server before a delete of a [user](glossary.md#user) | each job of the set is `done`, and no other system task runs on the dataset | the entry `to_apply` in each [job record](glossary.md#job-record) | "end an apply" |
 | apply of a [probe](glossary.md#probe) (`ApplyInput`, `ApplyResult`) | the server | the job of the probe is `done`, and no other system task runs on the dataset | the [probe record](glossary.md#probe-record) | one write stores the [node records](glossary.md#node-record), the [job line](glossary.md#job-line) and the [scan result](glossary.md#scan-result), and marks the probe record as applied |
 | [delete](glossary.md#delete) of a run (`DeleteInput`, `DeleteResult`) | the loop | no job runs, no apply runs and no [job result](glossary.md#job-result) waits | the [stored delete](glossary.md#stored-delete), with the id of the run | "end a delete" |
 | delete of a user (`DeleteInput`, `DeleteResult`) | the server | no other request changes the dataset, and no job result waits | the stored delete, with no id of a run | as "end a delete", with no [run record](glossary.md#run-record) |
@@ -70,7 +70,7 @@ in a run. The server does the same write for a system task that the server start
 Each row follows the [chapter](glossary.md#chapter) of its system task: [apply](apply.md), [delete](delete.md),
 [clear](clear.md), [sync](sync.md) and, for a probe, [scan](scan.md).
 
-The apply, the delete and the clear can run again with the same input. So the loop or
+The apply, the delete and the clear can run again with the same input. The loop or
 the server starts one of them again when the server did not get its result. For one
 dataset, the runner starts a system task only after each earlier system task has ended,
 see [runner](runner.md).

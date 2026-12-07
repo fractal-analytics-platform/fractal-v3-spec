@@ -132,7 +132,7 @@ The clear does nothing for a node that has no data already, so it can run again 
 the same clear input. The [clear result](glossary.md#clear-result) is the same.
 
 The [clear result](glossary.md#clear-result) names each node that has no data after the clear: the nodes of the
-clear input, and each node inside them that has no data.
+clear input, and each node inside them that has the state `no_data`.
 
 ```json
 {

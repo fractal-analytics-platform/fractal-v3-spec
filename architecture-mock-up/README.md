@@ -44,7 +44,7 @@ server that goes down while one job still runs:
    that the stopped run left.
 
 Some remarks:
-1. We are assuming that the runners must not depend on an ORM and they must not have native access to the database. In some cases it may be useful to push db-access into the runner logic, e.g. for updating db records from within some runner function as soon as possible - rather than waiting for when execution goes back to the caller. In these cases, we recommend using hook functions, e.g. `runner.do_something(..., write_update_hook=store.write_update)` (where `store` is a standalone object with methods that can access the database).
-2. There may be other places where hooks are useful, e.g. to make a change to how a `run` function is running. In this case the example could be `engine.run(..., evaluate_stopping_condition=lambda: Path("/some/stopping/file").exists())`, or an equivalent database query (e.g. for `resource.is_submission_active`).
-3. Overall, hooks are workarounds to avoid e.g. bringing the full database-access complexity into all runners. They must remain few and sparse. If every function call has a bunch of hooks, this means we need to review the interfaces.
+1. We are assuming that the runners must not depend on an ORM and they must not have native access to the database. The runner returns each job update, and the loop or the server writes it in the database, see `docs/runner.md`.
+2. A hook can be useful to make a change to how a `run` function is running. In this case the example could be `engine.run(..., evaluate_stopping_condition=lambda: Path("/some/stopping/file").exists())`, or an equivalent database query (e.g. for `resource.is_submission_active`).
+3. Overall, hooks are workarounds. They must remain few and sparse. If every function call has a bunch of hooks, this means we need to review the interfaces.
 4. Provided that we build atomic operations in a solid way, the interface between `run` and `make_plan` can evolve in the future (in a non-breaking way) and move towards more flexible explorations of all the equivalent ways to consume an execution graph (breadth-first, depth-first, FIFO, LIFO, ..).

@@ -76,6 +76,8 @@ class DatabaseStore(DatabaseInterface):
             # The job of a scan has no job record in this example.
             old = self._job_records.get(update.job_id)
             # Write an update only when its state differs from the state of the record.
+            # In `docs/runner.md` the loop does this test. Here the database does it,
+            # so that the loop and the server of this example share one line.
             if old is None or old.state == update.state:
                 continue
             print(f"[db] write {update=}")

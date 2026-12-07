@@ -11,7 +11,7 @@ dataset = Dataset(id=1)
 workflow = Workflow(steps=[Step(ind=0), Step(ind=1)])
 
 
-# Define one runner per `run` call
+# Define the runner of the place of the dataset
 runner = Runner(config={"host": "cluster.university.ch", "username": "pippo"})
 
 # A scan request: one job looks at the data outside the dataset, and the apply

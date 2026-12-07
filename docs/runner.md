@@ -13,8 +13,9 @@ The [server](glossary.md#server) and the [engine](glossary.md#engine) open no fi
 task](glossary.md#system-task) run where the dataset is: on the machine of the [user](glossary.md#user), or on a cluster. The [runner](glossary.md#runner)
 starts each process there, and returns the state of each job to the [loop](glossary.md#loop).
 
-This [chapter](glossary.md#chapter) defines the runner, the [place](glossary.md#place), the four operations of the runner, the
-[job update](glossary.md#job-update), the [cancel](glossary.md#cancel), and what happens to a job whose process no longer exists.
+This [chapter](glossary.md#chapter) defines the runner, the [place](glossary.md#place) and the four operations of the runner. This
+chapter also defines the [job update](glossary.md#job-update), the [cancel](glossary.md#cancel), and what happens to a job whose
+process no longer exists.
 The implementer of a runner implements this chapter. This chapter does not define where
 the runner stores the full output of a process.
 
