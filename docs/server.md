@@ -73,10 +73,12 @@ a sync runs that a user started. How the server guards this rule is for the impl
 of the server. The [probe record](glossary.md#probe-record) says if a probe runs, see
 [records of a run](run-records.md).
 
-The server also refuses a delete that a user starts while a [job](glossary.md#job) of a run has a
-[waiting job result](glossary.md#waiting-job-result). The [records](glossary.md#record) do not hold the nodes of that job result, so
-the delete cannot name them. A run starts the [apply](glossary.md#apply) of that job result before its first
-plan, see [records of a run](run-records.md).
+A run that stops can leave a [waiting job result](glossary.md#waiting-job-result): a [job](glossary.md#job) ended, and the run ended
+before the [apply](glossary.md#apply) of the job. No run is active then, and the server accepts a delete
+that a user starts. Before that delete, the server starts the apply on each waiting job
+result of the dataset, as the next run does. The [records](glossary.md#record) do not hold the nodes of a
+waiting job result, so the delete cannot name them before that apply. When the apply
+fails, the server does not start the delete. See [records of a run](run-records.md).
 
 The server accepts a new workflow while a run is active. The workflow is only in the
 [database](glossary.md#database), and the active run uses its own copy, see "Start a run".

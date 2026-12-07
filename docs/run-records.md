@@ -156,7 +156,7 @@ run after the [loop](glossary.md#loop) no longer exists. The server starts a new
 ends. The [runner](glossary.md#runner) always returns an [end state](glossary.md#end-state) for such a job, also when its process no
 longer exists. See [runner](runner.md).
 
-The active run record, the [probe records](glossary.md#probe-record) and the job records are the only lock of a
+The active run record and the [probe records](glossary.md#probe-record) are the only lock of a
 dataset, and they are in one [database](glossary.md#database). So two servers must not work on one dataset at the same time. The
 [framework](glossary.md#framework) does not check this rule.
 

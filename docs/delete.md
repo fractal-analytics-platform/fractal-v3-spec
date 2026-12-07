@@ -139,8 +139,10 @@ The user can also name a [missing node](glossary.md#missing-node) or a folder of
 result](glossary.md#sync-result). See [sync](sync.md). No record names them, so the engine adds nothing for them.
 
 The [server](glossary.md#server) refuses this delete while a [run record](glossary.md#run-record) of the [dataset](glossary.md#dataset) is `active`, or while
-a [probe](glossary.md#probe) or another [system task](glossary.md#system-task) runs on the dataset. The server also refuses this
-delete while a job of a run has a waiting job result, see [server](server.md). The server writes the [stored delete](glossary.md#stored-delete)
+a [probe](glossary.md#probe) or another [system task](glossary.md#system-task) runs on the dataset. A run that stopped can leave a
+waiting job result. Before this delete, the server starts the apply on each waiting job
+result of the dataset. The engine returns the nodes
+to delete after that apply, see [server](server.md). The server writes the [stored delete](glossary.md#stored-delete)
 before the delete starts, as the [loop](glossary.md#loop) does. This stored delete has no id of a run.
 
 ```json

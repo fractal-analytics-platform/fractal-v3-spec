@@ -18,8 +18,8 @@ implementer must do in another way, and names the document.
 - **The apply replaces the document of a list in one operation.** In 0.5, the apply
   writes the acquisition in the plate before the image in the well. See
   [apply](docs/apply.md).
-- **The server refuses a delete of a user while a job of a run has a waiting job
-  result.** See [server](docs/server.md).
+- **Before a delete of a user, the server applies each waiting job result.** See
+  [server](docs/server.md).
 - **Two jobs that name one node reference.** At most one is applied, and the node can
   hold the data of the refused job. See [apply](docs/apply.md).
 - **The loop requests a plan when the records change.** The documents no longer use the
