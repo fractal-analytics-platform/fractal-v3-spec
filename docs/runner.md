@@ -46,7 +46,8 @@ For the job of a probe, the harness writes the [scan input](glossary.md#scan-inp
 server writes each [job update](glossary.md#job-update) in the [probe record](glossary.md#probe-record), and starts the [apply](glossary.md#apply) when the job is
 `done`.
 
-The jobs of one plan are independent of each other. So the runner decides when each
+The jobs that the loop passes to the runner do not depend on each other, see
+[run](run.md). So the runner decides when each
 process starts, and how many processes run at the same time.
 
 The runner starts a job one time. The runner does not start a [failed job](glossary.md#failed-job) again (T9). A

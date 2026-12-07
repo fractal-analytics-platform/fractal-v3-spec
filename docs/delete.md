@@ -45,7 +45,8 @@ references](glossary.md#node-reference) of the nodes to delete.
 ```
 
 The delete starts only when no [job](glossary.md#job) and no [apply](glossary.md#apply) runs on the [dataset](glossary.md#dataset). So only one writer
-changes the [lists](glossary.md#list) and the [ledger](glossary.md#ledger).
+changes the [lists](glossary.md#list) and the [ledger](glossary.md#ledger). In a [run](glossary.md#run), the [loop](glossary.md#loop) also waits until no [job
+result](glossary.md#job-result) waits for its apply, see [run](run.md).
 
 ### One node
 

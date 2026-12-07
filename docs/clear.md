@@ -103,7 +103,8 @@ The [clear](glossary.md#clear) is a [system task](glossary.md#system-task). The 
 ```
 
 The [loop](glossary.md#loop) starts the clear after the [delete](glossary.md#delete) of the [plan](glossary.md#plan) and before the [jobs](glossary.md#job). The clear
-starts only when no job and no [apply](glossary.md#apply) runs on the [dataset](glossary.md#dataset), as the delete. The loop
+starts only when no job and no [apply](glossary.md#apply) runs on the [dataset](glossary.md#dataset). The loop also waits until
+no [job result](glossary.md#job-result) waits for its apply, as for the delete. The loop
 writes the nodes in the [database](glossary.md#database) before the clear starts, as a [stored delete](glossary.md#stored-delete) with
 `system_task: "clear"`. A later run finishes a clear that stopped, as it finishes a delete. See
 [records of a run](run-records.md).

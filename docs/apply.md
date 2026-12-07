@@ -25,7 +25,10 @@ The implementer of the apply implements this chapter.
 ### The apply input
 
 The [apply](glossary.md#apply) runs on the [job results](glossary.md#job-result) of a set of [jobs](glossary.md#job), after every job of the set has
-ended. Only one apply runs at a time for a [dataset](glossary.md#dataset), and a [task](glossary.md#task) writes no [list](glossary.md#list). So only
+ended. In a [run](glossary.md#run), the [loop](glossary.md#loop) chooses the set: each job with a job result that no apply
+read. Other jobs of the run can run during an apply.
+
+Only one apply runs at a time for a [dataset](glossary.md#dataset), and a [task](glossary.md#task) writes no [list](glossary.md#list). So only
 one writer changes the lists and the [ledger](glossary.md#ledger).
 
 The apply receives one [document](glossary.md#document), the [apply input](glossary.md#apply-input):
@@ -87,8 +90,8 @@ the nodes and the ledger. The apply finds the job result of a job from the id of
 [run](glossary.md#run) and the id of the job. A job that fails has no job result, so the apply does not
 read it.
 
-A run can stop after the jobs of a set end and before the apply of the set. A later run
-starts the apply with these jobs. The [server](glossary.md#server) stores each entry of `jobs` in its [job
+A run can stop after jobs end and before their apply. A later run starts the apply
+with these jobs. The [server](glossary.md#server) stores each entry of `jobs` in its [job
 record](glossary.md#job-record) until the apply, see [records of a run](run-records.md). So a run that stops loses no
 job that ended, also when a user changes the workflow before the next run.
 
@@ -103,6 +106,9 @@ For each [job](glossary.md#job), the [apply](glossary.md#apply) does four steps.
    of the job.
 4. **Record.** The apply creates the [node record](glossary.md#node-record) of each new node from the changeset
    and the [job result](glossary.md#job-result). The [parent](glossary.md#parent) of the [record](glossary.md#record) is the `parent` of the changeset.
+
+The apply replaces the [document](glossary.md#document) that holds a list in one operation. So a job that
+reads the document during an apply reads the list before the write or after it.
 
 The apply writes nothing when a list or the [ledger](glossary.md#ledger) already holds what it writes. So the
 apply can run again on the same job results, and the [dataset](glossary.md#dataset) does not change. The

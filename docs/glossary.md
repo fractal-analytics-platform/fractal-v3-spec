@@ -204,7 +204,7 @@ Fifteen words are the core: [dataset](#dataset), [node](#node), [ledger](#ledger
   the nodes to delete, the nodes to clear and the jobs to run, for every step, the blocked
   and the refused candidates, and the state of each step.
 - <a id="round"></a>**Round**: one part of a run: a plan, the delete and the clear of its nodes, its jobs
-  and the apply of their job results.
+  and the apply of their job results. The rounds of a run can overlap.
 - <a id="loop"></a>**Loop**: the part of the engine that orders a run. The loop requests each plan and
   starts the delete, the clear, the jobs and the apply.
 - <a id="applied-job"></a>**Applied job**: a job whose job result the apply accepted. An applied job has a job
