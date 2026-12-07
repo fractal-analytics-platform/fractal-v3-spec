@@ -153,13 +153,13 @@ is a [waiting candidate](glossary.md#waiting-candidate). The job that creates th
 `jobs` of the plan, and it has the [hash](glossary.md#hash) of the [applied job](glossary.md#applied-job). When the node has its
 data again, the first job is [ready](glossary.md#ready-job).
 
-| round | the plan holds |
+| plan | what the plan holds |
 | --- | --- |
 | 1 | the jobs of `measure` for the tables of the well, with the same hashes |
 | 2 | the job of `well_table` for the well |
 | 3 | the tables of the well in `clears` |
 
-When a node that the job of round 1 takes has no data, the job of that node comes
+When a node that the job of plan 1 takes has no data, the job of that node comes
 first, in the same way.
 
 The [apply](apply.md) of the job [lists](glossary.md#list) the node again and writes a [state line](glossary.md#state-line) with

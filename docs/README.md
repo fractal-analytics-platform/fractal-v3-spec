@@ -34,7 +34,7 @@ Each Fractal developer must know fifteen words. The [glossary](glossary.md) defi
 | **Converter** | A [scan](glossary.md#scan) and a [step](glossary.md#step) that create nodes from data outside the dataset. | [converter](converter.md) |
 | **Workflow** | An ordered list of steps, with its scans. A user writes it. | [workflow](workflow.md) |
 | **Step** | One task, its [selections](glossary.md#selection) and its [parameters](glossary.md#parameter). | [workflow](workflow.md) |
-| **Plan** | The nodes to delete, the nodes to clear and the jobs to run, for one [round](glossary.md#round) and every step, from the records as they are now. | [run](run.md) |
+| **Plan** | The nodes to delete, the nodes to clear and the jobs to run, for every step, from the records as they are now. | [run](run.md) |
 | **Run** | One execution of the workflow on a dataset. It creates only what is absent. | [run](run.md) |
 
 ### The dataset
@@ -78,8 +78,8 @@ Five [components](glossary.md#component) take part: the [server](glossary.md#ser
 
 The [user](glossary.md#user) sends a [scan request](glossary.md#scan-request) to the server, and the [scan](glossary.md#scan) probes. Then the user sends
 a [run request](glossary.md#run-request). The server creates a [run record](glossary.md#run-record) with the
-state `active` and starts the [loop](glossary.md#loop) of the engine. The [run](glossary.md#run) is a sequence of [rounds](glossary.md#round), and
-a round has five actions. See [run](run.md).
+state `active` and starts the [loop](glossary.md#loop) of the engine. The loop repeats five
+actions until the [run](glossary.md#run) ends. See [run](run.md).
 
 1. **Plan.** The engine reads the [workflow](glossary.md#workflow), the [task definitions](glossary.md#task-definition) and the [records](glossary.md#record). The
    engine returns the [plan](glossary.md#plan): the [nodes](glossary.md#node) to delete and the [jobs](glossary.md#job) that are [ready](glossary.md#ready-job), for every
@@ -352,7 +352,7 @@ rule for them.
 | | [task package](task-package.md) | The [manifest](glossary.md#manifest), the [environment](glossary.md#environment) and the [task library](glossary.md#task-library). |
 | the [workflow](glossary.md#workflow) and the [run](glossary.md#run) | [workflow](workflow.md) | The workflow and its [steps](glossary.md#step). |
 | | [selection](selection.md) | How a step finds its nodes. |
-| | [run](run.md) | The [plan](glossary.md#plan), the [round](glossary.md#round), the [closed step](glossary.md#closed-step), the [current node](glossary.md#current-node), the [preview](glossary.md#preview) and the end of a run. |
+| | [run](run.md) | The [plan](glossary.md#plan), the [loop](glossary.md#loop), the [closed step](glossary.md#closed-step), the [current node](glossary.md#current-node), the [preview](glossary.md#preview) and the end of a run. |
 | | [run records](run-records.md) | What the [server](glossary.md#server) stores for a run and for a probe, and a run that stops. |
 | the services | [runner](runner.md) | How a job starts, the [job update](glossary.md#job-update), the [cancel](glossary.md#cancel), and a job whose process no longer exists. |
 | | [server](server.md) | What the server stores, the requests and the [run request](glossary.md#run-request). |

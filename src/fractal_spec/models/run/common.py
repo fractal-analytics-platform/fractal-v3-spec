@@ -90,7 +90,7 @@ class StepState(Model):
 
 
 class Plan(Model):
-    """A plan: what the engine returns for one round, from the workflow and the
+    """A plan: what the engine returns from the workflow and the
     records as they are now. It holds the work of every step that is ready."""
 
     deletes: tuple[NodeRef, ...] = ()

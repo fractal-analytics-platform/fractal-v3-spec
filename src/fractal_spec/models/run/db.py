@@ -40,7 +40,7 @@ class RunRecord(Model):
     """The nodes that the delete removed in the run."""
 
     counts: tuple[StepCounts, ...] = ()
-    """The counts of each step of the workflow, after the last round."""
+    """The counts of each step of the workflow, after the last plan."""
 
     started: datetime
     """The time when the run started."""

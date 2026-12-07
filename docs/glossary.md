@@ -200,13 +200,11 @@ Fifteen words are the core: [dataset](#dataset), [node](#node), [ledger](#ledger
   nodes to a set of nodes.
 - <a id="run"></a>**Run**: one execution of the workflow on a dataset.
 - <a id="run-request"></a>**Run request**: what a user sends to the server to start a run: the dataset.
-- <a id="plan"></a>**Plan**: what the engine returns for one round, from the records as they are now:
+- <a id="plan"></a>**Plan**: what the engine returns from the records as they are now:
   the nodes to delete, the nodes to clear and the jobs to run, for every step, the blocked
   and the refused candidates, and the state of each step.
-- <a id="round"></a>**Round**: one part of a run: a plan, the delete and the clear of its nodes, its jobs
-  and the apply of their job results. The rounds of a run can overlap.
-- <a id="loop"></a>**Loop**: the part of the engine that orders a run. The loop requests each plan and
-  starts the delete, the clear, the jobs and the apply.
+- <a id="loop"></a>**Loop**: the part of the engine that orders a run. The loop requests a plan when
+  the records change, and starts the delete, the clear, the jobs and the apply.
 - <a id="applied-job"></a>**Applied job**: a job whose job result the apply accepted. An applied job has a job
   line in the ledger.
 - <a id="ready-job"></a>**Ready job**: a job that can run now: each of its nodes exists and has its data, and each

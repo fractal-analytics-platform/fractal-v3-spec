@@ -1,4 +1,4 @@
-"""The plan of the engine: the nodes to delete and the jobs to run, for one round.
+"""The plan of the engine: the nodes to delete and the jobs to run.
 
 The plan is a function on documents: the workflow, the task definitions, the
 records, the hashes of the applied jobs, the list of each scan and the id of the
@@ -36,7 +36,7 @@ def make_plan(
     applied: set[str],
     lists: dict[str, set[str]],
 ) -> Plan:
-    """The plan of one round for ``records`` as they are now. ``definitions`` has
+    """The plan for ``records`` as they are now. ``definitions`` has
     one task definition for each task name, ``applied`` has the hash of each
     applied job, and ``lists`` has the hashes of the list of each scan, by the id
     of the scan."""

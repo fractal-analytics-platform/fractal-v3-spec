@@ -1330,7 +1330,7 @@
     },
     "counts": {
       "default": [],
-      "description": "The counts of each step of the workflow, after the last round.",
+      "description": "The counts of each step of the workflow, after the last plan.",
       "items": {
         "$ref": "#/$defs/StepCounts"
       },

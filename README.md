@@ -39,7 +39,7 @@ The order of the work. A chapter is ticked when its models and its document exis
 - [x] `apply`: the rules of each version, the lists, the node records
 - [x] `workflow`: the workflow and its steps
 - [x] `selection`: how a step selects its nodes, and the selection counts
-- [x] `run`: the plan, the round, the closed step, the current node, the preview
+- [x] `run`: the plan, the loop, the closed step, the current node, the preview
   and the end of a run, and the records of a run
 - [x] `delete`: the removal of nodes, and what stays of a foreign node
 - [x] `clear`: the temporary step, the node with no data and the clear
