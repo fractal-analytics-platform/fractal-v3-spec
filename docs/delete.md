@@ -109,7 +109,7 @@ The [delete result](glossary.md#delete-result) has two lists.
     {"path": "plate/B3/0.zarr"}
   ],
   "job_hashes": [
-    "4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448",
+    "540e9f0a3ea937173eae79751fe8e564bdfb057c6bbfb4e90d2ec35a1a58309d",
     "b7c2d9f0a1e34c5d8f6a7b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e"
   ]
 }

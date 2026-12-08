@@ -79,7 +79,7 @@ def test_the_hashes_of_a_prediction_follow_the_predict_request():
         "task": request.task.model_dump(),
         "parameters": prediction["parameters"],
         "primary": {"name": request.primary.name, "node": request.primary.node.hash},
-        "secondary": {"container": well.hash},
+        "secondary": {"container": {"node": well.hash}},
     }
     text = json.dumps(provenance, sort_keys=True, separators=(",", ":"))
     job = hashlib.sha256(text.encode()).hexdigest()
@@ -179,7 +179,11 @@ def test_the_hashes_of_the_node_chapter_follow_the_rules_of_the_chapter():
     text = json.dumps({"dataset": True, "scheme": 1}, sort_keys=True, separators=(",", ":"))
     assert text in page
     assert hashlib.sha256(text.encode()).hexdigest() in (DOCS / "sync.md").read_text()
-    # 2. The job: the hash of the provenance.
+    # 2. The job: the hash of the provenance, without the path and the id of
+    #    each node.
+    assert JobProvenance.model_validate(provenance).primary.path == "plate/A1/0.zarr"
+    del provenance["primary"]["path"], provenance["secondary"]["container"]["path"]
+    assert provenance["secondary"] == {"container": {"node": provenance["secondary"]["container"]["node"]}}
     text = json.dumps(provenance, sort_keys=True, separators=(",", ":"))
     job = hashlib.sha256(text.encode()).hexdigest()
     assert f"The hash of the job is\n`{job}`" in page

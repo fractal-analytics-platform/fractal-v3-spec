@@ -145,8 +145,17 @@ The provenance holds four kinds of data from the job:
 - the version of the rules of the hash,
 - the task and the version of its [task package](glossary.md#task-package),
 - the values of the [parameters](glossary.md#parameter),
-- the inputs: the hash of the node of the [primary node argument](glossary.md#primary-node-argument), and the hash or the
-  list of hashes of each [secondary node argument](glossary.md#secondary-node-argument), by name.
+- the inputs: the node of the [primary node argument](glossary.md#primary-node-argument), and the node or the list of
+  nodes of each [secondary node argument](glossary.md#secondary-node-argument), by name.
+
+The provenance names each input by its [hash](glossary.md#hash), in the field `node`. Beside the hash, the
+harness writes the [node reference](glossary.md#node-reference) that the job held: `path`, and `id` for an
+[auxiliary node](glossary.md#auxiliary-node). The node reference is for a person who reads the document. The hash of
+the job does not hold it, and the [engine](glossary.md#engine) compares only the hash.
+
+A node reference in a provenance can be old. When the node of the hash is not at that
+path on disk, the [ledger entry](glossary.md#ledger-entry) of the hash gives the path and the state of the
+node. See [ledger](ledger.md).
 
 Every new node of a job has the same provenance, because the provenance is the job. The
 harness takes the provenance from the job, and the task output holds no provenance.
@@ -178,7 +187,8 @@ folder, as the provenance holds none. So the job result of a job stays the same 
     "parameters": {},
     "primary": {
       "name": "image",
-      "node": "7713964a0a8d82d2dce59414a38537bced4046fa8f3d0987b15025237c303a8c"
+      "node": "7713964a0a8d82d2dce59414a38537bced4046fa8f3d0987b15025237c303a8c",
+      "path": "plate.zarr/A/1/0"
     },
     "secondary": {}
   },
@@ -245,7 +255,8 @@ Fractal block.
     "parameters": {},
     "primary": {
       "name": "image",
-      "node": "7713964a0a8d82d2dce59414a38537bced4046fa8f3d0987b15025237c303a8c"
+      "node": "7713964a0a8d82d2dce59414a38537bced4046fa8f3d0987b15025237c303a8c",
+      "path": "plate.zarr/A/1/0"
     },
     "secondary": {}
   },

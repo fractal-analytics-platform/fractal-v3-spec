@@ -33,6 +33,7 @@ from fractal_spec.models.changeset.common import (
     JobProvenance,
     PrimaryHash,
     ProbeProvenance,
+    ProvenanceNode,
 )
 from fractal_spec.models.node.common import FractalTrait, NodeRef
 from fractal_spec.models.node.db import DatasetRecord, NodeRecord
@@ -244,11 +245,15 @@ def run() -> list[dict]:
             for record in [one for one in records if (one.path, one.id) in places]:
                 deleted.append(record)
                 records.remove(record)
-                text = json.dumps(
-                    record.provenance.model_dump(mode="json"),
-                    sort_keys=True,
-                    separators=(",", ":"),
-                )
+                document = record.provenance.model_dump(mode="json")
+                primary = document["primary"]
+                document["primary"] = {"name": primary["name"], "node": primary["node"]}
+                for name, used in document["secondary"].items():
+                    if isinstance(used, list):
+                        document["secondary"][name] = [{"node": one["node"]} for one in used]
+                    elif used is not None:
+                        document["secondary"][name] = {"node": used["node"]}
+                text = json.dumps(document, sort_keys=True, separators=(",", ":"))
                 applied.discard(hashlib.sha256(text.encode()).hexdigest())
 
             # b. The jobs and the apply. Each task has one exact output, so a
@@ -267,10 +272,13 @@ def run() -> list[dict]:
                 for argument, nodes in job.secondary.items():
                     if isinstance(nodes, tuple):
                         secondary[argument] = [
-                            by_place[(node.path, node.id)].hash for node in nodes
+                            ProvenanceNode(node=node.hash, path=node.path, id=node.id)
+                            for node in nodes
                         ]
                     else:
-                        secondary[argument] = by_place[(nodes.path, nodes.id)].hash
+                        secondary[argument] = ProvenanceNode(
+                            node=nodes.hash, path=nodes.path, id=nodes.id
+                        )
                 primary = by_place[(job.primary.node.path, job.primary.node.id)]
                 records.append(
                     NodeRecord(
@@ -285,7 +293,12 @@ def run() -> list[dict]:
                             scheme=1,
                             task=job.task,
                             parameters=job.parameters,
-                            primary=PrimaryHash(name=job.primary.name, node=primary.hash),
+                            primary=PrimaryHash(
+                                name=job.primary.name,
+                                node=primary.hash,
+                                path=primary.path,
+                                id=primary.id,
+                            ),
                             secondary=secondary,
                         ),
                         job_mark=JobMark(run=job.run, job=job.job),

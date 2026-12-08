@@ -6,6 +6,11 @@ implementer must do in another way, and names the document.
 
 ## Unreleased
 
+- **The provenance holds the node reference of each input.** `primary` gains `path` and
+  `id`. An entry of `secondary` is an object with `node`, `path` and `id`, and no longer
+  a hash. The hash of a job is the hash of the provenance without `path` and `id`, so
+  the hash of a job with a secondary node changes. See [changeset](docs/changeset.md)
+  and [node](docs/node.md).
 - **The loop can start an apply while other jobs still run.** It then starts the jobs
   that are ready next to them. A loop that waits for every job of a plan is also
   correct. See [run](docs/run.md).

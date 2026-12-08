@@ -127,7 +127,7 @@ nodes exists and has its data, and each answer of its [selections](glossary.md#s
     {
       "run": "0b0d3f6e-5a57-4a7c-9d53-0d6d2b1c8a11",
       "job": "6f1c2a9e-3b0f-4a43-8c5e-2f7d9e4b1c02",
-      "hash": "4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448",
+      "hash": "540e9f0a3ea937173eae79751fe8e564bdfb057c6bbfb4e90d2ec35a1a58309d",
       "step": "segment",
       "ome_zarr_version": "1.0",
       "dataset_folder": "/data/screen",

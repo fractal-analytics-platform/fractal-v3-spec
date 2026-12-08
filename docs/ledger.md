@@ -40,7 +40,7 @@ A [job line](glossary.md#job-line) states that a [job](glossary.md#job) was appl
 ```json
 {
   "line": "job",
-  "hash": "4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448",
+  "hash": "540e9f0a3ea937173eae79751fe8e564bdfb057c6bbfb4e90d2ec35a1a58309d",
   "job_mark": {
     "run": "0b0d3f6e-5a57-4a7c-9d53-0d6d2b1c8a11",
     "job": "6f1c2a9e-3b0f-4a43-8c5e-2f7d9e4b1c02"
@@ -51,13 +51,17 @@ A [job line](glossary.md#job-line) states that a [job](glossary.md#job) was appl
     "parameters": {"label_name": "nuclei", "threshold": 0.5},
     "primary": {
       "name": "image",
-      "node": "3369021edd6d2b9ae6e2df0c36874d0557aadcc8c378688cc8077f86901d5c76"
+      "node": "3369021edd6d2b9ae6e2df0c36874d0557aadcc8c378688cc8077f86901d5c76",
+      "path": "plate/A1/0.zarr"
     },
     "secondary": {
-      "container": "9917a9ae7b85a38edda16ce60781c2b5c1fcc3730bd68d632a4f5598cfe2e563"
+      "container": {
+        "node": "9917a9ae7b85a38edda16ce60781c2b5c1fcc3730bd68d632a4f5598cfe2e563",
+        "path": "plate/A1"
+      }
     }
   },
-  "nodes": ["c100d623c54de1b3fbe8e9e365c00e58371c869be0841aa2dff7f6c5eeecd708"]
+  "nodes": ["ee4848049690995f461ed21488ba7b74c4917d69bd024bc4679d2737431a1912"]
 }
 ```
 
@@ -121,9 +125,9 @@ that [job](glossary.md#job):
 ```json
 {
   "line": "node",
-  "hash": "c100d623c54de1b3fbe8e9e365c00e58371c869be0841aa2dff7f6c5eeecd708",
+  "hash": "ee4848049690995f461ed21488ba7b74c4917d69bd024bc4679d2737431a1912",
   "state": "data",
-  "job_hash": "4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448",
+  "job_hash": "540e9f0a3ea937173eae79751fe8e564bdfb057c6bbfb4e90d2ec35a1a58309d",
   "output": "label",
   "key": null,
   "path": "plate/A1/0_nuclei.zarr",
@@ -177,7 +181,7 @@ A state line gives a ledger entry a new state:
 ```json
 {
   "line": "state",
-  "hash": "c100d623c54de1b3fbe8e9e365c00e58371c869be0841aa2dff7f6c5eeecd708",
+  "hash": "ee4848049690995f461ed21488ba7b74c4917d69bd024bc4679d2737431a1912",
   "state": "no_data"
 }
 ```

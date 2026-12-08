@@ -145,7 +145,8 @@ Fifteen words are the core: [dataset](#dataset), [node](#node), [ledger](#ledger
 - <a id="changeset"></a>**Changeset**: what a task returns for one new node: what the node is, where the task
   wrote it, and which node the new node goes inside.
 - <a id="provenance"></a>**Provenance**: where a node comes from: the task that created it, with the values of
-  the parameters and the hash of each node of the job. The provenance of a probe holds
+  the parameters and the hash of each node of the job. Beside each hash, it holds the
+  node reference of the node, for a person. The provenance of a probe holds
   the id of the scan in the place of the nodes.
 - <a id="hash"></a>**Hash**: the identity of a node, 64 hex characters. The engine computes the hash from
   the provenance, the output and the path key of the node, and not from the data. The

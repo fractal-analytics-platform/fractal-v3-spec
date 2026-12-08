@@ -107,7 +107,7 @@
     },
     "JobProvenance": {
       "additionalProperties": false,
-      "description": "The provenance of a node: the task that created the node, with its parameters and the hashes of its inputs. Every new node of a job has the same provenance.",
+      "description": "The provenance of a node: the task that created the node, with its parameters and the nodes of the job. Every new node of a job has the same provenance.",
       "properties": {
         "scheme": {
           "const": 1,
@@ -135,13 +135,11 @@
           "additionalProperties": {
             "anyOf": [
               {
-                "pattern": "^[0-9a-f]{64}$",
-                "type": "string"
+                "$ref": "#/$defs/ProvenanceNode"
               },
               {
                 "items": {
-                  "pattern": "^[0-9a-f]{64}$",
-                  "type": "string"
+                  "$ref": "#/$defs/ProvenanceNode"
                 },
                 "type": "array"
               },
@@ -150,7 +148,7 @@
               }
             ]
           },
-          "description": "The hash, or the list of hashes, of the node of each secondary node argument of the job, by name. A list has the order of the task input.",
+          "description": "The node, or the list of nodes, of each secondary node argument of the job, by name. A list has the order of the task input.",
           "title": "Secondary",
           "type": "object"
         }
@@ -331,21 +329,47 @@
       "additionalProperties": false,
       "description": "The node of the primary node argument, in a provenance.",
       "properties": {
-        "name": {
-          "description": "The name of the primary node argument.",
-          "title": "Name",
-          "type": "string"
-        },
         "node": {
           "description": "The hash of the node.",
           "pattern": "^[0-9a-f]{64}$",
           "title": "Node",
           "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The path of the node reference of the node, when the job ran. A person reads it, and the hash of the job does not hold it.",
+          "title": "Path"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of the node reference of the node, when the job ran. It is empty for a node that is not an auxiliary node. The hash of the job does not hold it.",
+          "title": "Id"
+        },
+        "name": {
+          "description": "The name of the primary node argument.",
+          "title": "Name",
+          "type": "string"
         }
       },
       "required": [
-        "name",
-        "node"
+        "node",
+        "name"
       ],
       "title": "PrimaryHash",
       "type": "object"
@@ -385,6 +409,49 @@
         "scan"
       ],
       "title": "ProbeProvenance",
+      "type": "object"
+    },
+    "ProvenanceNode": {
+      "additionalProperties": false,
+      "description": "A node of a job, in a provenance: the hash of the node, with the node reference that the job held.",
+      "properties": {
+        "node": {
+          "description": "The hash of the node.",
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Node",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The path of the node reference of the node, when the job ran. A person reads it, and the hash of the job does not hold it.",
+          "title": "Path"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id of the node reference of the node, when the job ran. It is empty for a node that is not an auxiliary node. The hash of the job does not hold it.",
+          "title": "Id"
+        }
+      },
+      "required": [
+        "node"
+      ],
+      "title": "ProvenanceNode",
       "type": "object"
     },
     "StateLine": {

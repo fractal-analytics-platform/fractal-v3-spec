@@ -42,15 +42,22 @@ def make_plan(
     of the scan."""
     by_place = {(record.path, record.id): record for record in records}
 
-    # 1. The hash of the job of each node: the hash of its provenance. A node of
-    #    a scan has the provenance of a probe, and the dataset has none.
+    # 1. The hash of the job of each node: the hash of its provenance, without
+    #    the path and the id of each node. A node of a scan has the provenance
+    #    of a probe, and the dataset has none.
     job_of = {}
     for record in records:
         if record.provenance is None or isinstance(record.provenance, ProbeProvenance):
             continue
-        text = json.dumps(
-            record.provenance.model_dump(mode="json"), sort_keys=True, separators=(",", ":")
-        )
+        document = record.provenance.model_dump(mode="json")
+        primary = document["primary"]
+        document["primary"] = {"name": primary["name"], "node": primary["node"]}
+        for name, used in document["secondary"].items():
+            if isinstance(used, list):
+                document["secondary"][name] = [{"node": one["node"]} for one in used]
+            elif used is not None:
+                document["secondary"][name] = {"node": used["node"]}
+        text = json.dumps(document, sort_keys=True, separators=(",", ":"))
         job_of[record.hash] = hashlib.sha256(text.encode()).hexdigest()
 
     # 2. The nodes of each scan of the workflow: the nodes of its list. The
@@ -120,10 +127,10 @@ def make_plan(
                         else:
                             # derived_from: the provenance has the node as an
                             # input, primary or secondary, alone or in a list.
-                            inputs = [node.provenance.primary.node]
+                            inputs = [node.provenance.primary]
                             for used in node.provenance.secondary.values():
                                 inputs += list(used) if isinstance(used, tuple) else [used]
-                            if any(used in hashes for used in inputs):
+                            if any(used and used.node in hashes for used in inputs):
                                 found.append(node)
                     reached = found
 
@@ -225,12 +232,12 @@ def make_plan(
                 continue
             inputs = []
             if not isinstance(record.provenance, ProbeProvenance):
-                inputs = [record.provenance.primary.node]
+                inputs = [record.provenance.primary]
                 for used in record.provenance.secondary.values():
                     inputs += list(used) if isinstance(used, tuple) else [used]
             inside = (record.parent.path, record.parent.id) in deletes
             same_job = job_of.get(record.hash) in gone_jobs
-            if inside or same_job or any(used in gone for used in inputs):
+            if inside or same_job or any(used and used.node in gone for used in inputs):
                 deletes.add((record.path, record.id))
                 found_more = True
 
