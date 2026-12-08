@@ -50,16 +50,19 @@ class RunRecord(Model):
 
 
 class JobUpdate(Model):
-    """A job update: what the runner returns when the state of a job changes."""
+    """A job update: the state of one job, as the runner returns it."""
 
     job: UUID
     """The id of the job."""
 
     state: JobState
-    """The new state of the job."""
+    """The state of the job."""
 
-    time: datetime
-    """The time of the change."""
+    started: datetime | None = None
+    """The time when the process started. A job with no process has none."""
+
+    ended: datetime | None = None
+    """The time when the job ended. A job that has not ended has none."""
 
     error: str | None = None
     """The error text of a failed job."""
@@ -89,7 +92,7 @@ class JobRecordBase(Model):
     """True when an apply read the job result of the job."""
 
     started: datetime | None = None
-    """The time when the job started. A job that is ``submitted`` has none."""
+    """The time when the job started. A job whose process did not start has none."""
 
     ended: datetime | None = None
     """The time when the job ended. A job that has not ended has none."""

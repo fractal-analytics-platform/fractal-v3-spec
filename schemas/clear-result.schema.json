@@ -34,7 +34,7 @@
   "description": "A clear result: what one clear returns to the server.",
   "properties": {
     "cleared": {
-      "description": "The nodes that have no data after the clear, with each node inside them that had data.",
+      "description": "The nodes that have no data after the clear, with each node inside them that has the state ``no_data``.",
       "items": {
         "$ref": "#/$defs/NodeRef"
       },

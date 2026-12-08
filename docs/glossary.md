@@ -52,8 +52,9 @@ Fifteen words are the core: [dataset](#dataset), [node](#node), [ledger](#ledger
   the state of each job. A runner is for one place.
 - <a id="place"></a>**Place**: where a process can open the folder of a dataset, for example one machine
   or a cluster.
-- <a id="job-update"></a>**Job update**: what the runner returns when the state of a job changes: the id of the
-  job, the new state, the time and the error text.
+- <a id="job-update"></a>**Job update**: what the runner returns for a job when the loop or the server requests
+  its state: the id of the job, the state, the time of the start, the time of the end
+  and the error text.
 - <a id="error-text"></a>**Error text**: the short text of the error of a failed job.
 - <a id="cancel"></a>**Cancel**: the stop of each job of a run that has not ended.
 - <a id="engine"></a>**Engine**: the part of Fractal that holds the logic of a run. The engine creates the

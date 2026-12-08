@@ -20,4 +20,4 @@ class ClearResult(Model):
 
     cleared: tuple[NodeRef, ...]
     """The nodes that have no data after the clear, with each node inside them
-    that had data."""
+    that has the state ``no_data``."""
