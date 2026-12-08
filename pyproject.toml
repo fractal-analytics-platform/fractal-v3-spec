@@ -1,6 +1,6 @@
 [project]
 name = "fractal-spec"
-version = "0.1.0a0"
+dynamic = ["version"]
 description = "The specification of Fractal v3: the documents, the pydantic shapes and a small mock"
 requires-python = ">=3.12"
 dependencies = ["pydantic>=2.7"]
@@ -13,8 +13,11 @@ dev = [
 ]
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
+
+[tool.hatch.version]
+source = "vcs"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/fractal_spec"]
