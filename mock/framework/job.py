@@ -81,15 +81,16 @@ def make_job(
         raise InvalidJob(f"the parameters of {definition.name}: {error.message}") from None
 
     # The hash of the job is the hash of the provenance of its nodes: the task,
-    # the parameters and the hash of each node. See ``docs/node.md``.
-    hashes: dict[str, str | list[str] | None] = {}
+    # the parameters and the hash of each node. The path and the id of a node
+    # are not in the hash. See ``docs/node.md``.
+    hashes: dict[str, dict | list[dict] | None] = {}
     for name in secondary:
         record = records.get(name)
         if isinstance(record, list):
             given = sorted(record, key=lambda one: (one.path, one.id or ""))
-            hashes[name] = [one.hash for one in given]
+            hashes[name] = [{"node": one.hash} for one in given]
         else:
-            hashes[name] = record.hash if record else None
+            hashes[name] = {"node": record.hash} if record else None
     provenance = {
         "scheme": 1,
         "task": task.model_dump(),

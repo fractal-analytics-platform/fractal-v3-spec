@@ -71,10 +71,10 @@ The [dataset](glossary.md#dataset), a [job](glossary.md#job) and a node have a h
 - **The dataset.** The dataset has no job. The hash of the dataset is the hash of
   `{"dataset":true,"scheme":1}`. Every dataset has this hash. The hashes of a dataset
   stay the same when a [user](glossary.md#user) moves or renames the dataset.
-- **A job.** The hash of a job is the hash of its [provenance](glossary.md#provenance). The provenance holds the
-  [task](glossary.md#task), the values of the [parameters](glossary.md#parameter) and the hash of each node of the job. See
-  [changeset](changeset.md). The hash of a [probe](glossary.md#probe) is the hash of the provenance of the
-  probe.
+- **A job.** The hash of a job is the hash of its [provenance](glossary.md#provenance), without the fields
+  `path` and `id` of each node. The provenance holds the [task](glossary.md#task), the values of the
+  [parameters](glossary.md#parameter) and the hash of each node of the job. See [changeset](changeset.md). The hash of
+  a [probe](glossary.md#probe) is the hash of the provenance of the probe.
 - **A node.** The hash of a node is the hash of a document with three fields: `job`,
   `output` and `key`. `job` is the hash of the job that created the node. `output`
   is the name of the [output](glossary.md#output) in the [task definition](glossary.md#task-definition). `key` is the [path key](glossary.md#path-key) of the node.
@@ -121,24 +121,28 @@ image, and `container` is the well of the image.
   "parameters": {"label_name": "nuclei", "threshold": 0.5},
   "primary": {
     "name": "image",
-    "node": "3369021edd6d2b9ae6e2df0c36874d0557aadcc8c378688cc8077f86901d5c76"
+    "node": "3369021edd6d2b9ae6e2df0c36874d0557aadcc8c378688cc8077f86901d5c76",
+    "path": "plate/A1/0.zarr"
   },
   "secondary": {
-    "container": "9917a9ae7b85a38edda16ce60781c2b5c1fcc3730bd68d632a4f5598cfe2e563"
+    "container": {
+      "node": "9917a9ae7b85a38edda16ce60781c2b5c1fcc3730bd68d632a4f5598cfe2e563",
+      "path": "plate/A1"
+    }
   }
 }
 ```
 
-The hash of the job is
-`4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448`. The task declares
+The two fields `path` are not in the hash. The hash of the job is
+`540e9f0a3ea937173eae79751fe8e564bdfb057c6bbfb4e90d2ec35a1a58309d`. The task declares
 one output, `label`, with a path. The document of this node is:
 
 ```
-{"job":"4a8a615e920c0c49a59eaa9c3f1e30ce800ea9b974d831c1954a42d91fc26448","key":null,"output":"label"}
+{"job":"540e9f0a3ea937173eae79751fe8e564bdfb057c6bbfb4e90d2ec35a1a58309d","key":null,"output":"label"}
 ```
 
 The hash of the node is
-`c100d623c54de1b3fbe8e9e365c00e58371c869be0841aa2dff7f6c5eeecd708`.
+`ee4848049690995f461ed21488ba7b74c4917d69bd024bc4679d2737431a1912`.
 
 This is the document of a well of a [scan](glossary.md#scan):
 

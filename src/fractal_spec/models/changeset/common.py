@@ -45,14 +45,28 @@ class AddValue(Model):
         return self
 
 
-class PrimaryHash(Model):
+class ProvenanceNode(Model):
+    """A node of a job, in a provenance: the hash of the node, with the node
+    reference that the job held."""
+
+    node: Hash
+    """The hash of the node."""
+
+    path: str | None = None
+    """The path of the node reference of the node, when the job ran. A person
+    reads it, and the hash of the job does not hold it."""
+
+    id: str | None = None
+    """The id of the node reference of the node, when the job ran. It is empty
+    for a node that is not an auxiliary node. The hash of the job does not hold
+    it."""
+
+
+class PrimaryHash(ProvenanceNode):
     """The node of the primary node argument, in a provenance."""
 
     name: str
     """The name of the primary node argument."""
-
-    node: Hash
-    """The hash of the node."""
 
 
 class ProvenanceBase(Model):
@@ -70,15 +84,15 @@ class ProvenanceBase(Model):
 
 class JobProvenance(ProvenanceBase):
     """The provenance of a node: the task that created the node, with its
-    parameters and the hashes of its inputs. Every new node of a job has the same
+    parameters and the nodes of the job. Every new node of a job has the same
     provenance."""
 
     primary: PrimaryHash
     """The node of the primary node argument of the job."""
 
-    secondary: dict[str, Bound[Hash]] = Field(default_factory=dict)
-    """The hash, or the list of hashes, of the node of each secondary node
-    argument of the job, by name. A list has the order of the task input."""
+    secondary: dict[str, Bound[ProvenanceNode]] = Field(default_factory=dict)
+    """The node, or the list of nodes, of each secondary node argument of the
+    job, by name. A list has the order of the task input."""
 
 
 class ProbeProvenance(ProvenanceBase):

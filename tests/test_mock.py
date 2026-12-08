@@ -242,9 +242,19 @@ def test_changeset_the_harness_writes_the_provenance_on_the_new_node(tmp_path, v
         job_mark = JobMarkTrait1x.model_validate(traits[3])
     assert role == "label"
     assert provenance == result.provenance
-    # The hash of the job is the hash of the provenance. The hash of the node is
-    # the hash of the job, the output and no path key: the output is exact.
-    text = json.dumps(provenance.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+    # The provenance holds the node reference of each node, beside its hash.
+    assert provenance.primary.path == IMAGE[version]
+    if version != "0.5":
+        assert provenance.secondary["container"].path == INSIDE[version]
+    # The hash of the job is the hash of the provenance without the path and the
+    # id of each node. The hash of the node is the hash of the job, the output
+    # and no path key: the output is exact.
+    document = provenance.model_dump(mode="json")
+    primary = document["primary"]
+    document["primary"] = {"name": primary["name"], "node": primary["node"]}
+    for name, used in document["secondary"].items():
+        document["secondary"][name] = {"node": used["node"]}
+    text = json.dumps(document, sort_keys=True, separators=(",", ":"))
     node = {"job": hashlib.sha256(text.encode()).hexdigest(), "output": "label", "key": None}
     text = json.dumps(node, sort_keys=True, separators=(",", ":"))
     assert (on_node.hash, on_node.output, on_node.key) == (

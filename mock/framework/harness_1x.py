@@ -21,6 +21,7 @@ from fractal_spec.models.changeset.common import (
     JobProvenance,
     PrimaryHash,
     ProbeProvenance,
+    ProvenanceNode,
 )
 from fractal_spec.models.changeset.v1x import (
     FRACTAL_JOB_MARK,
@@ -131,21 +132,31 @@ def run_job(job: Job, work: str) -> JobResult1x:
     #    Here a new node is a Zarr group. A new collection would have its
     #    document in ``collection.json``.
     #    The provenance names each node of the job by its hash, and the job
-    #    holds each hash. The hash of the provenance is the hash of the job.
-    hashes = {}
+    #    holds each hash. Beside each hash, the harness writes the node
+    #    reference of the node, for a person who reads the document. The hash
+    #    of the provenance without each ``path`` and ``id`` is the hash of the
+    #    job.
+    nodes = {}
     for name, node in job.secondary.items():
         if node is None:
-            hashes[name] = None
+            nodes[name] = None
         elif isinstance(node, tuple):
-            hashes[name] = [one.hash for one in node]
+            nodes[name] = [
+                ProvenanceNode(node=one.hash, path=one.path, id=one.id) for one in node
+            ]
         else:
-            hashes[name] = node.hash
+            nodes[name] = ProvenanceNode(node=node.hash, path=node.path, id=node.id)
     provenance = JobProvenance(
         scheme=1,
         task=job.task,
         parameters=job.parameters,
-        primary=PrimaryHash(name=job.primary.name, node=job.primary.node.hash),
-        secondary=hashes,
+        primary=PrimaryHash(
+            name=job.primary.name,
+            node=job.primary.node.hash,
+            path=job.primary.node.path,
+            id=job.primary.node.id,
+        ),
+        secondary=nodes,
     )
     # The job mark is the id of the run and the id of the job. It is apart from
     # the provenance, because the engine compares no id of a run or of a job.

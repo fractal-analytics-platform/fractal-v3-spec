@@ -48,7 +48,7 @@ from fractal_spec.models.task.common import (
 from fractal_spec.models.workflow.common import Step, Workflow
 
 PATH = {"type": "zarr", "format": "relative", "href": "plate.zarr"}
-HASH = "c100d623c54de1b3fbe8e9e365c00e58371c869be0841aa2dff7f6c5eeecd708"
+HASH = "ee4848049690995f461ed21488ba7b74c4917d69bd024bc4679d2737431a1912"
 
 
 def test_a_1x_entry_needs_an_id_and_a_0x_entry_has_none():
@@ -198,7 +198,12 @@ def test_an_auxiliary_node_is_a_small_value_with_no_folder():
 def test_a_provenance_names_a_node_by_its_hash_and_has_no_step():
     task = TaskRef(package="p", name="t", version="1")
     primary = PrimaryHash(name="image", node=HASH)
-    JobProvenance(scheme=1, task=task, parameters={}, primary=primary, secondary={"many": [HASH]})
+    many = {"many": [{"node": HASH, "path": "a"}, {"node": HASH, "path": "a", "id": "region/t0"}]}
+    JobProvenance(scheme=1, task=task, parameters={}, primary=primary, secondary=many)
+    # The path and the id of a node are for a person, and a provenance is valid without them.
+    JobProvenance(scheme=1, task=task, parameters={}, primary=primary, secondary={"one": {"node": HASH}})
+    with pytest.raises(ValidationError):
+        JobProvenance(scheme=1, task=task, parameters={}, primary=primary, secondary={"one": HASH})
     with pytest.raises(ValidationError):
         JobProvenance(scheme=1, task=task, parameters={}, primary=primary, step="segment")
     with pytest.raises(ValidationError):
