@@ -1,0 +1,4 @@
+{
+  "dataset_folder": "/data/screen",
+  "parameters": {"raw_path": "/raw/scan1", "plate_name": "plate"}
+}

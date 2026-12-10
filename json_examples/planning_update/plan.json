@@ -1,0 +1,71 @@
+{
+  "deletes": [
+    {"path": "A1/0.zarr/nuclei.zarr"},
+    {"path": "A1/0.zarr/table.zarr"},
+    {"path": "A1/1.zarr/nuclei.zarr"},
+    {"path": "A1/1.zarr/table.zarr"}
+  ],
+  "clears": [],
+  "jobs": [
+    {
+      "run": "7c2a9d4e-1f3b-4e6a-8d5c-9b0e1f2a3c4d",
+      "job": "00000000-0000-4000-8000-000000000005",
+      "hash": "75612ad1885779a89dcf2910d92394bfcca4a5fa71780b92eb126c6d4b40c313",
+      "step": "segment",
+      "ome_zarr_version": "1.0",
+      "dataset_folder": "/data/screen",
+      "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
+      "command": "segment",
+      "exact": ["label"],
+      "primary": {
+        "name": "image",
+        "node": {
+          "path": "A1/0.zarr",
+          "hash": "284f76a5e9bb78cd7bb2e854b0d7ff20b20bcbf1acde72d7feef417aabb3659c"
+        }
+      },
+      "parameters": {"label_name": "nuclei", "threshold": 0.3}
+    },
+    {
+      "run": "7c2a9d4e-1f3b-4e6a-8d5c-9b0e1f2a3c4d",
+      "job": "00000000-0000-4000-8000-000000000006",
+      "hash": "5ac9ec2921dc7e57a76c435e5272ffadba026e5f37ff9ce0d78aa141cd6b0d17",
+      "step": "segment",
+      "ome_zarr_version": "1.0",
+      "dataset_folder": "/data/screen",
+      "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
+      "command": "segment",
+      "exact": ["label"],
+      "primary": {
+        "name": "image",
+        "node": {
+          "path": "A1/1.zarr",
+          "hash": "e2501549e971513d7fdc684b8b78679ea9429874b246f2a3715426965d64c0df"
+        }
+      },
+      "parameters": {"label_name": "nuclei", "threshold": 0.3}
+    }
+  ],
+  "blocked": [],
+  "refused": [],
+  "steps": [
+    {
+      "step": "segment",
+      "jobs": 2,
+      "exist": 0,
+      "waiting": 0,
+      "blocked": 0,
+      "refused": 0,
+      "closed": false
+    },
+    {
+      "step": "measure",
+      "jobs": 0,
+      "exist": 0,
+      "waiting": 2,
+      "blocked": 0,
+      "refused": 0,
+      "closed": false
+    }
+  ]
+}

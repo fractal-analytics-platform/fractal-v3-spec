@@ -1,0 +1,66 @@
+{
+  "deletes": [],
+  "clears": [],
+  "jobs": [
+    {
+      "run": "0b0d3f6e-5a57-4a7c-9d53-0d6d2b1c8a11",
+      "job": "00000000-0000-4000-8000-000000000001",
+      "hash": "5599a17d02e34324dc75b911d67f473200ee2b58ebd4ace5a9ceaf63f736a97c",
+      "step": "segment",
+      "ome_zarr_version": "1.0",
+      "dataset_folder": "/data/screen",
+      "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
+      "command": "segment",
+      "exact": ["label"],
+      "primary": {
+        "name": "image",
+        "node": {
+          "path": "A1/0.zarr",
+          "hash": "284f76a5e9bb78cd7bb2e854b0d7ff20b20bcbf1acde72d7feef417aabb3659c"
+        }
+      },
+      "parameters": {"label_name": "nuclei", "threshold": 0.5}
+    },
+    {
+      "run": "0b0d3f6e-5a57-4a7c-9d53-0d6d2b1c8a11",
+      "job": "00000000-0000-4000-8000-000000000002",
+      "hash": "8b4cac4238d7dc5595c3365fa70a4eb091f6893d02c7f7531a4df3572ec4b9cb",
+      "step": "segment",
+      "ome_zarr_version": "1.0",
+      "dataset_folder": "/data/screen",
+      "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
+      "command": "segment",
+      "exact": ["label"],
+      "primary": {
+        "name": "image",
+        "node": {
+          "path": "A1/1.zarr",
+          "hash": "e2501549e971513d7fdc684b8b78679ea9429874b246f2a3715426965d64c0df"
+        }
+      },
+      "parameters": {"label_name": "nuclei", "threshold": 0.5}
+    }
+  ],
+  "blocked": [],
+  "refused": [],
+  "steps": [
+    {
+      "step": "segment",
+      "jobs": 2,
+      "exist": 0,
+      "waiting": 0,
+      "blocked": 0,
+      "refused": 0,
+      "closed": false
+    },
+    {
+      "step": "measure",
+      "jobs": 0,
+      "exist": 0,
+      "waiting": 2,
+      "blocked": 0,
+      "refused": 0,
+      "closed": false
+    }
+  ]
+}

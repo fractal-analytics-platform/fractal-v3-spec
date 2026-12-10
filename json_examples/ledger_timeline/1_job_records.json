@@ -1,0 +1,20 @@
+[
+  {
+    "run": "0b0d3f6e-5a57-4a7c-9d53-0d6d2b1c8a11",
+    "job": "00000000-0000-4000-8000-000000000001",
+    "hash": "5599a17d02e34324dc75b911d67f473200ee2b58ebd4ace5a9ceaf63f736a97c",
+    "step": "segment",
+    "primary": {"path": "A1/0.zarr"},
+    "state": "submitted",
+    "applied": false
+  },
+  {
+    "run": "0b0d3f6e-5a57-4a7c-9d53-0d6d2b1c8a11",
+    "job": "00000000-0000-4000-8000-000000000002",
+    "hash": "8b4cac4238d7dc5595c3365fa70a4eb091f6893d02c7f7531a4df3572ec4b9cb",
+    "step": "segment",
+    "primary": {"path": "A1/1.zarr"},
+    "state": "submitted",
+    "applied": false
+  }
+]

@@ -1,0 +1,92 @@
+[
+  {
+    "line": "node",
+    "hash": "27dce0d42d78dec5e7c3516bd4f17442085fb0d3ae79631ced0968cd7e15aa70",
+    "state": "data",
+    "job_hash": "aeb5052f803b383bbbb144c7f46ced35344806fa8d7847488fcabaecc1517023",
+    "output": "well",
+    "key": "A1",
+    "path": "A1",
+    "type": "collection",
+    "name": "A1",
+    "parent": {"path": "."},
+    "fractal": {"role": "well"}
+  },
+  {
+    "line": "node",
+    "hash": "284f76a5e9bb78cd7bb2e854b0d7ff20b20bcbf1acde72d7feef417aabb3659c",
+    "state": "data",
+    "job_hash": "aeb5052f803b383bbbb144c7f46ced35344806fa8d7847488fcabaecc1517023",
+    "output": "image",
+    "key": "A1/0.zarr",
+    "path": "A1/0.zarr",
+    "type": "multiscale",
+    "name": "0",
+    "parent": {"path": "A1"},
+    "fractal": {"role": "image"}
+  },
+  {
+    "line": "node",
+    "hash": "e2501549e971513d7fdc684b8b78679ea9429874b246f2a3715426965d64c0df",
+    "state": "data",
+    "job_hash": "aeb5052f803b383bbbb144c7f46ced35344806fa8d7847488fcabaecc1517023",
+    "output": "image",
+    "key": "A1/1.zarr",
+    "path": "A1/1.zarr",
+    "type": "multiscale",
+    "name": "1",
+    "parent": {"path": "A1"},
+    "fractal": {"role": "image"}
+  },
+  {
+    "line": "job",
+    "hash": "aeb5052f803b383bbbb144c7f46ced35344806fa8d7847488fcabaecc1517023",
+    "job_mark": {
+      "run": "5e0c7d1a-2b3f-4c8e-9a6d-7f1e2d3c4b5a",
+      "job": "a4c1e8b2-6d7f-4e0a-8b9c-3d2e1f0a9b8c"
+    },
+    "provenance": {
+      "scheme": 1,
+      "scan": "import",
+      "task": {"package": "example-tasks", "name": "import", "version": "1.0.0"},
+      "parameters": {}
+    },
+    "nodes": [
+      "27dce0d42d78dec5e7c3516bd4f17442085fb0d3ae79631ced0968cd7e15aa70",
+      "284f76a5e9bb78cd7bb2e854b0d7ff20b20bcbf1acde72d7feef417aabb3659c",
+      "e2501549e971513d7fdc684b8b78679ea9429874b246f2a3715426965d64c0df"
+    ]
+  },
+  {
+    "line": "node",
+    "hash": "de34c6bd38a70430ba0835ad1964b353ce39f1c5e7b22c7e6fd5cbf7c464edbe",
+    "state": "data",
+    "job_hash": "5599a17d02e34324dc75b911d67f473200ee2b58ebd4ace5a9ceaf63f736a97c",
+    "output": "label",
+    "key": null,
+    "path": "A1/0.zarr/nuclei.zarr",
+    "type": "multiscale",
+    "name": "nuclei",
+    "parent": {"path": "A1/0.zarr"},
+    "fractal": {"role": "label"}
+  },
+  {
+    "line": "job",
+    "hash": "5599a17d02e34324dc75b911d67f473200ee2b58ebd4ace5a9ceaf63f736a97c",
+    "job_mark": {
+      "run": "0b0d3f6e-5a57-4a7c-9d53-0d6d2b1c8a11",
+      "job": "00000000-0000-4000-8000-000000000001"
+    },
+    "provenance": {
+      "scheme": 1,
+      "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
+      "parameters": {"label_name": "nuclei", "threshold": 0.5},
+      "primary": {
+        "name": "image",
+        "node": "284f76a5e9bb78cd7bb2e854b0d7ff20b20bcbf1acde72d7feef417aabb3659c",
+        "path": "A1/0.zarr"
+      }
+    },
+    "nodes": ["de34c6bd38a70430ba0835ad1964b353ce39f1c5e7b22c7e6fd5cbf7c464edbe"]
+  }
+]

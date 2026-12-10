@@ -1,0 +1,32 @@
+{
+  "scans": [
+    {
+      "id": "import",
+      "task": {"package": "example-tasks", "name": "import", "version": "1.0.0"},
+      "parameters": {}
+    }
+  ],
+  "steps": [
+    {
+      "id": "segment",
+      "name": "Segment the nuclei",
+      "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
+      "parameters": {"label_name": "nuclei", "threshold": 0.5},
+      "primary": {"from": [{"scan": "import", "output": "image"}]}
+    },
+    {
+      "id": "measure",
+      "name": "Measure the nuclei",
+      "task": {"package": "example-tasks", "name": "measure", "version": "1.0.0"},
+      "parameters": {},
+      "primary": {"from": [{"scan": "import", "output": "image"}]},
+      "secondary": {
+        "label": {
+          "related": [
+            {"type": "derived_from", "from": [{"step": "segment", "output": "label"}]}
+          ]
+        }
+      }
+    }
+  ]
+}

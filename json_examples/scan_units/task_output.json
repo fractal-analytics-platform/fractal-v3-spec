@@ -1,0 +1,54 @@
+{
+  "changesets": [
+    {
+      "type": "add_node",
+      "output": "plate",
+      "node": {
+        "type": "collection",
+        "id": "5c1e0f7a-8d2b-4f6e-9a3c-1b2d3e4f5a6b",
+        "name": "plate",
+        "path": "plate",
+        "fractal": {"role": "plate"}
+      },
+      "parent": {"path": "."}
+    },
+    {
+      "type": "add_node",
+      "output": "well",
+      "node": {
+        "type": "collection",
+        "id": "8a4f2c1d-3e5b-4a7c-9d6e-0f1a2b3c4d5e",
+        "name": "A1",
+        "path": "plate/A1",
+        "fractal": {"role": "well"}
+      },
+      "parent": {"path": "plate"}
+    },
+    {
+      "type": "add_value",
+      "output": "unit",
+      "key": "0",
+      "parent": {"path": "plate/A1"},
+      "fractal": {"role": "unit"},
+      "value": {
+        "file": "/raw/scan1/A1_f0.tif",
+        "stamp": "2026-11-30T10:12:00",
+        "channels": ["DAPI", "GFP"],
+        "pixel_size_um": 0.325
+      }
+    },
+    {
+      "type": "add_value",
+      "output": "unit",
+      "key": "1",
+      "parent": {"path": "plate/A1"},
+      "fractal": {"role": "unit"},
+      "value": {
+        "file": "/raw/scan1/A1_f1.tif",
+        "stamp": "2026-11-30T10:12:00",
+        "channels": ["DAPI", "GFP"],
+        "pixel_size_um": 0.325
+      }
+    }
+  ]
+}

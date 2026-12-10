@@ -20,6 +20,7 @@ and every document.
 | `src/fractal_spec/models/` | yes | the shapes, one folder for each chapter |
 | `schemas/` | yes | the JSON Schemas, generated from the models |
 | `mock/` | no | a mock of the framework and of a task package, and the example scripts of the chapters |
+| `json_examples/` | no | small examples as JSON files, one folder for each example |
 | `tests/` | no | the checks of the schemas, the models and the mock |
 | `.claude/skills/` | | `spec-style`, the language, and `admit`, how an item enters |
 
