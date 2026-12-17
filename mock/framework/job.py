@@ -110,7 +110,6 @@ def make_job(
         dataset_folder=dataset.folder,
         task=task,
         command=definition.command,
-        exact=[name for name, output in definition.outputs.items() if output.promise == "exact"],
         primary=primary,
         secondary=secondary,
         parameters=parameters or {},

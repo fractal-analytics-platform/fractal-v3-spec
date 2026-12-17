@@ -136,7 +136,6 @@ nodes exists and has its data, and each answer of its [selections](glossary.md#s
       "dataset_folder": "/data/screen",
       "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
       "command": "segment",
-      "exact": ["label"],
       "primary": {
         "name": "image",
         "node": {

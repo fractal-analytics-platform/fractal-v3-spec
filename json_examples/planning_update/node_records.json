@@ -13,7 +13,6 @@
     "fractal": {"role": "well"},
     "hash": "27dce0d42d78dec5e7c3516bd4f17442085fb0d3ae79631ced0968cd7e15aa70",
     "output": "well",
-    "key": "A1",
     "provenance": {
       "scheme": 1,
       "scan": "import",
@@ -33,7 +32,6 @@
     "fractal": {"role": "image"},
     "hash": "284f76a5e9bb78cd7bb2e854b0d7ff20b20bcbf1acde72d7feef417aabb3659c",
     "output": "image",
-    "key": "A1/0.zarr",
     "provenance": {
       "scheme": 1,
       "scan": "import",
@@ -53,7 +51,6 @@
     "fractal": {"role": "image"},
     "hash": "e2501549e971513d7fdc684b8b78679ea9429874b246f2a3715426965d64c0df",
     "output": "image",
-    "key": "A1/1.zarr",
     "provenance": {
       "scheme": 1,
       "scan": "import",
@@ -71,7 +68,7 @@
     "name": "nuclei",
     "parent": {"path": "A1/0.zarr"},
     "fractal": {"role": "label"},
-    "hash": "de34c6bd38a70430ba0835ad1964b353ce39f1c5e7b22c7e6fd5cbf7c464edbe",
+    "hash": "10636c04f5ec41a2bf5707c76216bc95f252e2872399a5e93f3448154dd5526b",
     "output": "label",
     "provenance": {
       "scheme": 1,
@@ -94,7 +91,7 @@
     "name": "nuclei",
     "parent": {"path": "A1/1.zarr"},
     "fractal": {"role": "label"},
-    "hash": "75e3d549b6abc4864926ab298f7582dea27148ff2b7cf8b7bd60b1703e98d294",
+    "hash": "2eee7bfeb5ebafe977e5833be043abce3bff61a14896c776810337264420d545",
     "output": "label",
     "provenance": {
       "scheme": 1,
@@ -117,7 +114,7 @@
     "name": "table",
     "parent": {"path": "A1/0.zarr"},
     "fractal": {"role": "table"},
-    "hash": "9cc0cf2e9b9a5fa766b47d25326e1e658dca0485dbf5d0857e2d3562fd041ba3",
+    "hash": "b8ca7dd6a6995425eecc7a3c7621c1f05481c525586356cfe7a66b0c929327af",
     "output": "table",
     "provenance": {
       "scheme": 1,
@@ -130,7 +127,7 @@
       },
       "secondary": {
         "label": {
-          "node": "de34c6bd38a70430ba0835ad1964b353ce39f1c5e7b22c7e6fd5cbf7c464edbe",
+          "node": "10636c04f5ec41a2bf5707c76216bc95f252e2872399a5e93f3448154dd5526b",
           "path": "A1/0.zarr/nuclei.zarr"
         }
       }
@@ -146,7 +143,7 @@
     "name": "table",
     "parent": {"path": "A1/1.zarr"},
     "fractal": {"role": "table"},
-    "hash": "0202083538dbf5f97466ae9ed2649f9d462d285b859c326f0ea5ad224c51cdcc",
+    "hash": "9a143921208b0977e91910e965816cfe159f67418a27558226b4aa2f8ce8e674",
     "output": "table",
     "provenance": {
       "scheme": 1,
@@ -159,7 +156,7 @@
       },
       "secondary": {
         "label": {
-          "node": "75e3d549b6abc4864926ab298f7582dea27148ff2b7cf8b7bd60b1703e98d294",
+          "node": "2eee7bfeb5ebafe977e5833be043abce3bff61a14896c776810337264420d545",
           "path": "A1/1.zarr/nuclei.zarr"
         }
       }

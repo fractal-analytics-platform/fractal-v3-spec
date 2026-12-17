@@ -64,18 +64,17 @@ def apply_jobs(apply_input: ApplyInput, work: str) -> ApplyResult:
         #    refusal is not applied: the apply lists no node of the job and
         #    writes no line for it.
         job_refused = []
-        new_nodes = []  # each new node: the changeset, its hash and its path key
+        new_nodes = []  # each new node: the changeset and its hash
         created = set()  # the paths of the nodes of earlier changesets of the job
         for change in job_result.changesets:
             # A 0.5 changeset has no type and no Fractal trait: the role fixes
             # both. A label has the type ``label`` and the role ``label``.
             role = change.type.removeprefix("add_")
             place = NodeRef(path=change.path)
-            # The hash of the node: the hash of the job, the output and the path
-            # key. The path key is empty for an exact output.
-            key = None if change.output in job.exact else change.path
+            # The hash of the node: the hash of the job, the path and the id.
+            # The id is empty, because the node has a folder.
             text = json.dumps(
-                {"job": job.hash, "output": change.output, "key": key},
+                {"job": job.hash, "path": change.path, "id": None},
                 sort_keys=True,
                 separators=(",", ":"),
             )
@@ -128,7 +127,7 @@ def apply_jobs(apply_input: ApplyInput, work: str) -> ApplyResult:
 
             if reason is not None:
                 job_refused.append(Refusal(job=job.job, node=place, reason=reason, text=why))
-            new_nodes.append((change, node_hash, key))
+            new_nodes.append((change, node_hash))
             created.add(change.path)
         # An exact output has exactly one node. An exact output with no
         # changeset is a refusal that names the node of ``outputs``.
@@ -142,7 +141,7 @@ def apply_jobs(apply_input: ApplyInput, work: str) -> ApplyResult:
             continue
 
         node_lines = []
-        for change, node_hash, key in new_nodes:
+        for change, node_hash in new_nodes:
             role = change.type.removeprefix("add_")
             claimed.add((change.path, None))
 
@@ -171,7 +170,6 @@ def apply_jobs(apply_input: ApplyInput, work: str) -> ApplyResult:
                 state="data",
                 job_hash=job.hash,
                 output=change.output,
-                key=key,
                 path=change.path,
                 type=role,
                 name=change.name,
@@ -192,7 +190,6 @@ def apply_jobs(apply_input: ApplyInput, work: str) -> ApplyResult:
                     fractal=FractalTrait(role=role, values=change.values),
                     hash=node_hash,
                     output=change.output,
-                    key=key,
                     provenance=job_result.provenance,
                     job_mark=job_result.job_mark,
                 )
@@ -205,7 +202,7 @@ def apply_jobs(apply_input: ApplyInput, work: str) -> ApplyResult:
             hash=job.hash,
             job_mark=job_result.job_mark,
             provenance=job_result.provenance,
-            nodes=[node_hash for _, node_hash, _ in new_nodes],
+            nodes=[node_hash for _, node_hash in new_nodes],
         )
         if json.loads(job_line.model_dump_json()) not in lines:
             node_lines.append(job_line.model_dump_json())
@@ -298,7 +295,6 @@ def apply_probe(apply_input: ApplyInput, work: str) -> ApplyResult:
                 state="data",
                 job_hash=job.hash,
                 output=change.output,
-                key=change.key,
                 path=place.path,
                 id=place.id,
                 type="auxiliary",
@@ -318,7 +314,6 @@ def apply_probe(apply_input: ApplyInput, work: str) -> ApplyResult:
                     fractal=change.fractal,
                     hash=node_hash,
                     output=change.output,
-                    key=change.key,
                     value=change.value,
                     provenance=job_result.provenance,
                     job_mark=job_result.job_mark,

@@ -115,7 +115,6 @@ The sync changes no other file. The sync [lists](glossary.md#list) nothing and r
       "fractal": {"role": "unit", "values": {}},
       "hash": "9d38e162a9f3e0a9296526b34fcc111ff78b6fab93af2a4993cf3f4c2d6e0bf2",
       "output": "unit",
-      "key": "0",
       "value": {"files": "/raw/scan1/B3_f0", "stamp": "2026-11-30T10:12:00"},
       "provenance": {
         "scheme": 1,

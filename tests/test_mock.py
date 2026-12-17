@@ -128,8 +128,6 @@ def test_task_the_harness_runs_the_command_with_a_task_input(tmp_path, version):
     (job, with_well, printed), (_, without_well, printed_2) = done
     assert Job.model_validate_json(job.model_dump_json()) == job
     assert (job.primary.name, job.primary.node.path) == ("image", IMAGE[version])
-    # The task has no exact output, so the job names none.
-    assert job.exact == ()
 
     image = TaskInput.model_validate(with_well).primary.node
     assert image.absolute_path == f"{tmp_path}/dataset/{IMAGE[version]}"
@@ -247,21 +245,17 @@ def test_changeset_the_harness_writes_the_provenance_on_the_new_node(tmp_path, v
     if version != "0.5":
         assert provenance.secondary["container"].path == INSIDE[version]
     # The hash of the job is the hash of the provenance without the path and the
-    # id of each node. The hash of the node is the hash of the job, the output
-    # and no path key: the output is exact.
+    # id of each node. The hash of the node is the hash of the job, the path
+    # and the id.
     document = provenance.model_dump(mode="json")
     primary = document["primary"]
     document["primary"] = {"name": primary["name"], "node": primary["node"]}
     for name, used in document["secondary"].items():
         document["secondary"][name] = {"node": used["node"]}
     text = json.dumps(document, sort_keys=True, separators=(",", ":"))
-    node = {"job": hashlib.sha256(text.encode()).hexdigest(), "output": "label", "key": None}
+    node = {"job": hashlib.sha256(text.encode()).hexdigest(), "path": LABEL[version], "id": None}
     text = json.dumps(node, sort_keys=True, separators=(",", ":"))
-    assert (on_node.hash, on_node.output, on_node.key) == (
-        hashlib.sha256(text.encode()).hexdigest(),
-        "label",
-        None,
-    )
+    assert (on_node.hash, on_node.output) == (hashlib.sha256(text.encode()).hexdigest(), "label")
     assert (job_mark.run, job_mark.job) == (result.job_mark.run, result.job_mark.job)
 
 
@@ -287,7 +281,7 @@ def test_apply_the_new_node_is_listed_and_has_a_node_record(tmp_path, version):
         "label",
     )
     assert record.parent == NodeRef(path=INSIDE[version])
-    assert (record.output, record.key, record.state) == ("label", None, "data")
+    assert (record.output, record.state) == ("label", "data")
 
 
 @pytest.mark.parametrize("version", VERSIONS)
@@ -427,7 +421,7 @@ def test_scan_the_hash_of_a_unit_comes_from_the_node(tmp_path, version):
     }
     text = json.dumps({"scheme": 1, "node": node}, sort_keys=True, separators=(",", ":"))
     assert unit.hash == hashlib.sha256(text.encode()).hexdigest()
-    assert (unit.provenance.scan, unit.key, unit.output) == ("find_units", "a", "unit")
+    assert (unit.provenance.scan, unit.id, unit.output) == ("find_units", "unit/a", "unit")
 
 
 # --- the plan in rounds ----------------------------------------------------------

@@ -61,7 +61,7 @@ A [job line](glossary.md#job-line) states that a [job](glossary.md#job) was appl
       }
     }
   },
-  "nodes": ["ee4848049690995f461ed21488ba7b74c4917d69bd024bc4679d2737431a1912"]
+  "nodes": ["be5580162abc5aa9453870fad83ee04ec16369e0250c586389ca56dc5bb74963"]
 }
 ```
 
@@ -125,11 +125,10 @@ that [job](glossary.md#job):
 ```json
 {
   "line": "node",
-  "hash": "ee4848049690995f461ed21488ba7b74c4917d69bd024bc4679d2737431a1912",
+  "hash": "be5580162abc5aa9453870fad83ee04ec16369e0250c586389ca56dc5bb74963",
   "state": "data",
   "job_hash": "540e9f0a3ea937173eae79751fe8e564bdfb057c6bbfb4e90d2ec35a1a58309d",
   "output": "label",
-  "key": null,
   "path": "plate/A1/0_nuclei.zarr",
   "type": "multiscale",
   "name": "0_nuclei",
@@ -154,7 +153,6 @@ that returned the unit:
   "state": "data",
   "job_hash": "d6db314eb38272855f3910db234c58c11a7b912d7c345ff2532abb17d1c512e5",
   "output": "unit",
-  "key": "0",
   "path": "plate/B3",
   "id": "unit/0",
   "type": "auxiliary",
@@ -181,7 +179,7 @@ A state line gives a ledger entry a new state:
 ```json
 {
   "line": "state",
-  "hash": "ee4848049690995f461ed21488ba7b74c4917d69bd024bc4679d2737431a1912",
+  "hash": "be5580162abc5aa9453870fad83ee04ec16369e0250c586389ca56dc5bb74963",
   "state": "no_data"
 }
 ```

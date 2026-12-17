@@ -11,7 +11,6 @@
       "dataset_folder": "/data/screen",
       "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
       "command": "segment",
-      "exact": ["label"],
       "primary": {
         "name": "image",
         "node": {
@@ -30,7 +29,6 @@
       "dataset_folder": "/data/screen",
       "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
       "command": "segment",
-      "exact": ["label"],
       "primary": {
         "name": "image",
         "node": {

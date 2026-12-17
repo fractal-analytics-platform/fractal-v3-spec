@@ -118,7 +118,7 @@ def run_job(job: Job, work: str) -> JobResult0x:
     # 4. Write the Fractal block on each new node, under the key ``fractal``
     #    beside ``ome``. The role comes from the type of the changeset. The
     #    provenance is the job, so it is the same for every new node. The block
-    #    also holds the hash, the output and the path key of the node.
+    #    also holds the hash and the output of the node.
     #    The provenance names each node of the job by its hash, and the job
     #    holds each hash. Beside each hash, the harness writes the node
     #    reference of the node, for a person who reads the document. The hash
@@ -156,10 +156,9 @@ def run_job(job: Job, work: str) -> JobResult0x:
         file = Path(job.dataset_folder) / change.path / "zarr.json"
         if not file.exists():
             raise InvalidResult(f"{job.task.name} did not write the node {change.path}")
-        #    The hash of the node: the hash of the job, the output and the path
-        #    key. The path key is the path, and it is empty for an exact output.
-        key = None if change.output in job.exact else change.path
-        node = {"job": job.hash, "output": change.output, "key": key}
+        #    The hash of the node: the hash of the job, the path and the id.
+        #    The id is empty, because the node has a folder.
+        node = {"job": job.hash, "path": change.path, "id": None}
         text = json.dumps(node, sort_keys=True, separators=(",", ":"))
         node_hash = hashlib.sha256(text.encode()).hexdigest()
         block = FractalBlock0x(
@@ -167,7 +166,6 @@ def run_job(job: Job, work: str) -> JobResult0x:
             values=change.values,
             hash=node_hash,
             output=change.output,
-            key=key,
             provenance=provenance,
             job_mark=job_mark,
         )

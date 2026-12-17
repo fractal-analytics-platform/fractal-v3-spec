@@ -61,7 +61,7 @@ def run(root: str) -> tuple[DatasetRecord, ApplyInput, ApplyResult]:
         path = f"{inside}/{name}.zarr"
         kind = "multiscale"
         text = json.dumps(
-            {"job": job.hash, "output": "label", "key": None}, sort_keys=True, separators=(",", ":")
+            {"job": job.hash, "path": path, "id": None}, sort_keys=True, separators=(",", ":")
         )
         label = PredictedNode(
             type=kind,

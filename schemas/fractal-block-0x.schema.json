@@ -241,7 +241,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "The Fractal block: what the key ``fractal`` holds in the document of a 0.5 node. It is the Fractal trait, the hash with the output and the key, the provenance and the job mark.",
+  "description": "The Fractal block: what the key ``fractal`` holds in the document of a 0.5 node. It is the Fractal trait, the hash, the output, the provenance and the job mark.",
   "properties": {
     "role": {
       "description": "What the node is for the framework. The list of 0.5 roles is closed.",
@@ -281,19 +281,6 @@
       "default": null,
       "description": "The name of the output of the node, in the task definition. It is empty for a node that no output declares.",
       "title": "Output"
-    },
-    "key": {
-      "anyOf": [
-        {
-          "type": "string"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "default": null,
-      "description": "The path of the node, when the output declares no path. For an auxiliary node, the key of its changeset.",
-      "title": "Key"
     },
     "provenance": {
       "anyOf": [

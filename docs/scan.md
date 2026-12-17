@@ -187,7 +187,6 @@ probe names its scan, and has no [step](glossary.md#step) and no node:
   "dataset_folder": "/data/screen",
   "task": {"package": "example-tasks", "name": "convert_init", "version": "1.0.0"},
   "command": "convert_init",
-  "exact": ["plate"],
   "parameters": {"raw_path": "/raw/scan1", "plate_name": "plate"}
 }
 ```

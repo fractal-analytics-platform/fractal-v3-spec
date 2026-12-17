@@ -69,8 +69,8 @@ class JobResult0x(TaskOutput0x):
 
 class FractalBlock0x(NodeHashBase, FractalTrait):
     """The Fractal block: what the key ``fractal`` holds in the document of a
-    0.5 node. It is the Fractal trait, the hash with the output and the key, the
-    provenance and the job mark."""
+    0.5 node. It is the Fractal trait, the hash, the output, the provenance and the
+    job mark."""
 
     role: Role0x
     """What the node is for the framework. The list of 0.5 roles is closed."""

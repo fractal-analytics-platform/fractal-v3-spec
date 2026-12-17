@@ -150,11 +150,9 @@ Fifteen words are the core: [dataset](#dataset), [node](#node), [ledger](#ledger
   node reference of the node, for a person. The provenance of a probe holds
   the id of the scan in the place of the nodes.
 - <a id="hash"></a>**Hash**: the identity of a node, 64 hex characters. The engine computes the hash from
-  the provenance, the output and the path key of the node, and not from the data. The
+  the provenance and the node reference of the node, and not from the data. The
   hash of a node of a scan comes from the type, the role, the name, the path and the
   value of the node.
-- <a id="path-key"></a>**Path key**: the path of a node as a part of its hash, when the output of the node
-  declares no path. The field is `key`.
 - <a id="ledger"></a>**Ledger**: the file `fractal/ledger.jsonl` of a dataset. It holds a ledger entry for
   each node that a job of the dataset created.
 - <a id="ledger-line"></a>**Ledger line**: one line of the ledger, a JSON document. It is a job line, a node
@@ -172,7 +170,7 @@ Fifteen words are the core: [dataset](#dataset), [node](#node), [ledger](#ledger
 - <a id="job-mark"></a>**Job mark**: the id of the run and the id of the job that created a node. The harness
   writes it on each new node, apart from the provenance.
 - <a id="fractal-block"></a>**Fractal block**: the key `fractal` in the document of a 0.5 node. The Fractal block
-  holds the Fractal trait, the hash, the output, the path key, the provenance, the job
+  holds the Fractal trait, the hash, the output, the provenance, the job
   mark and the mark `foreign`.
 - <a id="job-result"></a>**Job result**: the document that the harness gives to the apply for one job: the
   job mark, the provenance, the changesets and the warnings of the task.
