@@ -6,6 +6,14 @@ implementer must do in another way, and names the document.
 
 ## Unreleased
 
+- **The hash of a node comes from the job, the path and the id.** Before, it came from
+  the job, the output and the path key. The hash of each node that a job created
+  changes. The hash of a node of a scan stays the same. See [node](docs/node.md).
+- **No record and no document stores `key`.** The node record, the node line, the
+  Fractal block and the provenance trait lose the field. The `key` of an `add_value`
+  changeset stays. See [node](docs/node.md) and [changeset](docs/changeset.md).
+- **The job has no field `exact`.** The harness computes the hash of a node without the
+  list of the exact outputs. See [task](docs/task.md).
 - **The provenance holds the node reference of each input.** `primary` gains `path` and
   `id`. An entry of `secondary` is an object with `node`, `path` and `id`, and no longer
   a hash. The hash of a job is the hash of the provenance without `path` and `id`, so
