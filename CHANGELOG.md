@@ -54,6 +54,9 @@ implementer must do in another way, and names the document.
   each job of the apply input. The server creates the run record. See
   [records of a run](docs/run-records.md).
 - **The clear result is the same on a second clear.** See [clear](docs/clear.md).
+- **The run record has no field `request`.** The run request holds only the name of the
+  dataset, and the run record has it in `dataset`. See
+  [records of a run](docs/run-records.md).
 
 ## 0.1.0a0
 

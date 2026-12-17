@@ -27,8 +27,8 @@ implementer of the loop of the engine implement this page.
 
 ### The records
 
-- **The run record.** The [run record](glossary.md#run-record) has the id of the [run](glossary.md#run), the name of the [dataset](glossary.md#dataset),
-  the [run request](glossary.md#run-request) and a copy of the [workflow](glossary.md#workflow). The run record also has the state of the
+- **The run record.** The [run record](glossary.md#run-record) has the id of the [run](glossary.md#run), the name of the [dataset](glossary.md#dataset)
+  and a copy of the [workflow](glossary.md#workflow). The run record also has the state of the
   run, the number of [nodes](glossary.md#node) that the [delete](glossary.md#delete) removed, and the counts of each [step](glossary.md#step). The
   copy of the workflow says which [parameters](glossary.md#parameter) the run had, also after the [user](glossary.md#user) changes
   the workflow. The state is `active` while the run has not ended. Then the state is

@@ -7,7 +7,7 @@ from uuid import UUID
 from fractal_spec.models.apply.common import JobToApply
 from fractal_spec.models.base import Count, DatasetName, Model, StepId
 from fractal_spec.models.node.common import Hash, NodeRef
-from fractal_spec.models.run.common import RunRequest, ScanResult, StepCounts
+from fractal_spec.models.run.common import ScanResult, StepCounts
 from fractal_spec.models.workflow.common import Scan, Workflow
 
 RunState = Literal["active", "complete", "incomplete", "stopped"]
@@ -26,9 +26,6 @@ class RunRecord(Model):
 
     dataset: DatasetName
     """The name of the dataset of the run, as in the dataset record."""
-
-    request: RunRequest
-    """The run request of the run."""
 
     workflow: Workflow
     """The workflow as it was when the run started."""

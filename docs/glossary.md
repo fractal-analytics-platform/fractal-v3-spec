@@ -228,8 +228,8 @@ Fifteen words are the core: [dataset](#dataset), [node](#node), [ledger](#ledger
   state of each step, the blocked and the refused candidates, and the nodes that a run
   deletes. The preview changes nothing.
 - <a id="end-state"></a>**End state**: how a run ends: complete, incomplete or stopped.
-- <a id="run-record"></a>**Run record**: what the server knows about one run: its id, its dataset, its run
-  request, a copy of the workflow, its state, its times and the counts of each step.
+- <a id="run-record"></a>**Run record**: what the server knows about one run: its id, its dataset, a copy
+  of the workflow, its state, its times and the counts of each step.
 - <a id="job-record"></a>**Job record**: what the server knows about one job of a run: its ids, its hash, its
   state, its times, and if an apply read its job result. Until that apply, it also holds
   the entry of the apply input for its job.

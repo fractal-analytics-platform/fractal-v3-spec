@@ -161,8 +161,8 @@ and then the run request.
 
 When the server accepts the run request, the server does two actions.
 
-1. The server creates the [run record](glossary.md#run-record). The run record holds the run request and a copy of
-   the workflow.
+1. The server creates the [run record](glossary.md#run-record). The run record holds the name of the [dataset](glossary.md#dataset) and a copy
+   of the workflow.
 2. The server starts the [loop](glossary.md#loop).
 
 The run uses the copy of the workflow from its start to its end, also when a user
