@@ -462,10 +462,6 @@ class JobBase(Model):
     command: str
     """The command that runs the task, from the definition of the task."""
 
-    exact: tuple[OutputName, ...] = ()
-    """The names of the exact outputs of the task. The harness writes no path key
-    for a node of one of them."""
-
     parameters: Parameters
     """The values of the parameters of the task."""
 

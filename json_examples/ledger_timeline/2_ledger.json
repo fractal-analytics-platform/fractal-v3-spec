@@ -5,7 +5,6 @@
     "state": "data",
     "job_hash": "aeb5052f803b383bbbb144c7f46ced35344806fa8d7847488fcabaecc1517023",
     "output": "well",
-    "key": "A1",
     "path": "A1",
     "type": "collection",
     "name": "A1",
@@ -18,7 +17,6 @@
     "state": "data",
     "job_hash": "aeb5052f803b383bbbb144c7f46ced35344806fa8d7847488fcabaecc1517023",
     "output": "image",
-    "key": "A1/0.zarr",
     "path": "A1/0.zarr",
     "type": "multiscale",
     "name": "0",
@@ -31,7 +29,6 @@
     "state": "data",
     "job_hash": "aeb5052f803b383bbbb144c7f46ced35344806fa8d7847488fcabaecc1517023",
     "output": "image",
-    "key": "A1/1.zarr",
     "path": "A1/1.zarr",
     "type": "multiscale",
     "name": "1",
@@ -59,11 +56,10 @@
   },
   {
     "line": "node",
-    "hash": "de34c6bd38a70430ba0835ad1964b353ce39f1c5e7b22c7e6fd5cbf7c464edbe",
+    "hash": "10636c04f5ec41a2bf5707c76216bc95f252e2872399a5e93f3448154dd5526b",
     "state": "data",
     "job_hash": "5599a17d02e34324dc75b911d67f473200ee2b58ebd4ace5a9ceaf63f736a97c",
     "output": "label",
-    "key": null,
     "path": "A1/0.zarr/nuclei.zarr",
     "type": "multiscale",
     "name": "nuclei",
@@ -87,6 +83,6 @@
         "path": "A1/0.zarr"
       }
     },
-    "nodes": ["de34c6bd38a70430ba0835ad1964b353ce39f1c5e7b22c7e6fd5cbf7c464edbe"]
+    "nodes": ["10636c04f5ec41a2bf5707c76216bc95f252e2872399a5e93f3448154dd5526b"]
   }
 ]

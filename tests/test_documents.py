@@ -84,8 +84,8 @@ def test_the_hashes_of_a_prediction_follow_the_predict_request():
     text = json.dumps(provenance, sort_keys=True, separators=(",", ":"))
     job = hashlib.sha256(text.encode()).hexdigest()
     assert prediction["job_hash"] == job
-    # 2. The node of the exact output: the hash of the job, the output and no path key.
-    node = {"job": job, "output": "label", "key": None}
+    # 2. The node of the exact output: the hash of the job, the path and the id.
+    node = {"job": job, "path": prediction["outputs"]["label"]["path"], "id": None}
     text = json.dumps(node, sort_keys=True, separators=(",", ":"))
     assert prediction["outputs"]["label"]["hash"] == hashlib.sha256(text.encode()).hexdigest()
     # 3. The name and the path: the filled templates, below the node of ``in``.
@@ -187,8 +187,8 @@ def test_the_hashes_of_the_node_chapter_follow_the_rules_of_the_chapter():
     text = json.dumps(provenance, sort_keys=True, separators=(",", ":"))
     job = hashlib.sha256(text.encode()).hexdigest()
     assert f"The hash of the job is\n`{job}`" in page
-    # 3. The node: the hash of the job, the output and the path key.
-    node = {"job": job, "output": "label", "key": None}
+    # 3. The node: the hash of the job, the path and the id.
+    node = {"job": job, "path": "plate/A1/0_nuclei.zarr", "id": None}
     text = json.dumps(node, sort_keys=True, separators=(",", ":"))
     assert text in page
     assert f"The hash of the node is\n`{hashlib.sha256(text.encode()).hexdigest()}`" in page

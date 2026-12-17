@@ -64,7 +64,7 @@ class ResolvedNodeRef(NodeRef):
 
 
 class NodeHashBase(Model):
-    """The hash of a node, with the output and the key that the hash comes from."""
+    """The hash of a node, with the output of the node."""
 
     hash: Hash
     """The hash of the node."""
@@ -72,10 +72,6 @@ class NodeHashBase(Model):
     output: OutputName | None = None
     """The name of the output of the node, in the task definition. It is empty for
     a node that no output declares."""
-
-    key: str | None = None
-    """The path of the node, when the output declares no path. For an auxiliary
-    node, the key of its changeset."""
 
 
 class FractalTrait(Model):

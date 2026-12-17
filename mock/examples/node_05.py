@@ -42,8 +42,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
 
     # c. The hash of each node. A node of a scan takes its hash from the node:
     #    its type, its role, its name, its path and no value. In 0.5 the type
-    #    of a node is its role. No output of ``import`` declares a path, so the
-    #    key is the path.
+    #    of a node is its role.
     made = {}
     for output, name, path in [
         ("plate", "plate", "plate.zarr"),
@@ -57,7 +56,6 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
         made[path] = {
             "hash": hashlib.sha256(text.encode()).hexdigest(),
             "output": output,
-            "key": path,
         }
     # The job mark that the probe leaves: the id of its scan request and its id.
     job_mark = {
@@ -85,8 +83,8 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
     (folder / "fractal_dataset.json").write_text(json.dumps(dataset_document, indent=2) + "\n")
 
     # 2. The plate. Below the root, 0.5 has its native lists: a plate lists
-    #    its wells. The Fractal block is beside ``ome``. It holds the hash, the
-    #    output and the key of the node, beside the provenance.
+    #    its wells. The Fractal block is beside ``ome``. It holds the hash and
+    #    the output of the node, beside the provenance.
     plate_document = {
         "zarr_format": 3,
         "node_type": "group",

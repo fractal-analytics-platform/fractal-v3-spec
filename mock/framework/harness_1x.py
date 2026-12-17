@@ -126,8 +126,7 @@ def run_job(job: Job, work: str) -> JobResult1x:
     # 4. Write three traits on each new node: the Fractal trait, which the task
     #    stated in the changeset, the provenance trait and the job mark trait.
     #    The provenance is the job, so it is the same for every new node. The
-    #    provenance trait also holds the hash, the output and the path key of
-    #    the node. The three types are custom types, so the document names the
+    #    provenance trait also holds the hash and the output of the node. The three types are custom types, so the document names the
     #    Fractal extension.
     #    Here a new node is a Zarr group. A new collection would have its
     #    document in ``collection.json``.
@@ -168,10 +167,9 @@ def run_job(job: Job, work: str) -> JobResult1x:
         file = Path(job.dataset_folder) / change.node.path / "zarr.json"
         if not file.exists():
             raise InvalidResult(f"{job.task.name} did not write the node {change.node.path}")
-        #    The hash of the node: the hash of the job, the output and the path
-        #    key. The path key is the path, and it is empty for an exact output.
-        key = None if change.output in job.exact else change.node.path
-        node = {"job": job.hash, "output": change.output, "key": key}
+        #    The hash of the node: the hash of the job, the path and the id.
+        #    The id is empty, because the node has a folder.
+        node = {"job": job.hash, "path": change.node.path, "id": None}
         text = json.dumps(node, sort_keys=True, separators=(",", ":"))
         node_hash = hashlib.sha256(text.encode()).hexdigest()
         fractal_trait = FractalTrait1x(type=FRACTAL_TRAIT, **change.node.fractal.model_dump())
@@ -179,7 +177,6 @@ def run_job(job: Job, work: str) -> JobResult1x:
             type=FRACTAL_PROVENANCE,
             hash=node_hash,
             output=change.output,
-            key=key,
             provenance=provenance,
         )
         job_mark_trait = JobMarkTrait1x(type=FRACTAL_JOB_MARK, **job_mark.model_dump())

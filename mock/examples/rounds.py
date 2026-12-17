@@ -209,7 +209,6 @@ def run() -> list[dict]:
                 parent=NodeRef(path=parent),
                 fractal=FractalTrait(role=role),
                 hash=hash_of({"scheme": 1, "node": node}),
-                key=path,
                 provenance=probe,
                 job_mark=mark,
             )
@@ -258,7 +257,7 @@ def run() -> list[dict]:
 
             # b. The jobs and the apply. Each task has one exact output, so a
             #    job creates one node, inside its primary node. The hash of the
-            #    node is the hash of the job, the output and no path key.
+            #    node is the hash of the job, the path and the id.
             by_place = {(record.path, record.id): record for record in records}
             for job in jobs:
                 started.append(job.hash)
@@ -287,7 +286,7 @@ def run() -> list[dict]:
                         name=name,
                         parent=NodeRef(path=job.primary.node.path, id=job.primary.node.id),
                         fractal=FractalTrait(role=declared.role),
-                        hash=hash_of({"job": job.hash, "output": output, "key": None}),
+                        hash=hash_of({"job": job.hash, "path": path, "id": None}),
                         output=output,
                         provenance=JobProvenance(
                             scheme=1,

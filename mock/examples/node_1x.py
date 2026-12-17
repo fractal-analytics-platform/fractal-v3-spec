@@ -64,8 +64,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
     }
 
     # c. The hash of each node. A node of a scan takes its hash from the node:
-    #    its type, its role, its name, its path and no value. No output of
-    #    ``import`` declares a path, so the key is the path.
+    #    its type, its role, its name, its path and no value.
     made = {}
     for output, type_, name, path in [
         ("plate", "collection", "plate", "plate"),
@@ -79,7 +78,6 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
         made[path] = {
             "hash": hashlib.sha256(text.encode()).hexdigest(),
             "output": output,
-            "key": path,
         }
     # The job mark that the probe leaves: the id of its scan request and its id.
     job_mark = {
@@ -114,7 +112,7 @@ def build(root: str) -> tuple[DatasetRecord, list[NodeRecord]]:
 
     # 2. The plate is a collection with a ``plate`` trait and a Fractal trait.
     #    It lists the well. Each node has the provenance trait: its hash, its
-    #    output, its key and the provenance.
+    #    output and the provenance.
     plate_document = {
         "ome": {
             "version": "1.0",

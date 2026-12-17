@@ -202,7 +202,7 @@ The [prediction](glossary.md#prediction) holds five kinds of data:
       "type": "multiscale", "role": "label", "name": "0_nuclei",
       "path": "plate/A1/0_nuclei.zarr",
       "parent": {"path": "plate/A1"},
-      "hash": "ee4848049690995f461ed21488ba7b74c4917d69bd024bc4679d2737431a1912"
+      "hash": "be5580162abc5aa9453870fad83ee04ec16369e0250c586389ca56dc5bb74963"
     }
   },
   "maybe": [],

@@ -44,7 +44,7 @@ class NodeRecord(NodeRecordBase):
     def _only_the_dataset_has_no_provenance(self) -> "NodeRecord":
         is_dataset = self.path == "." and self.id is None
         made = (self.provenance, self.job_mark)
-        named = (self.output, self.key, self.value)
+        named = (self.output, self.value)
         if is_dataset and any(part is not None for part in made + named):
             raise ValueError("the dataset has no output, no provenance and no job mark")
         if is_dataset and (self.state != "data" or self.foreign):

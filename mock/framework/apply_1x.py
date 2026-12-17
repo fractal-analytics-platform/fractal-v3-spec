@@ -65,16 +65,15 @@ def apply_jobs(apply_input: ApplyInput, work: str) -> ApplyResult:
         #    refusal is not applied: the apply lists no node of the job and
         #    writes no line for it.
         job_refused = []
-        new_nodes = []  # each new node: the changeset, its hash and its path key
+        new_nodes = []  # each new node: the changeset and its hash
         created = set()  # the paths of the nodes of earlier changesets of the job
         for change in job_result.changesets:
             node = change.node
             place = NodeRef(path=node.path)
-            # The hash of the node: the hash of the job, the output and the path
-            # key. The path key is empty for an exact output.
-            key = None if change.output in job.exact else node.path
+            # The hash of the node: the hash of the job, the path and the id.
+            # The id is empty, because the node has a folder.
             text = json.dumps(
-                {"job": job.hash, "output": change.output, "key": key},
+                {"job": job.hash, "path": node.path, "id": None},
                 sort_keys=True,
                 separators=(",", ":"),
             )
@@ -129,7 +128,7 @@ def apply_jobs(apply_input: ApplyInput, work: str) -> ApplyResult:
 
             if reason is not None:
                 job_refused.append(Refusal(job=job.job, node=place, reason=reason, text=why))
-            new_nodes.append((change, node_hash, key))
+            new_nodes.append((change, node_hash))
             created.add(node.path)
         # An exact output has exactly one node. An exact output with no
         # changeset is a refusal that names the node of ``outputs``.
@@ -143,7 +142,7 @@ def apply_jobs(apply_input: ApplyInput, work: str) -> ApplyResult:
             continue
 
         node_lines = []
-        for change, node_hash, key in new_nodes:
+        for change, node_hash in new_nodes:
             node = change.node
             claimed.add((node.path, None))
 
@@ -175,7 +174,6 @@ def apply_jobs(apply_input: ApplyInput, work: str) -> ApplyResult:
                 state="data",
                 job_hash=job.hash,
                 output=change.output,
-                key=key,
                 path=node.path,
                 type=node.type,
                 name=node.name or node.id,
@@ -196,7 +194,6 @@ def apply_jobs(apply_input: ApplyInput, work: str) -> ApplyResult:
                     fractal=node.fractal,
                     hash=node_hash,
                     output=change.output,
-                    key=key,
                     provenance=job_result.provenance,
                     job_mark=job_result.job_mark,
                 )
@@ -209,7 +206,7 @@ def apply_jobs(apply_input: ApplyInput, work: str) -> ApplyResult:
             hash=job.hash,
             job_mark=job_result.job_mark,
             provenance=job_result.provenance,
-            nodes=[node_hash for _, node_hash, _ in new_nodes],
+            nodes=[node_hash for _, node_hash in new_nodes],
         )
         if json.loads(job_line.model_dump_json()) not in lines:
             node_lines.append(job_line.model_dump_json())
@@ -302,7 +299,6 @@ def apply_probe(apply_input: ApplyInput, work: str) -> ApplyResult:
                 state="data",
                 job_hash=job.hash,
                 output=change.output,
-                key=change.key,
                 path=place.path,
                 id=place.id,
                 type="auxiliary",
@@ -322,7 +318,6 @@ def apply_probe(apply_input: ApplyInput, work: str) -> ApplyResult:
                     fractal=change.fractal,
                     hash=node_hash,
                     output=change.output,
-                    key=change.key,
                     value=change.value,
                     provenance=job_result.provenance,
                     job_mark=job_result.job_mark,

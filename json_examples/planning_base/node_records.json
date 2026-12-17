@@ -13,7 +13,6 @@
     "fractal": {"role": "well"},
     "hash": "27dce0d42d78dec5e7c3516bd4f17442085fb0d3ae79631ced0968cd7e15aa70",
     "output": "well",
-    "key": "A1",
     "provenance": {
       "scheme": 1,
       "scan": "import",
@@ -33,7 +32,6 @@
     "fractal": {"role": "image"},
     "hash": "284f76a5e9bb78cd7bb2e854b0d7ff20b20bcbf1acde72d7feef417aabb3659c",
     "output": "image",
-    "key": "A1/0.zarr",
     "provenance": {
       "scheme": 1,
       "scan": "import",
@@ -53,7 +51,6 @@
     "fractal": {"role": "image"},
     "hash": "e2501549e971513d7fdc684b8b78679ea9429874b246f2a3715426965d64c0df",
     "output": "image",
-    "key": "A1/1.zarr",
     "provenance": {
       "scheme": 1,
       "scan": "import",

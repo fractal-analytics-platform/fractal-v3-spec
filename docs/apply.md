@@ -47,7 +47,6 @@ The apply receives one [document](glossary.md#document), the [apply input](gloss
         "dataset_folder": "/data/screen",
         "task": {"package": "example-tasks", "name": "segment", "version": "1.0.0"},
         "command": "segment",
-        "exact": ["label"],
         "primary": {
           "name": "image",
           "node": {
@@ -70,7 +69,7 @@ The apply receives one [document](glossary.md#document), the [apply input](gloss
           "name": "0_nuclei",
           "path": "plate/A1/0_nuclei.zarr",
           "parent": {"path": "plate/A1"},
-          "hash": "ee4848049690995f461ed21488ba7b74c4917d69bd024bc4679d2737431a1912"
+          "hash": "be5580162abc5aa9453870fad83ee04ec16369e0250c586389ca56dc5bb74963"
         }
       },
       "foreign": []
@@ -213,9 +212,8 @@ The [apply result](glossary.md#apply-result) has four lists.
       "name": "0_nuclei",
       "parent": {"path": "plate/A1"},
       "fractal": {"role": "label", "values": {}},
-      "hash": "ee4848049690995f461ed21488ba7b74c4917d69bd024bc4679d2737431a1912",
+      "hash": "be5580162abc5aa9453870fad83ee04ec16369e0250c586389ca56dc5bb74963",
       "output": "label",
-      "key": null,
       "foreign": false,
       "state": "data",
       "provenance": {
@@ -264,7 +262,7 @@ The [apply result](glossary.md#apply-result) has four lists.
           }
         }
       },
-      "nodes": ["ee4848049690995f461ed21488ba7b74c4917d69bd024bc4679d2737431a1912"]
+      "nodes": ["be5580162abc5aa9453870fad83ee04ec16369e0250c586389ca56dc5bb74963"]
     }
   ],
   "refused": [

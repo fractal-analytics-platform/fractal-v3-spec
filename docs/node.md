@@ -76,8 +76,8 @@ The [dataset](glossary.md#dataset), a [job](glossary.md#job) and a node have a h
   [parameters](glossary.md#parameter) and the hash of each node of the job. See [changeset](changeset.md). The hash of
   a [probe](glossary.md#probe) is the hash of the provenance of the probe.
 - **A node.** The hash of a node is the hash of a document with three fields: `job`,
-  `output` and `key`. `job` is the hash of the job that created the node. `output`
-  is the name of the [output](glossary.md#output) in the [task definition](glossary.md#task-definition). `key` is the [path key](glossary.md#path-key) of the node.
+  `path` and `id`. `job` is the hash of the job that created the node. `path` and `id`
+  are the [node reference](glossary.md#node-reference) of the node.
 
 - **A node of a scan.** The hash of a node that a probe returned is the hash of a
   document with the type, the [role](glossary.md#role), the name, the path and the value of the node. The
@@ -91,9 +91,9 @@ hash of a node of a job holds the hash of the job.
 flowchart TD
     U["a unit, a node of a scan<br/>type, role, name, path, value"]
     JC["the job of convert<br/>task, parameters, hash of each node of the job"]
-    I["an image<br/>hash of the job, output, path key"]
+    I["an image<br/>hash of the job, path, id"]
     JS["the job of segment<br/>task, parameters, hash of each node of the job"]
-    L["a label<br/>hash of the job, output, path key"]
+    L["a label<br/>hash of the job, path, id"]
     U --> JC --> I --> JS --> L
 ```
 
@@ -101,10 +101,8 @@ A user changes a parameter of `convert`. Then the hash of each job of `convert`
 changes. The hash of each image, of each job of `segment` and of each label changes
 too.
 
-The path key is the path of the node, relative to the dataset, when the output
-declares no path. For every other output, the path key is `null`. The path key of an
-auxiliary node is the folder of its parent with its id, for example
-`plate/A1/0.zarr/region/t0`.
+The `id` is `null` for a node that has a folder. An auxiliary node has the folder of its parent as
+`path` and `<output>/<key>` as `id`, for example `plate/A1/0.zarr` and `region/t0`.
 
 `scheme` is the version of these rules. This specification defines the version `1`.
 
@@ -134,15 +132,15 @@ image, and `container` is the well of the image.
 ```
 
 The two fields `path` are not in the hash. The hash of the job is
-`540e9f0a3ea937173eae79751fe8e564bdfb057c6bbfb4e90d2ec35a1a58309d`. The task declares
-one output, `label`, with a path. The document of this node is:
+`540e9f0a3ea937173eae79751fe8e564bdfb057c6bbfb4e90d2ec35a1a58309d`. The job creates
+one node, the label `plate/A1/0_nuclei.zarr`. The document of this node is:
 
 ```
-{"job":"540e9f0a3ea937173eae79751fe8e564bdfb057c6bbfb4e90d2ec35a1a58309d","key":null,"output":"label"}
+{"id":null,"job":"540e9f0a3ea937173eae79751fe8e564bdfb057c6bbfb4e90d2ec35a1a58309d","path":"plate/A1/0_nuclei.zarr"}
 ```
 
 The hash of the node is
-`ee4848049690995f461ed21488ba7b74c4917d69bd024bc4679d2737431a1912`.
+`be5580162abc5aa9453870fad83ee04ec16369e0250c586389ca56dc5bb74963`.
 
 This is the document of a well of a [scan](glossary.md#scan):
 
@@ -160,7 +158,7 @@ OME-Zarr version. The [apply](apply.md) creates the [node record](glossary.md#no
 the [sync](sync.md) returns the node records again from the disk.
 
 - A node record is what the server knows about one node: the [node reference](glossary.md#node-reference), the type,
-  the name, the [parent](glossary.md#parent), the [Fractal trait](glossary.md#fractal-trait), the [hash](glossary.md#hash), the [output](glossary.md#output), the [path key](glossary.md#path-key), the
+  the name, the [parent](glossary.md#parent), the [Fractal trait](glossary.md#fractal-trait), the [hash](glossary.md#hash), the [output](glossary.md#output), the
   [provenance](glossary.md#provenance) and the [job mark](glossary.md#job-mark). The provenance and the job mark are empty only for the
   [dataset](glossary.md#dataset). The output is also empty for a node that no output declares. The node
   record of an [auxiliary node](glossary.md#auxiliary-node) holds its value. A node record also holds the mark `foreign` and the state of the

@@ -88,8 +88,8 @@ class JobResult1x(TaskOutput1x):
 
 
 class ProvenanceTrait1x(NodeHashBase):
-    """The provenance trait of a 1.x node: the hash of the node with the output
-    and the key, and the provenance."""
+    """The provenance trait of a 1.x node: the hash and the output of the
+    node, and the provenance."""
 
     type: Literal["https://fractal.example.org/v3/provenance"]
     """The type of the trait."""
