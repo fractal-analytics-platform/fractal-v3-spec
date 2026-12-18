@@ -30,7 +30,7 @@ from fractal_spec.models.run.common import (
     StepCounts,
     StepState,
 )
-from fractal_spec.models.run.db import JobRecord, ProbeRecord, StoredDelete
+from fractal_spec.models.run.db import JobRecord, JobUpdate, ProbeRecord, StoredDelete
 from fractal_spec.models.selection.common import Equals, FromSelection, RelatedSelection
 from fractal_spec.models.sync.common import SyncInput, SyncResult
 from fractal_spec.models.task.common import (
@@ -782,7 +782,7 @@ def test_a_probe_record_holds_a_copy_of_the_scan_and_the_scan_result():
     # A probe that is not applied has no scan result.
     assert ProbeRecord(**record, state="running").result is None
     done = ProbeRecord(
-        **record, state="done", applied=True, result={"scan": "convert_init", "same": 370}
+        **record, state="applied", result={"scan": "convert_init", "same": 370}
     )
     assert done.result.same == 370 and done.scan.parameters == {"raw_path": "/raw"}
     # A job record of a run has a step and a primary node, and also the hash.
@@ -799,7 +799,12 @@ def test_a_probe_record_holds_a_copy_of_the_scan_and_the_scan_result():
         }
     }
     waits = JobRecord(**job, step="segment", primary={"path": "a"}, state="done", to_apply=to_apply)
-    assert waits.to_apply.outputs == {} and not waits.applied
+    assert waits.to_apply.outputs == {} and waits.state == "done"
+    # ``applied`` is a state of a record. It is no field, and no state of a job update.
+    with pytest.raises(ValidationError):
+        JobRecord(**job, step="segment", primary={"path": "a"}, state="done", applied=True)
+    with pytest.raises(ValidationError):
+        JobUpdate(job=JOB["job"], state="applied")
     with pytest.raises(ValidationError):
         ProbeRecord(**record, state="done", to_apply=to_apply)
 

@@ -14,8 +14,11 @@ RunState = Literal["active", "complete", "incomplete", "stopped"]
 """The state of a run: ``active``, or one of the three end states."""
 
 JobState = Literal["submitted", "running", "done", "failed"]
-"""The state of a job or of a probe. ``done`` and ``failed`` are the two end
-states."""
+"""The state of a job, as the runner returns it."""
+
+JobRecordState = Literal["submitted", "running", "failed", "done", "refused", "applied"]
+"""The state of a job record or of a probe record. ``applied`` and ``refused``
+say what the apply did with the job result."""
 
 
 class RunRecord(Model):
@@ -79,14 +82,12 @@ class JobRecordBase(Model):
     hash: Hash
     """The hash of the job. The loop starts one hash only one time in a run."""
 
-    state: JobState
-    """The state of the job. ``done`` and ``failed`` are the two end states."""
+    state: JobRecordState
+    """The state of the record. ``done`` means that the job result waits for its
+    apply."""
 
     error: str | None = None
     """A short text of the error of a failed job."""
-
-    applied: bool = False
-    """True when an apply read the job result of the job."""
 
     started: datetime | None = None
     """The time when the job started. A job whose process did not start has none."""
@@ -120,7 +121,7 @@ class ProbeRecord(JobRecordBase):
     """The scan as it was when the server accepted the scan request."""
 
     result: ScanResult | None = None
-    """The scan result. A probe that is not applied has none."""
+    """The scan result. Only a probe record that is ``applied`` has one."""
 
 
 class StoredDelete(Model):

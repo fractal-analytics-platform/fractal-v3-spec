@@ -6,6 +6,10 @@ implementer must do in another way, and names the document.
 
 ## Unreleased
 
+- **`applied` is a state of a job record.** The job record and the probe record lose
+  the field `applied`. The state of a record is `submitted`, `running`, `failed`, `done`,
+  `refused` or `applied`. A job update keeps four states, and changes only a record that
+  is `submitted` or `running`. See [records of a run](docs/run-records.md).
 - **The hash of a node comes from the job, the path and the id.** Before, it came from
   the job, the output and the path key. The hash of each node that a job created
   changes. The hash of a node of a scan stays the same. See [node](docs/node.md).
