@@ -34,9 +34,10 @@ implementer of the loop of the engine implement this page.
   the workflow. The state is `active` while the run has not ended. Then the state is
   the [end state](glossary.md#end-state): `complete`, `incomplete` or `stopped`.
 - **The job record.** The [job record](glossary.md#job-record) has the id of the run, the id of the [job](glossary.md#job), the [hash](glossary.md#hash)
-  of the job, the step, the primary node, and the state of the job. The state is
-  `submitted`, `running`, `done` or `failed`. A [failed job](glossary.md#failed-job) has its [error text](glossary.md#error-text). The job
-  record also states if an [apply](glossary.md#apply) read the [job result](glossary.md#job-result) of the job. Until that apply,
+  of the job, the step, the primary node, and the state of the record. The state is
+  `submitted`, `running`, `failed`, `done`, `refused` or `applied`. A [failed job](glossary.md#failed-job) has
+  its [error text](glossary.md#error-text). `done` means that the [job result](glossary.md#job-result) waits for its [apply](glossary.md#apply).
+  `applied` and `refused` say what the apply did with the job result. Until that apply,
   the job record holds the entry of the apply input for the job, `to_apply`.
 - **The probe record.** The [probe record](glossary.md#probe-record) is the [record](glossary.md#record) of one [probe](glossary.md#probe). See "The records
   of a probe".
@@ -72,7 +73,7 @@ The [loop](glossary.md#loop) has nine reads.
 | the [lists](glossary.md#list-of-a-scan) of the [scans](glossary.md#scan) | the name of the dataset | the list of each scan, from the [job lines](glossary.md#job-line) of its [probes](glossary.md#probe) |
 | the [stored delete](glossary.md#stored-delete) | the name of the dataset | the `StoredDelete`, or nothing |
 | the [job records](glossary.md#job-record) | the id of the run | each `JobRecord` of the run |
-| the [waiting job results](glossary.md#waiting-job-result) | the name of the dataset | each `JobRecord` of the dataset that is `done` and not applied |
+| the [waiting job results](glossary.md#waiting-job-result) | the name of the dataset | each `JobRecord` of the dataset that is `done` |
 
 The loop uses the copy of the workflow in the run record from the start of the run to
 its end, see [server](server.md).
@@ -92,8 +93,8 @@ transaction. The [server](glossary.md#server) creates the [run record](glossary.
 | end a delete | the name of the [dataset](glossary.md#dataset), the id of the [run](glossary.md#run), the `DeleteResult` | removes the [node record](glossary.md#node-record) of each removed [node](glossary.md#node) and the [job line](glossary.md#job-line) of each [job](glossary.md#job) that is no longer applied, removes the stored delete, and adds the number of removed nodes to the run record |
 | end a clear | the name of the dataset, the `ClearResult` | sets the state `no_data` in the node record of each cleared node, and removes the stored delete |
 | add the jobs | one `JobRecord` for each job | stores the [job records](glossary.md#job-record) |
-| change the state of jobs | one `JobUpdate` for each job | writes the state, the two times and the [error text](glossary.md#error-text) in each job record |
-| end an apply | the name of the dataset, the `ApplyResult`, the id of each job of the [apply input](glossary.md#apply-input) | stores the node records and the job line of each [applied job](glossary.md#applied-job), and marks the job record of each job of the apply input |
+| change the state of jobs | one `JobUpdate` for each job | writes the state, the two times and the [error text](glossary.md#error-text) in each job record that is `submitted` or `running` |
+| end an apply | the name of the dataset, the `ApplyResult`, the id of each job of the [apply input](glossary.md#apply-input) | stores the node records and the job line of each [applied job](glossary.md#applied-job), and writes `applied` or `refused` in the job record of each job of the apply input |
 | write the counts | the id of the run, one `StepCounts` for each [step](glossary.md#step) | stores the counts in the run record |
 | end the run | the id of the run, the [end state](glossary.md#end-state) | writes the end state and the time of the end |
 
@@ -106,9 +107,10 @@ longer exists. Without "end an apply" as one operation, an [apply](glossary.md#a
 result](glossary.md#job-result) twice.
 
 In "end an apply", a node record takes the place of the node record with the same [node
-reference](glossary.md#node-reference). The write marks the job record of each job that the loop passed to the
-apply. The write also marks a job that the [apply result](glossary.md#apply-result) does not name. So no job result
-waits after its apply.
+reference](glossary.md#node-reference). The write gives `applied` to each job that has a [job line](glossary.md#job-line) in the
+[apply result](glossary.md#apply-result). The write gives `refused` to each other job of the [apply input](glossary.md#apply-input). A
+job that the apply result does not name is one of them. So no job record stays `done`
+after its apply.
 
 A plan can hold a job that the run already started, because the plan reads no state of
 the run. Before "add the jobs", the loop removes each job whose [hash](glossary.md#hash) a job record of
@@ -131,8 +133,7 @@ the scan request, the server creates one [job](glossary.md#job) and one [probe r
     "task": {"package": "example-tasks", "name": "convert_init", "version": "1.0.0"},
     "parameters": {"raw_path": "/raw/scan1", "plate_name": "plate"}
   },
-  "state": "done",
-  "applied": true,
+  "state": "applied",
   "result": {"scan": "convert_init", "new": [], "changed": [], "same": 370,
              "not_seen": []},
   "started": "2026-12-01T10:12:00Z",
@@ -144,8 +145,9 @@ the scan request, the server creates one [job](glossary.md#job) and one [probe r
   same id.
 - `scan` is a copy of the scan, as the [workflow](glossary.md#workflow) held it when the server accepted the
   scan request.
-- `state`, `error`, `applied` and the two times are the fields of a [job record](glossary.md#job-record). The
-  server writes each [job update](glossary.md#job-update) of the [runner](glossary.md#runner) in the probe record.
+- `state`, `error` and the two times are the fields of a [job record](glossary.md#job-record). The
+  server writes a [job update](glossary.md#job-update) of the [runner](glossary.md#runner) only in a probe record that is `submitted`
+  or `running`.
 - `result` is the [scan result](glossary.md#scan-result). The [apply](glossary.md#apply) computes it, and the server writes it with
   the [node records](glossary.md#node-record) of the [apply result](glossary.md#apply-result).
 
@@ -158,13 +160,13 @@ probe, see [sync](sync.md).
 ### One writer at a time
 
 The [server](glossary.md#server) refuses a [run](glossary.md#run) for a [dataset](glossary.md#dataset) while a [run record](glossary.md#run-record) of the dataset is `active`.
-The server also refuses a run and a [scan request](glossary.md#scan-request) while a [probe](glossary.md#probe) of the dataset has not
-ended, or has a [job result](glossary.md#job-result) that waits for its [apply](glossary.md#apply). So two processes never write the
+The server also refuses a run and a [scan request](glossary.md#scan-request) while a [probe record](glossary.md#probe-record) of the
+dataset is `submitted`, `running` or `done`. So two processes never write the
 [lists](glossary.md#list) of one dataset.
 
-A run has ended only when each of its [job records](glossary.md#job-record) is `done` or `failed`. A [job](glossary.md#job) can still
+A run has ended only when no [job record](glossary.md#job-record) of the run is `submitted` or `running`. A [job](glossary.md#job) can still
 run after the [loop](glossary.md#loop) no longer exists. The server starts a new run only after that job
-ends. The [runner](glossary.md#runner) always returns an [end state](glossary.md#end-state) for such a job, also when its process no
+ends. The [runner](glossary.md#runner) always returns `done` or `failed` for such a job, also when its process no
 longer exists. See [runner](runner.md).
 
 The active run record and the [probe records](glossary.md#probe-record) are the only lock of a dataset, and they

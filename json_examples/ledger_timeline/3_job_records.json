@@ -5,8 +5,7 @@
     "hash": "5599a17d02e34324dc75b911d67f473200ee2b58ebd4ace5a9ceaf63f736a97c",
     "step": "segment",
     "primary": {"path": "A1/0.zarr"},
-    "state": "done",
-    "applied": true,
+    "state": "applied",
     "started": "2026-12-01T10:00:00Z",
     "ended": "2026-12-01T10:04:00Z"
   },
@@ -17,7 +16,6 @@
     "step": "segment",
     "primary": {"path": "A1/1.zarr"},
     "state": "failed",
-    "applied": false,
     "error": "ValueError: the image has no channel DAPI",
     "started": "2026-12-01T10:00:00Z",
     "ended": "2026-12-01T10:07:00Z"

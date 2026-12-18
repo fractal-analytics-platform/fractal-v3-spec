@@ -84,8 +84,8 @@ def test_the_ledger_of_ledger_timeline_changes_only_at_the_apply():
         ]
     assert [[one.state for one in moment] for moment in moments] == [
         ["submitted", "submitted"],
-        ["done", "running"],
-        ["done", "failed"],
+        ["applied", "running"],
+        ["applied", "failed"],
     ]
 
     # 2. The apply adds two lines for the applied job, the job line last. The

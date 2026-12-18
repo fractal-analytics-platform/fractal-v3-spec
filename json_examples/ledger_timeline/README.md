@@ -12,8 +12,8 @@ of `A1/1.zarr` fails.
 | moment | the job records | the ledger |
 | --- | --- | --- |
 | 1. The loop added the two jobs. | [`1_job_records.json`](1_job_records.json): the two jobs are `submitted` | [`1_ledger.json`](1_ledger.json): the lines of the probe only |
-| 2. The first job has ended, and its apply has ended. The second job runs. | [`2_job_records.json`](2_job_records.json): `done` and applied, and `running` | [`2_ledger.json`](2_ledger.json): two new lines, the node line of the label and the job line of the job |
-| 3. The second job has failed. | [`3_job_records.json`](3_job_records.json): `done` and applied, and `failed` with its error text | the same as at moment 2 |
+| 2. The first job has ended, and its apply has ended. The second job runs. | [`2_job_records.json`](2_job_records.json): `applied`, and `running` | [`2_ledger.json`](2_ledger.json): two new lines, the node line of the label and the job line of the job |
+| 3. The second job has failed. | [`3_job_records.json`](3_job_records.json): `applied`, and `failed` with its error text | the same as at moment 2 |
 
 Each file of job records is a list of `JobRecord`. Each file of the ledger is a list of
 `LedgerLine`.
@@ -28,4 +28,4 @@ Each file of job records is a list of `JobRecord`. Each file of the ledger is a 
 
 The example differs from the real data in two points. The file `fractal/ledger.jsonl`
 holds each ledger line on one line of text, and is not a JSON list. A job record that
-is not applied also holds `to_apply`, the entry of the apply input for the job.
+is `done` also holds `to_apply`, the entry of the apply input for the job.

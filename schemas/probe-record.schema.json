@@ -161,12 +161,14 @@
       "type": "string"
     },
     "state": {
-      "description": "The state of the job. ``done`` and ``failed`` are the two end states.",
+      "description": "The state of the record. ``done`` means that the job result waits for its apply.",
       "enum": [
         "submitted",
         "running",
+        "failed",
         "done",
-        "failed"
+        "refused",
+        "applied"
       ],
       "title": "State",
       "type": "string"
@@ -183,12 +185,6 @@
       "default": null,
       "description": "A short text of the error of a failed job.",
       "title": "Error"
-    },
-    "applied": {
-      "default": false,
-      "description": "True when an apply read the job result of the job.",
-      "title": "Applied",
-      "type": "boolean"
     },
     "started": {
       "anyOf": [
@@ -237,7 +233,7 @@
         }
       ],
       "default": null,
-      "description": "The scan result. A probe that is not applied has none."
+      "description": "The scan result. Only a probe record that is ``applied`` has one."
     }
   },
   "required": [

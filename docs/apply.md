@@ -140,7 +140,8 @@ empty task output of a task with no exact output is valid: the job gets a [job l
 no node.
 
 The [user](glossary.md#user) loses every node of a job when the apply refuses one of its changesets. The
-job is not applied: the apply [lists](glossary.md#list) no node of the job and writes no line for it. A
+job is not applied: the apply [lists](glossary.md#list) no node of the job and writes no line for it. The
+[job record](glossary.md#job-record) of the job gets the state `refused`, see [records of a run](run-records.md). A
 later [run](glossary.md#run) creates the job again. After a refusal, the apply continues with the next job.
 
 The apply tests that a node exists with the ledger: a ledger entry with the state `data`

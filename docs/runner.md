@@ -94,8 +94,8 @@ A job update holds the state of the job at the time of the request. A job can st
 end between two requests. Then the loop gets `done` after `submitted`, with the two
 times. `started` and `ended` are the times at the [place](glossary.md#place).
 
-The loop writes a job update in the [job record](glossary.md#job-record) when its state differs from the state
-of the job record. The loop writes the state, the two times and the error text. The
+The loop writes a job update only in a [job record](glossary.md#job-record) that is `submitted` or `running`,
+and only when the state differs. The loop writes the state, the two times and the error text. The
 runner writes nothing in the [database](glossary.md#database).
 
 The runner returns the same state at each request for a job that has ended. The [server](glossary.md#server) can fail
